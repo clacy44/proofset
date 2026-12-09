@@ -76,14 +76,15 @@ class BrandWeightTest {
 
     @Test
     fun `snapping agrees with what resolve draws`() {
-        for (family in testFonts.families()) for (wanted in 100..900 step 50) {
-            val snapped = testFonts.snapWeight(family.family, wanted)
-            assertEquals(
-                testFonts.resolve(FontRef(family.family, snapped), migasolTokens).font.fontName,
-                testFonts.resolve(FontRef(family.family, wanted), migasolTokens).font.fontName,
-                "${family.family} $wanted"
-            )
-        }
+        for (family in testFonts.families())
+            for (wanted in 100..900 step 50) {
+                val snapped = testFonts.snapWeight(family.family, wanted)
+                assertEquals(
+                    testFonts.resolve(FontRef(family.family, snapped), migasolTokens).font.fontName,
+                    testFonts.resolve(FontRef(family.family, wanted), migasolTokens).font.fontName,
+                    "${family.family} $wanted"
+                )
+            }
     }
 
     @Test
@@ -100,6 +101,7 @@ class BrandWeightTest {
             800 to 800,
             900 to 800
         )
+
         for ((weight, drawn) in expected) {
             assertEquals(drawn, brandedWeight("brand:display", weight, reference, testFonts), "display $weight")
             assertEquals(drawn, brandedWeight("brand:text", weight, reference, testFonts), "text $weight")
@@ -155,10 +157,12 @@ class BrandWeightTest {
         // The kit's own font file is registered as family "brand" with the one weight it has (600).
         val own = FontRegistry().also { it.register(BRAND_FAMILY, 600, false, testFonts.resolve(FontRef("Inter", 600), migasolTokens).font, "brand") }
         val derived = tokens(FontRef(BRAND_FAMILY, 600), FontRef(BRAND_FAMILY, 600))
+
         for (weight in listOf(100, 400, 500, 600, 800, 900)) {
             assertEquals(600, brandedWeight("brand:display", weight, derived, own), "display $weight")
             assertEquals(600, brandedWeight("brand:text", weight, derived, own), "text $weight")
         }
+
         val heavy = tokens(FontRef("Inter", 900), FontRef("Inter", 900))
         assertEquals(700, brandedWeight("Oswald", 700, heavy, testFonts))
         assertEquals(650, brandedWeight("Some Family", 650, heavy, testFonts))

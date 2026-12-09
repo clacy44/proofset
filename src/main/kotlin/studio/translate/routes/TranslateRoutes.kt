@@ -48,14 +48,14 @@ fun Route.translateRoutes(app: StudioApp) {
             val brandId = requireSlug("brandId", request.brandId)
             val brand = app.brands.requireBrand(brandId)
             val locale = requireLocale(request.targetLocale, "targetLocale")
-            if (isEnglish(locale)) {
+
+            if (isEnglish(locale))
                 throw badRequest("English is the base language of a campaign, so there is nothing to write it from.")
-            }
 
             val source = wordsOf(request.source)
-            if (source.isEmpty()) {
+
+            if (source.isEmpty())
                 throw badRequest("There are no words in English to write from. Write the headline first.")
-            }
 
             val translator = app.providerService.translatorFor()
             requireFit(app, request)
@@ -128,20 +128,20 @@ private fun requireFit(app: StudioApp, request: TranslateRequest) {
     }
 
     val longest = texts.maxOf { it.length }
-    if (longest > MAX_TEXT) {
-        throw badRequest("Each text may have at most $MAX_TEXT characters; the longest has $longest.")
-    }
 
-    if (words.badge.size > CopyField.BADGE.lines) {
+    if (longest > MAX_TEXT)
+        throw badRequest("Each text may have at most $MAX_TEXT characters; the longest has $longest.")
+
+    if (words.badge.size > CopyField.BADGE.lines)
         throw badRequest("A badge may have at most ${CopyField.BADGE.lines} lines; this one has ${words.badge.size}.")
-    }
+
     if (request.productNames.size > MAX_NAMES) {
         val count = request.productNames.size
         throw badRequest("A translation request may name at most $MAX_NAMES products; this one names $count.")
     }
-    if (texts.any { holdsKey(it, app.providerService.secretValues()) }) {
+
+    if (texts.any { holdsKey(it, app.providerService.secretValues()) })
         throw badRequest("The words hold something that looks like a secret key, so nothing was sent to the provider.")
-    }
 }
 
 /**
@@ -205,11 +205,11 @@ private fun fieldsOf(app: StudioApp, result: TranslationResult.Written): Map<Str
         field.key to when (outcome) {
             is FieldOutcome.Written -> {
                 val holdsSecret = outcome.lines.any { holdsKey(it, app.providerService.secretValues()) }
-                if (holdsSecret) {
+
+                if (holdsSecret)
                     TranslatedField(problem = "It held something that looks like a secret key.")
-                } else {
+                else
                     TranslatedField(lines = outcome.lines)
-                }
             }
             is FieldOutcome.Failed -> TranslatedField(problem = outcome.problem)
         }

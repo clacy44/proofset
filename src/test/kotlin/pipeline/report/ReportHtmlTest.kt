@@ -54,10 +54,7 @@ class ReportHtmlTest {
     fun `the header names the template and counts creatives by their worst status`() {
         val html = reportHtml(report)
         assertContains(html, "Template: diagonal")
-        assertContains(
-            html,
-            "2 creatives: <span class=\"blocking\">0 blocking</span>, <span class=\"warning\">1 with warnings</span>"
-        )
+        assertContains(html, "2 creatives: <span class=\"blocking\">0 blocking</span>, <span class=\"warning\">1 with warnings</span>")
     }
 
     @Test
@@ -78,10 +75,7 @@ class ReportHtmlTest {
         val counted = report.copy(creatives = listOf(two, blocking))
         assertEquals(1, counted.count(Status.WARNING))
         assertEquals(1, counted.count(Status.BLOCKING))
-        assertContains(
-            reportHtml(counted),
-            "2 creatives: <span class=\"blocking\">1 blocking</span>, <span class=\"warning\">1 with warnings</span>"
-        )
+        assertContains(reportHtml(counted), "2 creatives: <span class=\"blocking\">1 blocking</span>, <span class=\"warning\">1 with warnings</span>")
     }
 
     @Test
@@ -141,10 +135,7 @@ class ReportHtmlTest {
 
     @Test
     fun `a layout failure is listed with its format, its slot in plain words and its reason`() {
-        assertContains(
-            reportHtml(report),
-            "citrus-sparkling-water skyscraper en (diagonal): the headline: the headline needs 5 lines at the 14 px minimum; this column allows 3"
-        )
+        assertContains(reportHtml(report), "citrus-sparkling-water skyscraper en (diagonal): the headline: the headline needs 5 lines at the 14 px minimum; this column allows 3")
     }
 
     @Test

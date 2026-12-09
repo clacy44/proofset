@@ -40,16 +40,20 @@ fun parseStudioArgs(
 ): StudioConfig {
     val values = mutableMapOf<String, String>()
     var i = 0
+
     while (i < args.size) {
         val flag = args[i].substringBefore("=")
-        if (flag !in setOf("--workspace", "--port", "--web", "--examples")) throw StudioUsageException(
-            "unknown option \"${args[i]}\""
-        )
+
+        if (flag !in setOf("--workspace", "--port", "--web", "--examples"))
+            throw StudioUsageException("unknown option \"${args[i]}\"")
+
         val value = if ("=" in args[i]) args[i].substringAfter("=") else args.getOrNull(++i)
         values[flag] = value ?: throw StudioUsageException("$flag needs a value")
         i++
     }
+
     val port = values["--port"]?.let { it.toIntOrNull()?.takeIf { p -> p in 1..65535 } ?: throw StudioUsageException("--port must be 1 to 65535, but is \"$it\"") }
+
     return StudioConfig(
         workspace = Path.of(values["--workspace"] ?: "workspace"),
         port = port ?: DEFAULT_PORT,
@@ -70,10 +74,12 @@ fun startServer(app: StudioApp) {
  */
 fun main(args: Array<String>) {
     silenceSdkLogs()
+
     if (args.any { it == "--help" || it == "-h" }) {
         println(usage)
         return
     }
+
     val config = try {
         parseStudioArgs(
             args,
@@ -84,11 +90,13 @@ fun main(args: Array<String>) {
         System.err.println("dev-server: ${e.message}\n\n$usage")
         exitProcess(2)
     }
+
     val app = try {
         openStudio(config, Path.of(".env"))
     } catch (e: SeedException) {
         System.err.println("dev-server: ${e.message}")
         exitProcess(1)
     }
+
     startServer(app)
 }

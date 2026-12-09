@@ -41,6 +41,7 @@ internal val basePlan: LayoutPlan by lazy { readPlan(goodPlanFiles.first()) }
 
 internal fun LayoutPlan.withShape(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout): LayoutPlan {
     val l = layouts
+
     return copy(layouts = when (shape) {
         AspectClass.SKYSCRAPER -> l.copy(skyscraper = change(l.skyscraper))
         AspectClass.TALL -> l.copy(tall = change(l.tall))

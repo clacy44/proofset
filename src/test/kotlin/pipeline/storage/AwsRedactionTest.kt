@@ -7,8 +7,7 @@ import kotlin.test.assertFalse
 class AwsRedactionTest {
     @Test
     fun `an ARN, an account number, a request id, an extended request id and an access key id are removed`() {
-        val text = "User: arn:aws:iam::123456789012:user/demo is not authorized (Service: S3, Status Code: 403, Request ID: 4442587FB7D0A2F9, " +
-            "Extended Request ID: azQ3k2d9Pq0xYV7r5lFhJt1m8sW+uN4c6BgE0oA/iZ2yHnKfLvCwTb3dRe9XjUaM=) key AKIAIOSFODNN7EXAMPLE account 210987654321."
+        val text = "User: arn:aws:iam::123456789012:user/demo is not authorized (Service: S3, Status Code: 403, Request ID: 4442587FB7D0A2F9, Extended Request ID: azQ3k2d9Pq0xYV7r5lFhJt1m8sW+uN4c6BgE0oA/iZ2yHnKfLvCwTb3dRe9XjUaM=) key AKIAIOSFODNN7EXAMPLE account 210987654321."
         val clean = redactAws(text)
         listOf("123456789012", "arn:aws", "4442587FB7D0A2F9", "azQ3k2d9", "AKIAIOSFODNN7EXAMPLE", "210987654321").forEach { assertFalse(it in clean, "'$it' in: $clean") }
         assertEquals("User: [aws-arn] is not authorized (Service: S3, Status Code: 403, [aws-request-id], [aws-request-id]) key [aws-key] account [aws-account].", clean)
@@ -25,10 +24,7 @@ class AwsRedactionTest {
 
     @Test
     fun `the x-amz headers of a response are removed`() {
-        assertEquals(
-            "[aws-header] and [aws-header]",
-            redactAws("x-amz-id-2: AbCdEf+gh/12= and x-amz-request-id: 0123456789ABCDEF")
-        )
+        assertEquals("[aws-header] and [aws-header]", redactAws("x-amz-id-2: AbCdEf+gh/12= and x-amz-request-id: 0123456789ABCDEF"))
     }
 
     @Test

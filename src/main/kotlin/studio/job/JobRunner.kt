@@ -48,6 +48,7 @@ class JobRunner(
      */
     private val scrub: (String) -> String = { it }
 ) {
+
     /**
      * How long a watcher waits for news before it is sent a comment line to keep the connection open (15 s; shorter in
      * tests).
@@ -112,14 +113,13 @@ class JobRunner(
         // Refused before anything is written: the ninth job of the queue leaves no file behind.
         synchronized(admission) {
             val active = live.values.count { it.snapshot(withEvents = false).status.isActive }
-            if (active >= MAX_ACTIVE_JOBS) {
+
+            if (active >= MAX_ACTIVE_JOBS)
                 throw ApiException(
                     HttpStatusCode.TooManyRequests,
                     "busy",
-                    "The studio already has $MAX_ACTIVE_JOBS jobs queued or running. Wait for one to finish, or " +
-                        "cancel one."
+                    "The studio already has $MAX_ACTIVE_JOBS jobs queued or running. Wait for one to finish, or cancel one."
                 )
-            }
 
             live[job.id] = job
         }
@@ -174,13 +174,14 @@ class JobRunner(
      */
     suspend fun cancel(jobId: String): Job {
         val job = live[jobId] ?: ended[jobId]
+
         if (job == null) {
             store.get(jobId) ?: throw notFound("There is no job $jobId.")
             throw conflict("job_finished", "That job has already finished.")
         }
-        if (!job.snapshot(withEvents = false).status.isActive) {
+
+        if (!job.snapshot(withEvents = false).status.isActive)
             throw conflict("job_finished", "That job has already finished.")
-        }
 
         job.cancelRequested = true
         job.coroutine?.cancel()
@@ -196,6 +197,7 @@ class JobRunner(
      */
     suspend fun watch(jobId: String, afterSeq: Int, out: suspend (StreamItem) -> Unit): Boolean {
         watchers.incrementAndGet()
+
         try {
             return watching(jobId, afterSeq, out)
         } finally {
@@ -229,7 +231,8 @@ class JobRunner(
 
     private suspend fun run(job: LiveJob, body: JobBody) {
         permits.withPermit {
-            if (!job.begin()) throw CancellationException("The job was cancelled before it started.")
+            if (!job.begin())
+                throw CancellationException("The job was cancelled before it started.")
 
             try {
                 val result = body(JobContext(job))
@@ -251,7 +254,9 @@ class JobRunner(
      * read as it is in memory and not as its file says.
      */
     private fun retire(job: LiveJob) {
-        if (job.heldInMemory()) ended[job.id] = job
+        if (job.heldInMemory())
+            ended[job.id] = job
+
         live.remove(job.id)
     }
 
@@ -268,11 +273,13 @@ class JobRunner(
      * job leaves [ended] when the file is saved.
      */
     private fun retrySave(job: LiveJob) {
-        if (!job.retrying.compareAndSet(false, true)) return
+        if (!job.retrying.compareAndSet(false, true))
+            return
 
         scope.launch {
             try {
-                if (job.saveEnded()) ended.remove(job.id, job)
+                if (job.saveEnded())
+                    ended.remove(job.id, job)
             } finally {
                 job.retrying.set(false)
             }
@@ -281,6 +288,7 @@ class JobRunner(
 
     private suspend fun watching(jobId: String, afterSeq: Int, out: suspend (StreamItem) -> Unit): Boolean {
         val job = live[jobId] ?: endedJob(jobId)
+
         if (job == null) {
             val stored = store.get(jobId) ?: return false
             stored.events.filter { it.seq > afterSeq }.forEach { out(StreamItem.Event(it)) }
@@ -290,19 +298,23 @@ class JobRunner(
         }
 
         var sent = afterSeq
+
         while (true) {
             val (news, status, version) = job.read(sent)
             news.forEach {
                 out(StreamItem.Event(it))
                 sent = it.seq
             }
+
             if (!status.isActive) {
                 out(StreamItem.End(status))
                 return true
             }
 
             val changed = withTimeoutOrNull(keepAliveMs.milliseconds) { job.version.first { it != version } }
-            if (changed == null) out(StreamItem.KeepAlive)
+
+            if (changed == null)
+                out(StreamItem.KeepAlive)
         }
     }
 }

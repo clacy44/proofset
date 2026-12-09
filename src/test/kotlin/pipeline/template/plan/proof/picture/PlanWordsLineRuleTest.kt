@@ -159,10 +159,7 @@ class PlanWordsLineRuleTest {
         val outer = wordsLineMeasures(outerOnly, AspectClass.SQUARE, "Square social 1080x1080", migasol.tokens).single().cells
         println("MEASURED outer circle alone: $outer")
         assertTrue(outer > 0.0, "the outer circle runs inside the panel")
-        assertTrue(
-            measured.single().cells > outer,
-            "all three circles ${measured.single().cells} against the outer circle alone $outer"
-        )
+        assertTrue(measured.single().cells > outer, "all three circles ${measured.single().cells} against the outer circle alone $outer")
     }
 
     @Test

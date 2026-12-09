@@ -66,20 +66,27 @@ class TemplatesTest {
         val dropped = mutableListOf<String>()
         val squeezed = mutableListOf<String>()
         var built = 0
-        for (template in templates) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) for (product in brand.products) {
-            val where = "${template.id} ${format.id} ${brand.id} $locale ${product.id}"
-            when (val result = buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts)) {
-                is BuildResult.Failed -> failures += result.failure
-                is BuildResult.Built -> {
-                    built++
-                    problems += checkDocument(where, result.document, brand.context(locale))
-                    result.document.origin!!.let { origin ->
-                        origin.dropped.forEach { dropped.add("$where: ${it.slot} (${it.reason})") }
-                        origin.squeezed.forEach { squeezed.add("$where: ${it.slot} (squeezed to ${"%.1f".format(it.size)} px, below the ${"%.1f".format(it.minimum)} px minimum of this layout)") }
-                    }
-                }
-            }
-        }
+
+        for (template in templates)
+            for (format in formats)
+                for (brand in exampleBrands)
+                    for (locale in exampleLocales)
+                        for (product in brand.products) {
+                            val where = "${template.id} ${format.id} ${brand.id} $locale ${product.id}"
+
+                            when (val result = buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts)) {
+                                is BuildResult.Failed -> failures += result.failure
+                                is BuildResult.Built -> {
+                                    built++
+                                    problems += checkDocument(where, result.document, brand.context(locale))
+                                    result.document.origin!!.let { origin ->
+                                        origin.dropped.forEach { dropped.add("$where: ${it.slot} (${it.reason})") }
+                                        origin.squeezed.forEach { squeezed.add("$where: ${it.slot} (squeezed to ${"%.1f".format(it.size)} px, below the ${"%.1f".format(it.minimum)} px minimum of this layout)") }
+                                    }
+                                }
+                            }
+                        }
+
         TemplateReport.put(
             "1 example copy",
             "built $built of ${templates.size * formats.size * exampleBrands.size * exampleLocales.size * 2}\n\nFAILURES\n" +
@@ -97,64 +104,89 @@ class TemplatesTest {
     /** What is wrong with one built document; empty when it is sound. */
     private fun checkDocument(where: String, document: CreativeDocument, renderContext: RenderContext): List<String> = buildList {
         validateDocument(document).forEach { add("$where: invalid: $it") }
-        if (decodeDocument(encodeDocument(document)) != document) add("$where: does not survive a round trip through JSON")
+
+        if (decodeDocument(encodeDocument(document)) != document)
+            add("$where: does not survive a round trip through JSON")
+
         val s = document.artboard.safeArea
         val safe = Box(s.left, s.top, document.artboard.width - s.left - s.right, document.artboard.height - s.top - s.bottom)
+
         for (layer in document.layers) {
-            if (layer.slot != null && layer.id != layer.slot) add("$where: layer ${layer.id} has slot ${layer.slot}")
+            if (layer.slot != null && layer.id != layer.slot)
+                add("$where: layer ${layer.id} has slot ${layer.slot}")
+
             val box = Box(layer.x, layer.y, layer.width, layer.height)
+
             when (layer) {
                 is Layer.Text -> {
                     val m = measureLayer(layer, renderContext)
                     // Descenders of the last line may sit about 0.07 em below the box at line height 0.98.
                     val slack = 0.1 * layer.fontSize + 0.5
-                    if (!inside(m.bounds, safe, slack)) add(
-                        "$where: text ${layer.id} ink ${m.bounds} leaves the safe area $safe"
-                    )
-                    if (!inside(box, safe, 0.5)) add("$where: text ${layer.id} box $box leaves the safe area $safe")
+
+                    if (!inside(m.bounds, safe, slack))
+                        add("$where: text ${layer.id} ink ${m.bounds} leaves the safe area $safe")
+
+                    if (!inside(box, safe, 0.5))
+                        add("$where: text ${layer.id} box $box leaves the safe area $safe")
+
                     val t = m.text!!
-                    if (t.overflow) add("$where: text ${layer.id} overflows its box")
-                    if (t.missingGlyphs) add("$where: text ${layer.id} has glyphs the font cannot draw")
-                    if (t.fontFallback) add("$where: text ${layer.id} fell back to another font")
-                    if (t.fontSize < layer.fit!!.minSize - 0.01) add(
-                        "$where: text ${layer.id} is below its own minimum"
-                    )
+
+                    if (t.overflow)
+                        add("$where: text ${layer.id} overflows its box")
+
+                    if (t.missingGlyphs)
+                        add("$where: text ${layer.id} has glyphs the font cannot draw")
+
+                    if (t.fontFallback)
+                        add("$where: text ${layer.id} fell back to another font")
+
+                    if (t.fontSize < layer.fit!!.minSize - 0.01)
+                        add("$where: text ${layer.id} is below its own minimum")
                 }
                 is Layer.Cta -> {
-                    if (!inside(box, safe, 0.5)) add("$where: CTA box $box leaves the safe area $safe")
+                    if (!inside(box, safe, 0.5))
+                        add("$where: CTA box $box leaves the safe area $safe")
+
                     val t = measureLayer(layer, renderContext).text!!
-                    if (t.overflow || t.fontFallback || t.missingGlyphs) add(
-                        "$where: CTA label does not fit or cannot be drawn: $t"
-                    )
+
+                    if (t.overflow || t.fontFallback || t.missingGlyphs)
+                        add("$where: CTA label does not fit or cannot be drawn: $t")
                 }
                 is Layer.Logo -> {
-                    if (!inside(box, safe, 0.5)) add("$where: logo box $box leaves the safe area $safe")
+                    if (!inside(box, safe, 0.5))
+                        add("$where: logo box $box leaves the safe area $safe")
+
                     // The brand check's minimum: the larger of 5 percent of the short side and 20 px
                     // (check/DocumentChecks.kt logoMinSize).
                     val limit = maxOf(0.05 * minOf(document.artboard.width, document.artboard.height), 20.0)
                     val drawn = measureLayer(layer, renderContext).bounds.height
-                    if (drawn < limit) add(
-                        "$where: logo is ${"%.1f".format(drawn)} px tall, below the minimum ${"%.1f".format(limit)} px"
-                    )
+
+                    if (drawn < limit)
+                        add("$where: logo is ${"%.1f".format(drawn)} px tall, below the minimum ${"%.1f".format(limit)} px")
                 }
                 // A badge carries words, so it belongs inside the safe area like any text: its drawn bounds, turned as
                 // it is, and its box.
                 is Layer.Badge -> {
-                    val drawn = turnedBounds(
-                        measureLayer(layer, renderContext).bounds,
-                        layer
-                    )
-                    if (!inside(drawn, safe, 1.0)) add("$where: badge ink $drawn leaves the safe area $safe")
-                    if (!inside(turnedBounds(box, layer), safe, 1.0)) add(
-                        "$where: badge box $box leaves the safe area $safe"
-                    )
+                    val drawn = turnedBounds(measureLayer(layer, renderContext).bounds, layer)
+
+                    if (!inside(drawn, safe, 1.0))
+                        add("$where: badge ink $drawn leaves the safe area $safe")
+
+                    if (!inside(turnedBounds(box, layer), safe, 1.0))
+                        add("$where: badge box $box leaves the safe area $safe")
                 }
                 else -> {}
             }
         }
-        if (document.layers.none { it.id == "headline" }) add("$where: no headline")
-        if (document.layers.none { it.id == "cta" }) add("$where: no CTA")
-        if (document.layers.none { it.id == "logo" }) add("$where: no logo")
+
+        if (document.layers.none { it.id == "headline" })
+            add("$where: no headline")
+
+        if (document.layers.none { it.id == "cta" })
+            add("$where: no CTA")
+
+        if (document.layers.none { it.id == "logo" })
+            add("$where: no logo")
     }
 
     private fun inside(box: Box, area: Box, slack: Double) =
@@ -167,10 +199,7 @@ class TemplatesTest {
         val report = Path.of("build/overlap-report.txt")
         Files.createDirectories(report.parent)
         Files.writeString(report, "offenders: ${offenders.size}\n" + offenders.joinToString("\n") + "\n")
-        assertTrue(
-            offenders.isEmpty(),
-            "overlaps (${offenders.size}, see build/overlap-report.txt):\n" + offenders.joinToString("\n")
-        )
+        assertTrue(offenders.isEmpty(), "overlaps (${offenders.size}, see build/overlap-report.txt):\n" + offenders.joinToString("\n"))
     }
 
     /**
@@ -183,14 +212,20 @@ class TemplatesTest {
         tokensOf: (ExampleBrand) -> BrandTokens
     ): List<String> {
         val offenders = mutableListOf<String>()
-        for (template in templates) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) for (product in productsOf(brand)) {
-            val tokens = tokensOf(brand)
-            val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as BuildResult.Built).document
-            val ctx = RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
-            offenders += overlapProblems(doc, ctx, format).map {
-                "$label${template.id} ${format.id} ${brand.id} $locale ${product.id}: $it"
-            }
-        }
+
+        for (template in templates)
+            for (format in formats)
+                for (brand in exampleBrands)
+                    for (locale in exampleLocales)
+                        for (product in productsOf(brand)) {
+                            val tokens = tokensOf(brand)
+                            val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as BuildResult.Built).document
+                            val ctx = RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
+                            offenders += overlapProblems(doc, ctx, format).map {
+                                "$label${template.id} ${format.id} ${brand.id} $locale ${product.id}: $it"
+                            }
+                        }
+
         return offenders
     }
 
@@ -199,23 +234,30 @@ class TemplatesTest {
         val problems = mutableListOf<String>()
         val overlaps = mutableListOf<String>()
         var built = 0
+
         for (pairing in typographyPairings) {
             val tokensOf = { brand: ExampleBrand -> brand.under(pairing) }
-            for (template in templates) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) {
-                val product = brand.products.first()
-                val tokens = tokensOf(brand)
-                val where = "[${pairing.name}] ${template.id} ${format.id} ${brand.id} $locale ${product.id}"
-                val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as? BuildResult.Built)?.document
-                    ?: run { problems += "$where: does not build"; null } ?: continue
-                built++
-                problems += checkDocument(
-                    where,
-                    doc,
-                    RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
-                )
-            }
+
+            for (template in templates)
+                for (format in formats)
+                    for (brand in exampleBrands)
+                        for (locale in exampleLocales) {
+                            val product = brand.products.first()
+                            val tokens = tokensOf(brand)
+                            val where = "[${pairing.name}] ${template.id} ${format.id} ${brand.id} $locale ${product.id}"
+                            val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as? BuildResult.Built)?.document
+                                ?: run { problems += "$where: does not build"; null } ?: continue
+                            built++
+                            problems += checkDocument(
+                                where,
+                                doc,
+                                RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
+                            )
+                        }
+
             overlaps += overlapOffenders("[${pairing.name}] ", { listOf(it.products.first()) }, tokensOf)
         }
+
         TemplateReport.put(
             "3 typography pairings",
             "pairings: ${typographyPairings.size}, built $built\n\nPROBLEMS (${problems.size})\n" + problems.joinToString("\n") +
@@ -227,21 +269,23 @@ class TemplatesTest {
 
     @Test
     fun `a hero window aspect is reported for every class that has a hero, and matches the built layer`() {
-        for (template in templates) for (format in formats) {
-            val aspect = heroWindowAspect(template, format)
-            val brand = migasol
-            val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), brand.tokens, exampleFonts) as BuildResult.Built).document
-            val hero = doc.layers.filterIsInstance<Layer.Image>().singleOrNull()
-            assertNotNull(aspect, "${template.id} ${format.id}")
-            assertNotNull(hero, "${template.id} ${format.id}")
-            assertEquals(aspect, hero.width / hero.height, 1e-9, "${template.id} ${format.id}")
-        }
+        for (template in templates)
+            for (format in formats) {
+                val aspect = heroWindowAspect(template, format)
+                val brand = migasol
+                val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), brand.tokens, exampleFonts) as BuildResult.Built).document
+                val hero = doc.layers.filterIsInstance<Layer.Image>().singleOrNull()
+                assertNotNull(aspect, "${template.id} ${format.id}")
+                assertNotNull(hero, "${template.id} ${format.id}")
+                assertEquals(aspect, hero.width / hero.height, 1e-9, "${template.id} ${format.id}")
+            }
     }
 
     @Test
     fun `a creative with no hero yet is built without the hero and says so`() {
         val brand = migasol
         val content = brand.content(brand.products[0], "en", withHero = false)
+
         for (template in templates) {
             val doc = (buildDocument(template, formats.first(), content, brand.tokens, exampleFonts) as BuildResult.Built).document
             assertTrue(doc.layers.none { it is Layer.Image }, template.id)
@@ -286,6 +330,7 @@ class TemplatesTest {
 
     private fun archWith(change: (ClassLayout) -> ClassLayout): Template {
         val base = builtInTemplate("arch")!!
+
         return base.copy(
             layouts = base.layouts + (AspectClass.SQUARE to change(base.layouts.getValue(AspectClass.SQUARE)))
         )
@@ -304,15 +349,16 @@ class TemplatesTest {
         assertTrue(problems { it.copy(logo = it.logo.copy(h = "5.01u")) }.single().let { "arch/square logo h" in it && "5.01u" in it && "further from zero" in it })
         assertTrue(problems { it.copy(logo = it.logo.copy(y = "-2049px")) }.single().let { "arch/square logo y" in it && "further from zero" in it })
         val hero = checkNotNull(builtInTemplate("arch")!!.layouts.getValue(AspectClass.SQUARE).hero)
+
         for ((what, change) in listOf<Pair<String, (HeroSpec) -> HeroSpec>>(
             "focusX" to { it.copy(focusX = Double.NaN) }, "focusY" to { it.copy(focusY = 1.5) },
             "zoom" to { it.copy(zoom = Double.POSITIVE_INFINITY) }, "zoom" to { it.copy(zoom = 9.0) }
-        )) {
+        ))
             assertTrue(
                 problems { it.copy(hero = change(hero)) }.single().let { "arch/square hero" in it && what in it },
                 what
             )
-        }
+
         val item = archWith { it }.layouts.getValue(AspectClass.SQUARE).stacks.first().items.first()
         fun withStyle(change: (TextStyleSpec) -> TextStyleSpec) = problems { layout ->
             layout.copy(stacks = layout.stacks.mapIndexed { i, stack -> if (i == 0) stack.copy(items = stack.items.map { if (it === item) it.copy(style = change(it.style)) else it }) else stack })

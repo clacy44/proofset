@@ -39,23 +39,32 @@ class BannerTypeSetFitTest {
 
     private fun failures(family: String, typeSet: TypeSet): List<String> = buildList {
         val template = compiled(checkNotNull(builtInPlan(family)).copy(typeSet = typeSet))
-        for (font in guaranteeFontCases) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) {
-            val where = "$family ${typeSet.name.lowercase()} ${format.id} ${brand.id} $locale [${font.name}]"
-            val tokens = font.tokens(brand)
-            val content = limitCopy(brand.content(brand.products[0], locale))
-            when (val result = buildDocument(template, format, content, tokens, font.fonts)) {
-                is BuildResult.Failed -> add("$where: does not build: ${result.failure.slot}: ${result.failure.reason}")
-                is BuildResult.Built -> {
-                    val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
-                    for (layer in result.document.layers) when (layer) {
-                        is Layer.Text -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
-                        is Layer.Cta -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
-                        else -> {}
+
+        for (font in guaranteeFontCases)
+            for (format in formats)
+                for (brand in exampleBrands)
+                    for (locale in exampleLocales) {
+                        val where = "$family ${typeSet.name.lowercase()} ${format.id} ${brand.id} $locale [${font.name}]"
+                        val tokens = font.tokens(brand)
+                        val content = limitCopy(brand.content(brand.products[0], locale))
+
+                        when (val result = buildDocument(template, format, content, tokens, font.fonts)) {
+                            is BuildResult.Failed -> add("$where: does not build: ${result.failure.slot}: ${result.failure.reason}")
+                            is BuildResult.Built -> {
+                                val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
+
+                                for (layer in result.document.layers)
+                                    when (layer) {
+                                        is Layer.Text -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
+                                        is Layer.Cta -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
+                                        else -> {}
+                                    }
+
+                                if (font.name == guaranteeFontCases.first().name)
+                                    overlapProblems(result.document, ctx, format).forEach { add("$where: copy too close: $it") }
+                            }
+                        }
                     }
-                    if (font.name == guaranteeFontCases.first().name) overlapProblems(result.document, ctx, format).forEach { add("$where: copy too close: $it") }
-                }
-            }
-        }
     }
 
     private fun assertBannersFit(typeSet: TypeSet) {
@@ -78,10 +87,12 @@ class BannerTypeSetFitTest {
     @Test
     fun `every family passes the proof, at every size, under both example campaigns, in every type set`() = runBlocking {
         val bad = buildList {
-            for (family in planFamilyIds) for (typeSet in TypeSet.entries) for (brand in exampleBrands) {
-                val template = compiled(checkNotNull(builtInPlan(family)).copy(typeSet = typeSet))
-                proveTemplate(template, proofCampaignOf(brand)).problems.forEach { add("$family ${typeSet.name.lowercase()} ${brand.id}: $it") }
-            }
+            for (family in planFamilyIds)
+                for (typeSet in TypeSet.entries)
+                    for (brand in exampleBrands) {
+                        val template = compiled(checkNotNull(builtInPlan(family)).copy(typeSet = typeSet))
+                        proveTemplate(template, proofCampaignOf(brand)).problems.forEach { add("$family ${typeSet.name.lowercase()} ${brand.id}: $it") }
+                    }
         }
         assertTrue(bad.isEmpty(), "proof problems (${bad.size}):\n" + groupedProblems(bad))
     }

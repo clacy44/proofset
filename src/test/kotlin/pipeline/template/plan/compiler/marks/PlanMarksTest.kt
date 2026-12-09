@@ -100,6 +100,7 @@ private fun cellsOf(spec: ShapeSpec, format: Format): List<Double> {
     val h = format.height.toDouble()
     val x = evaluateLength(spec.box.x, w, h) / (w / GRID)
     val y = evaluateLength(spec.box.y, w, h) / (h / GRID)
+
     return listOf(
         x,
         y,
@@ -119,7 +120,8 @@ internal fun overlapsBy(a: Box, b: Box, slack: Double = 0.5): Boolean =
     min(a.x + a.width, b.x + b.width) - max(a.x, b.x) > slack && min(a.y + a.height, b.y + b.height) - max(a.y, b.y) > slack
 
 private fun ensure(condition: Boolean, message: () -> String) {
-    if (!condition) fail(message())
+    if (!condition)
+        fail(message())
 }
 
 /**
@@ -241,12 +243,15 @@ class PlanMarksTest {
             listOf(2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2),
             bars.map { (fraction(it.box.w) / unit).roundToInt() }
         )
-        for ((a, b) in bars.zipWithNext()) assertEquals(
-            unit,
-            fraction(b.box.x) - fraction(a.box.x) - fraction(a.box.w),
-            1e-4,
-            "a gap of one unit"
-        )
+
+        for ((a, b) in bars.zipWithNext())
+            assertEquals(
+                unit,
+                fraction(b.box.x) - fraction(a.box.x) - fraction(a.box.w),
+                1e-4,
+                "a gap of one unit"
+            )
+
         val across = marksOf(PanelShape.BARCODE, Area(6, 0, 2, 8))
         assertTrue(across.all { abs(fraction(it.box.w) - 2.0 / GRID) < 1e-5 }, "in a tall area the bars lie across it")
     }
@@ -256,6 +261,7 @@ class PlanMarksTest {
         val rays = marksOf(PanelShape.RAYS, Area(6, 0, 6, 6))
         assertEquals(8, rays.size)
         assertTrue(rays.all { it.shape == ShapeKind.POLYGON && it.points.size in 3..6 })
+
         for (ray in rays) {
             val x = fraction(ray.box.x)
             val y = fraction(ray.box.y)
@@ -300,10 +306,12 @@ class PlanMarksTest {
         val arms = marksOf(PanelShape.CORNER_MARKS, Area(6, 0, 6, 6))
         assertEquals(8, arms.size)
         val boxes = arms.map { cellsOf(it, customFormat(1080, 1080)) }
+
         for ((x, y) in listOf(6.0 to 0.0, 12.0 to 0.0, 6.0 to 6.0, 12.0 to 6.0)) {
             val atCorner = boxes.count { b -> (abs(b[0] - x) < 1e-3 || abs(b[2] - x) < 1e-3) && (abs(b[1] - y) < 1e-3 || abs(b[3] - y) < 1e-3) }
             assertEquals(2, atCorner, "two arms meet in the corner $x $y")
         }
+
         assertTrue(arms.all { it.box.h == line || it.box.w == line }, "every arm is a hairline")
         assertTrue(
             boxes.all { it[0] >= 6.0 - 1e-3 && it[2] <= 12.0 + 1e-3 && it[1] >= -1e-3 && it[3] <= 6.0 + 1e-3 },
@@ -404,23 +412,30 @@ class PlanMarksTest {
     @Test
     fun `no mark of any word is off the artboard or shares a cell with the words, the legal line, the button, the badge or the logo's corner, in any size of any shape`() {
         var kept = 0
+
         for (shape in planShapes) {
             val formats = sizesOf(shape)
-            for (word in allWords) for (area in samples) for (over in listOf(false, true)) {
-                val panel = panel(word, area, over)
-                val layout = layoutOf(shape, listOf(panel))
-                val marks = decorShapes(1, panel, shape, layout, PlanType.DIAGONAL, "0.0025u + 1px")
-                val banned = forbidden(layout, shape)
-                val picture = checkNotNull(layout.picture).area
-                for (mark in marks) for (format in formats) {
-                    val box = cellsOf(mark, format)
-                    ensure(box[0] >= -1e-4 && box[1] >= -1e-4 && box[2] <= GRID + 1e-4 && box[3] <= GRID + 1e-4) { "on the artboard: ${word.word} $area over $over in ${shape.word} at ${format.width}x${format.height}: ${mark.slot} $box" }
-                    ensure(banned.none { box.shares(it) }) { "off the words, the button, the badge and the logo: ${word.word} $area over $over in ${shape.word} at ${format.width}x${format.height}: ${mark.slot} $box" }
-                    ensure(!over || !box.shares(picture)) { "off the photograph, as nothing lies over it to hold the mark: ${word.word} $area in ${shape.word}: ${mark.slot} $box" }
-                    kept++
-                }
-            }
+
+            for (word in allWords)
+                for (area in samples)
+                    for (over in listOf(false, true)) {
+                        val panel = panel(word, area, over)
+                        val layout = layoutOf(shape, listOf(panel))
+                        val marks = decorShapes(1, panel, shape, layout, PlanType.DIAGONAL, "0.0025u + 1px")
+                        val banned = forbidden(layout, shape)
+                        val picture = checkNotNull(layout.picture).area
+
+                        for (mark in marks)
+                            for (format in formats) {
+                                val box = cellsOf(mark, format)
+                                ensure(box[0] >= -1e-4 && box[1] >= -1e-4 && box[2] <= GRID + 1e-4 && box[3] <= GRID + 1e-4) { "on the artboard: ${word.word} $area over $over in ${shape.word} at ${format.width}x${format.height}: ${mark.slot} $box" }
+                                ensure(banned.none { box.shares(it) }) { "off the words, the button, the badge and the logo: ${word.word} $area over $over in ${shape.word} at ${format.width}x${format.height}: ${mark.slot} $box" }
+                                ensure(!over || !box.shares(picture)) { "off the photograph, as nothing lies over it to hold the mark: ${word.word} $area in ${shape.word}: ${mark.slot} $box" }
+                                kept++
+                            }
+                    }
         }
+
         println("MEASURED checked $kept marks of every word in every shape, size and layering")
         assertTrue(kept > 20_000, "the scan found marks to check: $kept")
     }
@@ -437,10 +452,12 @@ class PlanMarksTest {
         )
         val bars = decorShapes(2, onRect.panels[1], shape, onRect, PlanType.DIAGONAL)
         assertTrue(bars.isNotEmpty(), "bars lie on the cover")
+
         for (bar in bars) {
             val box = cellsOf(bar, customFormat(1080, 1080))
             assertTrue(box[0] >= cover.x - 1e-4 && box[1] >= cover.y - 1e-4 && box[2] <= cover.x + cover.w + 1e-4 && box[3] <= cover.y + cover.h + 1e-4, "on the cover: $box")
         }
+
         val wider = layoutOf(
             shape,
             listOf(panel(PanelShape.RECT, cover, over = true), panel(PanelShape.HATCH, Area(7, 2, 5, 6), over = true))
@@ -557,31 +574,36 @@ class PlanMarksTest {
         val formats = builtInFormats().filter { aspectClassOf(it) == AspectClass.SQUARE }
         var badges = 0
         var marks = 0
+
         for (word in listOf(PanelShape.DOTS, PanelShape.HATCH)) {
             val plan = badgedPlan(word)
             assertEquals(emptyList(), checkPlan(plan), word.word)
             val template = compiled(plan)
-            for (brand in exampleBrands) for (format in formats) {
-                val label = "${word.word} ${brand.id} ${format.id}"
-                val built = assertIs<BuildResult.Built>(
-                    buildDocument(
-                        template,
-                        format,
-                        brand.content(brand.products.first(), "en"),
-                        brand.tokens,
-                        exampleFonts
-                    ),
-                    label
-                )
-                val badge = built.document.layers.filterIsInstance<Layer.Badge>().singleOrNull() ?: continue
-                badges++
-                val covered = turned(Box(badge.x, badge.y, badge.width, badge.height), badge.rotation)
-                for (mark in built.document.layers.filterIsInstance<Layer.Shape>().filter { isMarkSlot(it.slot) }) {
-                    marks++
-                    ensure(!overlapsBy(Box(mark.x, mark.y, mark.width, mark.height), covered)) { "$label: ${mark.slot} lies on the badge: ${mark.x} ${mark.y} ${mark.width} ${mark.height} against $covered" }
+
+            for (brand in exampleBrands)
+                for (format in formats) {
+                    val label = "${word.word} ${brand.id} ${format.id}"
+                    val built = assertIs<BuildResult.Built>(
+                        buildDocument(
+                            template,
+                            format,
+                            brand.content(brand.products.first(), "en"),
+                            brand.tokens,
+                            exampleFonts
+                        ),
+                        label
+                    )
+                    val badge = built.document.layers.filterIsInstance<Layer.Badge>().singleOrNull() ?: continue
+                    badges++
+                    val covered = turned(Box(badge.x, badge.y, badge.width, badge.height), badge.rotation)
+
+                    for (mark in built.document.layers.filterIsInstance<Layer.Shape>().filter { isMarkSlot(it.slot) }) {
+                        marks++
+                        ensure(!overlapsBy(Box(mark.x, mark.y, mark.width, mark.height), covered)) { "$label: ${mark.slot} lies on the badge: ${mark.x} ${mark.y} ${mark.width} ${mark.height} against $covered" }
+                    }
                 }
-            }
         }
+
         println("MEASURED checked $marks marks against $badges drawn badges")
         assertTrue(badges > 0, "a badge was drawn at some size, so the check had something to keep off")
         assertTrue(marks > 0, "and marks were drawn beside it")
@@ -607,18 +629,20 @@ class PlanMarksTest {
         assertEquals(listOf(7, 6, 6), shareOut(listOf(15, 15, 15), 19), "the odd one goes to the earliest")
         assertEquals(listOf(0, 0), shareOut(listOf(4, 4), 0))
         assertEquals(emptyList(), shareOut(emptyList(), 10))
-        for (budget in 0..40) for (counts in listOf(listOf(15, 14, 12), listOf(1, 16, 16, 16), listOf(16), listOf(0, 9, 9), listOf(16, 16, 16, 16, 16, 16))) {
-            val shares = shareOut(counts, budget)
-            assertTrue(
-                shares.sum() <= budget && shares.zip(counts).all { (s, c) -> s in 0..c },
-                "$counts $budget: $shares"
-            )
-            assertEquals(
-                minOf(budget, counts.sum()),
-                shares.sum(),
-                "all of the budget is used while a mark wants more: $counts $budget"
-            )
-        }
+
+        for (budget in 0..40)
+            for (counts in listOf(listOf(15, 14, 12), listOf(1, 16, 16, 16), listOf(16), listOf(0, 9, 9), listOf(16, 16, 16, 16, 16, 16))) {
+                val shares = shareOut(counts, budget)
+                assertTrue(
+                    shares.sum() <= budget && shares.zip(counts).all { (s, c) -> s in 0..c },
+                    "$counts $budget: $shares"
+                )
+                assertEquals(
+                    minOf(budget, counts.sum()),
+                    shares.sum(),
+                    "all of the budget is used while a mark wants more: $counts $budget"
+                )
+            }
     }
 
     /**
@@ -650,6 +674,7 @@ class PlanMarksTest {
         val shapes = template.layouts.getValue(AspectClass.LANDSCAPE).shapes
         assertTrue(shapes.size in 25..MAX_LAYOUT_SHAPES, "${shapes.size} shapes")
         val layout = plan.layouts.landscape
+
         for ((i, panel) in layout.panels.withIndex()) {
             val kept = shapes.filter { it.slot.startsWith("panel-${i + 1}-m") }
             val whole = decorShapes(
@@ -665,6 +690,7 @@ class PlanMarksTest {
                 order.all { it >= 0 } && order == order.sorted() && order.distinct().size == order.size,
                 "${panel.shape.word}: in order, from the whole motif: $order"
             )
+
             if (kept.size < whole.size) {
                 assertEquals(0, order.first(), "${panel.shape.word} keeps its first")
                 assertEquals(whole.lastIndex, order.last(), "${panel.shape.word} keeps its last")
@@ -687,13 +713,17 @@ class PlanMarksTest {
         val plan = sixMarkPlan()
         assertEquals(encodeTemplate(compiled(plan)), encodeTemplate(compiled(plan)))
         assertEquals(compiled(plan).layouts, compiled(plan).layouts)
-        for (shape in planShapes) for (word in allWords) for (area in samples.take(40)) {
-            val panel = panel(word, area)
-            assertTrue(
-                decorShapes(1, panel, shape, layoutOf(shape, listOf(panel)), PlanType.ORBIT).size <= MAX_MARK_SHAPES,
-                "$word $area ${shape.word}"
-            )
-        }
+
+        for (shape in planShapes)
+            for (word in allWords)
+                for (area in samples.take(40)) {
+                    val panel = panel(word, area)
+                    assertTrue(
+                        decorShapes(1, panel, shape, layoutOf(shape, listOf(panel)), PlanType.ORBIT).size <= MAX_MARK_SHAPES,
+                        "$word $area ${shape.word}"
+                    )
+                }
+
         val a = marksOf(PanelShape.RAYS, Area(6, 0, 6, 6))
         assertEquals(a, marksOf(PanelShape.RAYS, Area(6, 0, 6, 6)))
         assertNotEquals(a, marksOf(PanelShape.RAYS, Area(6, 0, 6, 5)))
@@ -704,21 +734,24 @@ class PlanMarksTest {
     @Test
     fun `a mark of every word over the words, the legal line, the button, the badge, the logo and the picture is not refused and compiles to shapes that avoid them`() {
         var plan = basePlan
-        for (shape in planShapes) {
+
+        for (shape in planShapes)
             plan = plan.withShape(shape) { layout ->
                 layout.copy(panels = allWords.take(MAX_PANELS).mapIndexed { i, word -> panel(word, Area(0, 0, 12, 12), over = i > 0) })
             }
-        }
+
         assertEquals(emptyList(), checkPlan(plan), "the plan rules refuse nothing for a mark")
         val template = compiled(plan)
         assertEquals(emptyList(), templateProblems(template))
+
         for (shape in planShapes) {
             val layout = checkNotNull(plan.layouts[shape])
             val banned = forbidden(layout, shape)
             val marks = template.layouts.getValue(shape).shapes.filter { isMarkSlot(it.slot) }
-            for (mark in marks) for (format in sizesOf(shape)) {
-                ensure(banned.none { cellsOf(mark, format).shares(it) }) { "${shape.word} ${mark.slot} at ${format.width}x${format.height}" }
-            }
+
+            for (mark in marks)
+                for (format in sizesOf(shape))
+                    ensure(banned.none { cellsOf(mark, format).shares(it) }) { "${shape.word} ${mark.slot} at ${format.width}x${format.height}" }
         }
     }
 

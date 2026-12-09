@@ -90,6 +90,7 @@ internal fun shadowSpec(shadow: Shadow?, renderContext: RenderContext): ShadowSp
 /** Metrics for a layer whose drawn area is [bounds]; the sprite also covers the box and the shadow. */
 internal fun metricsFor(layer: Layer, bounds: Box, shadow: ShadowSpec?, text: TextMetrics? = null): LayerMetrics {
     var area = bounds.union(layerBox(layer))
+
     if (shadow != null) {
         val shadowBox = Box(
             x = bounds.x + shadow.dx,
@@ -161,9 +162,9 @@ internal fun blit(
     opacity: Double = 1.0
 ) {
     val previous = g.composite
-    if (opacity < 1.0) {
+
+    if (opacity < 1.0)
         g.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity.toFloat().coerceIn(0f, 1f))
-    }
 
     val hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION)
     val aligned = isPixelAligned(
@@ -172,9 +173,9 @@ internal fun blit(
         originY = originY,
         scale = scale
     )
-    if (aligned) {
+
+    if (aligned)
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
-    }
 
     g.drawImage(image, AffineTransform(1.0 / scale, 0.0, 0.0, 1.0 / scale, originX, originY), null)
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint)
@@ -183,8 +184,11 @@ internal fun blit(
 
 /** True when the image would land on whole device pixels with no scaling, so a plain copy loses nothing. */
 private fun isPixelAligned(transform: AffineTransform, originX: Double, originY: Double, scale: Double): Boolean {
-    if (abs(transform.shearX) > 1e-9 || abs(transform.shearY) > 1e-9) return false
-    if (abs(transform.scaleX - scale) > 1e-9 || abs(transform.scaleY - scale) > 1e-9) return false
+    if (abs(transform.shearX) > 1e-9 || abs(transform.shearY) > 1e-9)
+        return false
+
+    if (abs(transform.scaleX - scale) > 1e-9 || abs(transform.scaleY - scale) > 1e-9)
+        return false
 
     val device = transform.transform(Point2D.Double(originX, originY), null)
 

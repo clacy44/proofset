@@ -86,10 +86,7 @@ class ProviderWireTest {
 
     @Test
     fun `an image request with no reference photograph is these bytes`() {
-        assertEquals(
-            """{"model":"m","input":"P","response_format":{"type":"image","mime_type":"image/jpeg","aspect_ratio":"1:1","image_size":"2K"}}""",
-            geminiImageRequestBody("m", "P", AspectRatio.SQUARE)
-        )
+        assertEquals("""{"model":"m","input":"P","response_format":{"type":"image","mime_type":"image/jpeg","aspect_ratio":"1:1","image_size":"2K"}}""", geminiImageRequestBody("m", "P", AspectRatio.SQUARE))
     }
 
     @Test

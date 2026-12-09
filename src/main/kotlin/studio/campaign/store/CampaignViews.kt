@@ -45,6 +45,7 @@ class CampaignViews(
     private val reviews: ReviewStore,
     private val assets: AssetStore
 ) {
+
     /**
      * The locales of the campaign: the pipeline's own rule (English, then the market's language when it has a
      * translation, then every other language the brief has text for).
@@ -64,8 +65,7 @@ class CampaignViews(
      * True when [campaign] marks the legal line required in any of its languages (the rule that refuses the making of a
      * layout, [LayoutContext.legalRequired]).
      */
-    fun marksLegalRequired(campaign: Campaign): Boolean =
-        locales(campaign).any { campaign.copy[it]?.legalRequired == true }
+    fun marksLegalRequired(campaign: Campaign): Boolean = locales(campaign).any { campaign.copy[it]?.legalRequired == true }
 
     fun view(campaign: Campaign): CampaignView {
         // The sentences and their fields are produced together, once: briefProblems is the messages of briefIssues.
@@ -187,6 +187,7 @@ class CampaignViews(
             approved = cells.count { it.approved },
             reviewed = cells.count { it.reviewed }
         )
+
         val status = when {
             campaign.archived -> CampaignStatus.ARCHIVED
             problems.isNotEmpty() -> CampaignStatus.DRAFT
@@ -209,7 +210,9 @@ class CampaignViews(
         // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval
         // count for nothing.
         val stamp = safely(fallback = null) { documents.stamp(campaign.id, key) }
-        if (stamp == null) return Cell(built = false, failed = isFailedCell(built = false, failure = failure))
+
+        if (stamp == null)
+            return Cell(built = false, failed = isFailedCell(built = false, failure = failure))
 
         val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
         val review = safely(fallback = null) { reviews.readReview(campaign.id, key) }?.takeIf { it.countsFor(now) }

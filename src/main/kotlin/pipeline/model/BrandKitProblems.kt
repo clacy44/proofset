@@ -37,11 +37,9 @@ internal fun typographyProblems(typography: Typography?): List<InputProblem> {
 
         val message = when {
             family == null ->
-                "typography.$role family \"${face.family}\" is not a bundled font; " +
-                    "use one of ${families.joinToString(", ") { it.family }}"
+                "typography.$role family \"${face.family}\" is not a bundled font; use one of ${families.joinToString(", ") { it.family }}"
             face.weight !in family.weights ->
-                "typography.$role weight ${face.weight} is not available in ${family.family}; " +
-                    "use one of ${family.weights.joinToString(", ")}"
+                "typography.$role weight ${face.weight} is not available in ${family.family}; use one of ${family.weights.joinToString(", ")}"
             else -> null
         }
 
@@ -58,6 +56,7 @@ private val formatSizeToken = Regex("(\\d{1,5})x(\\d{1,5})")
  */
 internal fun formatTokenProblems(tokens: List<String>): List<InputProblem> {
     val allWithOthers = tokens.map { it.trim() }.distinct().size > 1 && tokens.any { it.trim() == "all" }
+
     val conflict = if (allWithOthers) {
         InputProblem("formats", ProblemKind.INVALID, "formats: all cannot be combined with other formats")
     } else {
@@ -105,6 +104,7 @@ internal fun adCopyProblems(adCopy: Map<String, AdCopy>): List<InputProblem> = b
             )
             add(problem)
         }
+
         if (copy.legal != null && copy.legal.isBlank()) {
             val problem = InputProblem(
                 field = "adCopy.legal",
@@ -119,9 +119,8 @@ internal fun adCopyProblems(adCopy: Map<String, AdCopy>): List<InputProblem> = b
 
 /** Lists what is wrong with a prompt template: it is blank, or it uses a {name} that is not a known placeholder. */
 internal fun promptTemplateProblems(template: String): List<InputProblem> {
-    if (template.isBlank()) {
+    if (template.isBlank())
         return listOf(InputProblem("promptTemplate", ProblemKind.BLANK, "promptTemplate must not be blank"))
-    }
 
     val names = promptPlaceholders.map { "{$it}" }
     val known = names.dropLast(1).joinToString(", ") + " and " + names.last()

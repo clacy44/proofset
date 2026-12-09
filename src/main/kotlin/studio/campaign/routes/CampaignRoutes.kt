@@ -53,6 +53,7 @@ import kotlinx.serialization.json.put
 /** The deliverables of a new campaign: the brand's own list when it has one, else every preset in the default set. */
 private fun defaultFormatIds(app: StudioApp, brand: Brand): List<String> {
     val all = app.formats.all()
+
     val chosen = try {
         selectFormats(flag = null, brand = brand, all = all)
             .map { it.id }
@@ -104,6 +105,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                     "The \"archived\" parameter must be true or false, but is \"${raw.take(20)}\"."
                 )
             }
+
             val summaries = app.campaigns.all()
                 .filter { it.archived == archived }
                 .sortedWith(compareByDescending<Campaign> { it.updatedAt }.thenBy { it.id })
@@ -143,9 +145,9 @@ fun Route.campaignRoutes(app: StudioApp) {
                     app.workspace.withLayoutChoice(campaign.templateId) {
                         app.campaignChecks.checkCampaign(campaign)
                         app.brands.requireBrand(campaign.brandId)
-                        if (app.campaigns.exists(id)) {
+
+                        if (app.campaigns.exists(id))
                             throw conflict("conflict", "A campaign with the id \"$id\" already exists.")
-                        }
 
                         app.campaigns.write(campaign)
                         writeBriefFile(campaign, app.workspace)
@@ -167,6 +169,7 @@ fun Route.campaignRoutes(app: StudioApp) {
             } catch (e: InvalidInputException) {
                 throw invalid("The creative brief is not valid.", e)
             }
+
             val now = nowIso()
 
             // A person who was told the id is taken may ask for another one. Under asId the campaign, its name and its
@@ -194,7 +197,9 @@ fun Route.campaignRoutes(app: StudioApp) {
             app.workspace.withBrandLock(campaign.brandId) {
                 app.workspace.withCampaignLock(campaign.id) {
                     app.brands.requireBrand(campaign.brandId)
-                    if (app.campaigns.exists(campaign.id)) throw idTaken(app, campaign.id)
+
+                    if (app.campaigns.exists(campaign.id))
+                        throw idTaken(app, campaign.id)
 
                     app.campaigns.write(campaign)
                     writeBriefFile(campaign, app.workspace)
@@ -211,33 +216,33 @@ fun Route.campaignRoutes(app: StudioApp) {
             put {
                 val id = call.slug("campaignId")
                 val request = call.receiveBody<UpdateCampaignRequest>()
-                if (request.campaign.id != id) {
-                    throw badRequest(
-                        "The campaign in the body has the id \"${request.campaign.id}\", but the address names \"$id\"."
-                    )
-                }
+
+                if (request.campaign.id != id)
+                    throw badRequest("The campaign in the body has the id \"${request.campaign.id}\", but the address names \"$id\".")
 
                 var before: Campaign? = null
                 val saved = app.workspace.withCampaignLock(id) {
                     val current = app.campaigns.require(id)
-                    if (request.baseRevision != current.revision) throw revisionConflictOf("campaign", current.revision)
+
+                    if (request.baseRevision != current.revision)
+                        throw revisionConflictOf("campaign", current.revision)
 
                     // A review and an approval are sealed to the brand kit, and the creatives were laid out for its
                     // palette and logos, so a campaign keeps the kit it was made with.
-                    if (request.campaign.brandId != current.brandId) {
-                        throw conflict(
-                            "conflict",
-                            "A campaign's brand kit cannot be changed after it is created: make a new campaign with " +
-                                "the other kit."
-                        )
-                    }
-                    if (!app.brands.exists(current.brandId)) throw missingBrandKit(current.brandId)
+                    if (request.campaign.brandId != current.brandId)
+                        throw conflict("conflict", "A campaign's brand kit cannot be changed after it is created: make a new campaign with the other kit.")
+
+                    if (!app.brands.exists(current.brandId))
+                        throw missingBrandKit(current.brandId)
 
                     before = current
+
                     // Choosing a standard design is a choice that the model does not design over: the mode follows
                     // it, whatever the body says.
-                    val choseStandard = request.campaign.templateId != current.templateId &&
+                    val choseStandard =
+                        request.campaign.templateId != current.templateId &&
                         builtInTemplate(request.campaign.templateId) != null
+
                     val next = request.campaign.copy(
                         name = request.campaign.name.trim(),
                         revision = current.revision + 1,
@@ -268,12 +273,9 @@ fun Route.campaignRoutes(app: StudioApp) {
                 val id = call.slug("campaignId")
                 app.workspace.withCampaignLock(id) {
                     app.campaigns.require(id)
-                    if (app.jobRunner.forCampaign(id).any { it.status.isActive }) {
-                        throw conflict(
-                            "conflict",
-                            "A production run for this campaign is still going; wait for it or cancel it first."
-                        )
-                    }
+
+                    if (app.jobRunner.forCampaign(id).any { it.status.isActive })
+                        throw conflict("conflict", "A production run for this campaign is still going; wait for it or cancel it first.")
 
                     app.campaigns.delete(id)
                     // Its job history goes with it: a campaign made later under the same id starts with none.
@@ -296,9 +298,9 @@ fun Route.campaignRoutes(app: StudioApp) {
                 val copy = app.workspace.withBrandLock(brandId) {
                     app.workspace.withCampaignLock(newId) {
                         val source = app.campaigns.require(sourceId)
-                        if (source.brandId != brandId) {
+
+                        if (source.brandId != brandId)
                             throw conflict("conflict", "The campaign changed while it was being copied; try again.")
-                        }
 
                         val now = nowIso()
                         val copy = source.copy(
@@ -310,19 +312,24 @@ fun Route.campaignRoutes(app: StudioApp) {
                             createdAt = now,
                             updatedAt = now
                         )
-                        if (!app.brands.exists(source.brandId)) throw missingBrandKit(source.brandId)
+
+                        if (!app.brands.exists(source.brandId))
+                            throw missingBrandKit(source.brandId)
 
                         // A made layout is checked and the copy written under the layouts lock too, so it cannot be
                         // rejected between the two.
                         app.workspace.withLayoutChoice(copy.templateId) {
                             if (isMadeLayoutId(copy.templateId)) {
                                 val accepted = app.layoutLibrary.acceptedTemplates(source.brandId).map { it.id }
-                                if (copy.templateId !in accepted) refuseUnknownTemplate(copy.templateId)
+
+                                if (copy.templateId !in accepted)
+                                    refuseUnknownTemplate(copy.templateId)
+
                                 app.campaignChecks.checkLegalLine(copy)
                             }
-                            if (app.campaigns.exists(newId)) {
+
+                            if (app.campaigns.exists(newId))
                                 throw conflict("conflict", "A campaign with the id \"$newId\" already exists.")
-                            }
 
                             app.campaigns.write(copy)
                             writeBriefFile(copy, app.workspace)
@@ -373,7 +380,9 @@ private val prettyJson = Json(studioJson) { prettyPrint = true }
 private suspend fun setArchived(app: StudioApp, id: String, archived: Boolean): Campaign =
     app.workspace.withCampaignLock(id) {
         val current = app.campaigns.require(id)
-        if (current.archived == archived) return@withCampaignLock current
+
+        if (current.archived == archived)
+            return@withCampaignLock current
 
         val next = current.copy(archived = archived, revision = current.revision + 1, updatedAt = nowIso())
         app.campaigns.write(next)

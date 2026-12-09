@@ -67,10 +67,7 @@ class PlanFillTest {
             after.legal.area.y > before.legal.area.y,
             "the legal line moved down from row ${before.legal.area.y} to ${after.legal.area.y}"
         )
-        assertTrue(
-            after.text.area.h > before.text.area.h,
-            "the words grew from ${before.text.area.h} rows to ${after.text.area.h}"
-        )
+        assertTrue(after.text.area.h > before.text.area.h, "the words grew from ${before.text.area.h} rows to ${after.text.area.h}")
         assertEquals(before.panels, after.panels)
         assertEquals(before.background, after.background)
         assertEquals(plan.name, filled.accepted.plan.name)
@@ -125,7 +122,10 @@ class PlanFillTest {
                 panels = layout.panels.filter { it.shape != PanelShape.RECT }
             )
         }
-        if (checkPlan(plan).isNotEmpty()) return // the rules refuse this arrangement: nothing to mend
+
+        if (checkPlan(plan).isNotEmpty())
+            return // the rules refuse this arrangement: nothing to mend
+
         val after = fillPlan(acceptedOf(plan)).accepted.plan.shape(AspectClass.PORTRAIT)
         val legal = after.legal.area
         val picture = checkNotNull(after.picture).area
@@ -140,6 +140,7 @@ class PlanFillTest {
     fun `the four system plans, filled, pass the proof under both example campaigns`() = runBlocking {
         for (spec in systemSpecs) {
             val filled = fillPlan(acceptedOf(spec.plan))
+
             for (brand in exampleBrands) {
                 val proof = proveTemplate(compiled(filled.accepted.plan), proofCampaignOf(brand))
                 assertEquals(emptyList(), proof.problems, spec.id + " " + brand.id)
@@ -152,6 +153,7 @@ class PlanFillTest {
     fun `in every shape of every plan the model wrote the legal line is on a frame edge, or the refusal names the rule`() {
         for (file in fillFixtures) {
             val filled = fillPlan(acceptedOf(readPlan(file)))
+
             for (shape in planShapes) {
                 val legal = filled.accepted.plan.shape(shape).legal.area
                 val onEdge = legal.y + legal.h == GRID || legal.y == 0 || legal.x == 0 || legal.x + legal.w == GRID
@@ -182,6 +184,7 @@ class PlanFillTest {
         for (file in fillFixtures) {
             val filled = fillPlan(acceptedOf(readPlan(file)))
             val airy = airyProblems(filled.accepted.plan)
+
             for (shape in planShapes) {
                 val free = freeCells(filled.accepted.plan.shape(shape)).size
                 assertEquals(
@@ -205,6 +208,7 @@ class PlanFillTest {
 
     @Test
     fun `a plan that was never filled is still read, checked and compiled as written`() {
-        for (file in fillFixtures) assertEquals(emptyList(), checkPlan(readPlan(file)), file)
+        for (file in fillFixtures)
+            assertEquals(emptyList(), checkPlan(readPlan(file)), file)
     }
 }

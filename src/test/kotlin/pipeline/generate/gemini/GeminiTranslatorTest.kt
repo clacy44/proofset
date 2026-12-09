@@ -63,7 +63,9 @@ class GeminiTranslatorTest {
         val takes: Duration = Duration.ZERO,
         val clock: TestTimeSource = TestTimeSource()
     ) {
+
         val bodies = mutableListOf<String>()
+
         fun send(body: String): HttpReply {
             clock += takes
             return replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
@@ -91,10 +93,7 @@ class GeminiTranslatorTest {
         val script = Script(reply(good))
         translate(script)
         val body = Json.parseToJsonElement(script.bodies.single()).jsonObject
-        assertEquals(
-            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
-            body.keys
-        )
+        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
         assertEquals("some-model", body.getValue("model").jsonPrimitive.content)
         assertEquals(TRANSLATE_SYSTEM, body.getValue("system_instruction").jsonPrimitive.content)
         assertEquals("false", body.getValue("store").jsonPrimitive.content)
@@ -124,10 +123,7 @@ class GeminiTranslatorTest {
         assertTrue("\"gratis\", \"garantizado\"" in text, text)
         assertTrue("- headline (one line, at most 40 characters): \"Make mornings golden\"" in text, text)
         assertTrue("- cta (one line, at most 18 characters): \"Find a store\"" in text, text)
-        assertTrue(
-            "- badge (a list of at most 3 lines, each at most 24 characters): [\"New\",\"In stores now\"]" in text,
-            text
-        )
+        assertTrue("- badge (a list of at most 3 lines, each at most 24 characters): [\"New\",\"In stores now\"]" in text, text)
         assertTrue("do not translate them word for word" in text, text)
         assertTrue("keys are exactly these fields: headline, cta, badge" in text, text)
         assertTrue("{\"refusal\": \"one short sentence that says why\"}" in text, text)
@@ -195,10 +191,7 @@ class GeminiTranslatorTest {
     fun `each field is judged on its own, so a bad one does not cost the others`() {
         val answer = """{"headline": "${"x".repeat(41)}", "cta": "Busca tu tienda", "badge": ["Nuevo"]}"""
         val written = assertIs<TranslationResult.Written>(translate(Script(reply(answer))))
-        assertEquals(
-            FieldOutcome.Failed("It had 41 characters, and the limit is 40."),
-            written.fields.getValue(CopyField.HEADLINE)
-        )
+        assertEquals(FieldOutcome.Failed("It had 41 characters, and the limit is 40."), written.fields.getValue(CopyField.HEADLINE))
         assertTrue(written.fields.getValue(CopyField.CTA) is FieldOutcome.Written)
     }
 

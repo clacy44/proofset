@@ -68,10 +68,7 @@ class ProductClearTest {
 
     private fun build(template: Template, format: Format, example: SplitExample = splitExamples.first()): BuildResult.Built {
         val content = example.content("en").copy(badge = listOf("NEW"))
-        return assertIs(
-            buildDocument(template, format, content, example.brand.tokens, exampleFonts),
-            "${template.id} ${format.id}"
-        )
+        return assertIs(buildDocument(template, format, content, example.brand.tokens, exampleFonts), "${template.id} ${format.id}")
     }
 
     private inline fun <reified T> assertIs(value: Any?, message: String): T {
@@ -94,19 +91,21 @@ class ProductClearTest {
 
     @Test
     fun `a full-width 18 degree cut over the backdrop leaves the product clear of it, at 40 percent of the window's shorter side or more`() {
-        for (format in sizes) for (example in splitExamples) {
-            val built = build(cutTemplate(format), format, example)
-            val product = built.layer("product")
-            val window = built.layer("backdrop")
-            val label = "${format.id} ${example.brand.id}/${example.product.id}"
-            assertTrue(!Box(product.x, product.y, product.width, product.height).area().meets(built.cutArea()), "$label: the product meets the cut")
-            assertTrue(max(product.width, product.height) >= 0.40 * min(window.width, window.height), "$label: the product is ${product.width} x ${product.height} in a window of ${window.width} x ${window.height}")
-        }
+        for (format in sizes)
+            for (example in splitExamples) {
+                val built = build(cutTemplate(format), format, example)
+                val product = built.layer("product")
+                val window = built.layer("backdrop")
+                val label = "${format.id} ${example.brand.id}/${example.product.id}"
+                assertTrue(!Box(product.x, product.y, product.width, product.height).area().meets(built.cutArea()), "$label: the product meets the cut")
+                assertTrue(max(product.width, product.height) >= 0.40 * min(window.width, window.height), "$label: the product is ${product.width} x ${product.height} in a window of ${window.width} x ${window.height}")
+            }
     }
 
     @Test
     fun `where the product stood it would have been under the cut in some size, so that it is the rule that moves it`() {
         var crossed = 0
+
         for (format in sizes) {
             val built = build(cutTemplate(format), format)
             val window = built.layer("backdrop")
@@ -117,35 +116,40 @@ class ProductClearTest {
                 checkNotNull(splitExamples.first().content("en").product),
                 Box(0.0, 0.0, format.width.toDouble(), format.height.toDouble())
             )
-            if (stood.area().meets(built.cutArea())) crossed++
+
+            if (stood.area().meets(built.cutArea()))
+                crossed++
         }
+
         assertTrue(crossed >= 2, "the cut crosses where the product stood in only $crossed of ${sizes.size} sizes")
     }
 
     @Test
     fun `the product box never meets the extent of a text, the button, the badge or the logo, and lies inside the window's mask on the artboard`() {
         val ellipse = Mask(ShapeKind.ELLIPSE)
-        for (format in sizes) for (mask in listOf(null, ellipse)) {
-            val built = build(cutTemplate(format, mask), format)
-            val example = splitExamples.first()
-            val context = example.brand.context("en")
-            val product = built.layer("product")
-            val box = Box(product.x, product.y, product.width, product.height)
-            val label = "${format.id} ${if (mask == null) "rectangle" else "ellipse"}"
-            val others = built.document.layers.mapNotNull { layer ->
-                when (layer) {
-                    is Layer.Text, is Layer.Cta -> measureLayer(layer, context).bounds
-                    is Layer.Badge, is Layer.Logo -> Box(layer.x, layer.y, layer.width, layer.height)
-                    else -> null
+
+        for (format in sizes)
+            for (mask in listOf(null, ellipse)) {
+                val built = build(cutTemplate(format, mask), format)
+                val example = splitExamples.first()
+                val context = example.brand.context("en")
+                val product = built.layer("product")
+                val box = Box(product.x, product.y, product.width, product.height)
+                val label = "${format.id} ${if (mask == null) "rectangle" else "ellipse"}"
+                val others = built.document.layers.mapNotNull { layer ->
+                    when (layer) {
+                        is Layer.Text, is Layer.Cta -> measureLayer(layer, context).bounds
+                        is Layer.Badge, is Layer.Logo -> Box(layer.x, layer.y, layer.width, layer.height)
+                        else -> null
+                    }
                 }
+                assertTrue(others.isNotEmpty(), "$label: positive control, the words are found")
+                others.forEach { assertTrue(!box.area().meets(it.area()), "$label: the product $box meets $it") }
+                val window = built.layer("backdrop")
+                val outline = mask?.let { shapePath(it.shape, Box(window.x, window.y, window.width, window.height), it.cornerRadius, it.points) } ?: Rectangle2D.Double(window.x, window.y, window.width, window.height)
+                val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))) }
+                assertTrue(room.contains(box.x, box.y, box.width, box.height), "$label: the product $box is not inside the window")
             }
-            assertTrue(others.isNotEmpty(), "$label: positive control, the words are found")
-            others.forEach { assertTrue(!box.area().meets(it.area()), "$label: the product $box meets $it") }
-            val window = built.layer("backdrop")
-            val outline = mask?.let { shapePath(it.shape, Box(window.x, window.y, window.width, window.height), it.cornerRadius, it.points) } ?: Rectangle2D.Double(window.x, window.y, window.width, window.height)
-            val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))) }
-            assertTrue(room.contains(box.x, box.y, box.width, box.height), "$label: the product $box is not inside the window")
-        }
     }
 
     @Test

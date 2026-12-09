@@ -136,7 +136,9 @@ fun measurePicture(image: BufferedImage): PictureFacts {
         subject = null,
         ground = null
     )
-    if (!plain) return scene
+
+    if (!plain)
+        return scene
 
     val rough = occupied(
         far = far,
@@ -145,7 +147,9 @@ fun measurePicture(image: BufferedImage): PictureFacts {
         ys = 0 until h,
         share = PICTURE_OCCUPIED_SHARE
     )
-    if (rough.columns.isEmpty() || rough.rows.isEmpty()) return scene
+
+    if (rough.columns.isEmpty() || rough.rows.isEmpty())
+        return scene
 
     val (cols, rows) = occupied(
         far = far,
@@ -154,7 +158,9 @@ fun measurePicture(image: BufferedImage): PictureFacts {
         ys = rough.rows.first()..rough.rows.last(),
         share = PICTURE_BODY_SHARE
     )
-    if (rows.isEmpty() || cols.isEmpty()) return scene
+
+    if (rows.isEmpty() || cols.isEmpty())
+        return scene
 
     val subject = Frac(
         x = cols.first().toDouble() / w,
@@ -169,7 +175,9 @@ fun measurePicture(image: BufferedImage): PictureFacts {
         rows.last() >= h - bandRows
     ).count { it }
     val area = subject.w * subject.h
-    if (area !in PICTURE_MIN_AREA..PICTURE_MAX_AREA || touched > PICTURE_MAX_TOUCHED) return scene
+
+    if (area !in PICTURE_MIN_AREA..PICTURE_MAX_AREA || touched > PICTURE_MAX_TOUCHED)
+        return scene
 
     return PictureFacts(
         width = image.width,
@@ -207,7 +215,9 @@ private fun occupied(
 
 private fun scanCopy(image: BufferedImage): BufferedImage {
     val longest = max(image.width, image.height)
-    if (longest <= PICTURE_SCAN_SIDE) return image
+
+    if (longest <= PICTURE_SCAN_SIDE)
+        return image
 
     val factor = PICTURE_SCAN_SIDE.toDouble() / longest
     val width = max(1, (image.width * factor).roundToInt())
@@ -231,7 +241,10 @@ private fun distance(color: IntArray, ground: Color): Int =
 
 internal fun luminance(color: Color): Double {
     fun channel(value: Int): Double = (value / 255.0).let {
-        if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4)
+        if (it <= 0.03928)
+            it / 12.92
+        else
+            ((it + 0.055) / 1.055).pow(2.4)
     }
 
     return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)

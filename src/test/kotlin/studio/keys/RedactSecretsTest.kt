@@ -46,10 +46,7 @@ class RedactSecretsTest {
         assertFalse(noPrefix.contains("2d7e6b035"), noPrefix)
         assertTrue(noPrefix.startsWith("Rejected: [key removed]"), noPrefix)
         // Seven characters is not enough to be a piece, and an ordinary sentence is left as it is.
-        assertEquals(
-            "The model is busy, try again in a moment",
-            cleaned("The model is busy, try again in a moment", geminiKey, otherKey)
-        )
+        assertEquals("The model is busy, try again in a moment", cleaned("The model is busy, try again in a moment", geminiKey, otherKey))
     }
 
     private val openAiKey = "sk-proj-madeUpMadeUp0123456789abcdefWXYZ7890"
@@ -71,23 +68,22 @@ class RedactSecretsTest {
                 "Invalid key sk-proj-madeUpMadeUp"
             )
         )
-        for ((key, messages) in cases) for (message in messages) {
-            val out = cleaned(message, key)
-            val rest = out.replace("[key removed]", "")
-            assertFalse(
-                Regex("cdef|7890|\\*|•|\\.\\.\\.|madeup|madeUp", RegexOption.IGNORE_CASE).containsMatchIn(rest),
-                "$message -> $out"
-            )
-            assertTrue(out.contains("[key removed]"), out)
-        }
+
+        for ((key, messages) in cases)
+            for (message in messages) {
+                val out = cleaned(message, key)
+                val rest = out.replace("[key removed]", "")
+                assertFalse(
+                    Regex("cdef|7890|\\*|•|\\.\\.\\.|madeup|madeUp", RegexOption.IGNORE_CASE).containsMatchIn(rest),
+                    "$message -> $out"
+                )
+                assertTrue(out.contains("[key removed]"), out)
+            }
     }
 
     @Test
     fun `the whole key, with and without a mask, is removed from a message that also carries ordinary words`() {
-        val out = cleaned(
-            "The server said: key AIzaSyD4-madeup***cdef was refused for model gemini-2.5-flash-image",
-            geminiKey
-        )
+        val out = cleaned("The server said: key AIzaSyD4-madeup***cdef was refused for model gemini-2.5-flash-image", geminiKey)
         assertEquals("The server said: key [key removed] was refused for model gemini-2.5-flash-image", out)
     }
 
@@ -106,19 +102,19 @@ class RedactSecretsTest {
         fun sink(text: String) = redactConfigured(text, listOf(key))
         assertEquals("said [key removed] twice: [key removed]", sink("said $key twice: $key"))
         assertEquals("cut [key removed] [key removed]", sink("cut ledger-Q7x9 -notashape"))
-        assertEquals(
-            "seven ledger- is left",
-            sink("seven ledger- is left"),
-            "a piece of fewer than eight characters is not one"
-        )
+        assertEquals("seven ledger- is left", sink("seven ledger- is left"), "a piece of fewer than eight characters is not one")
         // What the callers' own cleaning removes by its shape, the sink leaves alone: ids, digests and words of a
         // message are not changed.
         val digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-        for (text in listOf("made-abcd1234", "job_abcdefghijkl")) assertEquals(text, sink(text))
+
+        for (text in listOf("made-abcd1234", "job_abcdefghijkl"))
+            assertEquals(text, sink(text))
+
         for (text in listOf(digest, "sk-ab12 AIzaSy Bearer abcdEFGH12345678", "Edge-to-edge-window-over-the-sun")) {
             assertEquals(text, sink(text))
             assertTrue(redactSecrets(text, listOf(key)) != text, "the control: the shape rules do change $text")
         }
+
         assertEquals(
             "nothing configured, nothing removed: $key",
             redactConfigured("nothing configured, nothing removed: $key", emptyList())
@@ -146,10 +142,7 @@ class RedactSecretsTest {
 
     @Test
     fun `what is shown has the same words removed as before, digit or none, and only what is refused outright is narrowed`() {
-        assertEquals(
-            "a standard [key removed] the brand colors",
-            cleaned("a standard bearer carrying the brand colors")
-        )
+        assertEquals("a standard [key removed] the brand colors", cleaned("a standard bearer carrying the brand colors"))
         assertEquals("[key removed] hand drawn lines", cleaned("sk-etchy hand drawn lines"))
     }
 

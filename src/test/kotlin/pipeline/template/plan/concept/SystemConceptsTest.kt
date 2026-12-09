@@ -26,58 +26,65 @@ class SystemConceptsTest {
         round: Int,
         systems: List<SystemSpec> = systemSpecs,
         cutOut: Boolean = true
-    ) =
-        conceptsFor(count, kind, tokens, round, TypeSet.entries, systems, cutOut)
+    ) = conceptsFor(count, kind, tokens, round, TypeSet.entries, systems, cutOut)
 
     @Test
     fun `with no systems the output is the plain concepts, whatever the kind, the round and the count`() {
-        for (kind in kinds) for (round in 0..5) for (count in 1..3) {
-            val plain = conceptsFor(count, kind, tokens, round)
-            assertEquals(
-                plain,
-                conceptsFor(count, kind, tokens, round, TypeSet.entries, emptyList()),
-                "$kind $round $count"
-            )
-            assertTrue(plain.all { it.system == null }, "$kind $round $count")
-        }
+        for (kind in kinds)
+            for (round in 0..5)
+                for (count in 1..3) {
+                    val plain = conceptsFor(count, kind, tokens, round)
+                    assertEquals(
+                        plain,
+                        conceptsFor(count, kind, tokens, round, TypeSet.entries, emptyList()),
+                        "$kind $round $count"
+                    )
+                    assertTrue(plain.all { it.system == null }, "$kind $round $count")
+                }
     }
 
     @Test
     fun `a candidate with no system is the plain concept exactly, and one with a system keeps its family, its position and its brief`() {
-        for (kind in kinds) for (round in 0..5) for (count in 1..4) {
-            val plain = conceptsFor(count, kind, tokens, round)
-            val laid = withSystems(count, kind, round)
-            assertEquals(plain.size, laid.size)
-            for ((p, l) in plain.zip(laid)) {
-                if (l.system == null) {
-                    assertEquals(p, l, "$kind $round $count")
-                    continue
+        for (kind in kinds)
+            for (round in 0..5)
+                for (count in 1..4) {
+                    val plain = conceptsFor(count, kind, tokens, round)
+                    val laid = withSystems(count, kind, round)
+                    assertEquals(plain.size, laid.size)
+
+                    for ((p, l) in plain.zip(laid)) {
+                        if (l.system == null) {
+                            assertEquals(p, l, "$kind $round $count")
+                            continue
+                        }
+
+                        assertEquals(p.family, l.family)
+                        assertEquals(p.brief, l.brief, "the brief is the family's and the position's")
+                        assertEquals(l.system + "-" + p.id.substringAfterLast('-'), l.id, "the system and the position")
+                        val spec = systemSpecs.single { it.id == l.system }
+                        assertEquals(spec.family, l.family)
+                        assertEquals(spec.wordsOn, l.wordsOn)
+                        assertEquals(if (spec.wordsOn == Role.ACCENT) FillRole.PRIMARY else FillRole.ACCENT, l.button)
+                        assertEquals(spec.motif, l.motif)
+                        assertEquals(spec.ground, l.ground)
+                        assertEquals(spec.typeSet, l.typeSet)
+                    }
                 }
-                assertEquals(p.family, l.family)
-                assertEquals(p.brief, l.brief, "the brief is the family's and the position's")
-                assertEquals(l.system + "-" + p.id.substringAfterLast('-'), l.id, "the system and the position")
-                val spec = systemSpecs.single { it.id == l.system }
-                assertEquals(spec.family, l.family)
-                assertEquals(spec.wordsOn, l.wordsOn)
-                assertEquals(if (spec.wordsOn == Role.ACCENT) FillRole.PRIMARY else FillRole.ACCENT, l.button)
-                assertEquals(spec.motif, l.motif)
-                assertEquals(spec.ground, l.ground)
-                assertEquals(spec.typeSet, l.typeSet)
-            }
-        }
     }
 
     @Test
     fun `the diagonal candidate alternates between the two diagonal systems from one request to the next`() {
-        for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT)) for (count in 1..3) {
-            // The rounds whose candidates hold the diagonal family.
-            val systems = (0..11).flatMap { round -> withSystems(count, kind, round)
-                .filter { it.family == PlanType.DIAGONAL }
-                .map { it.system } }
-            assertTrue(systems.size >= 3, "$kind $count: the diagonal comes round more than once")
-            assertEquals("red-geometric", systems.first(), "$kind $count: the first diagonal candidate has the first system")
-            systems.zipWithNext().forEach { (a, b) -> assertTrue(a != b && a != null && b != null, "$kind $count: $systems") }
-        }
+        for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT))
+            for (count in 1..3) {
+                // The rounds whose candidates hold the diagonal family.
+                val systems = (0..11).flatMap { round -> withSystems(count, kind, round)
+                    .filter { it.family == PlanType.DIAGONAL }
+                    .map { it.system } }
+                assertTrue(systems.size >= 3, "$kind $count: the diagonal comes round more than once")
+                assertEquals("red-geometric", systems.first(), "$kind $count: the first diagonal candidate has the first system")
+                systems.zipWithNext().forEach { (a, b) -> assertTrue(a != b && a != null && b != null, "$kind $count: $systems") }
+            }
+
         // A pack shot and a campaign with no photograph are offered the script system only, so it is the one every
         // time.
         for (kind in listOf(PictureKind.PACK_SHOT, null)) {
@@ -115,6 +122,7 @@ class SystemConceptsTest {
                 "$kind: the default is one uncut photograph, which the facts of a plain photograph say"
             )
         }
+
         assertEquals(
             withSystems(8, PictureKind.PRODUCT, 0, cutOut = true),
             conceptsFor(8, PictureKind.PRODUCT, tokens, 0, TypeSet.entries, systemSpecs),
@@ -140,16 +148,19 @@ class SystemConceptsTest {
 
     @Test
     fun `a candidate with a system has the system's plan as its worked example, and one without keeps the family's`() {
-        for (kind in kinds) for (round in 0..3) for (concept in withSystems(3, kind, round)) {
-            val example = checkNotNull(workedExampleFor(concept))
-            if (concept.system == null) {
-                assertEquals(workedExampleFor(concept.copy(system = null))!!.kind, example.kind)
-                assertNotEquals(ExampleKind.SYSTEM_DESIGN, example.kind)
-            } else {
-                assertEquals(ExampleKind.SYSTEM_DESIGN, example.kind)
-                assertEquals(systemPlan(concept.system), example.plan)
-                assertEquals(example.plan, workedPlanFor(concept))
-            }
-        }
+        for (kind in kinds)
+            for (round in 0..3)
+                for (concept in withSystems(3, kind, round)) {
+                    val example = checkNotNull(workedExampleFor(concept))
+
+                    if (concept.system == null) {
+                        assertEquals(workedExampleFor(concept.copy(system = null))!!.kind, example.kind)
+                        assertNotEquals(ExampleKind.SYSTEM_DESIGN, example.kind)
+                    } else {
+                        assertEquals(ExampleKind.SYSTEM_DESIGN, example.kind)
+                        assertEquals(systemPlan(concept.system), example.plan)
+                        assertEquals(example.plan, workedPlanFor(concept))
+                    }
+                }
     }
 }

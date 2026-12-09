@@ -51,7 +51,9 @@ class TextAccentRoutesTest {
 
     private fun redPixels(image: BufferedImage): Int {
         var count = 0
+
         for (y in 0 until image.height) for (x in 0 until image.width) if (image.getRGB(x, y).let { it ushr 24 > 200 && isRed(it) }) count++
+
         return count
     }
 
@@ -84,15 +86,21 @@ class TextAccentRoutesTest {
         // The accent is the last line: the red starts below the first line's ink.
         var firstInk = Int.MAX_VALUE
         var firstRed = Int.MAX_VALUE
-        for (y in 0 until sprite.height) for (x in 0 until sprite.width) {
-            val argb = sprite.getRGB(x, y)
-            if (argb ushr 24 < 200) continue
-            if (isRed(argb)) firstRed = minOf(firstRed, y) else firstInk = minOf(firstInk, y)
-        }
-        assertTrue(
-            firstRed > firstInk + metrics.text.fontSize / 2,
-            "red starts at row " + firstRed + ", other ink at " + firstInk
-        )
+
+        for (y in 0 until sprite.height)
+            for (x in 0 until sprite.width) {
+                val argb = sprite.getRGB(x, y)
+
+                if (argb ushr 24 < 200)
+                    continue
+
+                if (isRed(argb))
+                    firstRed = minOf(firstRed, y)
+                else
+                    firstInk = minOf(firstInk, y)
+            }
+
+        assertTrue(firstRed > firstInk + metrics.text.fontSize / 2, "red starts at row " + firstRed + ", other ink at " + firstInk)
     }
 
     @Test

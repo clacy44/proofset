@@ -41,6 +41,7 @@ enum class NoticeKind { INFORMATION, ERROR }
  */
 fun showNotice(message: String, kind: NoticeKind) {
     val display = Display()
+
     try {
         val parent = Shell(display)
         val icon = if (kind == NoticeKind.ERROR) SWT.ICON_ERROR else SWT.ICON_INFORMATION
@@ -124,6 +125,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
      */
     fun showPage(port: Int): Boolean {
         val origin = appOrigin(port)
+
         val page = try {
             Browser(shell, SWT.EDGE)
         } catch (e: SWTError) {
@@ -162,9 +164,8 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     }
 
     private fun missingRuntimeText(e: Throwable): String =
-        "Proofset cannot show its pages because the Microsoft Edge WebView2 Runtime could not be started. Windows 11 " +
-            "includes it; on an older Windows, install it from Microsoft (search for \"WebView2 " +
-            "Runtime\").\n\n${e.message}"
+        "Proofset cannot show its pages because the Microsoft Edge WebView2 Runtime could not be started. " +
+            "Windows 11 includes it; on an older Windows, install it from Microsoft (search for \"WebView2 Runtime\").\n\n${e.message}"
 
     /** The page's own right-click menu is off. Remove this one line to give it back. */
     private fun disablePageContextMenu(page: Browser) = page.addListener(SWT.MenuDetect) { event -> event.doit = false }
@@ -177,10 +178,14 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     /** Applies [route] to every navigation of the page itself (not of frames inside it). */
     private fun topLevelNavigations(origin: Origin) = object : LocationAdapter() {
         override fun changing(event: LocationEvent) {
-            if (!event.top) return
+            if (!event.top)
+                return
 
             val decided = route(event.location, origin)
-            if (decided !is Route.Stay) event.doit = false
+
+            if (decided !is Route.Stay)
+                event.doit = false
+
             carryOut(event.location, decided)
         }
     }
@@ -200,7 +205,9 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         holder.addLocationListener(object : LocationAdapter() {
             override fun changing(event: LocationEvent) {
                 event.doit = false
-                if (decided || event.location == "about:blank") return
+
+                if (decided || event.location == "about:blank")
+                    return
 
                 decided = true
                 carryOut(event.location, routePopup(event.location, origin))
@@ -219,10 +226,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
             is Route.DefaultBrowser -> if (Program.launch(decided.address)) {
                 desktopLog.info("Handed to the default browser: {}", decided.address.take(LOGGED_ADDRESS))
             } else {
-                desktopLog.warn(
-                    "The default browser could not be started for {}",
-                    decided.address.take(LOGGED_ADDRESS)
-                )
+                desktopLog.warn("The default browser could not be started for {}", decided.address.take(LOGGED_ADDRESS))
             }
             is Route.Refused -> desktopLog.info("Refused to open {}: {}", address.take(LOGGED_ADDRESS), decided.reason)
         }
@@ -242,7 +246,9 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
 
         errorText = text
         fillShell()
-        if (!shell.isVisible) shell.open()
+
+        if (!shell.isVisible)
+            shell.open()
     }
 
     /** Takes the window off the screen without ending anything. */
@@ -277,7 +283,8 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
 
     /** Runs [action] on the window's thread; safe from any thread, and quiet when the window is already gone. */
     fun post(action: () -> Unit) {
-        if (!display.isDisposed) display.asyncExec { action() }
+        if (!display.isDisposed)
+            display.asyncExec { action() }
     }
 
     /**
@@ -287,7 +294,8 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     fun run() {
         while (!shell.isDisposed) {
             try {
-                if (!display.readAndDispatch()) display.sleep()
+                if (!display.readAndDispatch())
+                    display.sleep()
             } catch (e: Throwable) {
                 desktopLog.error("An event could not be handled", e)
             }
@@ -296,7 +304,8 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
 
     /** Disposes the window and the display. */
     fun dispose() {
-        if (!display.isDisposed) display.dispose()
+        if (!display.isDisposed)
+            display.dispose()
     }
 }
 

@@ -90,6 +90,7 @@ internal fun picturesApp(
         designSystems = emptyList(),
         generatorFactory = { name, _ ->
             asked += name
+
             if (name == GeneratorName.PLACEHOLDER || name == null) PlaceholderImageGenerator() else generator
         },
         layoutWriterFactory = { _, model, thinking ->
@@ -179,7 +180,10 @@ internal fun produced(
     val built = AtomicInteger()
     val asked = CopyOnWriteArrayList<GeneratorName?>()
     val app = picturesApp(dir, scripted, generator, locate, folder, keys, built, asked, extra)
-    if (ai) app.asAi(campaign)
+
+    if (ai)
+        app.asAi(campaign)
+
     removed.forEach { app.withoutPhotographs(campaign, it) }
     prepare(app)
     lateinit var result: Produced

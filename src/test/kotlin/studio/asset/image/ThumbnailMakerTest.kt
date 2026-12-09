@@ -33,6 +33,7 @@ class ThumbnailMakerTest {
         val path = app.assets.thumbnailPath(asset)
         val failures = mutableListOf<String>()
         var made = 0
+
         for (round in 1..30) {
             withContext(Dispatchers.IO) { Files.delete(path) }
             ImageGate.resetPeak()
@@ -40,19 +41,23 @@ class ThumbnailMakerTest {
                 .map { async { client.get("/api/assets/${asset.id}/thumbnail") } }
                 .awaitAll() }
             val bad = answers.filter { it.status != HttpStatusCode.OK }.map { it.status.value }
-            if (bad.isNotEmpty()) failures += "round $round: $bad"
+
+            if (bad.isNotEmpty())
+                failures += "round $round: $bad"
+
             answers.filter { it.status == HttpStatusCode.OK }.forEach {
                 val bytes = it.readRawBytes()
+
                 if (bytes.take(2) != listOf(0xFF.toByte(), 0xD8.toByte()) ||
                     withContext(Dispatchers.IO) { ImageIO.read(ByteArrayInputStream(bytes)) } == null
-                ) {
+                )
                     failures += "round $round: not a JPEG"
-                }
             }
             // One request decodes the original; the others wait for its file.
             made += if (ImageGate.peak == 1) 1 else 0
             assertTrue(Files.isRegularFile(path))
         }
+
         assertEquals(emptyList(), failures, "${failures.size} of 30 rounds failed")
         assertEquals(30, made, "in every round the decode gate saw one maker, not several")
         val left = withContext(Dispatchers.IO) {

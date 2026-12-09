@@ -145,7 +145,8 @@ internal fun buildInVirtualFrame(
  * a ring, an arch, a masked window, a single photograph and the product are only moved.
  */
 private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double): List<Layer> {
-    if (layer is Layer.Shape && layer.id == "background") return listOf(layer.copy(y = 0.0, height = frame))
+    if (layer is Layer.Shape && layer.id == "background")
+        return listOf(layer.copy(y = 0.0, height = frame))
 
     val moved = layer.movedDown(top)
     val onTop = layer.y <= EDGE_TOLERANCE
@@ -184,14 +185,19 @@ private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double
 private fun fadeTails(fade: Layer.Shape, onTop: Boolean, onBottom: Boolean, frame: Double): List<Layer> = buildList {
     val fill = fade.fill as Fill.Linear
     val down = abs(fill.angle - 90.0) < 1.0
-    if (!down && abs(fill.angle - 270.0) >= 1.0) return@buildList
+
+    if (!down && abs(fill.angle - 270.0) >= 1.0)
+        return@buildList
 
     val stops = fill.stops.sortedBy { it.offset }
+
     fun tail(atTop: Boolean) {
         val stop = if (atTop == down) stops.first() else stops.last()
         val from = if (atTop) 0.0 else fade.y + fade.height
         val to = if (atTop) fade.y else frame
-        if (to - from <= EDGE_TOLERANCE || stop.opacity * fade.opacity <= 0.0) return
+
+        if (to - from <= EDGE_TOLERANCE || stop.opacity * fade.opacity <= 0.0)
+            return
 
         val suffix = if (atTop) "-bleed-top" else "-bleed-bottom"
         val label = if (atTop) " (top bleed)" else " (bottom bleed)"
@@ -211,8 +217,11 @@ private fun fadeTails(fade: Layer.Shape, onTop: Boolean, onBottom: Boolean, fram
         )
     }
 
-    if (onTop) tail(atTop = true)
-    if (onBottom) tail(atTop = false)
+    if (onTop)
+        tail(atTop = true)
+
+    if (onBottom)
+        tail(atTop = false)
 }
 
 /**
@@ -227,15 +236,21 @@ private fun polygonBleeds(
 ): List<Layer> = buildList {
     fun edge(atTop: Boolean): Layer.Shape? {
         val ends = polygon.points.filter { if (atTop) it.y <= EDGE_SHARE else it.y >= 1.0 - EDGE_SHARE }
-        if (ends.size < 2) return null
+
+        if (ends.size < 2)
+            return null
 
         val left = polygon.x + ends.minOf { it.x } * polygon.width
         val right = polygon.x + ends.maxOf { it.x } * polygon.width
-        if (right - left <= EDGE_TOLERANCE) return null
+
+        if (right - left <= EDGE_TOLERANCE)
+            return null
 
         val from = if (atTop) 0.0 else polygon.y + polygon.height
         val to = if (atTop) polygon.y else frame
-        if (to - from <= EDGE_TOLERANCE) return null
+
+        if (to - from <= EDGE_TOLERANCE)
+            return null
 
         val suffix = if (atTop) "-bleed-top" else "-bleed-bottom"
         val label = if (atTop) " (top bleed)" else " (bottom bleed)"
@@ -254,8 +269,11 @@ private fun polygonBleeds(
         )
     }
 
-    if (onTop) edge(atTop = true)?.let { add(it) }
-    if (onBottom) edge(atTop = false)?.let { add(it) }
+    if (onTop)
+        edge(atTop = true)?.let { add(it) }
+
+    if (onBottom)
+        edge(atTop = false)?.let { add(it) }
 }
 
 private fun Layer.movedDown(dy: Double): Layer = when (this) {

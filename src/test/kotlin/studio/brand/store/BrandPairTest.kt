@@ -39,6 +39,7 @@ class SavePause {
             entered.countDown()
             check(release.await(60, TimeUnit.SECONDS)) { "the paused save was never released" }
         }
+
         try {
             Files.move(from, to, StandardCopyOption.ATOMIC_MOVE)
         } catch (_: AtomicMoveNotSupportedException) {
@@ -82,17 +83,20 @@ class BrandPairTest {
 
         pause.armed = true
         val pool = Executors.newFixedThreadPool(2)
+
         try {
             val saving = pool.submit { app.brands.write("migasol", brand, meta) }
             assertTrue(pause.entered.await(30, TimeUnit.SECONDS), "the save reached its second write")
             val loading = pool.submit<Pair<String, Long>> {
                 runBlocking { app.renderContexts.forBrand("migasol") }.let { it.kit.brand.name to it.revision }
             }
+
             try {
                 loading.get(500, TimeUnit.MILLISECONDS)
             } catch (_: TimeoutException) {
                 // waiting for the save to finish is the expected way to stay consistent
             }
+
             pause.release.countDown()
             saving.get(30, TimeUnit.SECONDS)
             val seen = loading.get(30, TimeUnit.SECONDS)
@@ -102,6 +106,7 @@ class BrandPairTest {
             pause.release.countDown()
             pool.shutdownNow()
         }
+
         // And the same asked again afterwards.
         val after = runBlocking { app.renderContexts.forBrand("migasol") }
         assertEquals(brand.name to meta.revision, after.kit.brand.name to after.revision)
@@ -116,17 +121,20 @@ class BrandPairTest {
         val (brand, meta) = changedKit(app.brands.readBrand("migasol")!!, before)
         pause.armed = true
         val pool = Executors.newFixedThreadPool(2)
+
         try {
             val saving = pool.submit { app.brands.write("migasol", brand, meta) }
             assertTrue(pause.entered.await(30, TimeUnit.SECONDS))
             val viewing = pool.submit<Pair<String, Long>> {
                 runBlocking { brandView(app, "migasol") }.let { it.brand.name to it.meta.revision }
             }
+
             try {
                 viewing.get(500, TimeUnit.MILLISECONDS)
             } catch (_: TimeoutException) {
                 // see above
             }
+
             pause.release.countDown()
             saving.get(30, TimeUnit.SECONDS)
             assertTrue(
@@ -147,6 +155,7 @@ class BrandPairTest {
         val pool = Executors.newFixedThreadPool(4)
         val inGate = CountDownLatch(ImageGate.LIMIT)
         val letGo = CountDownLatch(1)
+
         try {
             // Every decode permit is taken, as it is while pictures are being decoded for other requests.
             repeat(ImageGate.LIMIT) { pool.submit { ImageGate.decoding { inGate.countDown(); letGo.await(60, TimeUnit.SECONDS) } } }

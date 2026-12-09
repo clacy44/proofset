@@ -70,29 +70,41 @@ private const val PART_LIMIT = 1L shl 30
 
 private fun cleanName(raw: String): String {
     val name = raw.filterNot { Character.isISOControl(it) }.trim()
-    if (name.isEmpty()) throw badRequest("A name must not be blank.")
-    if (name.length > MAX_ASSET_NAME) throw badRequest("A name is at most $MAX_ASSET_NAME characters.")
+
+    if (name.isEmpty())
+        throw badRequest("A name must not be blank.")
+
+    if (name.length > MAX_ASSET_NAME)
+        throw badRequest("A name is at most $MAX_ASSET_NAME characters.")
 
     return name
 }
 
 private fun cleanTags(tags: List<String>): List<String> {
     val cleaned = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-    if (cleaned.size > MAX_TAGS) throw badRequest("An asset has at most $MAX_TAGS tags.")
-    if (cleaned.any { it.length > MAX_TAG_LENGTH }) throw badRequest("A tag is at most $MAX_TAG_LENGTH characters.")
+
+    if (cleaned.size > MAX_TAGS)
+        throw badRequest("An asset has at most $MAX_TAGS tags.")
+
+    if (cleaned.any { it.length > MAX_TAG_LENGTH })
+        throw badRequest("A tag is at most $MAX_TAG_LENGTH characters.")
 
     return cleaned
 }
 
 private fun cleanDescription(text: String): String {
-    if (text.length > MAX_DESCRIPTION) throw badRequest("A description is at most $MAX_DESCRIPTION characters.")
+    if (text.length > MAX_DESCRIPTION)
+        throw badRequest("A description is at most $MAX_DESCRIPTION characters.")
+
     return text.trim()
 }
 
 /** Reads a part's bytes, giving up with 413 as soon as more than the limit has been seen. */
 internal suspend fun readLimited(channel: ByteReadChannel, limit: Long): ByteArray {
     val bytes = channel.readBuffer(limit + 1).readByteArray()
-    if (bytes.size > limit) throw tooLarge("That file is larger than ${limit / (1024 * 1024)} MB.")
+
+    if (bytes.size > limit)
+        throw tooLarge("That file is larger than ${limit / (1024 * 1024)} MB.")
 
     return bytes
 }
@@ -113,9 +125,13 @@ private data class UploadedFile(
     val fileName: String?,
     val meta: String?
 ) {
+
     override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is UploadedFile) return false
+        if (this === other)
+            return true
+
+        if (other !is UploadedFile)
+            return false
 
         return bytes.contentEquals(other.bytes) && fileName == other.fileName && meta == other.meta
     }
@@ -129,13 +145,13 @@ private data class UploadedFile(
 }
 
 private suspend fun ApplicationCall.receiveUpload(): UploadedFile {
-    if (!request.contentType().match(ContentType.MultiPart.FormData)) {
+    if (!request.contentType().match(ContentType.MultiPart.FormData))
         throw badRequest("An upload is a multipart/form-data request with a \"file\" part and a \"meta\" field.")
-    }
 
     var bytes: ByteArray? = null
     var fileName: String? = null
     var meta: String? = null
+
     try {
         receiveMultipart(formFieldLimit = PART_LIMIT).forEachPart { part ->
             try {
@@ -153,11 +169,15 @@ private suspend fun ApplicationCall.receiveUpload(): UploadedFile {
             }
         }
     } catch (e: IOException) {
-        if (e.message?.contains("exceeds limit") == true) throw tooLarge("That upload is too large.")
+        if (e.message?.contains("exceeds limit") == true)
+            throw tooLarge("That upload is too large.")
+
         throw e
     }
 
-    if ((meta?.length ?: 0) > MAX_JSON_BODY_BYTES) throw tooLarge("The \"meta\" field is larger than 2 MB.")
+    if ((meta?.length ?: 0) > MAX_JSON_BODY_BYTES)
+        throw tooLarge("The \"meta\" field is larger than 2 MB.")
+
     val file = bytes ?: throw badRequest("The upload has no \"file\" part.")
 
     return UploadedFile(file, fileName, meta)
@@ -181,11 +201,13 @@ fun Route.assetRoutes(app: StudioApp) {
                 val page = raw.toIntOrNull()?.takeIf { it in 1..MAX_ASSET_PAGE }
                 page ?: throw badRequest("The \"limit\" parameter must be 1 to $MAX_ASSET_PAGE.")
             } ?: DEFAULT_ASSET_PAGE
+
             val status = when (val raw = params["status"]) {
                 null -> AssetStatus.ACTIVE
                 "all" -> null
                 else -> parseEnum<AssetStatus>("status", raw)
             }
+
             val query = AssetQuery(
                 brandId = brandId,
                 campaignId = params["campaignId"]?.let { requireSlug("campaignId", it) },
@@ -264,13 +286,13 @@ fun Route.assetRoutes(app: StudioApp) {
             delete {
                 val asset = app.assets.require(call.assetId())
                 val dependents = app.assetUsage.dependents(asset.id)
-                if (dependents.isNotEmpty()) {
+
+                if (dependents.isNotEmpty())
                     throw conflict(
                         "asset_in_use",
                         "This asset is used by ${dependents.size} thing(s) and cannot be deleted.",
                         dependentsDetails(dependents)
                     )
-                }
 
                 app.assets.delete(asset.id)
                 call.respond(HttpStatusCode.NoContent)

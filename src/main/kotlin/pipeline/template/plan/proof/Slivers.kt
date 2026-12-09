@@ -48,6 +48,7 @@ internal class SliverMeasure(
     val region: Region,
     val onSlant: Boolean = false
 ) {
+
     val what: String = region.what
     val thickness: Double = region.thickness
     val length: Double = region.length
@@ -94,10 +95,9 @@ private fun Layer.Shape.isSlant(): Boolean =
  * What a thin-strip sentence adds when a slantUp or a slantDown lies beside the strip: which edge such a shape slants,
  * and the shapes that end a block above the photograph.
  */
-private const val SLANT_HINT = "; a slantUp or slantDown slants only its top edge: " +
-    "for a block that lies above the photograph use cornerTopLeft or cornerTopRight instead, " +
-    "and for one below it lay the slant, or a cornerBottomLeft or cornerBottomRight, " +
-    "inside the photograph's last rows"
+private const val SLANT_HINT =
+    "; a slantUp or slantDown slants only its top edge: " +
+        "for a block that lies above the photograph use cornerTopLeft or cornerTopRight instead, and for one below it lay the slant, or a cornerBottomLeft or cornerBottomRight, inside the photograph's last rows"
 
 /**
  * The finding of R6a for each shape: the thinnest of the thin leftovers that are [SLIVER_MIN_LENGTH] cells long or more
@@ -117,11 +117,13 @@ internal fun sliverFindings(measures: List<SliverMeasure>): List<Finding> =
             val firstColumn = region.columns.first
             val lastColumn = region.columns.last
             val rows = if (firstRow == lastRow) "row $firstRow" else "rows $firstRow to $lastRow"
+
             val columns = if (firstColumn == lastColumn) {
                 "column $firstColumn"
             } else {
                 "columns $firstColumn to $lastColumn"
             }
+
             val thin = (thinnest.thickness * thinnest.short).roundToInt()
             val wide = ceil(SLIVER_MAX_THICKNESS * thinnest.short).toInt()
             val hint = if (thinnest.onSlant) SLANT_HINT else ""
@@ -130,8 +132,6 @@ internal fun sliverFindings(measures: List<SliverMeasure>): List<Finding> =
                 kind = Kind.SLIVER,
                 shape = shape,
                 label = null,
-                sentence = "${shape.word} (${thinnest.where}): a strip of ${thinnest.what} $thin px thin " +
-                    "shows between ${sides[0]} and ${sides[1]} in $rows, $columns; " +
-                    "close the gap or widen it to at least $wide px" + hint
+                sentence = "${shape.word} (${thinnest.where}): a strip of ${thinnest.what} $thin px thin shows between ${sides[0]} and ${sides[1]} in $rows, $columns; close the gap or widen it to at least $wide px" + hint
             )
         }

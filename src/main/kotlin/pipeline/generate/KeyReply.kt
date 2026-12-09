@@ -21,10 +21,10 @@ class KeyReply(
     val codeWord: String? = null,
     val listed: Boolean = false
 ) {
+
     val noReply: Boolean get() = status == 0
     val rateLimited: Boolean get() = status == 429
 }
 
 /** The first of the [candidates] that is a code word (3 to 40 letters and underscores), or null. */
-internal fun codeWordOf(vararg candidates: String?): String? =
-    candidates.firstOrNull { it != null && codeWord.matches(it) }
+internal fun codeWordOf(vararg candidates: String?): String? = candidates.firstOrNull { it != null && codeWord.matches(it) }

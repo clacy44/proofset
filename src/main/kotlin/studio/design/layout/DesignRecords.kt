@@ -74,6 +74,7 @@ internal class DesignPlan(
      */
     val systems: List<SystemSpec> = emptyList()
 ) {
+
     /**
      * The type sets the candidates' concepts are given: the ones whose type fits the campaign's words
      * ([provedTypeSets]), told once before the clock starts.
@@ -194,5 +195,6 @@ internal class ToSave(
     val look: LayoutLookRecord?,
     val mends: List<Mend> = emptyList()
 ) {
+
     fun withLook(record: LayoutLookRecord) = ToSave(accepted, proof, attempts, record, mends)
 }

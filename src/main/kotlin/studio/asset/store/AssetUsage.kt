@@ -21,6 +21,7 @@ class AssetUsage(
     private val documents: DocumentStore,
     private val formats: FormatStore
 ) {
+
     fun dependents(assetId: String): List<Dependent> = buildList {
         // Read once: a size's name is looked up for every creative. A formats file that cannot be read leaves the
         // presets, so a guard on delete still answers.
@@ -29,6 +30,7 @@ class AssetUsage(
         } catch (_: InvalidInputException) {
             formats.presets()
         }
+
         val formatNames = allFormats.associate { it.id to it.name }
 
         for (campaign in campaigns.all()) {
@@ -36,7 +38,7 @@ class AssetUsage(
                 val productName = productNameOf(campaign, productId)
                 val product = productName ?: productId
 
-                if (media.heroAssetId == assetId) {
+                if (media.heroAssetId == assetId)
                     add(
                         Dependent(
                             type = "campaignHero",
@@ -48,9 +50,8 @@ class AssetUsage(
                             productName = productName
                         )
                     )
-                }
 
-                if (media.productAssetId == assetId) {
+                if (media.productAssetId == assetId)
                     add(
                         Dependent(
                             type = "campaignProduct",
@@ -62,9 +63,8 @@ class AssetUsage(
                             productName = productName
                         )
                     )
-                }
 
-                if (media.backdropAssetId == assetId) {
+                if (media.backdropAssetId == assetId)
                     add(
                         Dependent(
                             type = "campaignBackdrop",
@@ -76,9 +76,8 @@ class AssetUsage(
                             productName = productName
                         )
                     )
-                }
 
-                if (media.referenceAssetId == assetId) {
+                if (media.referenceAssetId == assetId)
                     add(
                         Dependent(
                             type = "campaignReference",
@@ -90,11 +89,10 @@ class AssetUsage(
                             productName = productName
                         )
                     )
-                }
             }
 
-            for (key in documents.keys(campaign.id)) {
-                if (assetId in documents.assetRefs(campaign.id, key)) {
+            for (key in documents.keys(campaign.id))
+                if (assetId in documents.assetRefs(campaign.id, key))
                     add(
                         Dependent(
                             type = "document",
@@ -110,14 +108,12 @@ class AssetUsage(
                             locale = key.locale
                         )
                     )
-                }
-            }
         }
 
         for (brandId in brands.ids()) {
             val meta = brands.readMeta(brandId) ?: continue
 
-            if (assetId in meta.logoAssets.values) {
+            if (assetId in meta.logoAssets.values)
                 add(
                     Dependent(
                         type = "brandLogo",
@@ -127,9 +123,8 @@ class AssetUsage(
                         brandName = meta.name
                     )
                 )
-            }
 
-            if (assetId in meta.packagingReferences || assetId in meta.referenceImagery) {
+            if (assetId in meta.packagingReferences || assetId in meta.referenceImagery)
                 add(
                     Dependent(
                         type = "brandReference",
@@ -139,7 +134,6 @@ class AssetUsage(
                         brandName = meta.name
                     )
                 )
-            }
         }
     }
 

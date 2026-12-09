@@ -71,7 +71,9 @@ fun mendPlan(plan: LayoutPlan): CorrectedPlan {
     val (named, nameMends) = mendNames(plan)
     val shapes = planShapes.map { shape -> shape to mendShape(named, shape) }
     val mends = nameMends + shapes.flatMap { (_, made) -> made.mends }
-    if (mends.isEmpty()) return CorrectedPlan(plan = plan, mends = emptyList())
+
+    if (mends.isEmpty())
+        return CorrectedPlan(plan = plan, mends = emptyList())
 
     val layouts = shapes.fold(named.layouts) { layouts, (shape, made) -> layouts.with(shape, made.layout) }
 
@@ -103,6 +105,7 @@ fun mendPictures(
 
     var current = accepted
     val mends = mutableListOf<Mend>()
+
     for (shape in findings.map { it.shape }.distinct()) {
         val mine = findings.filter { it.shape == shape }
 
@@ -134,8 +137,7 @@ private fun mendNames(plan: LayoutPlan): CorrectedPlan {
             Mend(
                 shape = null,
                 kind = MendKind.NAME,
-                sentence = "The name had ${plan.name.length} characters; it is cut at a word to \"$it\", " +
-                    "which has ${it.length}."
+                sentence = "The name had ${plan.name.length} characters; it is cut at a word to \"$it\", which has ${it.length}."
             )
         },
         idea?.let {
@@ -156,7 +158,8 @@ private fun mendNames(plan: LayoutPlan): CorrectedPlan {
  * space is cut at [max].
  */
 internal fun cutAtWord(text: String, max: Int): String {
-    if (text.length <= max) return text
+    if (text.length <= max)
+        return text
 
     val space = text.substring(0, max + 1).lastIndexOf(' ')
     val end = if (space > 0) space else max
@@ -199,5 +202,4 @@ internal fun PlanLayouts.with(shape: AspectClass, layout: ShapeLayout): PlanLayo
     AspectClass.WIDE, AspectClass.STRIP -> this
 }
 
-internal fun LayoutPlan.with(shape: AspectClass, layout: ShapeLayout): LayoutPlan =
-    copy(layouts = layouts.with(shape, layout))
+internal fun LayoutPlan.with(shape: AspectClass, layout: ShapeLayout): LayoutPlan = copy(layouts = layouts.with(shape, layout))

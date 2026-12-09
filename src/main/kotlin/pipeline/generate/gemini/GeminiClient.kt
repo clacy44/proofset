@@ -96,6 +96,7 @@ internal fun geminiClient(
         .retryOptions(retry)
         .build()
     val okHttp = providerHttp.newBuilder().apply { maxReplyBytes?.let { addInterceptor(ReplyCap(it, GEMINI)) } }.build()
+
     return GeminiClient(
         Client.builder()
             .apiKey(apiKey)
@@ -116,6 +117,7 @@ internal class GeminiClient(
     private val sdk: Client,
     private val interactionLimit: Duration
 ) {
+
     /**
      * Sends [request] as every text caller does, within [timeout], and reads the reply. A failed call is an outcome,
      * not an exception ([GeminiOutcome.failure]); only a failure that is not the provider's reply is thrown (a
@@ -151,8 +153,12 @@ internal class GeminiClient(
             } catch (e: Exception) {
                 // A call stopped by its job fails as an I/O error of its own; the time-out of the call is thrown then.
                 currentCoroutineContext().ensureActive()
-                if (e.causes.any { it is SocketTimeoutException }) throw SocketTimeoutException()
+
+                if (e.causes.any { it is SocketTimeoutException })
+                    throw SocketTimeoutException()
+
                 e.tooLarge?.let { throw replyTooLarge(GEMINI, it.maxBytes) }
+
                 when (val failed = GeminiOutcome.failure(e)) {
                     is GeminiOutcome.Failed -> throw failed.error
                     is GeminiOutcome.RateLimited -> throw failed.error

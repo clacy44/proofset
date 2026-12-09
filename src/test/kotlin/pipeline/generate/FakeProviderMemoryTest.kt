@@ -14,6 +14,7 @@ import kotlin.test.assertNull
 class FakeProviderMemoryTest {
     private fun post(baseUrl: String, body: ByteArray): Int {
         val connection = URI(baseUrl + "/x").toURL().openConnection() as HttpURLConnection
+
         try {
             connection.requestMethod = "POST"
             connection.doOutput = true

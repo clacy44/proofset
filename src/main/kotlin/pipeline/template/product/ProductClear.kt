@@ -82,9 +82,9 @@ internal fun LayoutBuilder.placeProductClear() {
     // band beside its inner edge where the devices ride, and the badge, which sits where the product does not, goes
     // when they meet instead of moving the product.
     val shape = aspectClassOf(format.width, format.height)
-    val wideBanner = (shape == AspectClass.WIDE || shape == AspectClass.STRIP) &&
-        template.layouts[shape]?.bannerPicture != null
+    val wideBanner = (shape == AspectClass.WIDE || shape == AspectClass.STRIP) && template.layouts[shape]?.bannerPicture != null
     val madeBanner = bannerShare != null || wideBanner
+
     val room = if (madeBanner && window.x + window.width / 2 > frame.width / 2) {
         Box(
             x = window.x + PRODUCT_EDGE_BAND * frame.width,
@@ -104,6 +104,7 @@ internal fun LayoutBuilder.placeProductClear() {
         cut = cut,
         keepOffBadge = !madeBanner
     )
+
     if (clear != null) {
         layers[layers.indexOf(product)] = product.copy(
             x = clear.x,
@@ -126,7 +127,9 @@ internal fun LayoutBuilder.placeProductClear() {
 
 /** In a banner of a made design a badge that meets the product [at] is left out, as a picture too small for both is. */
 private fun LayoutBuilder.dropBadgeUnder(madeBanner: Boolean, at: Box) {
-    if (!madeBanner) return
+    if (!madeBanner)
+        return
+
     val badge = layers.filterIsInstance<Layer.Badge>().firstOrNull() ?: return
 
     val badgeBox = Box(
@@ -135,6 +138,7 @@ private fun LayoutBuilder.dropBadgeUnder(madeBanner: Boolean, at: Box) {
         width = badge.width,
         height = badge.height
     )
+
     if (turned(badgeBox, badge.rotation).overlaps(at)) {
         layers.remove(badge)
         dropped += DroppedSlot("badge", "would cover the product", DropKind.NO_ROOM)
@@ -166,14 +170,10 @@ private fun LayoutBuilder.clearBox(
     // counts[(row + 1) * (ROOM_GRID + 1) + column + 1]: the blocked cells above and left of the cell, so that a block
     // of cells is counted in four reads.
     val counts = IntArray((ROOM_GRID + 1) * (ROOM_GRID + 1))
+
     for (row in 0 until ROOM_GRID) {
         for (column in 0 until ROOM_GRID) {
-            val cell = Rectangle2D.Double(
-                bounds.x + column * cellWidth,
-                bounds.y + row * cellHeight,
-                cellWidth,
-                cellHeight
-            )
+            val cell = Rectangle2D.Double(bounds.x + column * cellWidth, bounds.y + row * cellHeight, cellWidth, cellHeight)
             val free = allowed.contains(cell) && blocked.none { it.intersects(cell) }
             val above = counts[row * (ROOM_GRID + 1) + column + 1]
             val left = counts[(row + 1) * (ROOM_GRID + 1) + column]
@@ -192,12 +192,14 @@ private fun LayoutBuilder.clearBox(
     var best: Box? = null
     var bestHeight = 0.0
     var bestArea = 0.0
+
     for (row0 in 0 until ROOM_GRID) {
         for (row1 in row0 until ROOM_GRID) {
             for (column0 in 0 until ROOM_GRID) {
                 for (column1 in column0 until ROOM_GRID) {
                     // a wider block of these rows from this column is blocked too
-                    if (blockedIn(row0, row1, column0, column1) > 0) break
+                    if (blockedIn(row0, row1, column0, column1) > 0)
+                        break
 
                     val width = (column1 - column0 + 1) * cellWidth
                     val height = (row1 - row0 + 1) * cellHeight
@@ -207,6 +209,7 @@ private fun LayoutBuilder.clearBox(
                     // is centered in the whole clear part and not set against its first corner.
                     val taller = fits > bestHeight + EPSILON
                     val tied = fits > bestHeight - EPSILON && width * height > bestArea + EPSILON
+
                     if (taller || tied) {
                         bestHeight = max(bestHeight, fits)
                         bestArea = width * height
@@ -225,7 +228,9 @@ private fun LayoutBuilder.clearBox(
     val rect = best ?: return null
     val high = floor(bestHeight)
     val wide = high * aspect
-    if (high <= 0.0) return null
+
+    if (high <= 0.0)
+        return null
 
     val placed = Box(
         x = rect.x + (rect.width - wide) / 2,
@@ -241,7 +246,9 @@ private fun LayoutBuilder.clearBox(
     val size = max(placed.width, placed.height)
     val tooSmallInWindow = size < MIN_SHARE_OF_WINDOW * shortSide
     val tooSmallOnArtboard = max(placed.width / frame.width, placed.height / frame.height) < sizeFloor(shape)
-    if (tooSmallInWindow || tooSmallOnArtboard) return null
+
+    if (tooSmallInWindow || tooSmallOnArtboard)
+        return null
 
     return placed
 }
@@ -292,11 +299,13 @@ private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List
         .toMutableList()
 
     for (layer in layers.drop(pictureIndex + 1)) {
-        if (layer !is Layer.Shape || !layer.visible || isBannerSlot(layer.slot)) continue
+        if (layer !is Layer.Shape || !layer.visible || isBannerSlot(layer.slot))
+            continue
 
         val outline = outlineOf(layer)
         val fill = layer.fill
         val line = layer.stroke?.takeIf { fill == null && it.width > 0.0 && layer.opacity > 0.0 }
+
         when {
             fill is Fill.Solid && layer.opacity >= OBSTACLE_OPACITY -> {
                 areas += grown(outline = outline, width = 2 * grow, filled = true)
@@ -328,7 +337,9 @@ private fun outlineOf(layer: Layer.Shape): Shape {
         cornerRadius = layer.cornerRadius,
         points = layer.points
     )
-    if (layer.rotation == 0.0) return shape
+
+    if (layer.rotation == 0.0)
+        return shape
 
     return AffineTransform
         .getRotateInstance(Math.toRadians(layer.rotation), box.x + box.width / 2, box.y + box.height / 2)

@@ -44,11 +44,10 @@ private fun tickLines(): List<Line2D> = tickPattern
         val x1 = x.toDouble()
         val y1 = y.toDouble()
 
-        if (direction == "v") {
+        if (direction == "v")
             Line2D.Double(x1, y1, x1, y1 + length.toDouble())
-        } else {
+        else
             Line2D.Double(x1, y1, x1 + length.toDouble(), y1)
-        }
     }
     .toList()
 

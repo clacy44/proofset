@@ -43,10 +43,10 @@ internal class ExampleBrand(
     val products: List<ExampleProduct>,
     val copy: Map<String, ExampleCopy>
 ) {
+
     val tokens: BrandTokens = brandTokens(kit)
 
-    private val pictures: Map<String, BufferedImage> =
-        products.associate { "hero/${it.id}" to ImageIO.read(Path.of(it.picture).toFile()) }
+    private val pictures: Map<String, BufferedImage> = products.associate { "hero/${it.id}" to ImageIO.read(Path.of(it.picture).toFile()) }
 
     val images = ImageSource { ref -> if (ref == "logo/primary") kit.logo else pictures[ref] }
 
@@ -54,6 +54,7 @@ internal class ExampleBrand(
 
     fun content(product: ExampleProduct, locale: String, withHero: Boolean = true): CreativeContent {
         val c = copy.getValue(locale)
+
         return CreativeContent(
             productId = product.id, locale = locale, headline = c.headline, eyebrow = c.eyebrow, subheadline = c.subheadline,
             cta = c.cta, legal = c.legal, badge = c.badge, hero = if (withHero) "hero/${product.id}" else null

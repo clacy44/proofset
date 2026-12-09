@@ -44,8 +44,9 @@ import kotlin.math.roundToLong
 const val PICTURE_FIT_MARGIN = 0.07
 
 /** What the request says once for each pack shot: the studio fits the photograph, so the model chooses the window. */
-const val FIT_SENTENCE = "The studio sets zoom and focus itself so the whole product shows as large as the window " +
-    "allows: choose the window; a window smaller than this is refused."
+const val FIT_SENTENCE =
+    "The studio sets zoom and focus itself so the whole product shows as large as the window allows: " +
+        "choose the window; a window smaller than this is refused."
 
 internal const val FIT_ZOOM_STEP = 5
 
@@ -86,6 +87,7 @@ private class Trial(
     val own: Boolean,
     val placed: List<Placed>
 ) {
+
     val size: Double = placed.minOf { it.measure.size }
 }
 
@@ -113,7 +115,8 @@ internal fun bestFit(
     floor: Double,
     allowed: (PictureFocus, Int) -> Boolean = { _, _ -> true }
 ): FitChoice? {
-    if (windows.isEmpty() || pictures.isEmpty()) return null
+    if (windows.isEmpty() || pictures.isEmpty())
+        return null
 
     val grid = PictureFocus.entries.flatMap { focus ->
         (MIN_ZOOM..MAX_ZOOM step FIT_ZOOM_STEP).map { FocusZoom(focus, it) }
@@ -268,10 +271,13 @@ fun fitPlan(
     val packShots = pictures.filter { it.facts.measured }
     val located = pictures.filter { it.facts.located }
     val scenes = if (packShots.isEmpty()) located else emptyList()
-    if (packShots.isEmpty() && scenes.isEmpty()) return FittedPlan(accepted = accepted, shapes = emptyList())
+
+    if (packShots.isEmpty() && scenes.isEmpty())
+        return FittedPlan(accepted = accepted, shapes = emptyList())
 
     val padded = paddedScenes(located)
     val changes = mutableMapOf<AspectClass, Picture>()
+
     for (shape in planShapes) {
         val picture = accepted.plan.layouts[shape]?.picture ?: continue
         val windows = heroWindowsOf(
@@ -284,15 +290,20 @@ fun fitPlan(
             pictures = pictures
         )
         val own = FocusZoom(picture.focus, picture.zoom)
+
         if (scenes.isNotEmpty()) {
             val chosen = sceneFit(windows, scenes, own) ?: continue
-            if (chosen != own) changes[shape] = picture.copy(focus = chosen.focus, zoom = chosen.zoom)
+
+            if (chosen != own)
+                changes[shape] = picture.copy(focus = chosen.focus, zoom = chosen.zoom)
+
             continue
         }
 
         // A located scene is drawn in the same window with the same crop: only a pair that keeps its product whole and
         // uncovered is a candidate.
         val floor = sizeFloor(shape)
+
         val fit = if (located.isEmpty()) {
             bestFit(windows = windows, pictures = packShots, own = own, floor = floor)
         } else {
@@ -300,17 +311,24 @@ fun fitPlan(
                 sceneProductShown(windows = windows, scenes = located, padded = padded, focus = focus, zoom = zoom)
             }
         }
+
         val best = fit ?: continue
-        if (best.focus == picture.focus && best.zoom == picture.zoom) continue
+
+        if (best.focus == picture.focus && best.zoom == picture.zoom)
+            continue
 
         val covers = { focus: PictureFocus, zoom: Int ->
             coversTooMuch(windows = windows, pictures = packShots, focus = focus, zoom = zoom)
         }
-        if (covers(best.focus, best.zoom) && !covers(picture.focus, picture.zoom)) continue
+
+        if (covers(best.focus, best.zoom) && !covers(picture.focus, picture.zoom))
+            continue
 
         changes[shape] = picture.copy(focus = best.focus, zoom = best.zoom)
     }
-    if (changes.isEmpty()) return FittedPlan(accepted = accepted, shapes = emptyList())
+
+    if (changes.isEmpty())
+        return FittedPlan(accepted = accepted, shapes = emptyList())
 
     val plan = accepted.plan.withPictures(changes)
 
@@ -322,6 +340,7 @@ fun fitPlan(
 
 internal fun LayoutPlan.withPictures(changes: Map<AspectClass, Picture>): LayoutPlan {
     fun ShapeLayout.at(shape: AspectClass): ShapeLayout = changes[shape]?.let { copy(picture = it) } ?: this
+
     return copy(
         layouts = layouts.copy(
             skyscraper = layouts.skyscraper.at(AspectClass.SKYSCRAPER),

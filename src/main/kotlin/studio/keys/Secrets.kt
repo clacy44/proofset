@@ -7,10 +7,7 @@ package io.github.clacy44.creative.studio.keys
  */
 private val keyPrefixRun = Regex("(?<![0-9A-Za-z])(?:AIza|sk-)[^\\s\"'`]*")
 
-private val prefixShapes = listOf(
-    keyPrefixRun,
-    Regex("(?i)bearer\\s+[0-9A-Za-z._~+/=-]{8,}")
-)
+private val prefixShapes = listOf(keyPrefixRun, Regex("(?i)bearer\\s+[0-9A-Za-z._~+/=-]{8,}"))
 
 /**
  * The same shapes for a text that is refused outright, so that they must not refuse ordinary English ("a standard
@@ -71,8 +68,12 @@ private fun redact(text: String, secrets: Collection<String>, refusing: Boolean)
     // the shape rule removes together with the mask and the last four characters; a fragment pass that ran first would
     // take the prefix away and leave the rest.
     val shapes = if (refusing) refusingShapes else prefixShapes
-    for (shape in shapes) cleaned = shape.replace(cleaned, "[key removed]")
-    if (!refusing) cleaned = longRun.replace(cleaned, "[key removed]")
+
+    for (shape in shapes)
+        cleaned = shape.replace(cleaned, "[key removed]")
+
+    if (!refusing)
+        cleaned = longRun.replace(cleaned, "[key removed]")
 
     return removeFragments(cleaned, keys)
 }
@@ -95,28 +96,38 @@ private fun removeFragments(text: String, keys: List<String>): String =
 private fun removeFragments(text: String, secret: String): String {
     val removed = BooleanArray(text.length)
     var start = 0
+
     while (start + MIN_FRAGMENT <= text.length) {
         if (!secret.contains(text.substring(start, start + MIN_FRAGMENT))) {
             start++
             continue
         }
+
         var end = start + MIN_FRAGMENT
-        while (end < text.length && secret.contains(text.substring(start, end + 1))) end++
-        for (i in start until end) removed[i] = true
+
+        while (end < text.length && secret.contains(text.substring(start, end + 1)))
+            end++
+
+        for (i in start until end)
+            removed[i] = true
+
         start = end
     }
 
-    if (removed.none { it }) return text
+    if (removed.none { it })
+        return text
 
     val out = StringBuilder()
     var i = 0
+
     while (i < text.length) {
         if (removed[i]) {
-            while (i < text.length && removed[i]) i++
+            while (i < text.length && removed[i])
+                i++
+
             out.append("[key removed]")
-        } else {
+        } else
             out.append(text[i++])
-        }
     }
 
     return out.toString()

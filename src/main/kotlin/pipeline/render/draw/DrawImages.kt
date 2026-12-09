@@ -66,9 +66,12 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
 
     private fun evict(keep: String) {
         val iterator = entries.entries.iterator()
+
         while (pixels > maxPixels && iterator.hasNext()) {
             val (key, image) = iterator.next()
-            if (key == keep) continue
+
+            if (key == keep)
+                continue
 
             iterator.remove()
             pixels -= image.width.toLong() * image.height
@@ -87,7 +90,9 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
         /** Downscales a picture whose longest side is over 4096 px, keeping its shape. */
         fun limitSize(image: BufferedImage): BufferedImage {
             val longest = max(image.width, image.height)
-            if (longest <= MAX_SIDE) return image
+
+            if (longest <= MAX_SIDE)
+                return image
 
             val factor = MAX_SIDE.toDouble() / longest
             val width = max(1, (image.width * factor).toInt())
@@ -122,9 +127,9 @@ internal fun planImage(layer: Layer.Image, renderContext: RenderContext): LayerP
     return LayerPlan(metrics, shadow) { g, scale ->
         val image = renderContext.images.image(layer.asset)
         val content: (Graphics2D) -> Unit = { target ->
-            if (image == null) {
+            if (image == null)
                 drawHatch(target, box)
-            } else {
+            else
                 drawFitted(
                     g = target,
                     source = image,
@@ -133,7 +138,6 @@ internal fun planImage(layer: Layer.Image, renderContext: RenderContext): LayerP
                     scale = scale,
                     tone = tone
                 )
-            }
         }
 
         // A cover image on whole device pixels needs no mask; anything else goes through one so its edge is
@@ -143,7 +147,7 @@ internal fun planImage(layer: Layer.Image, renderContext: RenderContext): LayerP
             g.clip(Rectangle2D.Double(box.x, box.y, box.width, box.height))
             content(g)
             g.clip = saved
-        } else {
+        } else
             drawThroughMask(
                 g = g,
                 box = box,
@@ -151,7 +155,6 @@ internal fun planImage(layer: Layer.Image, renderContext: RenderContext): LayerP
                 scale = scale,
                 content = content
             )
-        }
 
         layer.stroke?.let {
             drawStroke(
@@ -176,6 +179,7 @@ private fun drawFitted(
     val image = toned(source, tone)
     val iw = image.width.toDouble()
     val ih = image.height.toDouble()
+
     when (layer.fit) {
         ImageFit.COVER -> {
             val part = coverSource(
@@ -236,6 +240,7 @@ internal fun coverSource(iw: Double, ih: Double, box: Box, crop: Crop): Box {
 internal fun contained(aspect: Double, box: Box, align: HAlign): Box {
     val w = min(box.width, box.height * aspect)
     val h = w / aspect
+
     val x = when (align) {
         HAlign.LEFT -> box.x
         HAlign.CENTER -> box.x + (box.width - w) / 2
@@ -256,6 +261,7 @@ internal fun planLogo(layer: Layer.Logo, renderContext: RenderContext): LayerPla
     val variantRef = tokens.logos[layer.variant] ?: tokens.logos[LogoVariant.PRIMARY]
     val ref = layer.asset ?: variantRef
     val image = ref?.let { renderContext.images.image(it) }
+
     val aspect = when {
         image != null -> image.width.toDouble() / image.height
         layer.asset == null -> tokens.logoAspects[layer.variant] ?: tokens.logoAspects[LogoVariant.PRIMARY]
@@ -267,9 +273,9 @@ internal fun planLogo(layer: Layer.Logo, renderContext: RenderContext): LayerPla
     val metrics = metricsFor(layer = layer, bounds = drawn, shadow = null)
 
     return LayerPlan(metrics = metrics, shadow = null) { g, scale ->
-        if (image == null) {
+        if (image == null)
             drawHatch(g, box)
-        } else {
+        else
             drawPicture(
                 g = g,
                 image = image,
@@ -280,6 +286,5 @@ internal fun planLogo(layer: Layer.Logo, renderContext: RenderContext): LayerPla
                 dest = drawn,
                 scale = scale
             )
-        }
     }
 }

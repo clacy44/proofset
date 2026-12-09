@@ -39,6 +39,7 @@ class BrandRender(
     /** The loaded kit (logo picture, font, colors, legal word lists), for the pipeline run and for review. */
     val kit: BrandKit
 ) {
+
     /**
      * The kit's save revision: it moves on every save that writes, and decides whether a cached context is still the
      * saved kit.
@@ -83,6 +84,7 @@ class StudioRenderContexts(
     private val fonts: () -> FontRegistry = ::bundledFonts,
     private val images: DecodedImageCache = DecodedImageCache()
 ) {
+
     private val cache = ConcurrentHashMap<String, BrandRender>()
     private val loading = ConcurrentHashMap<String, Mutex>()
 
@@ -122,7 +124,8 @@ class StudioRenderContexts(
      * does not load is left for the caller's own call to report.
      */
     suspend fun warm(brandId: String?) {
-        if (brandId == null) return
+        if (brandId == null)
+            return
 
         try {
             forBrand(brandId)
@@ -138,16 +141,19 @@ class StudioRenderContexts(
 
     private suspend fun load(brandId: String, stored: BrandStore.StoredKit): BrandRender {
         val meta = stored.meta
+
         val kit = try {
-            val brandText = stored.brandText
-                ?: throw InvalidInputException("brand kit", listOf("brand.json is missing"))
+            val brandText = stored.brandText ?: throw InvalidInputException("brand kit", listOf("brand.json is missing"))
             brands.loadKit(brandId, brandText)
         } catch (e: InvalidInputException) {
             // A kit read that overlapped the kit's delete finds its files gone: that is the kit being missing, not a
             // kit that does not load.
-            if (!brands.exists(brandId)) throw missingBrandKit(brandId)
+            if (!brands.exists(brandId))
+                throw missingBrandKit(brandId)
+
             throw invalid("The brand kit ${meta.name} cannot be used to draw.", e.problems)
         }
+
         val given = tokensFor(kit, meta.seal)
 
         // The references the renderer asks the image source for are asset ids, so a logo is drawn from the kit's own
@@ -177,6 +183,7 @@ class StudioRenderContexts(
 
     private fun imageSource(meta: BrandKitMeta) = ImageSource { ref ->
         val asset = assets.get(logoAssetOf(ref, meta) ?: ref) ?: return@ImageSource null
+
         try {
             images.get(asset.id) { DecodedImageCache.decode(assets.readOriginal(asset)) }
         } catch (_: IOException) {
@@ -189,7 +196,9 @@ class StudioRenderContexts(
      * an asset id.
      */
     private fun logoAssetOf(ref: String, meta: BrandKitMeta): String? {
-        if (!ref.startsWith("logo/")) return null
+        if (!ref.startsWith("logo/"))
+            return null
+
         val variantName = ref.removePrefix("logo/")
         val variant = LogoVariant.entries.firstOrNull { it.name.equals(variantName, ignoreCase = true) } ?: return null
 

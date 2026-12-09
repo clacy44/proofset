@@ -89,6 +89,7 @@ internal fun LayoutBuilder.logoLayer(spec: BoxSpec): Layer.Logo {
     } else {
         place.box
     }
+
     copyBoxes += keepOut
     logoBox = keepOut
 
@@ -167,6 +168,7 @@ private fun LayoutBuilder.widenedBox(spec: BoxSpec, variant: LogoVariant): Box? 
         Anchor.LEFT, Anchor.CENTER, Anchor.RIGHT -> raw.y + (raw.height - height) / 2
         Anchor.BOTTOM_LEFT, Anchor.BOTTOM, Anchor.BOTTOM_RIGHT -> raw.y + raw.height - height
     }
+
     val shrunk = shrinkToAspect(Box(x, y, width, height), aspect, anchor)
     val box = moveInside(
         box = shrunk,
@@ -198,13 +200,16 @@ private fun LayoutBuilder.placeAboveFloor(spec: BoxSpec, variant: LogoVariant): 
  */
 private fun LayoutBuilder.floorPlace(spec: BoxSpec): LogoPlace {
     val primary = boxOf(spec, LogoVariant.PRIMARY)
-    if (primary.height >= MIN_LOGO_HEIGHT) return LogoPlace(LogoVariant.PRIMARY, primary)
+
+    if (primary.height >= MIN_LOGO_HEIGHT)
+        return LogoPlace(LogoVariant.PRIMARY, primary)
 
     val fallbacks = if (LogoVariant.MARK in tokens.logos) {
         listOf(LogoVariant.MARK, LogoVariant.PRIMARY)
     } else {
         listOf(LogoVariant.PRIMARY)
     }
+
     fallbacks.firstNotNullOfOrNull { placeAboveFloor(spec, it) }?.let { return it }
 
     val tall = primary.height.roundToInt()
@@ -254,7 +259,8 @@ private fun LayoutBuilder.readableVariant(spec: BoxSpec, current: LogoPlace): Lo
  * goes or whether it fits.
  */
 internal fun LayoutBuilder.addLogoPlate(layout: ClassLayout) {
-    if (!logoNeedsPlate) return
+    if (!logoNeedsPlate)
+        return
 
     val index = layers.indexOfFirst { it is Layer.Logo }
     val logo = layers.getOrNull(index) as? Layer.Logo ?: return
@@ -325,7 +331,9 @@ private fun LayoutBuilder.plateBox(logo: Box, neighbors: List<Box>): Box {
         right = min(padX, frame.width - logo.x - logo.width),
         bottom = min(padY, frame.height - logo.y - logo.height)
     )
-    for (other in neighbors) cutBack(reach, logo, other)
+
+    for (other in neighbors)
+        cutBack(reach, logo, other)
 
     return Box(
         x = logo.x - reach.left,
@@ -353,7 +361,9 @@ private fun cutBack(reach: PlateReach, logo: Box, neighbor: Box) {
         width = logo.width + reach.left + reach.right,
         height = logo.height + reach.top + reach.bottom
     )
-    if (!plate.overlaps(other)) return
+
+    if (!plate.overlaps(other))
+        return
 
     val cuts = listOf(
         // how far the plate's edge on each side goes past the clearance round the neighbor, whether the neighbor lies

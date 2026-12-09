@@ -18,6 +18,7 @@ internal class Frame(
     val height: Double,
     val safe: Box
 ) {
+
     val u: Double = min(width, height)
 
     fun length(expression: String): Double = evaluateLength(expression, width, height)
@@ -59,6 +60,7 @@ internal fun shrinkToAspect(box: Box, aspect: Double, anchor: Anchor): Box {
         Anchor.TOP, Anchor.CENTER, Anchor.BOTTOM -> dx / 2
         Anchor.TOP_RIGHT, Anchor.RIGHT, Anchor.BOTTOM_RIGHT -> dx
     }
+
     val y = when (anchor) {
         Anchor.TOP_LEFT, Anchor.TOP, Anchor.TOP_RIGHT -> 0.0
         Anchor.LEFT, Anchor.CENTER, Anchor.RIGHT -> dy / 2

@@ -118,6 +118,7 @@ internal class DesignSteps(
     private val providerService: ProviderService,
     private val systemSpecs: () -> List<SystemSpec>
 ) {
+
     /**
      * The 400 for a design direction of a campaign that now fails the rule it was stored under (a key configured later,
      * say): the stage would send it to the model.
@@ -125,15 +126,13 @@ internal class DesignSteps(
     fun requireUsableDirection(direction: String) {
         when (directionFault(direction, providerService.secretValues())) {
             DirectionFault.TOO_LONG -> throw badRequest(
-                "The design direction of this campaign is longer than $MAX_DIRECTION_LENGTH characters. " +
-                    "Change it in the brief."
+                "The design direction of this campaign is longer than $MAX_DIRECTION_LENGTH characters. Change it in the brief."
             )
             DirectionFault.NOT_ONE_LINE -> throw badRequest(
                 "The design direction of this campaign is not one line of plain text. Change it in the brief."
             )
             DirectionFault.HOLDS_KEY -> throw badRequest(
-                "The design direction of this campaign holds something that looks like a secret key. " +
-                    "Change it in the brief."
+                "The design direction of this campaign holds something that looks like a secret key. Change it in the brief."
             )
             null -> {}
         }
@@ -156,7 +155,8 @@ internal class DesignSteps(
         val secrets = providerService.secretValues()
         fun holds(prompt: String) = redactConfigured(prompt, secrets) != prompt
 
-        if (holds(planUserPrompt(context.brief(concept = null, direction = direction)))) return true
+        if (holds(planUserPrompt(context.brief(concept = null, direction = direction))))
+            return true
 
         return (PictureKind.entries + null).any { kind ->
             setOf(MAX_LAYOUT_COUNT, count).any { asked ->
@@ -191,21 +191,20 @@ internal class DesignSteps(
      */
     fun designStepFor(campaign: Campaign, choice: DesignChoice): DesignStep {
         if (campaign.designMode == DesignMode.STANDARD) {
-            if (choice == DesignChoice.NEW) {
-                throw conflict(
-                    "standard_design",
-                    "This campaign uses a standard design, so the model does not design it. " +
-                        "Switch it to the model's design first."
-                )
-            }
+            if (choice == DesignChoice.NEW)
+                throw conflict("standard_design", "This campaign uses a standard design, so the model does not design it. Switch it to the model's design first.")
 
             return DesignStep.Standard
         }
-        if (choice == DesignChoice.KEEP) return DesignStep.Keep
+
+        if (choice == DesignChoice.KEEP)
+            return DesignStep.Keep
 
         val made = isMadeLayoutId(campaign.templateId)
         val unusable = if (made) unusableDesign(campaign) else null
-        if (choice == DesignChoice.AUTO && made && unusable == null) return DesignStep.Keep
+
+        if (choice == DesignChoice.AUTO && made && unusable == null)
+            return DesignStep.Keep
 
         val fallbackId = if (made && unusable != null) brandStandardId(campaign) else campaign.templateId
 

@@ -81,6 +81,7 @@ class FlashScriptPlanTest {
     fun `the plan is read by the strict reader, is of the script type set, and its five shapes carry brush strokes, a bar and a level pill`() {
         assertEquals(TypeSet.SCRIPT, plan.typeSet)
         assertEquals(PlanType.DIAGONAL, plan.type)
+
         for (shape in planShapes) {
             val layout = checkNotNull(plan.layouts[shape])
             assertTrue(layout.panels.any { it.shape == PanelShape.BRUSH }, "${shape.word} has brush strokes")
@@ -92,6 +93,7 @@ class FlashScriptPlanTest {
                 assertTrue(badge.area.w >= 2 * badge.area.h, "${shape.word}: the pill is level and wide: ${badge.area}")
             }
         }
+
         assertEquals(null, plan.layouts.skyscraper.badge)
     }
 
@@ -108,6 +110,7 @@ class FlashScriptPlanTest {
     @Test
     fun `the proof passes for both example campaigns, in both languages, with the offer as the badge words`() = runBlocking {
         val accepted = accepted()
+
         for (brand in exampleBrands) {
             val proof = proveTemplate(accepted.template, offerCampaign(brand))
             println("MEASURED flash-script ${brand.id}: ${proof.builds} builds, dropped ${proof.dropped}, squeezed ${proof.squeezed}, notes ${proof.notes}")
@@ -121,32 +124,35 @@ class FlashScriptPlanTest {
         val template = accepted().template
         val out = Path.of(SYSTEM_SHEETS)
         Files.createDirectories(out)
-        for (brand in listOf(larkwell, migasol)) for (locale in listOf("en", "es-MX")) {
-            val context = RenderContext(brand.tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
-            val tiles = builtInFormats().map { format ->
-                when (val result = buildDocument(template, format, offered(brand, locale), brand.tokens, exampleFonts)) {
-                    is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
-                    is BuildResult.Built -> {
-                        val headline = result.document.layers.filterIsInstance<Layer.Text>().first { it.slot == "headline" }
-                        assertEquals("Kaushan Script", headline.font.family, "${brand.id} ${format.id}")
-                        val origin = checkNotNull(result.document.origin)
-                        SheetTile(
-                            format,
-                            renderDocument(result.document, context, 1.0).image,
-                            origin.dropped.joinToString { "left out: ${it.slot}" }
-                        )
+
+        for (brand in listOf(larkwell, migasol))
+            for (locale in listOf("en", "es-MX")) {
+                val context = RenderContext(brand.tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
+                val tiles = builtInFormats().map { format ->
+                    when (val result = buildDocument(template, format, offered(brand, locale), brand.tokens, exampleFonts)) {
+                        is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
+                        is BuildResult.Built -> {
+                            val headline = result.document.layers.filterIsInstance<Layer.Text>().first { it.slot == "headline" }
+                            assertEquals("Kaushan Script", headline.font.family, "${brand.id} ${format.id}")
+                            val origin = checkNotNull(result.document.origin)
+                            SheetTile(
+                                format,
+                                renderDocument(result.document, context, 1.0).image,
+                                origin.dropped.joinToString { "left out: ${it.slot}" }
+                            )
+                        }
                     }
                 }
+                assertEquals(emptyList(), tiles.filter { it.image == null }.map { "${it.format.id} ${it.note}" })
+                val suffix = if (locale == "en") "" else "-$locale"
+                val path = out.resolve("flash-script-${brand.id}$suffix.png")
+                writeFlat(
+                    path,
+                    contactSheet(listOf(SheetSection(brand.products.first().name, tiles)))
+                )
+                assertTrue(Files.size(path) > 10_000, "the sheet has content: $path")
             }
-            assertEquals(emptyList(), tiles.filter { it.image == null }.map { "${it.format.id} ${it.note}" })
-            val suffix = if (locale == "en") "" else "-$locale"
-            val path = out.resolve("flash-script-${brand.id}$suffix.png")
-            writeFlat(
-                path,
-                contactSheet(listOf(SheetSection(brand.products.first().name, tiles)))
-            )
-            assertTrue(Files.size(path) > 10_000, "the sheet has content: $path")
-        }
+
         assertEquals(17, builtInFormats().size)
         assertEquals(
             planShapes.toSet(),

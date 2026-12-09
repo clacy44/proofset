@@ -30,11 +30,7 @@ class StudioRenderContextTest {
         val app = realApp(dir)
         val brand = app.renderContexts.forBrand("migasol")
         val logoAsset = app.brands.readMeta("migasol")!!.logoAssets.getValue(LogoVariant.PRIMARY)
-        assertEquals(
-            logoAsset,
-            brand.tokens.logos.getValue(LogoVariant.PRIMARY),
-            "the tokens name the logo by its asset id"
-        )
+        assertEquals(logoAsset, brand.tokens.logos.getValue(LogoVariant.PRIMARY), "the tokens name the logo by its asset id")
         assertNotNull(brand.images.image(logoAsset))
         assertSame(
             brand.images.image(logoAsset),

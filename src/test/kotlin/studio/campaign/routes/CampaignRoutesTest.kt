@@ -110,6 +110,7 @@ class CampaignRoutesTest {
     @Test
     fun `ids that break G3 are 400 on the campaign routes`() = testApplication {
         application { studioModule(testApp(dir)) }
+
         for (bad in listOf("Upper", "a_b", "-lead", "trail-", "a--b", "con", "nul", "com1", "lpt9", "a".repeat(65))) {
             assertError(client.get("/api/campaigns/$bad"), HttpStatusCode.BadRequest, "bad_request")
             assertError(client.delete("/api/campaigns/$bad"), HttpStatusCode.BadRequest, "bad_request")
@@ -120,17 +121,14 @@ class CampaignRoutesTest {
                 "bad_request"
             )
         }
+
         assertError(client.postJson("/api/campaigns", campaignJson("con")), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.postJson("/api/campaigns", campaignJson("Bad Id")), HttpStatusCode.BadRequest, "bad_request")
         // An encoded dot is a spelling the guard refuses before any identifier is looked at (R1); the plain one is a
         // bad identifier.
         assertError(client.get("/api/campaigns/%2e%2e"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/campaigns/.."), HttpStatusCode.BadRequest, "bad_request")
-        assertError(
-            client.postJson("/api/campaigns/import?brandId=Bad_Brand", "{}"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.postJson("/api/campaigns/import?brandId=Bad_Brand", "{}"), HttpStatusCode.BadRequest, "bad_request")
     }
 
     @Test
@@ -164,11 +162,7 @@ class CampaignRoutesTest {
         assertEquals(CampaignStatus.DRAFT, v.status)
         assertEquals(listOf("message must not be blank, but is \" \""), v.briefProblems)
         assertFalse(Files.exists(app.workspace.root.resolve("campaigns/draft-one/brief.json")))
-        val error = assertError(
-            client.get("/api/campaigns/draft-one/brief.json"),
-            HttpStatusCode.UnprocessableEntity,
-            "invalid"
-        )
+        val error = assertError(client.get("/api/campaigns/draft-one/brief.json"), HttpStatusCode.UnprocessableEntity, "invalid")
         assertEquals(
             v.briefProblems,
             error["details"]!!.jsonObject["problems"]!!.jsonArray.map { it.jsonPrimitive.content }
@@ -429,11 +423,7 @@ class CampaignRoutesTest {
             HttpStatusCode.BadRequest,
             "bad_request"
         )
-        assertError(
-            client.putJson("/api/campaigns/summer-refresh", """{"baseRevision":0}"""),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.putJson("/api/campaigns/summer-refresh", """{"baseRevision":0}"""), HttpStatusCode.BadRequest, "bad_request")
         assertEquals(0L, app.campaigns.require("summer-refresh").revision)
     }
 
@@ -445,10 +435,7 @@ class CampaignRoutesTest {
         app.documents.write("summer-refresh", key, documentReferencing("ast_k2m9q4x1c8p7"))
         app.reviews.writeReview("summer-refresh", key, app.reviewOf("summer-refresh", key, Status.PASS))
         app.reviews.approve("summer-refresh", app.approvalOf("summer-refresh", key))
-        val response = client.postJson(
-            "/api/campaigns/summer-refresh/duplicate",
-            """{"id":"summer-refresh-b","name":"Summer Refresh B"}"""
-        )
+        val response = client.postJson("/api/campaigns/summer-refresh/duplicate", """{"id":"summer-refresh-b","name":"Summer Refresh B"}""")
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val copy = view(response.bodyAsText())
         assertEquals("summer-refresh-b", copy.campaign.id)
@@ -527,11 +514,7 @@ class CampaignRoutesTest {
             "buenas-mananas",
             parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas/brief.json")) }).campaignId
         )
-        val taken = assertError(
-            client.postJson("/api/campaigns/import?brandId=migasol", brief),
-            HttpStatusCode.Conflict,
-            "conflict"
-        )
+        val taken = assertError(client.postJson("/api/campaigns/import?brandId=migasol", brief), HttpStatusCode.Conflict, "conflict")
         val details = taken["details"]!!.jsonObject
         assertEquals("buenas-mananas", details["existingId"]!!.jsonPrimitive.content)
         assertEquals("Buenas mananas", details["existingName"]!!.jsonPrimitive.content)
@@ -544,17 +527,9 @@ class CampaignRoutesTest {
             "buenas-mananas-2",
             parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas-2/brief.json")) }).campaignId
         )
-        val again = assertError(
-            client.postJson("/api/campaigns/import?brandId=migasol", brief),
-            HttpStatusCode.Conflict,
-            "conflict"
-        )
+        val again = assertError(client.postJson("/api/campaigns/import?brandId=migasol", brief), HttpStatusCode.Conflict, "conflict")
         assertEquals("buenas-mananas-3", again["details"]!!.jsonObject["suggestedId"]!!.jsonPrimitive.content)
-        assertError(
-            client.postJson("/api/campaigns/import?brandId=migasol&asId=Bad_Id", brief),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.postJson("/api/campaigns/import?brandId=migasol&asId=Bad_Id", brief), HttpStatusCode.BadRequest, "bad_request")
 
         val bad = client.postJson("/api/campaigns/import?brandId=migasol", """{"campaignId":"Bad Id","market":{"region":"","locale":"es-MX"},"audience":"a","message":"m","products":[]}""")
         val error = assertError(bad, HttpStatusCode.UnprocessableEntity, "invalid")
@@ -562,11 +537,7 @@ class CampaignRoutesTest {
         assertTrue(problems.any { it.startsWith("campaignId must be lowercase") }, problems.toString())
         assertTrue(problems.any { it.startsWith("market.region must not be blank") }, problems.toString())
         assertTrue(problems.any { it.startsWith("at least two products") }, problems.toString())
-        assertError(
-            client.postJson("/api/campaigns/import?brandId=migasol", "[]"),
-            HttpStatusCode.UnprocessableEntity,
-            "invalid"
-        )
+        assertError(client.postJson("/api/campaigns/import?brandId=migasol", "[]"), HttpStatusCode.UnprocessableEntity, "invalid")
         assertError(client.postJson("/api/campaigns/import", brief), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.postJson("/api/campaigns/import?brandId=ghost", brief), HttpStatusCode.NotFound, "not_found")
     }
@@ -579,11 +550,7 @@ class CampaignRoutesTest {
         val brief = withContext(Dispatchers.IO) { Files.readString(Path.of("examples/migasol/brief.json")) }
             .replace("\"buenas-mananas\"", "\"$longId\"")
         assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns/import?brandId=migasol", brief).status)
-        val taken = assertError(
-            client.postJson("/api/campaigns/import?brandId=migasol", brief),
-            HttpStatusCode.Conflict,
-            "conflict"
-        )
+        val taken = assertError(client.postJson("/api/campaigns/import?brandId=migasol", brief), HttpStatusCode.Conflict, "conflict")
         val suggested = taken["details"]!!.jsonObject["suggestedId"]!!.jsonPrimitive.content
         assertTrue(suggested.length <= 64, suggested)
         assertEquals(suggested, requireSlug("suggestedId", suggested))
@@ -647,7 +614,9 @@ class CampaignRoutesTest {
 
         // every expected key built and approved: approved
         keys.forEach {
-            if (!app.documents.exists(c.id, it)) app.documents.write(c.id, it, documentReferencing("ast_k2m9q4x1c8p7"))
+            if (!app.documents.exists(c.id, it))
+                app.documents.write(c.id, it, documentReferencing("ast_k2m9q4x1c8p7"))
+
             app.reviews.approve(c.id, app.approvalOf(c.id, it))
         }
         v = view(client.getText("/api/campaigns/summer-refresh"))
@@ -867,6 +836,7 @@ class CampaignRoutesTest {
             .count { cell ->
                 cell.jsonObject.getValue("exists").jsonPrimitive.content == "true" && cell.jsonObject["worst"] != null
             }
+
         suspend fun everywhere(expected: Int, note: String) {
             assertEquals(expected, reviewed(), "view: $note")
             assertEquals(expected, matrixReviewed(), "matrix: $note")
@@ -876,6 +846,7 @@ class CampaignRoutesTest {
                 .single { it.id == c.id }
             assertEquals(expected, summary.counts.reviewed, "summary: $note")
         }
+
         everywhere(0, "nothing built")
         keys.forEach { app.documents.write(c.id, it, documentReferencing("ast_k2m9q4x1c8p7")) }
         everywhere(0, "built, not reviewed")
@@ -897,11 +868,7 @@ class CampaignRoutesTest {
         app.reviews.writeReview(c.id, keys[0], app.reviewOf(c.id, keys[0], Status.PASS))
         everywhere(2, "reviewed again")
         val meta = app.brands.readMeta(c.brandId)!!
-        app.brands.write(
-            c.brandId,
-            app.brands.readBrand(c.brandId)!!,
-            meta.copy(revision = meta.revision + 1, voice = "Plain")
-        )
+        app.brands.write(c.brandId, app.brands.readBrand(c.brandId)!!, meta.copy(revision = meta.revision + 1, voice = "Plain"))
         everywhere(2, "after a meta-only change")
         app.brands.write(
             c.brandId,
@@ -925,6 +892,7 @@ class CampaignRoutesTest {
             "headline",
             "no room"
         )
+
         suspend fun check(failed: Int, note: String) {
             assertEquals(failed, jsonCounts(client.getText("/api/campaigns/${c.id}")).getValue("failed"), "view: $note")
             val cells = client.getText("/api/campaigns/${c.id}/matrix").obj().getValue("cells").jsonArray.map { it.jsonObject }
@@ -942,6 +910,7 @@ class CampaignRoutesTest {
                 "summary: $note"
             )
         }
+
         check(0, "nothing failed")
         app.documents.setFailure(c.id, keys[0], failure(keys[0]))
         check(1, "a failure and no document")

@@ -29,6 +29,7 @@ class LayoutReuse(
     private val brands: BrandStore,
     private val library: LayoutLibrary
 ) {
+
     /**
      * GET .../layouts/reusable: the accepted made designs of the brands other than [campaignId]'s, newest first, with
      * what the page needs to pick one (nothing of the plan beyond its name and its idea). A design that cannot be read
@@ -75,7 +76,9 @@ class LayoutReuse(
         val found = looked
             ?.takeIf { it.layout.status == LayoutStatus.ACCEPTED }
             ?: throw notFound("There is no such design.")
-        if (found.layout.provenance.brandId == brandId) throw conflict("conflict", ALREADY_AVAILABLE_SENTENCE)
+
+        if (found.layout.provenance.brandId == brandId)
+            throw conflict("conflict", ALREADY_AVAILABLE_SENTENCE)
 
         return library.importPlan(campaignId, found.layout.plan, found.layout)
     }

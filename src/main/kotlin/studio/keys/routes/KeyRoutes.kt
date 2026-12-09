@@ -52,36 +52,31 @@ private fun refusal(status: HttpStatusCode, code: String, message: String) = Api
 private val KeyRouteGuard = createRouteScopedPlugin("KeyRouteGuard") {
     onCall { call ->
         call.response.header(HttpHeaders.CacheControl, "no-store")
-        if (call.request.queryParameters.entries().isNotEmpty() || call.request.local.uri.contains('?')) {
+
+        if (call.request.queryParameters.entries().isNotEmpty() || call.request.local.uri.contains('?'))
             throw badRequest("These routes take no query string.")
-        }
-        if (call.request.httpMethod in safeMethods) return@onCall
+
+        if (call.request.httpMethod in safeMethods)
+            return@onCall
 
         val origin = call.request.headers[HttpHeaders.Origin]
         @Suppress("HttpUrlsUsage") // The Host header is the studio's own loopback address, served without TLS.
         val ownOrigin = "http://" + call.request.headers[HttpHeaders.Host]
-        if (origin != null && !origin.equals(ownOrigin, ignoreCase = true)) {
-            throw refusal(
-                HttpStatusCode.Forbidden,
-                "forbidden",
-                "Keys can be changed only from the studio's own pages."
-            )
-        }
+
+        if (origin != null && !origin.equals(ownOrigin, ignoreCase = true))
+            throw refusal(HttpStatusCode.Forbidden, "forbidden", "Keys can be changed only from the studio's own pages.")
 
         val fetchSite = call.request.headers["Sec-Fetch-Site"]?.trim()?.lowercase()
-        if (fetchSite != null && fetchSite != "same-origin") {
-            throw refusal(
-                HttpStatusCode.Forbidden,
-                "forbidden",
-                "Keys can be changed only from the studio's own pages."
-            )
-        }
+
+        if (fetchSite != null && fetchSite != "same-origin")
+            throw refusal(HttpStatusCode.Forbidden, "forbidden", "Keys can be changed only from the studio's own pages.")
     }
 }
 
 /** The provider named by the route, or 404 with a sentence that does not repeat what the address said. */
 private fun ApplicationCall.provider(): ProviderKey {
     val found = providerKeyOf(parameters["provider"].orEmpty())
+
     if (found == null) {
         val names = ProviderKey.entries.joinToString(" and ") { it.id }
         throw notFound("There is no such provider. Keys can be set for $names.")
@@ -96,7 +91,9 @@ private fun ApplicationCall.provider(): ProviderKey {
  */
 private fun StudioApp.viewOf(key: ProviderKey, lock: KeyLock?): ProviderKeyView {
     val store = keyStore
-    if (store != null) return store.view(key, lock?.sentence)
+
+    if (store != null)
+        return store.view(key, lock?.sentence)
 
     val value = providerService.setting(key.setting)
 
@@ -120,16 +117,18 @@ private fun StudioApp.viewOf(key: ProviderKey, lock: KeyLock?): ProviderKeyView 
  */
 private suspend fun ApplicationCall.typedKey(): String {
     val contentType = request.contentType().withoutParameters()
-    if (contentType != ContentType.Application.Json) {
+
+    if (contentType != ContentType.Application.Json)
         throw refusal(HttpStatusCode.UnsupportedMediaType, "unsupported_media", "The key must be sent as JSON.")
-    }
 
     val text = receiveLimitedText()
+
     val body = try {
         studioJson.decodeFromString(SaveKeyRequest.serializer(), text)
     } catch (_: IllegalArgumentException) {
         throw badRequest("The request body must be {\"key\": \"…\"} with the key as text.")
     }
+
     keyProblem(body.key)?.let { throw badRequest(it) }
 
     return body.key
@@ -137,7 +136,8 @@ private suspend fun ApplicationCall.typedKey(): String {
 
 /** Throws the 409 of [lock], when there is one. */
 private fun refuseWhenLocked(lock: KeyLock?) {
-    if (lock != null) throw conflict(lock.code, lock.sentence)
+    if (lock != null)
+        throw conflict(lock.code, lock.sentence)
 }
 
 /**

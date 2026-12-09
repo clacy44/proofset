@@ -16,6 +16,7 @@ class DocKeys(
     private val campaigns: CampaignStore,
     private val campaignViews: CampaignViews
 ) {
+
     /**
      * [key] spelled as the campaign spells its locale. A locale is accepted in any letter case, but a creative has one
      * spelling (its file name, its review and its approval are keyed by it); a locale the campaign does not have is a
@@ -47,11 +48,11 @@ class DocKeys(
      * not have is a 404.
      */
     fun canonicalLocale(campaign: Campaign, asked: String): String {
-        if (isWindowsDeviceName(asked)) throw UnsafePathException("not a plain name: \"${asked.take(40)}\"")
+        if (isWindowsDeviceName(asked))
+            throw UnsafePathException("not a plain name: \"${asked.take(40)}\"")
 
         val locales = campaignViews.locales(campaign)
 
-        return locales.firstOrNull { it.equals(asked, ignoreCase = true) }
-            ?: throw notFound("This campaign has no \"$asked\" version.")
+        return locales.firstOrNull { it.equals(asked, ignoreCase = true) } ?: throw notFound("This campaign has no \"$asked\" version.")
     }
 }

@@ -109,11 +109,7 @@ class LayoutReproofTest {
         assertTrue(found is LayoutLookup.Found, found.javaClass.name + (found as? LayoutLookup.Unreadable)?.problem)
         assertEquals(LayoutStatus.ACCEPTED, found.layout.status)
         assertEquals(1, proofs.get())
-        assertEquals(
-            before,
-            storedLayout(app, id),
-            "id, status, provenance, name and plan are as they were, and the proof is the new one"
-        )
+        assertEquals(before, storedLayout(app, id), "id, status, provenance, name and plan are as they were, and the proof is the new one")
 
         val written = Files.getLastModifiedTime(fileOf(app, id))
         val bytes = Files.readAllBytes(fileOf(app, id))
@@ -155,11 +151,7 @@ class LayoutReproofTest {
         assertNotEquals(original, changed)
         val plan = studioJson.parseToJsonElement(changed).jsonObject.getValue("plan").toString()
         val now = (acceptPlan(plan, id) as PlanResult.Ok).value.template
-        assertNotEquals(
-            storedLayout(app, id).proof.templateDigest,
-            templateDigest(now),
-            "the changed plan compiles to another template"
-        )
+        assertNotEquals(storedLayout(app, id).proof.templateDigest, templateDigest(now), "the changed plan compiles to another template")
         Files.writeString(file, changed)
         val proofs = countProofs(app.layouts)
 
@@ -222,6 +214,7 @@ class LayoutReproofTest {
             "list" to { assertEquals(null, app.layoutLibrary.list(null, null).single().problem) },
             "campaignDesign" to { assertEquals(null, app.designDescriptions.campaignDesign(campaign).current.problem) }
         )
+
         for ((name, use) in callers) {
             makeStale(app, id)
             use()
@@ -268,10 +261,7 @@ class LayoutReproofTest {
         app.campaigns.write(campaign.copy(brief = campaign.brief.copy(products = emptyList())))
         val unreadable = app.layouts.lookup(id)
         assertTrue(unreadable is LayoutLookup.Unreadable, unreadable.javaClass.name)
-        assertEquals(
-            expectedStale("The creative brief is not complete, so no layout can be made yet"),
-            unreadable.problem
-        )
+        assertEquals(expectedStale("The creative brief is not complete, so no layout can be made yet"), unreadable.problem)
         assertTrue(bytes.contentEquals(Files.readAllBytes(fileOf(app, id))))
 
         // A failing proof, as the store is told of it: the first problem, kept while the file stays as it is.
@@ -280,10 +270,7 @@ class LayoutReproofTest {
         store.reprover = { _, _ -> asked.incrementAndGet(); Reproof.Failed(staleLayoutProblem("Social Square 1080x1080 (square, en, campaign copy): headline: it does not fit")) }
         val failed = store.lookup(id)
         assertTrue(failed is LayoutLookup.Unreadable)
-        assertEquals(
-            expectedStale("Social Square 1080x1080 (square, en, campaign copy): headline: it does not fit"),
-            failed.problem
-        )
+        assertEquals(expectedStale("Social Square 1080x1080 (square, en, campaign copy): headline: it does not fit"), failed.problem)
         store.lookup(id)
         assertEquals(1, asked.get(), "a failure that is the design's is kept while the file is as it is")
         assertTrue(bytes.contentEquals(Files.readAllBytes(fileOf(app, id))))

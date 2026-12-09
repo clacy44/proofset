@@ -37,17 +37,21 @@ internal fun snapshotLine(where: String, result: BuildResult): String = when (re
  */
 internal fun exampleBoxSnapshot(tokens: (ExampleBrand) -> BrandTokens = { it.tokens }): List<String> = buildList {
     val formats = builtInFormats().filter { it.inDefaultSet }
-    for (template in builtInTemplates()) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) {
-        val example = brand.content(brand.products.first(), locale)
-        for ((copy, content) in listOf("example" to example, "limit" to limitCopy(example))) {
-            add(
-                snapshotLine(
-                    "${template.id} ${format.id} ${brand.id} $locale $copy",
-                    buildDocument(template, format, content, tokens(brand), exampleFonts)
-                )
-            )
-        }
-    }
+
+    for (template in builtInTemplates())
+        for (format in formats)
+            for (brand in exampleBrands)
+                for (locale in exampleLocales) {
+                    val example = brand.content(brand.products.first(), locale)
+
+                    for ((copy, content) in listOf("example" to example, "limit" to limitCopy(example)))
+                        add(
+                            snapshotLine(
+                                "${template.id} ${format.id} ${brand.id} $locale $copy",
+                                buildDocument(template, format, content, tokens(brand), exampleFonts)
+                            )
+                        )
+                }
 }
 
 internal fun readLogoFloorGolden(): List<String> = Files.readAllLines(logoFloorGolden)

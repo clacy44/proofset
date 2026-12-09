@@ -36,6 +36,7 @@ class ExportThreadTest {
         val app = mirroredApp(dir, store)
         application { studioModule(app) }
         client.build(GOLDEN, listOf(SQUARE_ES))
+
         try {
             store.armed = true
             val job = app.exporter.start(GOLDEN, ExportRequest(ExportSelection.ALL))
@@ -43,7 +44,10 @@ class ExportThreadTest {
                 withContext(Dispatchers.IO) { store.entered.await(60, TimeUnit.SECONDS) },
                 "the export never reached the write of its record"
             )
-            if (!defaultPoolIsFree()) fail("a thread of Dispatchers.Default was held by the write of the record")
+
+            if (!defaultPoolIsFree())
+                fail("a thread of Dispatchers.Default was held by the write of the record")
+
             store.release.countDown()
             app.jobRunner.watch(job.id, 0) { }
             assertEquals(JobStatus.SUCCEEDED, app.jobRunner.find(job.id)?.status)

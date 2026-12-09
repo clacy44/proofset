@@ -111,9 +111,9 @@ class WorkedExamplePlansTest {
         for (file in workedPlanFiles.keys) {
             val layouts = readPlan(file).layouts
             assertTrue(layouts.skyscraper.panels.size >= 4, "$file skyscraper has ${layouts.skyscraper.panels.size} panels")
-            for ((shape, layout) in listOf("tall" to layouts.tall, "portrait" to layouts.portrait, "square" to layouts.square, "landscape" to layouts.landscape)) {
+
+            for ((shape, layout) in listOf("tall" to layouts.tall, "portrait" to layouts.portrait, "square" to layouts.square, "landscape" to layouts.landscape))
                 assertTrue(layout.panels.size >= 6, "$file $shape has ${layout.panels.size} panels")
-            }
         }
     }
 
@@ -129,15 +129,18 @@ class WorkedExamplePlansTest {
         for (file in workedPlanFiles.keys) {
             val plan = readPlan(file)
             val design = DesignOnFile(file, compiled(plan), plan)
-            for (brand in exampleBrands) for (product in brand.products) for (locale in proofCampaignOf(brand).copy.keys) {
-                val pictures = listOf(LabeledFacts("product 1", "hero/${product.id}", seededFacts(product)))
-                val fitted = fittedFor(design, brand, pictures, locale)
-                assertEquals(
-                    emptyList(),
-                    ruleSentences(fitted, brand, pictures = pictures, locale = locale),
-                    "$file ${brand.id} ${product.id} $locale"
-                )
-            }
+
+            for (brand in exampleBrands)
+                for (product in brand.products)
+                    for (locale in proofCampaignOf(brand).copy.keys) {
+                        val pictures = listOf(LabeledFacts("product 1", "hero/${product.id}", seededFacts(product)))
+                        val fitted = fittedFor(design, brand, pictures, locale)
+                        assertEquals(
+                            emptyList(),
+                            ruleSentences(fitted, brand, pictures = pictures, locale = locale),
+                            "$file ${brand.id} ${product.id} $locale"
+                        )
+                    }
         }
     }
 
@@ -148,31 +151,35 @@ class WorkedExamplePlansTest {
         formats.count { it.id in workedFormatIds },
         "every format named is a built-in one"
     )
+
         for (file in workedPlanFiles.keys) {
             val template = accepted(file).template
+
             for (brand in exampleBrands) {
                 val campaign = proofCampaignOf(brand)
                 assertEquals(emptyList(), proveTemplate(template, campaign).problems, "$file ${brand.id}")
-                for ((locale, copy) in campaign.copy) for (format in formats.filter { it.id in workedFormatIds }) {
-                    val built = assertIs<BuildResult.Built>(
-                        buildDocument(template, format, copy, brand.tokens, exampleFonts),
-                        "$file ${brand.id} $locale ${format.id}"
-                    )
-                    val origin = checkNotNull(built.document.origin)
-                    // No skyscraper has a badge, in any family, so the campaign's badge is the one thing a skyscraper
-                    // leaves out.
-                    val allowed = if (aspectClassOf(format) == AspectClass.SKYSCRAPER) setOf("badge") else emptySet()
-                    assertEquals(
-                        emptySet(),
-                        origin.dropped.map { it.slot }.toSet() - allowed,
-                        "$file ${brand.id} $locale ${format.id} leaves out"
-                    )
-                    assertEquals(
-                        emptyList(),
-                        origin.squeezed.map { it.slot },
-                        "$file ${brand.id} $locale ${format.id} squeezes"
-                    )
-                }
+
+                for ((locale, copy) in campaign.copy)
+                    for (format in formats.filter { it.id in workedFormatIds }) {
+                        val built = assertIs<BuildResult.Built>(
+                            buildDocument(template, format, copy, brand.tokens, exampleFonts),
+                            "$file ${brand.id} $locale ${format.id}"
+                        )
+                        val origin = checkNotNull(built.document.origin)
+                        // No skyscraper has a badge, in any family, so the campaign's badge is the one thing a skyscraper
+                        // leaves out.
+                        val allowed = if (aspectClassOf(format) == AspectClass.SKYSCRAPER) setOf("badge") else emptySet()
+                        assertEquals(
+                            emptySet(),
+                            origin.dropped.map { it.slot }.toSet() - allowed,
+                            "$file ${brand.id} $locale ${format.id} leaves out"
+                        )
+                        assertEquals(
+                            emptyList(),
+                            origin.squeezed.map { it.slot },
+                            "$file ${brand.id} $locale ${format.id} squeezes"
+                        )
+                    }
             }
         }
     }
@@ -188,10 +195,12 @@ class WorkedExamplePlansTest {
     @Test
     fun `a concept's worked plan is the worked plan of its family where it has a file, and the built-in plan of the family where it has none`() {
         val withFile = workedPlanFiles.values.toSet()
+
         for (concept in conceptsFor(4, PictureKind.PACK_SHOT, exampleBrands.first().tokens)) {
             val expected = if (concept.family in withFile) readPlan(workedPlanFiles.entries.single { it.value == concept.family }.key) else builtInPlan(planTypeWord(concept.family))
             assertEquals(expected, workedPlanFor(concept), concept.id)
         }
+
         for (type in listOf(PlanType.ARCH, PlanType.ORBIT)) {
             val concept = conceptsFor(4, PictureKind.PACK_SHOT, exampleBrands.first().tokens).single { it.family == type }
             assertNotEquals(
@@ -248,17 +257,15 @@ class WorkedExamplePlansTest {
     fun `in skyscraper, tall and portrait, where the worked diagonal's block lies below the photograph, a bottom corner in the block's color lies over the photograph's last rows with overPicture true`() {
         val layouts = readPlan("$WORKED_FOLDER/diagonal.json").layouts
         val below = listOf(AspectClass.SKYSCRAPER, AspectClass.TALL, AspectClass.PORTRAIT)
+
         // The sentence is about the shapes where the words lie below the photograph: those are these three, and in
         // square and landscape the block lies beside it.
         for (shape in planShapes) {
             val layout = layouts[shape]!!
             val picture = layout.picture!!.area
-            assertEquals(
-                shape in below,
-                layout.text.area.y >= picture.y + picture.h,
-                "the words lie below the photograph in ${shape.word}"
-            )
+            assertEquals(shape in below, layout.text.area.y >= picture.y + picture.h, "the words lie below the photograph in ${shape.word}")
         }
+
         for (shape in below) {
             val layout = layouts[shape]!!
             val picture = layout.picture!!.area

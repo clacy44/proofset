@@ -47,6 +47,7 @@ class ProviderCalls(
     private val secretSource: SecretSource,
     private val layouts: LayoutStore
 ) {
+
     /**
      * What the designer locates a scene's product with: the job's locator, with its requests reported as providerCall
      * events, and a 429 or a cancelled job stopping every later request.
@@ -71,6 +72,7 @@ class ProviderCalls(
         val seconds = "%.1f".format(Locale.ROOT, call.ms / 1000.0)
         val provider = locator.id.replaceFirstChar { it.uppercase() }
         val location = call.location
+
         val failure = when (location) {
             is SubjectFound, is SubjectNotFound -> null
             is SubjectUnusable -> location.sentence
@@ -78,9 +80,8 @@ class ProviderCalls(
             is SubjectRateLimited -> "$provider returned HTTP 429"
         }
 
-        if (location is SubjectRateLimited) {
+        if (location is SubjectRateLimited)
             plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
-        }
 
         val message = when (location) {
             is SubjectFound -> "$provider located the product in picture ${call.number} in $seconds s."
@@ -125,6 +126,7 @@ class ProviderCalls(
         layout: Int? = null
     ): LayoutReply {
         val started = TimeSource.Monotonic.markNow()
+
         try {
             val reply = plan.writer.write(
                 system = planSystemPrompt(),
@@ -186,6 +188,7 @@ class ProviderCalls(
         layout: Int? = null
     ) {
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
+
         val message = if (failure == null) {
             "Gemini returned a layout in $seconds s."
         } else {
@@ -245,7 +248,10 @@ class ProviderCalls(
                 put("pictures", pictures)
                 more()
                 thinking?.let { put("thinkingLevel", it) }
-                if (schemaDropped) put("schemaMode", "jsonOnly")
+
+                if (schemaDropped)
+                    put("schemaMode", "jsonOnly")
+
                 refusalShown(facts.schemaRefusal)?.let { put("schemaRefusal", it) }
                 facts.status?.let { put("replyStatus", it) }
                 facts.inputTokens?.let { put("inputTokens", it) }
@@ -276,14 +282,14 @@ class ProviderCalls(
         // A call that failed after its schema was dropped is told as the failure it came to.
         val e = (failure as? SchemaDroppedFailure)?.original ?: failure
         val known = e is ImageGenerationException || e is IOException
-        if (known) {
+
+        if (known)
             return providerFailureMessage(
                 providerId = providerName(writer),
                 e = e,
                 secrets = secretSource.secretValues(),
                 what = "a layout"
             )
-        }
 
         // Only the kind of failure is logged: the message of an unexpected exception may hold what a provider or a
         // transport echoed, a key among it.
@@ -305,15 +311,14 @@ class ProviderCalls(
             is LayoutCutOff -> reply.text
             is LayoutDeclined, is LayoutNone -> ""
         }
+
         val secrets = secretSource.secretValues()
 
         // A value that the text writes with JSON unicode escapes is not in it as it stands: the file and the repair
         // hold the plan as it reads, or else the text with its escapes read (an answer that is no plan, or was cut
         // off), with the value removed.
         val decoded = decodedPlanText(text)?.takeIf { holdsKey(it, secrets) }
-        val shown = decoded
-            ?: escapesRead(text).takeIf { it != text && holdsKey(it, secrets) }
-            ?: text
+        val shown = decoded ?: escapesRead(text).takeIf { it != text && holdsKey(it, secrets) } ?: text
 
         return redactSecrets(shown.take(MAX_PLAN_TEXT), secrets)
     }

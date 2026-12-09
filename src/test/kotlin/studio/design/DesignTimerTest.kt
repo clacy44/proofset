@@ -34,10 +34,13 @@ class DesignTimerTest {
         launch { dueByClock(budget, grace, DesignDue(firstSaved, stopAsking, outOfTime), testTimeSource) }
         launch { stopAsking.await(); stoppedAt = currentTime }
         launch { outOfTime.await(); outAt = currentTime }
-        if (savedAt != null) launch {
-            delay(savedAt)
-            firstSaved.complete(Unit)
-        }
+
+        if (savedAt != null)
+            launch {
+                delay(savedAt)
+                firstSaved.complete(Unit)
+            }
+
         testScheduler.advanceUntilIdle()
         return stoppedAt to outAt
     }

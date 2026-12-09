@@ -58,6 +58,7 @@ class MachinePathTest {
 
     private fun spellings(app: StudioApp): List<String> {
         val absolute = app.workspace.root.toString()
+
         return listOf(
             needle,
             absolute,
@@ -69,18 +70,18 @@ class MachinePathTest {
 
     private fun assertClean(app: StudioApp, extra: List<String> = emptyList()) {
         val forms = spellings(app)
-        for (text in seen + extra) for (form in forms) assertFalse(
-            text.contains(form),
-            "an answer carries $form: $text"
-        )
+
+        for (text in seen + extra)
+            for (form in forms)
+                assertFalse(text.contains(form), "an answer carries $form: $text")
+
         // Every file the workspace holds, the stored jobs among them.
         Files.walk(app.workspace.root).use { files ->
             files.filter { Files.isRegularFile(it) && !it.toString().endsWith(".png") && !it.toString().endsWith(".jpg") && !it.toString().endsWith(".ttf") }.forEach { file ->
                 val text = Files.readString(file)
-                for (form in forms) assertFalse(
-                    text.contains(form),
-                    "${app.workspace.root.relativize(file)} carries $form"
-                )
+
+                for (form in forms)
+                    assertFalse(text.contains(form), "${app.workspace.root.relativize(file)} carries $form")
             }
         }
     }
@@ -98,7 +99,10 @@ class MachinePathTest {
         val problems = mutableListOf<String>()
         // A missing font file.
         withContext(Dispatchers.IO) { Files.delete(font) }
-        for (url in listOf("/api/brands/migasol", "/api/brands")) problems += client.see(url)
+
+        for (url in listOf("/api/brands/migasol", "/api/brands"))
+            problems += client.see(url)
+
         app.renderContexts.invalidate("migasol")
         problems += client.see("$SQUARE_ES_PATH/render.png")
         problems += client.seePost("/api/campaigns/$GOLDEN/produce")
@@ -173,7 +177,10 @@ class MachinePathTest {
         )
         ignoringFailure { jobs += jobText(app.awaitJob(hero.obj().str("jobId"))) }
         assertTrue(jobs.isNotEmpty(), "at least one job ended and was read: ${c.id}")
-        for (job in app.jobs.all()) seen += jobText(job)
+
+        for (job in app.jobs.all())
+            seen += jobText(job)
+
         client.see("/api/campaigns/$GOLDEN/jobs")
         assertClean(app, jobs)
     }

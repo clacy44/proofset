@@ -60,6 +60,7 @@ class LayoutLookRenderTest {
         val accepted: AcceptedPlan,
         val images: ImageSource
     ) {
+
         val tokens get() = context.proof.tokens
         val fonts get() = context.proof.fonts
         val base: CreativeContent get() = context.marketContent
@@ -201,11 +202,7 @@ class LayoutLookRenderTest {
         val recording = ImageSource { ref -> asked += ref; w.images.image(ref) }
         w.render(w.base.copy(badge = listOf("NEW")), images = recording)
         val expected = setOf(w.hero.assetId)
-        assertEquals(
-            expected,
-            asked.toSet(),
-            "the logo, and every other picture, are gray boxes: never read"
-        )
+        assertEquals(expected, asked.toSet(), "the logo, and every other picture, are gray boxes: never read")
     }
 
     @Test
@@ -221,11 +218,7 @@ class LayoutLookRenderTest {
         fun pixel(render: LookRender, x: Double, y: Double) = decode(render).getRGB((x * scale).toInt(), (y * scale).toInt()) and 0xFFFFFF
         val unsent = w.render(w.base.copy(headline = "A headline that was never sent"), SentWords(emptySet(), emptySet())).first()
         assertEquals(0x9E9E9E, pixel(unsent, logo.x + logo.width / 2, logo.y + logo.height / 2), "the logo's box")
-        assertEquals(
-            0x9E9E9E,
-            pixel(unsent, headline.x + headline.width / 2, headline.y + headline.height / 2),
-            "the headline's box"
-        )
+        assertEquals(0x9E9E9E, pixel(unsent, headline.x + headline.width / 2, headline.y + headline.height / 2), "the headline's box")
         // The market's headline may be a translation, which was not sent (the request carries the message as the brief
         // has it): the sent message is what is drawn.
         val sentRender = w.render(w.base.copy(headline = w.brief.message), sentWordsOf(w.brief)).first()
@@ -366,8 +359,12 @@ class LayoutLookRenderTest {
             formats = lookFormats()
         )
         val sent = sentWordsOf(brief)
-        for (word in listOf("make mornings golden", "MAKE   mornings golden", "Find A Store", "brand name", "HOT CAKE MIX", "syrup", "classic", atLimit)) assertTrue(sent.sent(word), word)
-        for (word in listOf("a voice never drawn", "families", "mexico", long, "make mornings", "make mornings golden now", "")) assertFalse(sent.sent(word), word.take(30))
+
+        for (word in listOf("make mornings golden", "MAKE   mornings golden", "Find A Store", "brand name", "HOT CAKE MIX", "syrup", "classic", atLimit))
+            assertTrue(sent.sent(word), word)
+
+        for (word in listOf("a voice never drawn", "families", "mexico", long, "make mornings", "make mornings golden now", ""))
+            assertFalse(sent.sent(word), word.take(30))
     }
 
     @Test
@@ -395,8 +392,10 @@ class LayoutLookRenderTest {
         val doc = built.copy(layers = built.layers + other)
         val drawn = standIns(doc, SentWords(emptySet(), emptySet()), w.hero.assetId)
         assertEquals(doc.layers.map { it.id }, drawn.layers.map { it.id }, "same layers in the same places")
+
         for ((before, after) in doc.layers.zip(drawn.layers)) {
             val replaced = before is Layer.Logo || before is Layer.Text || before is Layer.Cta || before is Layer.Badge || (before is Layer.Image && before.asset != w.hero.assetId)
+
             if (replaced) {
                 val gray = assertIs<Layer.Shape>(after, before.id)
                 assertEquals(Fill.Solid("#9E9E9E"), gray.fill, before.id)
@@ -415,10 +414,10 @@ class LayoutLookRenderTest {
                     listOf(gray.x, gray.y, gray.width, gray.height, gray.rotation, gray.visible, gray.groupId),
                     before.id
                 )
-            } else {
+            } else
                 assertEquals(before, after, before.id)
-            }
         }
+
         assertTrue(drawn.layers.filterIsInstance<Layer.Image>().single().asset == w.hero.assetId)
         assertTrue(drawn.layers.none { it is Layer.Logo || it is Layer.Text || it is Layer.Cta || it is Layer.Badge })
     }

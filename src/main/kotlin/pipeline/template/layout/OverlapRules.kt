@@ -35,6 +35,7 @@ internal class Spacing(
  */
 internal fun spacingOf(a: Box, b: Box, u: Double, badge: Boolean = false): Spacing {
     val sideBySide = a.verticalOverlap(b) > 0.0
+
     val needed = when {
         badge -> -OVERLAP_TOLERANCE
         sideBySide -> SIDE_CLEARANCE * u
@@ -88,6 +89,7 @@ internal fun overlapProblems(document: CreativeDocument, renderContext: RenderCo
     }
 
     val found = mutableListOf<String>()
+
     for (i in pieces.indices) {
         for (j in i + 1 until pieces.size) {
             val spacing = spacingOf(
@@ -96,6 +98,7 @@ internal fun overlapProblems(document: CreativeDocument, renderContext: RenderCo
                 u = minOf(format.width, format.height).toDouble(),
                 badge = pieces[i].isBadge || pieces[j].isBadge
             )
+
             if (spacing.gap < spacing.needed) {
                 val apart = "%.1f".format(Locale.ROOT, spacing.gap)
                 found += "${pieces[i].id} and ${pieces[j].id} are $apart px apart"

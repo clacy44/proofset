@@ -56,6 +56,7 @@ internal class MarkFrame(
     val aspect: Double,
     val line: String
 ) {
+
     val width = area.w * aspect
     val height = area.h.toDouble()
     val long = max(width, height)
@@ -85,6 +86,7 @@ internal fun cellBox(r: MarkReach, aspect: Double? = null) = BoxSpec(
 /** A length written as a sum of terms, as the template files write one. */
 private fun joinLength(terms: List<LengthTerm>): String = terms.withIndex().joinToString("") { (i, term) ->
     val unit = term.unit.name.lowercase()
+
     when {
         i == 0 -> "${number(term.value)}$unit"
         term.value < 0 -> " - ${number(-term.value)}$unit"

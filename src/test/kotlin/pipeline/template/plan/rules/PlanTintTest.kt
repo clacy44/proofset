@@ -98,6 +98,7 @@ class PlanTintTest {
         for (words in listOf(Color.WHITE, Color.BLACK)) {
             val refused = problems(tokensWith(Color(110, 110, 110), words))
             assertTrue(refused.isNotEmpty(), "words $words")
+
             for (sentence in refused) {
                 assertTrue("its words lie on a tinted photograph whose tint is too near their color" in sentence, sentence)
                 assertTrue(Regex("contrast \\d+\\.\\d to 1 against the tint over black and \\d+\\.\\d to 1 over white and need [34]\\.\\d to 1").containsMatchIn(sentence), sentence)

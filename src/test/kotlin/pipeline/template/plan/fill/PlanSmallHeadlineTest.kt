@@ -103,6 +103,7 @@ class PlanSmallHeadlineTest {
                 "${shape.word}: the reference $reference does not fit the grid"
             )
         }
+
         assertEquals(
             "7 by 6, 10 by 5, 10 by 5, 6 by 8, 12 by 5",
             listOf(
@@ -128,6 +129,7 @@ class PlanSmallHeadlineTest {
     @Test
     fun `the fault fires on a square split into two narrow columns and not on the same square stacked`() {
         assertEquals(emptyList(), checkPlan(stackedPlan), "the stacked fixture is a plan the rules accept")
+
         for (example in smallExamples) {
             val meter = smallMeterOf(example)
             val split = smallHeadlineProblems(acceptedSmall(twoColumnPlan), meter).filter { it.startsWith("square:") }
@@ -156,16 +158,15 @@ class PlanSmallHeadlineTest {
         val have = "%.1f".format(Locale.ROOT, 100 * worst.have / worst.shortSide)
         val target = "%.1f".format(Locale.ROOT, 100 * worst.target / worst.shortSide)
         assertEquals(
-            "square: the headline is set at $have% of the short side at the ${worst.key.substringBefore('/')} size, and this copy can be set at $target%; " +
-                "make the words area at least 7 columns wide and 6 rows high, by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column.",
+            "square: the headline is set at $have% of the short side at the ${worst.key.substringBefore('/')} size, and this copy can be set at $target%; make the words area at least 7 columns wide and 6 rows high, by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column.",
             sentence
         )
+
         for (shape in planShapes) {
             val reference = checkNotNull(referenceWords[shape])
             val fake = HeadlineReach(shape, "size/en", 10.0, 20.0, 20.0, 100.0)
             assertEquals(
-                "${shape.word}: the headline is set at 10.0% of the short side at the size size, and this copy can be set at 20.0%; make the words area at least ${reference.cols} columns wide and ${reference.rows} rows high, " +
-                    "by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column.",
+                "${shape.word}: the headline is set at 10.0% of the short side at the size size, and this copy can be set at 20.0%; make the words area at least ${reference.cols} columns wide and ${reference.rows} rows high, by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column.",
                 smallHeadlineSentence(fake)
             )
         }
@@ -175,23 +176,30 @@ class PlanSmallHeadlineTest {
     fun `nothing is measured without a meter, and a banner shape is never named`() {
         assertEquals(emptyList(), smallHeadlineProblems(acceptedSmall(twoColumnPlan), null))
         val meter = smallMeterOf(smallExamples.first())
-        for ((name, plan) in smallPlans) for (sentence in smallHeadlineProblems(acceptedSmall(plan), meter)) {
-            assertTrue(planShapes.any { sentence.startsWith(it.word + ": ") }, "$name: $sentence")
-        }
+
+        for ((name, plan) in smallPlans)
+            for (sentence in smallHeadlineProblems(acceptedSmall(plan), meter))
+                assertTrue(planShapes.any { sentence.startsWith(it.word + ": ") }, "$name: $sentence")
     }
 
     @Test
     fun `a shape whose words area already holds the reference passes, and the target never exceeds what the copy can be`() {
         for (example in smallExamples) {
             val meter = smallMeterOf(example)
+
             for ((name, plan) in smallPlans) {
                 val accepted = acceptedSmall(plan)
                 val said = smallHeadlineProblems(accepted, meter)
+
                 for (shape in planShapes) {
                     val reaches = headlineReaches(accepted, shape, meter)
                     assertTrue(reaches.isNotEmpty() || name.endsWith("script.json"), "$name ${shape.word} ${example.brand.id}: the meter read no size")
-                    for (reach in reaches) assertTrue(reach.target <= reach.can + 1e-9, "$name ${shape.word} ${reach.key}: target ${reach.target} is over what the copy can be, ${reach.can}")
-                    if (holdsReference(plan, shape)) assertTrue(said.none { it.startsWith(shape.word + ":") }, "$name ${shape.word}: the area holds the reference, so nothing is said")
+
+                    for (reach in reaches)
+                        assertTrue(reach.target <= reach.can + 1e-9, "$name ${shape.word} ${reach.key}: target ${reach.target} is over what the copy can be, ${reach.can}")
+
+                    if (holdsReference(plan, shape))
+                        assertTrue(said.none { it.startsWith(shape.word + ":") }, "$name ${shape.word}: the area holds the reference, so nothing is said")
                 }
             }
         }
@@ -202,10 +210,14 @@ class PlanSmallHeadlineTest {
         for (example in smallExamples) {
             val meter = smallMeterOf(example)
             var faults = 0
+
             for ((name, plan) in smallPlans) {
                 val accepted = acceptedSmall(plan)
+
                 for (shape in planShapes) {
-                    if (smallHeadlineProblems(accepted, meter).none { it.startsWith(shape.word + ":") }) continue
+                    if (smallHeadlineProblems(accepted, meter).none { it.startsWith(shape.word + ":") })
+                        continue
+
                     faults++
                     val reference = checkNotNull(referenceWords[shape])
                     val layout = checkNotNull(plan.layouts[shape])
@@ -241,6 +253,7 @@ class PlanSmallHeadlineTest {
                     )
                 }
             }
+
             assertTrue(faults > 0, "${example.brand.id}: at least one of the plans has a fault to mend")
         }
     }
@@ -252,12 +265,16 @@ class PlanSmallHeadlineTest {
     @Test
     fun `the measure of the six model plans and the four system plans is written to a table`() {
         val out = StringBuilder("brand | plan | filled | shape | own words | worst size | have px | can px | target px | have/short | can/short | target/short | have/target | fault\n")
+
         for (example in smallExamples) {
             val meter = smallMeterOf(example)
+
             for ((name, plan) in smallPlans) {
                 val filled = fillPlan(acceptedSmall(plan), meter).accepted
+
                 for ((label, accepted) in listOf("as written" to acceptedSmall(plan), "filled" to filled)) {
                     val said = smallHeadlineProblems(accepted, meter)
+
                     for (shape in planShapes) {
                         val worst = worstHeadline(accepted, shape, meter) ?: continue
                         val own = checkNotNull(accepted.plan.layouts[shape]).text.area
@@ -278,6 +295,7 @@ class PlanSmallHeadlineTest {
                 }
             }
         }
+
         File("build/small-headline-table.txt").writeText(out.toString())
         assertTrue(out.lines().size > 40)
     }
@@ -289,10 +307,7 @@ class PlanSmallHeadlineTest {
         val plan = readPlan(SMALL_DIR + "live2-2-arch.json")
         val filled = fillPlan(acceptedSmall(plan), meter).accepted
         val shape = AspectClass.PORTRAIT
-        assertTrue(
-            holdsReferenceBySize(filled.plan, shape),
-            "the words area is ${filled.plan.layouts.portrait.text.area}"
-        )
+        assertTrue(holdsReferenceBySize(filled.plan, shape), "the words area is ${filled.plan.layouts.portrait.text.area}")
         val taken = logoRowsTaken(filled.plan, shape)
         assertTrue(taken > 0, "the logo takes rows of the area")
         assertTrue(!holdsReference(filled.plan, shape))

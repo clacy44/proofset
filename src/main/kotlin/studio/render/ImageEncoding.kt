@@ -17,10 +17,12 @@ import javax.imageio.ImageWriteParam
 fun encodePng(image: BufferedImage, fast: Boolean = false): ByteArray {
     val writer = ImageIO.getImageWritersByFormatName("png").next()
     val out = ByteArrayOutputStream()
+
     try {
         ImageIO.createImageOutputStream(out).use { stream ->
             writer.output = stream
             val param = writer.defaultWriteParam
+
             if (fast && param.canWriteCompressed()) {
                 param.compressionMode = ImageWriteParam.MODE_EXPLICIT
                 param.compressionQuality = 1.0f
@@ -46,6 +48,7 @@ fun encodeJpeg(image: BufferedImage, quality: Float = 0.92f): ByteArray {
 
     val writer = ImageIO.getImageWritersByFormatName("jpeg").next()
     val out = ByteArrayOutputStream()
+
     try {
         ImageIO.createImageOutputStream(out).use { stream ->
             writer.output = stream

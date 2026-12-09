@@ -42,13 +42,12 @@ suspend fun checkKey(store: KeyStore, key: ProviderKey, held: Collection<String>
     val probe = store.probe ?: throw conflict("provider_unavailable", NO_PROBE_SENTENCE)
     val snapshot = store.snapshotOf(key)
     val value = snapshot.value
-    if (value.isNullOrBlank()) throw conflict("no_key", "There is no ${key.label} key to check. Save one first.")
-    if (!usableKey(value)) {
-        throw conflict(
-            "key_unusable",
-            "The ${key.label} key has a character a key cannot have, so it cannot be sent to check it. Replace it."
-        )
-    }
+
+    if (value.isNullOrBlank())
+        throw conflict("no_key", "There is no ${key.label} key to check. Save one first.")
+
+    if (!usableKey(value))
+        throw conflict("key_unusable", "The ${key.label} key has a character a key cannot have, so it cannot be sent to check it. Replace it.")
 
     val verdict = verdictOf(probe, key, value)
     serverLog.info(
@@ -113,9 +112,8 @@ private fun unreadable(key: ProviderKey, status: Int? = null) =
 
 /** The verdict on a [reply] that has a status: accepted, refused, limited, or one that tells nothing. */
 private fun judged(key: ProviderKey, reply: KeyReply): Verdict {
-    if (reply.status == 200) {
+    if (reply.status == 200)
         return if (reply.listed) accepted(key) else unreadable(key = key, status = 200)
-    }
 
     val code = reply.codeWord
 
@@ -127,14 +125,12 @@ private fun judged(key: ProviderKey, reply: KeyReply): Verdict {
         )
         reply.rateLimited -> Verdict(
             outcome = KeyCheckOutcome.UNANSWERED,
-            sentence = "${key.label} is limiting this account right now " +
-                "(HTTP 429${code?.let { ", $it" }.orEmpty()}), so the key was not checked. It is saved.",
+            sentence = "${key.label} is limiting this account right now (HTTP 429${code?.let { ", $it" }.orEmpty()}), so the key was not checked. It is saved.",
             status = 429
         )
         else -> Verdict(
             KeyCheckOutcome.UNANSWERED,
-            "${key.label} answered HTTP ${reply.status}${code?.let { " ($it)" }.orEmpty()}, " +
-                "so this check could not tell whether the key works. It is saved.",
+            "${key.label} answered HTTP ${reply.status}${code?.let { " ($it)" }.orEmpty()}, so this check could not tell whether the key works. It is saved.",
             reply.status
         )
     }
@@ -144,8 +140,7 @@ private fun judged(key: ProviderKey, reply: KeyReply): Verdict {
 private fun accepted(key: ProviderKey) =
     Verdict(
         outcome = KeyCheckOutcome.ACCEPTED,
-        sentence = "${key.label} accepted this key. " +
-            "The check asked ${key.label} which models the key can use; nothing was made.",
+        sentence = "${key.label} accepted this key. The check asked ${key.label} which models the key can use; nothing was made.",
         status = 200
     )
 

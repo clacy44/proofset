@@ -27,6 +27,7 @@ fun Route.generationRoutes(app: StudioApp) {
             val query = call.request.queryParameters
             val productId = requireSlug("productId", query["productId"])
             val shape = query["shape"] ?: throw badRequest("The \"shape\" parameter is missing; use 1:1, 9:16 or 16:9.")
+
             val withReference = when (val raw = query["withReference"]) {
                 null, "false" -> false
                 "true" -> true
@@ -34,6 +35,7 @@ fun Route.generationRoutes(app: StudioApp) {
                     "The \"withReference\" parameter must be true or false, but is \"${raw.take(20)}\"."
                 )
             }
+
             val suggestion = app.heroGeneration.prompt(
                 campaignId = call.slug("campaignId"),
                 productId = productId,

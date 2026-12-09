@@ -103,36 +103,58 @@ internal fun runGuarantee(
     val dropped = mutableListOf<String>()
     var built = 0
     var attempts = 0
-    for (font in guaranteeFontCases) for (copy in guaranteeCopyCases) for (template in templates) for (format in formats) for (brand in exampleBrands) {
-        val tokens = font.tokens(brand)
-        for (locale in exampleLocales) for (product in brand.products.take(if (copy.name == "example copy") 2 else 1)) {
-            if (copy.guaranteed) attempts++
-            val where = "${template.id} ${format.id} ${brand.id} $locale ${product.id} [${font.name}; ${copy.name}]"
-            when (val result = buildDocument(template, format, copy.content(brand, product, locale), tokens, font.fonts)) {
-                is BuildResult.Failed -> (if (copy.guaranteed) failures else notGuaranteed).add("$where: ${result.failure.slot}: ${result.failure.reason}")
-                is BuildResult.Built -> {
-                    if (copy.guaranteed) built++
-                    val doc = result.document
-                    validateDocument(doc).forEach { problems += "$where: invalid: $it" }
-                    val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
-                    for (layer in doc.layers) when (layer) {
-                        is Layer.Text -> measureLayer(layer, ctx).text!!.let {
-                            if (it.overflow) problems += "$where: text ${layer.id} overflows its box"
-                            if (it.missingGlyphs) problems += "$where: text ${layer.id} has glyphs the font cannot draw"
-                        }
-                        is Layer.Cta -> measureLayer(layer, ctx).text!!.let {
-                            if (it.overflow) problems += "$where: the button label does not fit its button"
-                        }
-                        else -> {}
+
+    for (font in guaranteeFontCases)
+        for (copy in guaranteeCopyCases)
+            for (template in templates)
+                for (format in formats)
+                    for (brand in exampleBrands) {
+                        val tokens = font.tokens(brand)
+
+                        for (locale in exampleLocales)
+                            for (product in brand.products.take(if (copy.name == "example copy") 2 else 1)) {
+                                if (copy.guaranteed)
+                                    attempts++
+
+                                val where = "${template.id} ${format.id} ${brand.id} $locale ${product.id} [${font.name}; ${copy.name}]"
+
+                                when (val result = buildDocument(template, format, copy.content(brand, product, locale), tokens, font.fonts)) {
+                                    is BuildResult.Failed -> (if (copy.guaranteed) failures else notGuaranteed).add("$where: ${result.failure.slot}: ${result.failure.reason}")
+                                    is BuildResult.Built -> {
+                                        if (copy.guaranteed)
+                                            built++
+
+                                        val doc = result.document
+                                        validateDocument(doc).forEach { problems += "$where: invalid: $it" }
+                                        val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
+
+                                        for (layer in doc.layers)
+                                            when (layer) {
+                                                is Layer.Text -> measureLayer(layer, ctx).text!!.let {
+                                                    if (it.overflow)
+                                                        problems += "$where: text ${layer.id} overflows its box"
+
+                                                    if (it.missingGlyphs)
+                                                        problems += "$where: text ${layer.id} has glyphs the font cannot draw"
+                                                }
+                                                is Layer.Cta -> measureLayer(layer, ctx).text!!.let {
+                                                    if (it.overflow)
+                                                        problems += "$where: the button label does not fit its button"
+                                                }
+                                                else -> {}
+                                            }
+
+                                        if (copy.name in overlapCases)
+                                            overlapProblems(doc, ctx, format).forEach { problems += "$where: overlap: $it" }
+
+                                        doc.origin!!.let { origin ->
+                                            origin.dropped.forEach { dropped.add("$where: ${it.slot} (${it.reason})") }
+                                            origin.squeezed.forEach { squeezed.add("$where: ${it.slot} (squeezed to ${"%.1f".format(it.size)} px, below the ${"%.1f".format(it.minimum)} px minimum of this layout)") }
+                                        }
+                                    }
+                                }
+                            }
                     }
-                    if (copy.name in overlapCases) overlapProblems(doc, ctx, format).forEach { problems += "$where: overlap: $it" }
-                    doc.origin!!.let { origin ->
-                        origin.dropped.forEach { dropped.add("$where: ${it.slot} (${it.reason})") }
-                        origin.squeezed.forEach { squeezed.add("$where: ${it.slot} (squeezed to ${"%.1f".format(it.size)} px, below the ${"%.1f".format(it.minimum)} px minimum of this layout)") }
-                    }
-                }
-            }
-        }
-    }
+
     return GuaranteeRun(built, attempts, failures, notGuaranteed, problems, squeezed, dropped)
 }

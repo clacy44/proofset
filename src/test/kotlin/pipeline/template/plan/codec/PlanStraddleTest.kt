@@ -65,6 +65,7 @@ class PlanStraddleTest {
     @Test
     fun `the calm round button is a circle that straddles the picture, shares cells with it and does not lie wholly inside it, in all five shapes`() {
         assertEquals(emptyList(), checkPlan(calm))
+
         for (shape in shapes) {
             val layout = layoutOf(calm, shape)
             val button = layout.button
@@ -119,30 +120,33 @@ class PlanStraddleTest {
             acceptPlan(planText("src/main/resources/layouts/systems/calm-round.json"), "system-calm-round")
         ).value.template
         var checked = 0
-        for (brand in exampleBrands) for (locale in localesOf(brand)) {
-            val content = proofCampaignOf(brand).copy.getValue(locale)
-            for (format in builtInFormats()) {
-                val class_ = aspectClassOf(format)
-                // the banner sizes fall back to the family's own layout
-                if (class_ == AspectClass.WIDE || class_ == AspectClass.STRIP) continue
-                val doc = assertIs<BuildResult.Built>(
-                    buildDocument(template, format, content, brand.tokens, exampleFonts),
-                    "${brand.id} $locale ${format.id}"
-                ).document
-                val cta = doc.layers.filterIsInstance<Layer.Cta>().single { it.visible }
-                assertTrue(
-                    abs(cta.width - cta.height) < 0.5,
-                    "${brand.id} $locale ${format.id}: the button is ${cta.width} by ${cta.height}"
-                )
-                checked++
+
+        for (brand in exampleBrands)
+            for (locale in localesOf(brand)) {
+                val content = proofCampaignOf(brand).copy.getValue(locale)
+
+                for (format in builtInFormats()) {
+                    val class_ = aspectClassOf(format)
+
+                    // the banner sizes fall back to the family's own layout
+                    if (class_ == AspectClass.WIDE || class_ == AspectClass.STRIP)
+                        continue
+
+                    val doc = assertIs<BuildResult.Built>(
+                        buildDocument(template, format, content, brand.tokens, exampleFonts),
+                        "${brand.id} $locale ${format.id}"
+                    ).document
+                    val cta = doc.layers.filterIsInstance<Layer.Cta>().single { it.visible }
+                    assertTrue(
+                        abs(cta.width - cta.height) < 0.5,
+                        "${brand.id} $locale ${format.id}: the button is ${cta.width} by ${cta.height}"
+                    )
+                    checked++
+                }
             }
-        }
+
         val sized = builtInFormats().count { aspectClassOf(it) != AspectClass.WIDE && aspectClassOf(it) != AspectClass.STRIP }
-        assertEquals(
-            sized * 4,
-            checked,
-            "the positive control: every roomy size of two brands in two languages was built"
-        )
+        assertEquals(sized * 4, checked, "the positive control: every roomy size of two brands in two languages was built")
         assertTrue(checked >= 40, "$checked builds were checked")
     }
 }

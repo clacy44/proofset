@@ -47,19 +47,20 @@ val BodyLimit = createRouteScopedPlugin("BodyLimit") {
         val multipart = call.request.contentType().match(ContentType.MultiPart.FormData)
 
         // A multipart body of unknown length would be read into memory before any size could be checked.
-        if (multipart && call.request.contentLength() == null) {
+        if (multipart && call.request.contentLength() == null)
             throw ApiException(
                 HttpStatusCode.LengthRequired,
                 "length_required",
                 "An upload must say how long it is (a Content-Length header)."
             )
-        }
 
         val declared = call.request.contentLength() ?: return@onCall
-        if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES) {
+
+        if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES)
             throw tooLarge("That upload is larger than 25 MB.")
-        }
-        if (!multipart && declared > MAX_JSON_BODY_BYTES) throw tooLarge("The request body is larger than 2 MB.")
+
+        if (!multipart && declared > MAX_JSON_BODY_BYTES)
+            throw tooLarge("The request body is larger than 2 MB.")
     }
 }
 
@@ -89,12 +90,14 @@ suspend fun ApplicationCall.drainRequestBody() {
 /** Reads the request body as UTF-8 text, refusing more than [limit] bytes without reading the rest. */
 suspend fun ApplicationCall.receiveLimitedText(limit: Long = MAX_JSON_BODY_BYTES): String {
     val declared = request.contentLength()
-    if (declared != null && declared > limit) {
+
+    if (declared != null && declared > limit)
         throw tooLarge("The request body is larger than ${limit / (1024 * 1024)} MB.")
-    }
 
     val bytes = receiveChannel().readBuffer(limit + 1).readByteArray()
-    if (bytes.size > limit) throw tooLarge("The request body is larger than ${limit / (1024 * 1024)} MB.")
+
+    if (bytes.size > limit)
+        throw tooLarge("The request body is larger than ${limit / (1024 * 1024)} MB.")
 
     return bytes.toString(Charsets.UTF_8)
 }
@@ -179,8 +182,7 @@ fun bodyProblem(e: Exception): String {
 }
 
 /** The JSON body of the request as a [T] read with [json], limited to 2 MB. */
-suspend inline fun <reified T> ApplicationCall.receiveBody(json: Json = studioJson): T =
-    decodeBody(receiveLimitedText(), json)
+suspend inline fun <reified T> ApplicationCall.receiveBody(json: Json = studioJson): T = decodeBody(receiveLimitedText(), json)
 
 /**
  * Like [receiveBody], but a body that is empty or only white space is [default]: a request whose every field is

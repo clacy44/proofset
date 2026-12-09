@@ -101,6 +101,7 @@ private class ThrowingLooker(
     private val message: String,
     val looks: AtomicInteger = AtomicInteger()
 ) : DesignLooker {
+
     override val id = "gemini"
     override val model = "gemini-test-throws"
     override val thinkingLevel = LOOK_THINKING
@@ -157,6 +158,7 @@ class DesignLookTest {
         val job: Job,
         val script: LookScript
     ) {
+
         val saved get() = job.events("layoutSaved")
         val looked get() = job.events("layoutLooked")
         fun calls(kind: String) = job.events("providerCall").filter { it.data?.str("kind") == kind }
@@ -170,6 +172,7 @@ class DesignLookTest {
         )
         fun files(): List<Pair<String, String>> = listOf("jobs", "layouts").flatMap { folder ->
             val root = app.workspace.root.resolve(folder)
+
             if (Files.isDirectory(root)) Files.walk(root).use { walk -> walk.filter { Files.isRegularFile(it) }.toList() } else emptyList()
         }.map { it.toString() to Files.readString(it) }
     }
@@ -275,6 +278,7 @@ class DesignLookTest {
             lookApp(dir.resolve("default"), script.gemini, mode = null).providerService.layoutLookMode(),
             "the default, named"
         )
+
         for ((word, mode) in listOf(
             "on" to LookMode.ON,
             "ON" to LookMode.ON,
@@ -308,10 +312,12 @@ class DesignLookTest {
         val lookOn = mapOf(LAYOUT_LOOK_SETTING to "on")
         val noFactory = layoutApp(dir.resolve("factory"), script.gemini, extra = lookOn)
         assertNull(noFactory.providerService.designLookerFor(), "no factory, no looker, whatever the key and the setting")
+
         for (word in listOf("off", "OFF", "yes", "maybe")) {
             val offApp = lookApp(dir.resolve("off-$word"), script.gemini, mode = word, lookers = built)
             assertNull(offApp.providerService.designLookerFor(), word)
         }
+
         assertEquals(0, built.get(), "none of these built a looker")
 
         for (word in listOf("on", "record")) {
@@ -329,6 +335,7 @@ class DesignLookTest {
             assertEquals(LOOK_THINKING, looker.thinkingLevel)
             assertEquals("gemini", looker.id)
         }
+
         assertEquals(2, built.get(), "one build for each call")
         assertEquals(0, script.gemini.calls.get(), "building a looker sends nothing")
     }
@@ -340,11 +347,13 @@ class DesignLookTest {
         val writers = AtomicInteger()
         val app = lookApp(dir, script.gemini, "on", lookers = lookers, writers = writers)
         application { studioModule(app) }
+
         for (design in listOf(null, "keep", "auto")) {
             val body = if (design == null) placeholderBody() else placeholderBody("\"design\":\"$design\"")
             val job = app.awaitJob(client.startedProduction(GOLDEN, body))
             assertEquals(JobStatus.SUCCEEDED, job.status, "$design: ${job.error}")
         }
+
         assertEquals(0, writers.get())
         assertEquals(0, lookers.get(), "a standard design, a kept one and the default build no looker")
         assertEquals(0, script.gemini.calls.get())
@@ -367,12 +376,14 @@ class DesignLookTest {
         // The campaign now has a made design: a production that keeps it, and the default, which keeps a usable one,
         // ask for no design and so build and send nothing.
         val before = script.gemini.calls.get()
+
         for (design in listOf("keep", null)) {
             val body = if (design == null) placeholderBody() else placeholderBody("\"design\":\"$design\"")
             val kept = app.awaitJob(client.startedProduction(GOLDEN, body))
             assertEquals(JobStatus.SUCCEEDED, kept.status, "$design: ${kept.error}")
             assertEquals(emptyList(), kept.events("layoutLooked"), design)
         }
+
         assertEquals(1, lookers.get(), "a kept design builds no looker")
         assertEquals(before, script.gemini.calls.get(), "a kept design sends no request")
     }
@@ -394,11 +405,7 @@ class DesignLookTest {
         )
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(1, script.layoutCalls.get())
-        assertEquals(
-            0,
-            script.lookCalls.get(),
-            "a revision carries a person's direction, which a repair could undo: no look"
-        )
+        assertEquals(0, script.lookCalls.get(), "a revision carries a person's direction, which a repair could undo: no look")
         assertEquals(emptyList(), job.events("layoutLooked"))
         assertEquals(emptyList(), job.events("providerCall").filter { it.data?.str("kind") == "look" })
         val made = layoutFileOf(app, job.events("layoutSaved").single().data!!.str("layoutId"))
@@ -429,11 +436,7 @@ class DesignLookTest {
             app.campaigns.write(campaign.copy(media = campaign.media.mapValues { it.value.copy(heroAssetId = null) }))
         })
         assertEquals(JobStatus.SUCCEEDED, none.job.status, none.job.error)
-        assertEquals(
-            0,
-            none.script.lookCalls.get(),
-            "no photograph was sent, so nothing is drawn for the model to look at"
-        )
+        assertEquals(0, none.script.lookCalls.get(), "no photograph was sent, so nothing is drawn for the model to look at")
         assertEquals(emptyList(), none.looked)
         assertNull(none.layoutFile().provenance.look)
     }
@@ -449,10 +452,7 @@ class DesignLookTest {
         })
         assertEquals(JobStatus.SUCCEEDED, r.job.status, r.job.error)
         val body = Json.parseToJsonElement(r.script.lookBodies.single()).jsonObject
-        assertEquals(
-            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
-            body.keys
-        )
+        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
         assertEquals(LOOK_SYSTEM, body.getValue("system_instruction").jsonPrimitive.content)
         val input = body.getValue("input").jsonArray.map { it.jsonObject }
         assertEquals(listOf("text", "image", "image", "image"), input.map { it.getValue("type").jsonPrimitive.content })
@@ -473,10 +473,10 @@ class DesignLookTest {
         // Nothing of the campaign is in the request's text: the key placed in the subheadline and the legal text, the
         // message, the brand and the product are not.
         val text = input[0].getValue("text").jsonPrimitive.content
-        for (word in listOf(key, "Make mornings golden", "MigaSol", "Hot Cake Mix", "Golden Mornings")) assertFalse(
-            word in text,
-            word
-        )
+
+        for (word in listOf(key, "Make mornings golden", "MigaSol", "Hot Cake Mix", "Golden Mornings"))
+            assertFalse(word in text, word)
+
         assertFalse(key in r.script.lookBodies.single(), "the key is nowhere in the request")
     }
 
@@ -543,6 +543,7 @@ class DesignLookTest {
     fun `no byte, Base64 text, asset id, path or key of a render or a photograph is in any event, answer file, layout file, job file or result of a job that looked and mended`() {
         val logs = LogCapture()
         val control = "log capture control"
+
         val r = try {
             serverLog.error(control)
             run(naming(), prepare = { app ->
@@ -552,6 +553,7 @@ class DesignLookTest {
         } finally {
             logs.detach()
         }
+
         assertEquals(JobStatus.SUCCEEDED, r.job.status, r.job.error)
         assertEquals("mended", r.layoutFile().provenance.look?.outcome)
         val sent = r.script.gemini.pictures.filter { it.size == 3 }.flatten().map { it.bytes }
@@ -565,15 +567,19 @@ class DesignLookTest {
         val forbidden = encoded.flatMap { listOf(it, it.take(64), it.take(200)) } + assets + listOf(
             "hero.jpg", r.app.workspace.root.toString().replace('\\', '/'), examplesFolderText(), "iVBORw0KGgo", FAKE_KEY
         )
-        for ((name, text) in kept) for (piece in forbidden) assertFalse(piece in text.replace('\\', '/'), "$name holds ${piece.take(40)}")
+
+        for ((name, text) in kept)
+            for (piece in forbidden)
+                assertFalse(piece in text.replace('\\', '/'), "$name holds ${piece.take(40)}")
+
         // The log lines of the run, which the test captured, hold none of it either (the first line is the one the test
         // wrote, so a capture that saw nothing fails here).
         val lines = logs.lines
         assertTrue(control in lines.first(), "positive control: the capture saw the line the test wrote: $lines")
-        for (line in lines) for (piece in forbidden) assertFalse(
-            piece in line.replace('\\', '/'),
-            "a log line holds ${piece.take(40)}: ${line.take(120)}"
-        )
+
+        for (line in lines)
+            for (piece in forbidden)
+                assertFalse(piece in line.replace('\\', '/'), "a log line holds ${piece.take(40)}: ${line.take(120)}")
     }
 
     private fun examplesFolderText() = examplesFolder.toString().replace('\\', '/')
@@ -593,10 +599,7 @@ class DesignLookTest {
         assertEquals("Gemini returned HTTP 429", look.str("error"))
         assertEquals("notLooked", r.layoutFile().provenance.look?.outcome)
         assertEquals("limited", r.layoutFile().provenance.look?.reason)
-        assertEquals(
-            "Layout 1 could not be looked at, so it stays as it passed the checks. Gemini is limiting requests.",
-            r.looked.single().message
-        )
+        assertEquals("Layout 1 could not be looked at, so it stays as it passed the checks. Gemini is limiting requests.", r.looked.single().message)
         assertEquals(passedPlan(), r.layoutFile().plan)
         val file = r.answer(2)
         assertEquals(listOf("limited", ""), listOf(file.outcome, file.answer))
@@ -611,11 +614,14 @@ class DesignLookTest {
         val script = LookScript(
             looks = { _, _ -> HttpReply(429, "{}") },
             layout = { _, input, _ ->
-                if (candidateOf(input) != 1) withTimeout(60.seconds) {
-                    while (studio.jobRunner.forCampaign(GOLDEN).none { job ->
-                            job.events("providerCall").any { it.data?.str("kind") == "look" }
-                        }) delay(10.milliseconds)
-                }
+                if (candidateOf(input) != 1)
+                    withTimeout(60.seconds) {
+                        while (studio.jobRunner.forCampaign(GOLDEN).none { job ->
+                                job.events("providerCall").any { it.data?.str("kind") == "look" }
+                            })
+                            delay(10.milliseconds)
+                    }
+
                 goodAnswerFor(input)
             }
         )
@@ -631,7 +637,9 @@ class DesignLookTest {
             "no call of either kind began after the 429 came back"
         )
         assertEquals(3, r.saved.size)
-        for (i in r.saved.indices) assertEquals("notLooked", r.layoutFile(i).provenance.look?.outcome)
+
+        for (i in r.saved.indices)
+            assertEquals("notLooked", r.layoutFile(i).provenance.look?.outcome)
     }
 
     @Test
@@ -678,6 +686,7 @@ class DesignLookTest {
         assertEquals("stopped", layoutFileOf(app, design.str("templateId")).provenance.look?.outcome)
         val stopped = job.events("candidateStopped").sortedBy { it.number("index") }
         assertEquals(listOf(2, 3), stopped.map { it.number("index") })
+
         for (e in stopped) {
             assertEquals("designReady", e.data!!.str("reason"))
             assertEquals("Layout ${e.number("index")} was stopped: another design had passed the checks.", e.message)
@@ -757,10 +766,7 @@ class DesignLookTest {
         val tilts = made.plan.getValue("layouts").jsonObject.mapValues { ((it.value.jsonObject["badge"] as? JsonObject)?.get("tilt") as? JsonPrimitive)?.content }
         assertEquals("-2", tilts["tall"], "the mended plan is the one saved")
         assertEquals("-4", tilts["portrait"])
-        assertEquals(
-            "$OVER_PRODUCT_TALL It was asked for once more, and the mended layout passed every check.",
-            r.looked.single().message
-        )
+        assertEquals("$OVER_PRODUCT_TALL It was asked for once more, and the mended layout passed every check.", r.looked.single().message)
         assertEquals("mended", r.looked.single().data!!.str("outcome"))
         assertEquals(
             listOf(buildJsonObject { put("fault", "overProduct"); put("shape", "tall"); put("size", "half-page") }),
@@ -945,6 +951,7 @@ class DesignLookTest {
                 { input: String -> mendedWorse(input) }
             )
         )
+
         for ((name, sentence, plan) in cases) {
             val r = run(naming(repair = { input -> modelReply(plan(input)) }), folder = name)
             val file = r.answer(3)
@@ -965,10 +972,7 @@ class DesignLookTest {
             listOf("notLooked", "unusable"),
             listOf(notJson.layoutFile().provenance.look?.outcome, notJson.layoutFile().provenance.look?.reason)
         )
-        assertEquals(
-            "Layout 1 could not be looked at, so it stays as it passed the checks. The answer was not JSON.",
-            notJson.looked.single().message
-        )
+        assertEquals("Layout 1 could not be looked at, so it stays as it passed the checks. The answer was not JSON.", notJson.looked.single().message)
         assertEquals(1, notJson.script.layoutCalls.get())
         assertEquals("unusable", notJson.answer(2).outcome)
         assertEquals("", notJson.answer(2).answer)
@@ -981,10 +985,7 @@ class DesignLookTest {
             listOf("notLooked", "failed"),
             listOf(failed.layoutFile().provenance.look?.outcome, failed.layoutFile().provenance.look?.reason)
         )
-        assertEquals(
-            "Layout 1 could not be looked at, so it stays as it passed the checks. Gemini returned HTTP 500.",
-            failed.looked.single().message
-        )
+        assertEquals("Layout 1 could not be looked at, so it stays as it passed the checks. Gemini returned HTTP 500.", failed.looked.single().message)
         assertEquals("false", failed.calls("look").single().data!!.getValue("ok").jsonPrimitive.content)
         assertTrue(
             Regex("Gemini did not look at layout 1 after \\d+\\.\\d s: Gemini returned HTTP 500").matches(
@@ -1003,12 +1004,14 @@ class DesignLookTest {
         val looker = ThrowingLooker(message)
         val logs = LogCapture()
         val control = "log capture control"
+
         val r = try {
             serverLog.error(control)
             runWith(looker)
         } finally {
             logs.detach()
         }
+
         assertEquals(JobStatus.SUCCEEDED, r.job.status, r.job.error)
         assertEquals(1, looker.looks.get(), "the looker was asked once")
         val made = r.layoutFile()
@@ -1039,16 +1042,20 @@ class DesignLookTest {
         val names = kept.map { it.first.replace('\\', '/') }
         assertTrue(names.any { it.contains("/jobs/") } && names.any { it.contains("/layouts/answers/") } && names.any { it.endsWith("/layouts/${made.id}.json") }, "positive control: the job, the layout and its answer are searched: $names")
         val forbidden = listOf(message, FAKE_KEY, data, data.take(64), data.take(200))
-        for ((name, text) in kept) for (piece in forbidden) assertFalse(piece in text, "$name holds ${piece.take(40)}")
+
+        for ((name, text) in kept)
+            for (piece in forbidden)
+                assertFalse(piece in text, "$name holds ${piece.take(40)}")
+
         val lines = logs.lines
         assertTrue(control in lines.first(), "positive control: the capture saw the line the test wrote: $lines")
         val own = lines.filter { "The look of a layout stopped" in it }
         assertEquals(1, own.size, "positive control: the capture saw the studio's own line: $lines")
         assertTrue("unexpected java.lang.IllegalStateException." in own.single(), own.single())
-        for (line in lines) for (piece in forbidden) assertFalse(
-            piece in line,
-            "a log line holds ${piece.take(40)}: ${line.take(120)}"
-        )
+
+        for (line in lines)
+            for (piece in forbidden)
+                assertFalse(piece in line, "a log line holds ${piece.take(40)}: ${line.take(120)}")
     }
 
     @Test
@@ -1130,16 +1137,19 @@ class DesignLookTest {
             layout = { _, input, _ ->
                 if (isRepairOfLook(input)) {
                     val permits = proofPermits(studio)
-                    while (permits.tryAcquire()) held++
+
+                    while (permits.tryAcquire())
+                        held++
+
                     modelReply(mendedTall(input))
-                } else {
+                } else
                     goodAnswerFor(input)
-                }
             }
         )
         val app = lookApp(dir.resolve("repair-proof"), script.gemini, "on", folder = "w")
         studio = app
         lateinit var job: Job
+
         try {
             testApplication {
                 application { studioModule(app) }
@@ -1147,7 +1157,8 @@ class DesignLookTest {
                 // The cancel is sent when the second proof of layout 1 has been announced: no sooner, and the job
                 // cannot go past it.
                 withTimeout(240.seconds) {
-                    while ((app.jobRunner.find(id)?.events("stageStarted")?.count { it.stage == "prove" && it.number("index") == 1 } ?: 0) < 2) delay(10.milliseconds)
+                    while ((app.jobRunner.find(id)?.events("stageStarted")?.count { it.stage == "prove" && it.number("index") == 1 } ?: 0) < 2)
+                        delay(10.milliseconds)
                 }
                 app.jobRunner.cancel(id)
                 job = app.awaitJob(id)
@@ -1155,6 +1166,7 @@ class DesignLookTest {
         } finally {
             repeat(held) { proofPermits(app).release() }
         }
+
         val r = Run(app, job, script)
         assertTrue(held > 0, "the proof's permits were held")
         cancelled(r, script, calls = 2)
@@ -1198,10 +1210,7 @@ class DesignLookTest {
             listOf("notLooked", "render"),
             listOf(r.layoutFile().provenance.look?.outcome, r.layoutFile().provenance.look?.reason)
         )
-        assertEquals(
-            "Layout 1 could not be looked at, so it stays as it passed the checks. The sizes could not be drawn.",
-            r.looked.single().message
-        )
+        assertEquals("Layout 1 could not be looked at, so it stays as it passed the checks. The sizes could not be drawn.", r.looked.single().message)
         assertEquals(emptyList(), r.calls("look"))
         assertEquals(1, r.saved.size)
     }

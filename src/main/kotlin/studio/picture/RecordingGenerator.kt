@@ -28,6 +28,7 @@ class RecordingGenerator(
     /** The configured key values, removed from any message that leaves this class. */
     private val secrets: Collection<String> = emptyList()
 ) : ImageGenerator {
+
     override val id: String get() = inner.id
     override val model: String? get() = inner.model
     override val isPlaceholder: Boolean get() = inner.isPlaceholder
@@ -35,6 +36,7 @@ class RecordingGenerator(
 
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
         val started = TimeSource.Monotonic.markNow()
+
         try {
             val bytes = inner.generate(prompt, ratio, reference)
             record(
@@ -64,6 +66,7 @@ class RecordingGenerator(
     private fun record(ms: Long, ratio: AspectRatio, withReference: Boolean, failure: String?) {
         val who = if (inner.isPlaceholder) "The placeholder generator" else inner.id.replaceFirstChar { it.uppercase() }
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
+
         val message = when {
             failure != null -> "$who did not return a picture after $seconds s: $failure"
             inner.isPlaceholder -> "$who drew a stand-in picture in $seconds s; no provider was called."
@@ -111,11 +114,11 @@ fun providerFailureMessage(
     val message = when (e) {
         is ImageGenerationException -> {
             val failure = e.providerFailure
-            if (failure != null) {
+
+            if (failure != null)
                 failure.summary + (failure.reason?.let { ": " + cleanReason(it) } ?: "")
-            } else {
+            else
                 e.message?.lineSequence()?.first()?.take(MAX_MESSAGE) ?: "$providerId could not make $what."
-            }
         }
         is SocketTimeoutException -> "$providerId did not answer in time."
         is IOException -> "$providerId could not be reached."

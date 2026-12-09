@@ -75,14 +75,17 @@ class PlanFillMeasuredTest {
     fun `the headline is no smaller at any size after the measured fill, and no line is left out or squeezed that was not before`() {
         for (example in examplesOfBrands) {
             val meter = meterOf(example)
+
             for ((name, plan) in measuredPlans) {
                 val accepted = acceptedOf(plan)
                 val filled = fillPlan(accepted, meter)
+
                 for (shape in planShapes) {
                     val before = meter.read(accepted.template, shape)
                     val after = meter.read(filled.accepted.template, shape)
                     assertTrue(before.isNotEmpty(), "$name ${shape.word}: the meter read no size")
                     assertEquals(null, worsened(before, after), "$name ${shape.word} ${example.brand.id}")
+
                     for (was in before) {
                         val now = after.first { it.key == was.key }
                         assertTrue(now.headline >= was.headline - 0.01, "$name ${shape.word} ${was.key}: headline ${was.headline} became ${now.headline}")
@@ -96,6 +99,7 @@ class PlanFillMeasuredTest {
     @Test
     fun `a plan filled with the meter passes the written rules, compiles, and is filled again to the same plan`() {
         val meter = meterOf(examplesOfBrands.first())
+
         for ((name, plan) in measuredPlans) {
             val once = fillPlan(acceptedOf(plan), meter)
             assertEquals(emptyList(), checkPlan(once.accepted.plan), name)
@@ -114,39 +118,48 @@ class PlanFillMeasuredTest {
         val meter = WordsMeter { template, shape -> real.read(template, shape).map { WordsReading(it.key, 50.0, 3.0, emptySet(), it.subject) } }
         var trimmed = 0
         val seen = mutableListOf<String>()
-        for ((name, plan) in measuredPlans) for (shape in stackedShapes) {
-            val layout = plan.layouts[shape] ?: continue
-            val picture = layout.picture?.area ?: continue
-            val text = layout.text.area
-            if (text.x >= picture.x + picture.w || picture.x >= text.x + text.w || picture.y + picture.h > text.y) continue // only a picture above the words
-            // The picture some rows shorter on the side of the words and the words as many rows taller on that side:
-            // rows the words do not need and the picture lacks.
-            val extra = (3 downTo 1).firstNotNullOfOrNull { rows ->
-                if (picture.h - rows < 3 || text.y - rows < picture.y + picture.h - rows) return@firstNotNullOfOrNull null
-                plan.withShape(shape) {
-                    it.copy(
-                        picture = it.picture!!.copy(area = picture.copy(h = picture.h - rows)),
-                        text = it.text.copy(area = text.copy(y = text.y - rows, h = text.h + rows))
+
+        for ((name, plan) in measuredPlans)
+            for (shape in stackedShapes) {
+                val layout = plan.layouts[shape] ?: continue
+                val picture = layout.picture?.area ?: continue
+                val text = layout.text.area
+
+                if (text.x >= picture.x + picture.w || picture.x >= text.x + text.w || picture.y + picture.h > text.y)
+                    continue // only a picture above the words
+
+                // The picture some rows shorter on the side of the words and the words as many rows taller on that side:
+                // rows the words do not need and the picture lacks.
+                val extra = (3 downTo 1).firstNotNullOfOrNull { rows ->
+                    if (picture.h - rows < 3 || text.y - rows < picture.y + picture.h - rows)
+                        return@firstNotNullOfOrNull null
+
+                    plan.withShape(shape) {
+                        it.copy(
+                            picture = it.picture!!.copy(area = picture.copy(h = picture.h - rows)),
+                            text = it.text.copy(area = text.copy(y = text.y - rows, h = text.h + rows))
+                        )
+                    }.takeIf { checkPlan(it).isEmpty() }
+                } ?: continue
+                val before = checkNotNull(extra.layouts[shape])
+                val filled = fillPlan(acceptedOf(extra), meter)
+                val after = checkNotNull(filled.accepted.plan.layouts[shape])
+                seen += "$name ${shape.word}: words ${before.text.area} -> ${after.text.area}, picture ${before.picture!!.area} -> ${after.picture!!.area}; ${filled.refusals.filter { it.shape == shape }}"
+
+                if (after.text.area.h < before.text.area.h) {
+                    trimmed++
+                    assertTrue(
+                        after.picture.area.visibleCells() > before.picture.area.visibleCells(),
+                        "$name ${shape.word}: the rows the words gave back went to the picture"
                     )
-                }.takeIf { checkPlan(it).isEmpty() }
-            } ?: continue
-            val before = checkNotNull(extra.layouts[shape])
-            val filled = fillPlan(acceptedOf(extra), meter)
-            val after = checkNotNull(filled.accepted.plan.layouts[shape])
-            seen += "$name ${shape.word}: words ${before.text.area} -> ${after.text.area}, picture ${before.picture!!.area} -> ${after.picture!!.area}; ${filled.refusals.filter { it.shape == shape }}"
-            if (after.text.area.h < before.text.area.h) {
-                trimmed++
-                assertTrue(
-                    after.picture.area.visibleCells() > before.picture.area.visibleCells(),
-                    "$name ${shape.word}: the rows the words gave back went to the picture"
-                )
-                assertTrue(
-                    after.text.area.y - (after.picture.area.y + after.picture.area.h) <= 1,
-                    "$name ${shape.word}: the picture and the words meet"
-                )
-                assertEquals(emptyList(), checkPlan(filled.accepted.plan), name)
+                    assertTrue(
+                        after.text.area.y - (after.picture.area.y + after.picture.area.h) <= 1,
+                        "$name ${shape.word}: the picture and the words meet"
+                    )
+                    assertEquals(emptyList(), checkPlan(filled.accepted.plan), name)
+                }
             }
-        }
+
         assertTrue(trimmed > 0, "at least one of the plans gave rows back: ${seen.joinToString("\n")}")
     }
 
@@ -205,40 +218,47 @@ class PlanFillMeasuredTest {
         val written = checkNotNull(plan.plan.layouts[AspectClass.PORTRAIT]?.picture?.area)
         var widenedWithoutFacts = 0
         var checked = 0
-        for (brand in exampleBrands) for (product in brand.products) {
-            val facts = measurePicture(ImageIO.read(Path.of(product.picture).toFile())).let {
-                if (product.id == "citrus-sparkling-water") it.locatedAt(Frac(0.415, 0.32, 0.17, 0.435)) else it
-            }
-            if (facts.subject == null) continue
-            val meter = uncutMeter(brand, product, facts)
-            val filled = fillPlan(plan, meter)
-            val bare = fillPlan(plan, uncutMeter(brand, product, null))
-            for (shape in planShapes) {
-                val before = meter.read(plan.template, shape)
-                val after = meter.read(filled.accepted.template, shape)
-                assertTrue(before.isNotEmpty(), "${brand.id}/${product.id} ${shape.word}: the meter read no size")
-                for (was in before) {
-                    val now = after.first { it.key == was.key }
-                    assertTrue(now.cut <= was.cut + 0.005, "${brand.id}/${product.id} ${shape.word} ${was.key}: the pack shot was cut ${was.cut} and became ${now.cut}")
+
+        for (brand in exampleBrands)
+            for (product in brand.products) {
+                val facts = measurePicture(ImageIO.read(Path.of(product.picture).toFile())).let {
+                    if (product.id == "citrus-sparkling-water") it.locatedAt(Frac(0.415, 0.32, 0.17, 0.435)) else it
                 }
+
+                if (facts.subject == null)
+                    continue
+
+                val meter = uncutMeter(brand, product, facts)
+                val filled = fillPlan(plan, meter)
+                val bare = fillPlan(plan, uncutMeter(brand, product, null))
+
+                for (shape in planShapes) {
+                    val before = meter.read(plan.template, shape)
+                    val after = meter.read(filled.accepted.template, shape)
+                    assertTrue(before.isNotEmpty(), "${brand.id}/${product.id} ${shape.word}: the meter read no size")
+
+                    for (was in before) {
+                        val now = after.first { it.key == was.key }
+                        assertTrue(now.cut <= was.cut + 0.005, "${brand.id}/${product.id} ${shape.word} ${was.key}: the pack shot was cut ${was.cut} and became ${now.cut}")
+                    }
+                }
+
+                // Positive control: without the photograph's facts the same fill does widen this picture, so it is the cut
+                // that is refused, not the step that is out of reach. A pack shot is the case the rule is for: its window
+                // may not be widened where that cuts it. A located scene is measured by its box and may still widen where
+                // the box stays in view.
+                if (portraitPicture(bare) != written && facts.kind == PictureKind.PACK_SHOT) {
+                    widenedWithoutFacts++
+                    assertEquals(written, portraitPicture(filled), "${brand.id}/${product.id}: the fill widened the portrait picture of flash-script, which cuts the pack shot more")
+                }
+
+                println("FILL-CUT ${brand.id}/${product.id} kind=${facts.kind} bareWidened=${portraitPicture(bare) != written} meteredPortrait=${portraitPicture(filled)}")
+                checked++
             }
-            // Positive control: without the photograph's facts the same fill does widen this picture, so it is the cut
-            // that is refused, not the step that is out of reach. A pack shot is the case the rule is for: its window
-            // may not be widened where that cuts it. A located scene is measured by its box and may still widen where
-            // the box stays in view.
-            if (portraitPicture(bare) != written && facts.kind == PictureKind.PACK_SHOT) {
-                widenedWithoutFacts++
-                assertEquals(written, portraitPicture(filled), "${brand.id}/${product.id}: the fill widened the portrait picture of flash-script, which cuts the pack shot more")
-            }
-            println("FILL-CUT ${brand.id}/${product.id} kind=${facts.kind} bareWidened=${portraitPicture(bare) != written} meteredPortrait=${portraitPicture(filled)}")
-            checked++
-        }
+
         assertTrue(checked >= 2, "positive control: $checked photographs checked")
         println("FILL-CUT checked=$checked widenedWithoutFacts=$widenedWithoutFacts")
-        assertTrue(
-            widenedWithoutFacts >= 1,
-            "positive control: at least one photograph would have had the picture widened without the facts"
-        )
+        assertTrue(widenedWithoutFacts >= 1, "positive control: at least one photograph would have had the picture widened without the facts")
     }
 
     @Test

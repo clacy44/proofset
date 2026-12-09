@@ -94,6 +94,7 @@ class Exporter(
     private val documentService: DocumentService,
     private val renderService: RenderService
 ) {
+
     /** Checks [request] (a 400 saying what is wrong) and queues the job; the returned job is QUEUED. */
     fun start(campaignId: String, request: ExportRequest): Job {
         val campaign = campaigns.require(campaignId)
@@ -106,20 +107,15 @@ class Exporter(
     }
 
     private fun plan(campaign: Campaign, request: ExportRequest): Plan {
-        if (request.selection != ExportSelection.KEYS && request.keys != null) {
-            throw badRequest(
-                "\"keys\" goes with the selection \"keys\" only; the selection " +
-                    "\"${selectionName(request.selection)}\" chooses by itself."
-            )
-        }
+        if (request.selection != ExportSelection.KEYS && request.keys != null)
+            throw badRequest("\"keys\" goes with the selection \"keys\" only; the selection \"${selectionName(request.selection)}\" chooses by itself.")
 
         val existing = documents.keys(campaign.id)
 
         return when (request.selection) {
             ExportSelection.ALL -> {
-                if (existing.isEmpty()) throw badRequest(
-                    "This campaign has no creatives to export yet. Create the creatives first."
-                )
+                if (existing.isEmpty())
+                    throw badRequest("This campaign has no creatives to export yet. Create the creatives first.")
 
                 Plan(keys = existing, skipped = emptyList())
             }
@@ -138,34 +134,31 @@ class Exporter(
 
                     approvals[key.toString()].countsFor(state)
                 }
-                if (approved.isEmpty()) {
+
+                if (approved.isEmpty())
                     throw badRequest(
-                        "No creative is approved as it is now (an edit to a creative, or a saved brand kit, takes " +
-                            "its approval away), so there is nothing to export. Approve creatives in the review, or " +
-                            "export a selection or all of them."
+                        "No creative is approved as it is now (an edit to a creative, or a saved brand kit, takes its approval away), so there is nothing to export. " +
+                            "Approve creatives in the review, or export a selection or all of them."
                     )
-                }
 
                 Plan(keys = approved, skipped = emptyList())
             }
             ExportSelection.KEYS -> {
                 val asked = request.keys.orEmpty().distinct()
-                if (asked.isEmpty()) throw badRequest("The selection \"keys\" needs at least one creative in \"keys\".")
-                if (asked.size > MAX_KEYS) throw badRequest("An export names at most $MAX_KEYS creatives.")
+
+                if (asked.isEmpty())
+                    throw badRequest("The selection \"keys\" needs at least one creative in \"keys\".")
+
+                if (asked.size > MAX_KEYS)
+                    throw badRequest("An export names at most $MAX_KEYS creatives.")
 
                 val parsed = asked.map { text ->
-                    docKeys.askedKey(
-                        campaign,
-                        text,
-                        "\"${text.take(80)}\" is not a creative key; a key is productId/formatId/locale."
-                    )
+                    docKeys.askedKey(campaign, text, "\"${text.take(80)}\" is not a creative key; a key is productId/formatId/locale.")
                 }.distinct()
                 val have = parsed.filter { it in existing }
-                if (have.isEmpty()) {
-                    throw badRequest(
-                        "None of the creatives you chose exists in this campaign, so there is nothing to export."
-                    )
-                }
+
+                if (have.isEmpty())
+                    throw badRequest("None of the creatives you chose exists in this campaign, so there is nothing to export.")
 
                 val missing = parsed
                     .filter { it !in existing }
@@ -230,6 +223,7 @@ class Exporter(
                     dir = dir,
                     uploads = uploads
                 )
+
                 when (outcome) {
                     is Outcome.Written -> {
                         items += outcome.item
@@ -261,9 +255,11 @@ class Exporter(
                     }
                 }
             }
-            if (items.isEmpty()) throw JobFailure(
-                "None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" }
-            )
+
+            if (items.isEmpty())
+                throw JobFailure(
+                    "None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" }
+                )
 
             jobContext.ensureActive()
             jobContext.emit("stageStarted", "Packing the ZIP.", "package")
@@ -377,6 +373,7 @@ class Exporter(
                 brand = null
             )
         }
+
         val state = CreativeState(stamped.document.revision, stamped.stamp.sha256, brand.stamp)
 
         return Snapshot(
@@ -407,21 +404,19 @@ class Exporter(
         dir: Path,
         uploads: UploadBatch
     ): Outcome {
-        val document = snapshot.document
-            ?: return Outcome.NotWritten("The creative was deleted before it could be exported.")
+        val document = snapshot.document ?: return Outcome.NotWritten("The creative was deleted before it could be exported.")
         val brand = snapshot.brand ?: return Outcome.NotWritten("Its brand kit cannot be used to draw.")
         val approved = snapshot.approval.countsFor(snapshot.state)
-        if (selection == ExportSelection.APPROVED && !approved) {
-            return Outcome.NotWritten(
-                "It was changed after it was approved, or its brand kit was, so its approval no longer counts."
-            )
-        }
+
+        if (selection == ExportSelection.APPROVED && !approved)
+            return Outcome.NotWritten("It was changed after it was approved, or its brand kit was, so its approval no longer counts.")
 
         val (name, bytes) = try {
             withContext(Dispatchers.Default) { renderService.exportCreative(campaign, key, document, jpeg, brand) }
         } catch (e: ApiException) {
             return Outcome.NotWritten(machinePaths.hide(e.message ?: "It could not be drawn."))
         }
+
         val path = exportRelativePath(
             key = key,
             width = document.artboard.width,

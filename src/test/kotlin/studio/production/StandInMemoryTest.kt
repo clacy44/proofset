@@ -92,11 +92,7 @@ class StandInMemoryTest {
             "blocking in review"
         )
         val revision = app.documents.revision(summer, key)!!
-        assertError(
-            client.postJson("$path/approval", "{\"revision\":$revision}"),
-            HttpStatusCode.Conflict,
-            "blocking_issues"
-        )
+        assertError(client.postJson("$path/approval", "{\"revision\":$revision}"), HttpStatusCode.Conflict, "blocking_issues")
     }
 
     private fun draft(name: String, kind: AssetKind = AssetKind.HERO) = AssetDraft(
@@ -110,8 +106,7 @@ class StandInMemoryTest {
         origin: AssetOrigin = AssetOrigin.UPLOADED,
         derivedFrom: List<String> = emptyList(),
         placeholder: Boolean = false
-    ) =
-        Provenance(origin = origin, derivedFrom = derivedFrom, placeholder = placeholder, createdAt = nowIso())
+    ) = Provenance(origin = origin, derivedFrom = derivedFrom, placeholder = placeholder, createdAt = nowIso())
 
     @Test
     fun `a workspace in the old state, an unflagged duplicate beside a flagged original and a copy made from it, opens with both flagged`() {
@@ -125,11 +120,7 @@ class StandInMemoryTest {
             inspectImage(pngBytes(30, 30, 0x884411)),
             made(AssetOrigin.DERIVED, listOf(duplicate.id))
         )
-        val original = app.assets.create(
-            draft("original"),
-            inspectImage(bytes),
-            made(AssetOrigin.GENERATED, placeholder = true)
-        )
+        val original = app.assets.create(draft("original"), inspectImage(bytes), made(AssetOrigin.GENERATED, placeholder = true))
         val ordinary = app.assets.create(draft("ordinary"), inspectImage(pngBytes(31, 31, 0x445566)), made())
         assertFalse(
             app.assets.get(duplicate.id)!!.provenance.placeholder,
@@ -139,14 +130,8 @@ class StandInMemoryTest {
         Files.deleteIfExists(app.workspace.resolve("assets", "standins.json")) // an earlier build kept no memory
 
         val opened = realApp(dir)
-        assertTrue(
-            opened.assets.get(duplicate.id)!!.provenance.placeholder,
-            "the duplicate is flagged when the workspace is opened"
-        )
-        assertTrue(
-            opened.assets.get(madeFromDuplicate.id)!!.provenance.placeholder,
-            "and so is what was made from the duplicate"
-        )
+        assertTrue(opened.assets.get(duplicate.id)!!.provenance.placeholder, "the duplicate is flagged when the workspace is opened")
+        assertTrue(opened.assets.get(madeFromDuplicate.id)!!.provenance.placeholder, "and so is what was made from the duplicate")
         assertTrue(opened.assets.get(duplicate.id)!!.provenance.note.orEmpty().contains("stand-in"))
         assertFalse(opened.assets.get(ordinary.id)!!.provenance.placeholder, "an ordinary picture is left as it is")
         assertEquals(duplicate.updatedAt, opened.assets.get(duplicate.id)!!.updatedAt, "a correction is not an edit")
@@ -174,21 +159,14 @@ class StandInMemoryTest {
         // ... and an earlier build kept nothing of it
         Files.deleteIfExists(app.workspace.resolve("assets", "standins.json"))
         val opened = realApp(dir)
-        assertFalse(
-            opened.assets.get(copy.id)!!.provenance.placeholder,
-            "nothing in the workspace says this copy was a stand-in's"
-        )
+        assertFalse(opened.assets.get(copy.id)!!.provenance.placeholder, "nothing in the workspace says this copy was a stand-in's")
     }
 
     @Test
     fun `the hashes of the stand-ins are kept in a file, and a workspace that has the file remembers them without any asset`() {
         val app = realApp(dir)
         val bytes = pngBytes(44, 44, 0x992244)
-        val original = app.assets.create(
-            draft("original"),
-            inspectImage(bytes),
-            made(AssetOrigin.GENERATED, placeholder = true)
-        )
+        val original = app.assets.create(draft("original"), inspectImage(bytes), made(AssetOrigin.GENERATED, placeholder = true))
         app.assets.delete(original.id)
         val opened = realApp(dir)
         assertTrue(opened.assets.all().none { it.provenance.placeholder })

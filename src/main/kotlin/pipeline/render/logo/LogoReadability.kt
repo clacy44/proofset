@@ -47,10 +47,13 @@ fun logoInkOf(image: BufferedImage): LogoInk? {
     val step = max(1, ceil(sqrt(image.width.toDouble() * image.height / MAX_INK_PIXELS)).toInt())
     val sums = HashMap<Int, LongArray>() // bucket -> red, green, blue, count
     var opaque = 0L
+
     for (y in 0 until image.height step step) {
         for (x in 0 until image.width step step) {
             val argb = image.getRGB(x, y)
-            if (argb ushr 24 < OPAQUE_ALPHA) continue
+
+            if (argb ushr 24 < OPAQUE_ALPHA)
+                continue
 
             val r = argb shr 16 and 0xFF
             val g = argb shr 8 and 0xFF
@@ -64,7 +67,9 @@ fun logoInkOf(image: BufferedImage): LogoInk? {
             opaque++
         }
     }
-    if (opaque == 0L) return null
+
+    if (opaque == 0L)
+        return null
 
     val largest = sums.values.sortedByDescending { it[3] }.take(MAX_INK_COLORS)
     val kept = largest.sumOf { it[3] }.toDouble()
@@ -80,15 +85,19 @@ fun logoInkOf(image: BufferedImage): LogoInk? {
 private fun ringOpacity(image: BufferedImage): Double {
     var ring = 0
     var opaque = 0
+
     fun look(x: Int, y: Int) {
         ring++
-        if (image.getRGB(x, y) ushr 24 >= OPAQUE_ALPHA) opaque++
+
+        if (image.getRGB(x, y) ushr 24 >= OPAQUE_ALPHA)
+            opaque++
     }
 
     for (x in 0 until image.width) {
         look(x = x, y = 0)
         look(x, image.height - 1)
     }
+
     for (y in 1 until image.height - 1) {
         look(x = 0, y = y)
         look(image.width - 1, y)

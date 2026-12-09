@@ -52,7 +52,9 @@ internal fun mendCover(
     mends: MutableList<Mend>
 ): ShapeLayout {
     val picture = layout.picture ?: return layout
-    if (!coversTooMuch(plan, shape, layout)) return layout
+
+    if (!coversTooMuch(plan, shape, layout))
+        return layout
 
     val words = wordAreas(layout)
     val candidates = layout.panels
@@ -65,6 +67,7 @@ internal fun mendCover(
 
     var trial = layout
     val moved = mutableListOf<Int>()
+
     for ((index, _) in candidates) {
         val behind = trial.panels.mapIndexed { i, panel -> if (i == index) panel.copy(overPicture = false) else panel }
         trial = trial.copy(panels = behind)
@@ -72,12 +75,7 @@ internal fun mendCover(
 
         if (!coversTooMuch(plan, shape, trial)) {
             mends += moved.map {
-                Mend(
-                    shape,
-                    MendKind.DECOR_OVER_PICTURE,
-                    "${shape.word}: panel $it now lies behind the picture, so the panels over the picture cover no " +
-                        "more than half of it."
-                )
+                Mend(shape, MendKind.DECOR_OVER_PICTURE, "${shape.word}: panel $it now lies behind the picture, so the panels over the picture cover no more than half of it.")
             }
             return trial
         }
@@ -102,15 +100,12 @@ internal fun mendButton(shape: AspectClass, layout: ShapeLayout, mends: MutableL
     val underButton = underArea(where = shape.word, what = "button area", layout = layout, area = area)
     val under = underButton as? Under.Color ?: return layout
     val color = layout.button.color
-    if (under.role.name != color.name) return layout
+
+    if (under.role.name != color.name)
+        return layout
 
     val other = if (color == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
-    mends += Mend(
-        shape,
-        MendKind.BUTTON_COLOR,
-        "${shape.word}: the button was ${color.name.lowercase()}, the color it sits on; it is now " +
-            "${other.name.lowercase()}."
-    )
+    mends += Mend(shape, MendKind.BUTTON_COLOR, "${shape.word}: the button was ${color.name.lowercase()}, the color it sits on; it is now ${other.name.lowercase()}.")
 
     return layout.copy(button = layout.button.copy(color = other))
 }

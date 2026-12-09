@@ -48,7 +48,9 @@ fun Route.jobRoutes(app: StudioApp) {
 
         get("/events") {
             val jobId = requireJobId(call.parameters["jobId"])
-            if (runner.find(jobId) == null) throw notFound("There is no such job.")
+
+            if (runner.find(jobId) == null)
+                throw notFound("There is no such job.")
 
             // The id of the last event the client holds, as the browser sends it on a reconnect; anything else means
             // "from the start".
@@ -75,6 +77,7 @@ fun Route.jobRoutes(app: StudioApp) {
                             write("event: end\ndata: $data\n\n")
                         }
                     }
+
                     flush()
                 }
             }

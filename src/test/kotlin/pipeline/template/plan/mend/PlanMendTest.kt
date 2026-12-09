@@ -115,6 +115,7 @@ class PlanMendTest {
             assertSame(plan, mended, file)
             assertEquals(emptyList(), mends, file)
         }
+
         val plan = answerPlan("mend-accepted")
         assertEquals(emptyList(), checkPlan(plan))
         assertSame(plan, mendPlan(plan).plan)
@@ -132,14 +133,19 @@ class PlanMendTest {
         }
         assertTrue(files.size >= 20, "the stored plans were found: ${files.size}")
         var judged = 0
+
         for (file in files) {
             val plan = (decodePlan(planText(file)) as? PlanResult.Ok<LayoutPlan>)?.value ?: continue
-            if (checkPlan(plan).isNotEmpty()) continue
+
+            if (checkPlan(plan).isNotEmpty())
+                continue
+
             judged++
             val (mended, mends) = mendPlan(plan)
             assertSame(plan, mended, file)
             assertEquals(emptyList(), mends, file)
         }
+
         assertTrue(judged >= 20, "the plans that pass were judged: $judged")
     }
 
@@ -153,29 +159,37 @@ class PlanMendTest {
             add("oval 6 rows" to withOval(Area(4, 0, 8, 6)))
         }
         var changed = 0
+
         for ((name, plan) in plans) {
             val mended = mendPlan(plan).plan
+
             for (shape in planShapes) {
                 val before = checkNotNull(plan.layouts[shape])
                 val after = checkNotNull(mended.layouts[shape])
                 val words = listOfNotNull(after.text.area, after.legal.area, after.button.area)
                 val remaining = after.panels.toMutableList()
+
                 for (panel in before.panels) {
                     val twin = remaining.first { it.kind() == panel.kind() }
                     remaining.remove(twin)
-                    if (twin.area == panel.area) continue
+
+                    if (twin.area == panel.area)
+                        continue
+
                     changed++
                     val (a, b) = panel.area to twin.area
+
                     val moved = if (a.w == b.w && a.h == b.h) abs(b.x - a.x) + abs(b.y - a.y)
                     else abs(b.x - a.x) + abs((b.x + b.w) - (a.x + a.w)) + abs(b.y - a.y) + abs((b.y + b.h) - (a.y + a.h))
+
                     assertTrue(moved <= 2, "$name ${shape.word}: panel moved $moved cells")
-                    for (word in words) assertTrue(
-                        cellsShared(b, word) == 0,
-                        "$name ${shape.word}: panel at $b is on the words at $word"
-                    )
+
+                    for (word in words)
+                        assertTrue(cellsShared(b, word) == 0, "$name ${shape.word}: panel at $b is on the words at $word")
                 }
             }
         }
+
         assertTrue(changed > 0, "some panel was trimmed or moved")
     }
 
@@ -187,6 +201,7 @@ class PlanMendTest {
             assertEquals(plan.type, mended.type, name)
             assertEquals(plan.typeSet, mended.typeSet, name)
             assertEquals(plan.headlineAccent, mended.headlineAccent, name)
+
             for (shape in planShapes) {
                 val before = checkNotNull(plan.layouts[shape])
                 val after = checkNotNull(mended.layouts[shape])
@@ -216,16 +231,19 @@ class PlanMendTest {
 
     @Test
     fun `every correction says in one sentence which shape it was made in and what was changed`() {
-        for (name in recorded) for (mend in mendPlan(answerPlan(name)).mends) {
-            assertTrue(
-                mend.sentence.isNotBlank() && "\n" !in mend.sentence && mend.sentence.endsWith("."),
-                "$name: ${mend.sentence}"
-            )
-            if (mend.kind != MendKind.NAME) assertTrue(
-                mend.sentence.startsWith(checkNotNull(mend.shape).word + ": "),
-                "$name: ${mend.sentence}"
-            )
-        }
+        for (name in recorded)
+            for (mend in mendPlan(answerPlan(name)).mends) {
+                assertTrue(
+                    mend.sentence.isNotBlank() && "\n" !in mend.sentence && mend.sentence.endsWith("."),
+                    "$name: ${mend.sentence}"
+                )
+
+                if (mend.kind != MendKind.NAME)
+                    assertTrue(
+                        mend.sentence.startsWith(checkNotNull(mend.shape).word + ": "),
+                        "$name: ${mend.sentence}"
+                    )
+            }
     }
 
     // The name and the idea.
@@ -326,11 +344,9 @@ class PlanMendTest {
         assertEquals(before[1].overPicture, after[1].overPicture)
         assertEquals(emptyList(), checkPlan(mended))
         assertEquals(listOf(MendKind.DECOR_CROSSES_WORDS to AspectClass.TALL), mends.map { it.kind to it.shape })
-        for (shape in planShapes - AspectClass.TALL) assertEquals(
-            plan.layouts[shape],
-            mended.layouts[shape],
-            shape.word
-        )
+
+        for (shape in planShapes - AspectClass.TALL)
+            assertEquals(plan.layouts[shape], mended.layouts[shape], shape.word)
     }
 
     @Test
@@ -376,11 +392,7 @@ class PlanMendTest {
         val moved = mended.layouts.portrait.panels[3]
         assertEquals(band.area.w, moved.area.w)
         assertEquals(band.area.h, moved.area.h)
-        assertEquals(
-            Area(6, 7, 6, 3),
-            moved.area,
-            "the band is moved down by the one row it crossed the legal line by, and keeps its size"
-        )
+        assertEquals(Area(6, 7, 6, 3), moved.area, "the band is moved down by the one row it crossed the legal line by, and keeps its size")
         assertEquals(null, bandProblem(AspectClass.PORTRAIT, 4, moved))
         assertEquals(emptyList(), checkPlan(mended))
         assertTrue("moved 1 cell" in mends.single().sentence, mends.single().sentence)
@@ -405,11 +417,7 @@ class PlanMendTest {
         assertEquals(PanelShape.RECT, square.panels[2].shape)
         assertTrue(square.panels[2].area.holds(square.text.area) && square.panels[2].area.shares(square.legal.area) && !square.panels[2].area.holds(square.legal.area))
         val (mended, mends) = mendPlan(plan)
-        assertEquals(
-            square,
-            mended.layouts.square,
-            "the block the words sit on crosses the legal line, and is left where the model put it"
-        )
+        assertEquals(square, mended.layouts.square, "the block the words sit on crosses the legal line, and is left where the model put it")
         assertTrue(mends.none { it.shape == AspectClass.SQUARE }, mends.toString())
         assertTrue(problemsOf(mended, AspectClass.SQUARE).any { "crosses it" in it })
     }
@@ -491,6 +499,7 @@ class PlanMendTest {
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
         assertEquals(setOf(AspectClass.TALL, AspectClass.PORTRAIT), made.mends.map { checkNotNull(it.shape) }.toSet())
         assertTrue(made.mends.all { it.kind == MendKind.DECOR_OVER_PICTURE })
+
         for (shape in planShapes) {
             val before = checkNotNull(accepted.plan.layouts[shape])
             val after = checkNotNull(made.accepted.plan.layouts[shape])
@@ -505,10 +514,13 @@ class PlanMendTest {
                 shape.word
             )
         }
+
         val words = planShapes.associateWith { shape -> accepted.plan.layouts[shape]!!.let { listOf(it.text.area, it.legal.area) + listOfNotNull(it.button.area) } }
+
         for (shape in planShapes) {
             val before = accepted.plan.layouts[shape]!!.panels
             val after = made.accepted.plan.layouts[shape]!!.panels
+
             for (i in before.indices) if (before[i].overPicture != after[i].overPicture) assertTrue(
                 words.getValue(shape).none { it.shares(before[i].area) },
                 "${shape.word} panel ${i + 1}"
@@ -540,7 +552,10 @@ class PlanMendTest {
         val layout = checkNotNull(made.accepted.plan.layouts[WINDOW_SHAPE])
         val after = checkNotNull(layout.picture).area
         assertTrue(after.holds(before) && after != before, "the window grew: $before to $after")
-        for (room in listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)) assertEquals(cellsShared(before, room), cellsShared(after, room), "the window took no cell of the words or the badge")
+
+        for (room in listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area))
+            assertEquals(cellsShared(before, room), cellsShared(after, room), "the window took no cell of the words or the badge")
+
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence })
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
         assertEquals(listOf(kind to WINDOW_SHAPE), made.mends.map { it.kind to it.shape })
@@ -548,11 +563,9 @@ class PlanMendTest {
             "${before.w} by ${before.h} cells to ${after.w} by ${after.h}" in made.mends.single().sentence,
             made.mends.single().sentence
         )
-        for (other in planShapes - WINDOW_SHAPE) assertEquals(
-            accepted.plan.layouts[other],
-            made.accepted.plan.layouts[other],
-            "${other.word} is as it was"
-        )
+
+        for (other in planShapes - WINDOW_SHAPE)
+            assertEquals(accepted.plan.layouts[other], made.accepted.plan.layouts[other], "${other.word} is as it was")
     }
 
     @Test
@@ -625,6 +638,7 @@ class PlanMendTest {
         val after = pictureFindings(made.accepted.template, formats, content, brand.tokens, exampleFonts, emptyList())
         assertEquals(emptyList(), after.filter { it.kind == Kind.BUTTON }.map { it.sentence })
         assertTrue(made.mends.isNotEmpty() && made.mends.all { it.kind == MendKind.BUTTON_COLOR })
+
         for (mend in made.mends) {
             val shape = checkNotNull(mend.shape)
             val was = checkNotNull(plan.layouts[shape]).button.color

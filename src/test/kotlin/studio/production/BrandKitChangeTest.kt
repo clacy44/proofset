@@ -90,20 +90,12 @@ class BrandKitChangeTest {
         }
 
         val documentAfter = client.getJson(SQUARE_ES_PATH).document()
-        assertEquals(
-            documentBefore,
-            documentAfter,
-            "the creative's document is what it was, and revision ${documentAfter.long("revision")} is the one it had"
-        )
+        assertEquals(documentBefore, documentAfter, "the creative's document is what it was, and revision ${documentAfter.long("revision")} is the one it had")
         val (second, pictureAfter) = client.getBytes("$SQUARE_ES_PATH/render.png")
         assertNotEquals(first.headers["ETag"], second.headers["ETag"])
         assertTrue(!pictureBefore.contentEquals(pictureAfter), "the picture is drawn in the new colors")
         app.documentService.rebuildKeys(app.campaigns.require(GOLDEN), listOf(square))
-        assertEquals(
-            1L,
-            app.documents.read(GOLDEN, square)!!.revision,
-            "a manual rebuild after the color change writes nothing"
-        )
+        assertEquals(1L, app.documents.read(GOLDEN, square)!!.revision, "a manual rebuild after the color change writes nothing")
     }
 
     @Test

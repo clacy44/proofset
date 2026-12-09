@@ -27,9 +27,7 @@ class ReviewStore(private val ws: Workspace) {
     private fun writeApprovals(campaignId: String, approvals: Map<String, Approval>) =
         ws.writeJsonAtomic(ws.resolve("campaigns", campaignId, "approvals.json"), approvals, approvalsSerializer)
 
-    fun approve(campaignId: String, approval: Approval) =
-        writeApprovals(campaignId, approvals(campaignId) + (approval.key to approval))
+    fun approve(campaignId: String, approval: Approval) = writeApprovals(campaignId, approvals(campaignId) + (approval.key to approval))
 
-    fun removeApproval(campaignId: String, key: String) =
-        writeApprovals(campaignId, approvals(campaignId) - key)
+    fun removeApproval(campaignId: String, key: String) = writeApprovals(campaignId, approvals(campaignId) - key)
 }

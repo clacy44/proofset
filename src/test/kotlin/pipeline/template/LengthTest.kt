@@ -85,10 +85,7 @@ class LengthTest {
     @Test
     fun `the error names the text and the position`() {
         val ex = assertFailsWith<LengthException> { parseLength("0.5w + x") }
-        assertEquals(
-            "\"0.5w + x\" is not a length: expected a number and a unit (w, h, u or px) at position 8",
-            ex.message
-        )
+        assertEquals("\"0.5w + x\" is not a length: expected a number and a unit (w, h, u or px) at position 8", ex.message)
     }
 
     @Test

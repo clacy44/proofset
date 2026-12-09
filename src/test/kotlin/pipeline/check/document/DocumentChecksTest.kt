@@ -47,10 +47,7 @@ private fun headline(
     color: String = "#FFFFFF",
     weight: Int = 400,
     family: String = "Inter"
-) =
-    (textLayer("headline", text, x, y, w, h, size, family = family, weight = weight, color = color)).copy(
-        slot = "headline"
-    )
+) = (textLayer("headline", text, x, y, w, h, size, family = family, weight = weight, color = color)).copy(slot = "headline")
 
 private fun logo(x: Double = 40.0, y: Double = 200.0, w: Double = 120.0, h: Double = 60.0) =
     Layer.Logo(id = "logo", name = "Logo", x = x, y = y, width = w, height = h)
@@ -79,8 +76,7 @@ private fun on(
     color: String,
     vararg layers: Layer,
     safe: Insets = Insets(0.0, 0.0, 0.0, 0.0)
-): CreativeDocument =
-    doc(480, 320, backdrop(color), *layers).let { it.copy(artboard = it.artboard.copy(safeArea = safe)) }
+): CreativeDocument = doc(480, 320, backdrop(color), *layers).let { it.copy(artboard = it.artboard.copy(safeArea = safe)) }
 
 class DocumentChecksTest {
     @Test

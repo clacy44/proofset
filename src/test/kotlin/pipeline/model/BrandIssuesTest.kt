@@ -21,11 +21,7 @@ class BrandIssuesTest {
     private val good = Brand("Larkwell", "logo.png", "fonts/Inter-SemiBold.ttf", "#FFFFFF", "#FF7A1A", "bright")
 
     private fun load(brand: Brand): InvalidInputException {
-        Files.copy(
-            Path.of("examples/larkwell/logo.png"),
-            dir.resolve("logo.png"),
-            StandardCopyOption.REPLACE_EXISTING
-        )
+        Files.copy(Path.of("examples/larkwell/logo.png"), dir.resolve("logo.png"), StandardCopyOption.REPLACE_EXISTING)
         Files.createDirectories(dir.resolve("fonts"))
         Files.copy(
             Path.of("examples/fonts/Inter-SemiBold.ttf"),

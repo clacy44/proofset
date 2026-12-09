@@ -85,18 +85,21 @@ class BannerShareTest {
         for (id in systemPlanIds) {
             val template = accepted(id).template
             val plain = template.withoutBannerPicture()
-            for (example in splitExamples) for (locale in exampleLocales) for (format in formats) {
-                val label = "$id ${example.brand.id}/${example.product.id} $locale ${format.width}x${format.height}"
-                val with = assertIs<BuildResult.Built>(
-                    buildDocument(template, format, example.content(locale), example.brand.tokens, exampleFonts),
-                    label
-                )
-                val without = assertIs<BuildResult.Built>(
-                    buildDocument(plain, format, example.content(locale), example.brand.tokens, exampleFonts),
-                    "$label without"
-                )
-                check(label, format, example, locale, with, without)
-            }
+
+            for (example in splitExamples)
+                for (locale in exampleLocales)
+                    for (format in formats) {
+                        val label = "$id ${example.brand.id}/${example.product.id} $locale ${format.width}x${format.height}"
+                        val with = assertIs<BuildResult.Built>(
+                            buildDocument(template, format, example.content(locale), example.brand.tokens, exampleFonts),
+                            label
+                        )
+                        val without = assertIs<BuildResult.Built>(
+                            buildDocument(plain, format, example.content(locale), example.brand.tokens, exampleFonts),
+                            "$label without"
+                        )
+                        check(label, format, example, locale, with, without)
+                    }
         }
     }
 
@@ -104,8 +107,10 @@ class BannerShareTest {
     fun `a compiled wide or strip layout names its share, and no other layout of a plan or a family does`() {
         for (id in systemPlanIds) {
             val layouts = accepted(id).template.layouts
+
             for ((shape, layout) in layouts) {
                 val picture = layout.bannerPicture
+
                 when (shape) {
                     AspectClass.STRIP -> assertEquals(BannerPicture(0.25), picture, "$id strip")
                     AspectClass.WIDE -> assertEquals(BannerPicture(0.30), picture, "$id wide")
@@ -113,6 +118,7 @@ class BannerShareTest {
                 }
             }
         }
+
         for (template in builtInTemplates()) {
             assertFalse("bannerPicture" in encodeTemplate(template), "${template.id} is written without the key")
             assertEquals(template, decodeTemplate(encodeTemplate(template)), "${template.id} reads back as it was")
@@ -155,8 +161,12 @@ class BannerShareTest {
         forEachBuild(wideAndStrip) { label, format, _, _, with, without ->
             val share = with.backdrop().width / format.width
             val least = if (aspectClassOf(format) == AspectClass.STRIP) 0.25 else 0.30
-            if (share < least - 0.001 || share > 0.45 + 0.001) short += "$label: share ${"%.3f".format(share)}"
-            if (with.headline() < without.headline() * BANNER_HEADLINE_KEEP - 0.01) short += "$label: headline ${with.headline()} under ${without.headline()}"
+
+            if (share < least - 0.001 || share > 0.45 + 0.001)
+                short += "$label: share ${"%.3f".format(share)}"
+
+            if (with.headline() < without.headline() * BANNER_HEADLINE_KEEP - 0.01)
+                short += "$label: headline ${with.headline()} under ${without.headline()}"
         }
         // The one place the quarter is out of reach with the headline held at 85 percent: MigaSol's Spanish headlines
         // on a 728 by 90 strip, where the picture stops at 20 percent (the family's own is 13 to 17).
@@ -170,8 +180,11 @@ class BannerShareTest {
     fun `at 320 by 50 and 320 by 100 the headline is no smaller and the picture no narrower than without the share search`() {
         val worse = mutableListOf<String>()
         forEachBuild(small) { label, _, _, _, with, without ->
-            if (with.headline() < without.headline() * BANNER_HEADLINE_KEEP - 0.01) worse += "$label: headline ${with.headline()} under ${without.headline()}"
-            if (with.backdrop().width < without.backdrop().width - 0.001) worse += "$label: picture ${with.backdrop().width} under ${without.backdrop().width}"
+            if (with.headline() < without.headline() * BANNER_HEADLINE_KEEP - 0.01)
+                worse += "$label: headline ${with.headline()} under ${without.headline()}"
+
+            if (with.backdrop().width < without.backdrop().width - 0.001)
+                worse += "$label: picture ${with.backdrop().width} under ${without.backdrop().width}"
         }
         assertEquals(emptyList(), worse)
     }
@@ -186,13 +199,9 @@ class BannerShareTest {
         val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta }.map { layer -> measureLayer(layer, renderContext)
             .bounds
             .let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
+
         return doc.layers.filterIsInstance<Layer.Shape>().filter { isBannerSlot(it.slot) }.flatMap { layer ->
-            val outline = shapePath(
-                layer.shape,
-                Box(layer.x, layer.y, layer.width, layer.height),
-                layer.cornerRadius,
-                layer.points
-            )
+            val outline = shapePath(layer.shape, Box(layer.x, layer.y, layer.width, layer.height), layer.cornerRadius, layer.points)
             fun meets(box: Rectangle2D.Double) = OutlineArea(outline)
                 .apply { intersect(OutlineArea(box)) }
                 .isEmpty
@@ -213,7 +222,10 @@ class BannerShareTest {
             val window = with.backdrop().let { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
             val product = with.product().let { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
             val frame = Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble())
-            if (!window.contains(product) || !frame.contains(product)) found += "$label: the product is outside its window or the frame"
+
+            if (!window.contains(product) || !frame.contains(product))
+                found += "$label: the product is outside its window or the frame"
+
             val ctx = example.context(locale)
             val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta }.map { layer -> measureLayer(layer, ctx)
                 .bounds

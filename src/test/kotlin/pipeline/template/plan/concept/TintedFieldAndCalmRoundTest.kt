@@ -58,10 +58,9 @@ class TintedFieldAndCalmRoundTest {
         assertEquals(setOf(PanelShape.LEAN_RIGHT), tinted.devices.toSet(), "the one leaning bar (the slash) of the portrait, the square and the landscape; the portrait's rule, which lay under a full-bleed picture and could not be seen, is gone")
         assertEquals(Role.PRIMARY, tinted.wordsOn)
         assertEquals(PlanGround.TINTED, tinted.ground, "the picture is tinted, and the words are on that ground")
-        for (layout in listOf(plan.layouts.square, plan.layouts.portrait, plan.layouts.landscape)) assertEquals(
-            PictureTone.TINTED,
-            layout.picture?.tone
-        )
+
+        for (layout in listOf(plan.layouts.square, plan.layouts.portrait, plan.layouts.landscape))
+            assertEquals(PictureTone.TINTED, layout.picture?.tone)
     }
 
     @Test
@@ -75,12 +74,11 @@ class TintedFieldAndCalmRoundTest {
         assertEquals(setOf(PanelShape.ELLIPSE), calm.devices.toSet(), "the oval of the ground that cuts the curve")
         assertEquals(PlanMotif.ROUNDS, calm.motif)
         assertEquals(Role.SURFACE, calm.wordsOn)
+
         // The curve is the ground-colored oval's, not a mask of the photograph, so that the product is set in the
         // whole of the window and not in a circle.
-        for (layout in listOf(plan.layouts.square, plan.layouts.portrait, plan.layouts.landscape)) assertEquals(
-            PictureMask.NONE,
-            layout.picture?.mask
-        )
+        for (layout in listOf(plan.layouts.square, plan.layouts.portrait, plan.layouts.landscape))
+            assertEquals(PictureMask.NONE, layout.picture?.mask)
     }
 
     @Test
@@ -105,29 +103,29 @@ class TintedFieldAndCalmRoundTest {
     @Test
     fun `each is accepted by every check of the plan, and proved for every product of both example brands in every language, with campaign and limit copy`() = runBlocking {
         var proved = 0
+
         for (id in listOf("tinted-field", "calm-round")) {
             val accepted = assertIs<PlanResult.Ok<AcceptedPlan>>(
                 acceptPlan(planText("src/main/resources/layouts/systems/$id.json"), "system-$id"),
                 id
             ).value
             assertEquals(emptyList(), checkPlan(accepted.plan), id)
-            for (brand in exampleBrands) for (product in briefOf(brand).products) {
-                val locales = localesOf(brand)
-                val campaign = ProofCampaign(
-                    brand.tokens,
-                    exampleFonts,
-                    locales,
-                    emptyList(),
-                    locales.associateWith { campaignContent(brand, CopyVariant.STUDIO, product, it) }
-                )
-                assertEquals(
-                    emptyList(),
-                    proveTemplate(accepted.template, campaign).problems,
-                    "$id ${brand.id} $product"
-                )
-                proved++
-            }
+
+            for (brand in exampleBrands)
+                for (product in briefOf(brand).products) {
+                    val locales = localesOf(brand)
+                    val campaign = ProofCampaign(
+                        brand.tokens,
+                        exampleFonts,
+                        locales,
+                        emptyList(),
+                        locales.associateWith { campaignContent(brand, CopyVariant.STUDIO, product, it) }
+                    )
+                    assertEquals(emptyList(), proveTemplate(accepted.template, campaign).problems, "$id ${brand.id} $product")
+                    proved++
+                }
         }
+
         assertTrue(proved >= 4, "the positive control: $proved proofs")
         assertEquals(2 * exampleBrands.sumOf { briefOf(it).products.size }, proved)
     }
@@ -137,15 +135,20 @@ class TintedFieldAndCalmRoundTest {
         for (id in listOf("tinted-field", "calm-round")) {
             val plan = checkNotNull(systemPlan(id))
             assertEquals(roomy.size, listOf(plan.layouts.square, plan.layouts.portrait, plan.layouts.landscape).size)
-            for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT)) assertTrue(
-                id in systemsOffered(kind, TypeSet.entries, cutOut = true).map { it.id },
-                "$id for $kind as a cut-out"
-            )
-            for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT)) assertTrue(
-                id !in systemsOffered(kind, TypeSet.entries, cutOut = false).map { it.id },
-                "$id for $kind from one uncut photograph: it lies over the picture"
-            )
+
+            for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT))
+                assertTrue(
+                    id in systemsOffered(kind, TypeSet.entries, cutOut = true).map { it.id },
+                    "$id for $kind as a cut-out"
+                )
+
+            for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT))
+                assertTrue(
+                    id !in systemsOffered(kind, TypeSet.entries, cutOut = false).map { it.id },
+                    "$id for $kind from one uncut photograph: it lies over the picture"
+                )
         }
+
         assertTrue(
             "tinted-field" !in systemsOffered(PictureKind.PACK_SHOT, TypeSet.entries).map { it.id },
             "a pack shot's own photograph is never toned"

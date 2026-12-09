@@ -34,17 +34,20 @@ class ProductionThreadTest {
         application { studioModule(app) }
         val campaign = app.campaigns.require("summer-refresh")
         app.campaigns.write(campaign.copy(media = campaign.media - "citrus-sparkling-water"))
+
         try {
             store.armed = true
-            val body =
-                """{"productIds":["citrus-sparkling-water"],"formatIds":["social-square"],"provider":"placeholder"}"""
+            val body = """{"productIds":["citrus-sparkling-water"],"formatIds":["social-square"],"provider":"placeholder"}"""
             val started = client.postJson("/api/campaigns/summer-refresh/produce", body).bodyAsText()
             val jobId = Regex("\"jobId\"\\s*:\\s*\"([^\"]+)\"").find(started)?.groupValues?.get(1) ?: fail(started)
             assertTrue(
                 withContext(Dispatchers.IO) { store.entered.await(120, TimeUnit.SECONDS) },
                 "the production never wrote a stand-in picture"
             )
-            if (!defaultPoolIsFree()) fail("a thread of Dispatchers.Default was held by the write of the stand-in")
+
+            if (!defaultPoolIsFree())
+                fail("a thread of Dispatchers.Default was held by the write of the stand-in")
+
             store.release.countDown()
             assertEquals(JobStatus.SUCCEEDED, app.awaitJob(jobId).status)
         } finally {
@@ -57,17 +60,20 @@ class ProductionThreadTest {
         val store = HoldingStore(MemoryObjectStore()) { "/documents/" in it && !it.endsWith("failures.json") }
         val app = mirroredApp(dir, store)
         application { studioModule(app) }
+
         try {
             store.armed = true
-            val body =
-                """{"productIds":["citrus-sparkling-water"],"formatIds":["social-square"],"provider":"placeholder"}"""
+            val body = """{"productIds":["citrus-sparkling-water"],"formatIds":["social-square"],"provider":"placeholder"}"""
             val started = client.postJson("/api/campaigns/summer-refresh/produce", body).bodyAsText()
             val jobId = Regex("\"jobId\"\\s*:\\s*\"([^\"]+)\"").find(started)?.groupValues?.get(1) ?: fail(started)
             assertTrue(
                 withContext(Dispatchers.IO) { store.entered.await(120, TimeUnit.SECONDS) },
                 "the production never saved a creative"
             )
-            if (!defaultPoolIsFree()) fail("a thread of Dispatchers.Default was held by the save of the creatives")
+
+            if (!defaultPoolIsFree())
+                fail("a thread of Dispatchers.Default was held by the save of the creatives")
+
             store.release.countDown()
             assertEquals(JobStatus.SUCCEEDED, app.awaitJob(jobId).status)
         } finally {

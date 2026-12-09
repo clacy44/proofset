@@ -101,26 +101,34 @@ class PlanGeneratorTest {
         val picture = if (r.nextInt(4) == 0) null else Picture(pictureArea(), pick(), pick(), e(MIN_ZOOM, MAX_ZOOM))
         val panels = mutableListOf<Panel>()
         val count = e(0, MAX_PANELS)
+
         // Carriers first, for the copy areas the picture touches, then other panels.
         for (area in copy.shuffled(r)) {
-            if (panels.size >= count) break
+            if (panels.size >= count)
+                break
+
             val onPicture = picture != null && picture.area.touches(area)
-            if (onPicture || r.nextInt(3) == 0) {
+
+            if (onPicture || r.nextInt(3) == 0)
                 panels += Panel(if (r.nextBoolean()) PanelShape.RECT else PanelShape.ROUNDED, if (r.nextBoolean()) area else around(area), friendly[r.nextInt(4)], 100, onPicture || r.nextBoolean())
-            }
         }
+
         while (panels.size < count) {
             val mode = r.nextInt(4)
+
             val area = if (mode == 0 && picture != null) {
                 picture.area.copy(x = picture.area.x.coerceAtLeast(-6), y = picture.area.y.coerceAtLeast(-6))
             } else {
                 (1..40).map { looseArea() }.firstOrNull { p -> copy.none { p.touches(it) } } ?: looseArea()
             }
+
             panels += Panel(pick(), area, role(), e(MIN_OPACITY, MAX_OPACITY), if (mode == 0) true else r.nextBoolean())
         }
+
         val badge = if (shape == AspectClass.SKYSCRAPER || r.nextBoolean()) null else (apart(1, 1, copy) ?: placed(1, 1)).let {
             Badge(it, pick(), pick(), e(-MAX_TILT, MAX_TILT))
         }
+
         return ShapeLayout(
             background = role(), panels = panels.shuffled(r).let { if (r.nextBoolean()) it else panels }, picture = picture,
             text = TextBlock(text, pick(), pick(), pick(), pick()), button = Button(button, pick(), pick(), pick()),
@@ -134,10 +142,12 @@ class PlanGeneratorTest {
         addAll('0'..'9')
     }
     private val nameRest = nameStart + listOf(' ', '\'', '&', '-')
+
     private fun name(): String {
         val n = e(MIN_NAME_LENGTH, MAX_NAME_LENGTH)
         return buildString { append(nameStart[r.nextInt(nameStart.size)]); repeat(n - 1) { append(nameRest[r.nextInt(nameRest.size)]) } }
     }
+
     private val ideaChars = (' '..'~').toList() + listOf('é', 'ñ', '¿', '—', '“', '”', '中', '\u00A0')
     private fun idea(): String = buildString { repeat(e(0, MAX_IDEA_LENGTH)) { append(ideaChars[r.nextInt(ideaChars.size)]) } }
 
@@ -150,7 +160,10 @@ class PlanGeneratorTest {
             val candidate = shapeLayout(shape)
             last = candidate
             val problems = checkPlan(examplePlan.withShape(shape) { candidate })
-            if (problems.isEmpty()) return candidate
+
+            if (problems.isEmpty())
+                return candidate
+
             val key = problems.first().substringAfter(' ').replace(Regex("[0-9-]+"), "#").take(70)
             stats[key] = (stats[key] ?: 0) + 1
         }
@@ -186,6 +199,7 @@ class PlanGeneratorTest {
         val brand = exampleBrands[n % 2]
         val locale = exampleLocales[(n / 2) % 2]
         val base = brand.content(brand.products.first(), locale)
+
         return listOf(
             "example" to base,
             "limit" to limitCopy(base),
@@ -199,11 +213,14 @@ class PlanGeneratorTest {
 
     private val findings = mutableListOf<String>()
     private val findingCounts = linkedMapOf<String, Int>()
+
     private fun finding(kind: String, plan: LayoutPlan?, detail: String) {
         val key = kind + " " + detail.substringAfter(": ", detail).replace(Regex("[0-9.]+"), "#").take(140)
         val seen = findingCounts[key]
         findingCounts[key] = (seen ?: 0) + 1
-        if (seen == null && findings.size < 60) findings += "[$kind] $detail" + (plan?.let { "\n  PLAN: " + encodePlan(it) } ?: "")
+
+        if (seen == null && findings.size < 60)
+            findings += "[$kind] $detail" + (plan?.let { "\n  PLAN: " + encodePlan(it) } ?: "")
     }
 
     private fun buildOne(
@@ -218,6 +235,7 @@ class PlanGeneratorTest {
     ) {
         val brand = exampleBrands[brandIndex]
         val started = System.nanoTime()
+
         try {
             when (val result = buildDocument(template, format, content, brand.tokens, exampleFonts)) {
                 is BuildResult.Failed -> {
@@ -229,23 +247,19 @@ class PlanGeneratorTest {
                     stats["built.ok"] = (stats["built.ok"] ?: 0) + 1
                     val doc = result.document
                     val invalid = validateDocument(doc)
-                    if (invalid.isNotEmpty()) finding(
-                        "invalid-document",
-                        plan,
-                        "$tag ${format.id} $label: " + invalid.take(3)
-                    )
-                    for (layer in doc.layers) {
-                        if (!(layer.x.isFinite() && layer.y.isFinite() && layer.width.isFinite() && layer.height.isFinite()) || layer.width <= 0 || layer.height <= 0) {
+
+                    if (invalid.isNotEmpty())
+                        finding("invalid-document", plan, "$tag ${format.id} $label: " + invalid.take(3))
+
+                    for (layer in doc.layers)
+                        if (!(layer.x.isFinite() && layer.y.isFinite() && layer.width.isFinite() && layer.height.isFinite()) || layer.width <= 0 || layer.height <= 0)
                             finding("bad-geometry", plan, "$tag ${format.id} $label: ${layer.id} ${layer.x},${layer.y} ${layer.width}x${layer.height}")
-                        }
-                    }
-                    val ctx = RenderContext(
-                        brand.tokens,
-                        exampleFonts,
-                        brand.images,
-                        Locale.forLanguageTag(content.locale)
-                    )
-                    for (layer in doc.layers) measureLayer(layer, ctx)
+
+                    val ctx = RenderContext(brand.tokens, exampleFonts, brand.images, Locale.forLanguageTag(content.locale))
+
+                    for (layer in doc.layers)
+                        measureLayer(layer, ctx)
+
                     overlapProblems(doc, ctx, format)
                     encodeDocument(doc)
                 }
@@ -253,10 +267,16 @@ class PlanGeneratorTest {
         } catch (t: Throwable) {
             finding("THROW", plan, "$tag ${format.id} ${format.width}x${format.height} $label: ${t::class.qualifiedName}: ${t.message?.take(200)}")
         }
+
         val ms = (System.nanoTime() - started) / 1_000_000
-        if (ms > 2_000) finding("SLOW", plan, "$tag ${format.id} $label: $ms ms")
+
+        if (ms > 2_000)
+            finding("SLOW", plan, "$tag ${format.id} $label: $ms ms")
+
         val bucket = "time.max.ms"
-        if (ms > (stats[bucket] ?: 0)) stats[bucket] = ms.toInt()
+
+        if (ms > (stats[bucket] ?: 0))
+            stats[bucket] = ms.toInt()
     }
 
     @Test
@@ -266,13 +286,15 @@ class PlanGeneratorTest {
         val plan = examplePlan.withShape(AspectClass.TALL) { it.copy(badge = Badge(Area(0, 11, 12, 1), BadgeStyle.PILL, FillRole.PRIMARY, 0)) }
         val template = (acceptPlan(encodePlan(plan), "made-badge") as PlanResult.Ok).value.template
         val brand = exampleBrands.first()
-        for (format in builtInFormats()) buildDocument(
-            template,
-            format,
-            brand.content(brand.products.first(), "en"),
-            brand.tokens,
-            exampleFonts
-        )
+
+        for (format in builtInFormats())
+            buildDocument(
+                template,
+                format,
+                brand.content(brand.products.first(), "en"),
+                brand.tokens,
+                exampleFonts
+            )
     }
 
     @Test
@@ -282,6 +304,7 @@ class PlanGeneratorTest {
         val t0 = System.nanoTime()
         var proofs = 0
         var maxProofMs = 0L
+
         for (n in 0 until planCount) {
             val layouts = planShapes.associateWith { passingShape(it, refusalStats) }
             val plan = LayoutPlan(
@@ -300,59 +323,82 @@ class PlanGeneratorTest {
             val text = encodePlan(plan)
             val accepted = try { acceptPlan(text, "made-fuzz") } catch (t: Throwable) { finding("THROW-accept", plan, "${t::class.qualifiedName}: ${t.message}"); continue }
             val checks = checkPlan(plan)
+
             when (accepted) {
                 is PlanResult.Refused -> {
                     stats["plan.refused"] = (stats["plan.refused"] ?: 0) + 1
-                    if (checks.isEmpty()) finding("CHECKS-PASS-BUT-REFUSED", plan, accepted.problems.toString())
+
+                    if (checks.isEmpty())
+                        finding("CHECKS-PASS-BUT-REFUSED", plan, accepted.problems.toString())
+
                     // An unchecked plan must still never make the compiler throw.
                     try { compilePlan(plan, "made-fuzz") } catch (t: Throwable) { finding("THROW-compile-unchecked", plan, "${t::class.qualifiedName}: ${t.message}") }
+
                     continue
                 }
                 is PlanResult.Ok -> stats["plan.accepted"] = (stats["plan.accepted"] ?: 0) + 1
             }
+
             val template = accepted.value.template
-            if (templateProblems(template).isNotEmpty()) finding(
-                "TEMPLATE-PROBLEMS",
-                plan,
-                templateProblems(template).take(3).toString()
-            )
+
+            if (templateProblems(template).isNotEmpty())
+                finding(
+                    "TEMPLATE-PROBLEMS",
+                    plan,
+                    templateProblems(template).take(3).toString()
+                )
+
             val again = compilePlan(plan, "made-fuzz")
-            if (again !is PlanResult.Ok || encodeTemplate(again.value) != encodeTemplate(template)) finding(
-                "NOT-DETERMINISTIC",
-                plan,
-                ""
-            )
-            if (decodePlan(text).let { it !is PlanResult.Ok || it.value != plan }) finding("ROUNDTRIP", plan, "")
+
+            if (again !is PlanResult.Ok || encodeTemplate(again.value) != encodeTemplate(template))
+                finding("NOT-DETERMINISTIC", plan, "")
+
+            if (decodePlan(text).let { it !is PlanResult.Ok || it.value != plan })
+                finding("ROUNDTRIP", plan, "")
+
             val variants = contents(n)
             val formats = if (n < 4) allFormats else List(6) { allFormats[r.nextInt(allFormats.size)] }
             val cases = if (n < 4) variants.indices.toList() else List(2) { r.nextInt(variants.size) }
-            for (format in formats) for (c in cases) buildOne(
-                "plan#$n",
-                plan,
-                template,
-                format,
-                variants[c].first,
-                variants[c].second,
-                n % 2,
-                stats
-            )
+
+            for (format in formats)
+                for (c in cases)
+                    buildOne(
+                        "plan#$n",
+                        plan,
+                        template,
+                        format,
+                        variants[c].first,
+                        variants[c].second,
+                        n % 2,
+                        stats
+                    )
+
             if (n % 40 == 0) {
                 val p0 = System.nanoTime()
+
                 try {
                     val proof = runBlocking { proveTemplate(template, proofCampaignOf(exampleBrands.first())) }
                     stats[if (proof.passed) "proof.passed" else "proof.failed"] = (stats[if (proof.passed) "proof.passed" else "proof.failed"] ?: 0) + 1
-                    if (proof.problems.any { "the layout engine stopped" in it }) finding(
-                        "PROOF-ENGINE-STOPPED",
-                        plan,
-                        proof.problems.filter { "stopped" in it }.take(2).toString()
-                    )
+
+                    if (proof.problems.any { "the layout engine stopped" in it })
+                        finding(
+                            "PROOF-ENGINE-STOPPED",
+                            plan,
+                            proof.problems.filter { "stopped" in it }.take(2).toString()
+                        )
                 } catch (t: Throwable) { finding("THROW-proof", plan, "${t::class.qualifiedName}: ${t.message}") }
+
                 val pm = (System.nanoTime() - p0) / 1_000_000
                 proofs++
-                if (pm > maxProofMs) maxProofMs = pm
-                if (pm > 30_000) finding("SLOW-proof", plan, "$pm ms")
+
+                if (pm > maxProofMs)
+                    maxProofMs = pm
+
+                if (pm > 30_000)
+                    finding("SLOW-proof", plan, "$pm ms")
             }
         }
+
         val seconds = (System.nanoTime() - t0) / 1e9
         val report = buildString {
             appendLine("seed=$seed plans=$planCount seconds=${"%.1f".format(Locale.ROOT, seconds)} proofs=$proofs maxProofMs=$maxProofMs")
@@ -401,6 +447,7 @@ class PlanGeneratorTest {
             val sb = StringBuilder(base)
             repeat(1 + r.nextInt(4)) {
                 val at = r.nextInt(sb.length + 1)
+
                 when (r.nextInt(3)) {
                     0 -> sb.insert(at, pieces[r.nextInt(pieces.size)])
                     1 -> if (sb.isNotEmpty()) sb.deleteCharAt(at.coerceAtMost(sb.length - 1))
@@ -409,19 +456,22 @@ class PlanGeneratorTest {
             }
             val text = sb.toString()
             val t = System.nanoTime()
+
             try {
-                if (acceptPlan(text, "made-fuzz") is PlanResult.Ok) accepted++
+                if (acceptPlan(text, "made-fuzz") is PlanResult.Ok)
+                    accepted++
             } catch (e: Throwable) {
-                if (failures.size < 20) failures += "#$i ${e::class.qualifiedName}: ${e.message?.take(160)}"
+                if (failures.size < 20)
+                    failures += "#$i ${e::class.qualifiedName}: ${e.message?.take(160)}"
             }
+
             val ms = (System.nanoTime() - t) / 1_000_000
-            if (ms > maxMs) maxMs = ms
+
+            if (ms > maxMs)
+                maxMs = ms
         }
         Files.createDirectories(Path.of("build"))
-        Files.writeString(
-            Path.of("build/plan-generator-mutated.txt"),
-            "accepted=$accepted maxMs=$maxMs\n" + failures.joinToString("\n")
-        )
+        Files.writeString(Path.of("build/plan-generator-mutated.txt"), "accepted=$accepted maxMs=$maxMs\n" + failures.joinToString("\n"))
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 }

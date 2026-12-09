@@ -65,9 +65,13 @@ data class ExportedFile(
     val fileName: String,
     val bytes: ByteArray
 ) {
+
     override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is ExportedFile) return false
+        if (this === other)
+            return true
+
+        if (other !is ExportedFile)
+            return false
 
         return fileName == other.fileName && bytes.contentEquals(other.bytes)
     }
@@ -84,6 +88,7 @@ class RenderService(
     private val documentService: DocumentService,
     private val computeGate: ComputeGate
 ) {
+
     private val sprites = ByteLru<CachedSprite>(SPRITE_CACHE_BYTES) { it.png.size.toLong() }
     private val pages = ByteLru<ByteArray>(PNG_CACHE_BYTES) { it.size.toLong() }
 
@@ -113,7 +118,9 @@ class RenderService(
             brand = brand.stamp,
             scale = scale
         )
-        if (ifNoneMatch != null && matches(ifNoneMatch, etag)) return@computing DocumentPng(etag = etag, png = null)
+
+        if (ifNoneMatch != null && matches(ifNoneMatch, etag))
+            return@computing DocumentPng(etag = etag, png = null)
 
         val cacheKey = "$campaignId/$key|$etag"
         pages.get(cacheKey)?.let { return@computing DocumentPng(etag, it) }
@@ -183,14 +190,14 @@ class RenderService(
         val (campaign, current) = withContext(Dispatchers.IO) {
             val campaign = campaigns.require(campaignId)
             val issues = briefIssues(campaign)
-            if (issues.isNotEmpty()) throw invalid(
-                "The creative brief is not complete, so nothing can be laid out yet.",
-                issues
-            )
+
+            if (issues.isNotEmpty())
+                throw invalid("The creative brief is not complete, so nothing can be laid out yet.", issues)
 
             templateId?.let { layoutChoice.templateChosenFor(campaign = campaign, id = it, allowCandidate = true) }
             campaign to documentService.readDocument(campaignId, key)
         }
+
         val result = when {
             current?.origin != null -> documentBuilder.rebuiltDocument(
                 campaign = campaign,
@@ -208,9 +215,8 @@ class RenderService(
                 if (fresh is BuildResult.Built) {
                     val brand = renderContexts.forBrand(campaign.brandId)
                     BuildResult.Built(normalize(fresh.document, brand.context(key.locale)))
-                } else {
+                } else
                     fresh
-                }
             }
         }
 
@@ -230,7 +236,9 @@ class RenderService(
         brand: BrandRender
     ) = run {
         val problems = validateDocument(document)
-        if (problems.isNotEmpty()) throw invalid("The creative $key has problems and cannot be drawn.", problems)
+
+        if (problems.isNotEmpty())
+            throw invalid("The creative $key has problems and cannot be drawn.", problems)
 
         requireSize(document.artboard.width * scale, document.artboard.height * scale)
 
@@ -248,7 +256,9 @@ class RenderService(
         val started = System.nanoTime()
         val campaign = campaigns.require(campaignId)
         checkLayerAlone(request.layer, request)
-        if (request.layer is Layer.Group) return@computing null
+
+        if (request.layer is Layer.Group)
+            return@computing null
 
         val brand = renderContexts.forBrand(campaign.brandId)
         val cacheKey = spriteKey(request, campaign.brandId, brand.stamp)
@@ -277,13 +287,13 @@ class RenderService(
         val alone = CreativeDocument(artboard = request.artboard, layers = listOfNotNull(stand, layer))
         val problems = validateDocument(alone)
 
-        if (problems.isNotEmpty()) throw invalid("This layer cannot be drawn.", problems)
+        if (problems.isNotEmpty())
+            throw invalid("This layer cannot be drawn.", problems)
     }
 
     private fun requireSize(width: Double, height: Double) {
-        if (ceil(width).toLong() * ceil(height).toLong() > MAX_OUTPUT_PIXELS) throw tooLarge(
-            "That picture would be more than 16 megapixels."
-        )
+        if (ceil(width).toLong() * ceil(height).toLong() > MAX_OUTPUT_PIXELS)
+            throw tooLarge("That picture would be more than 16 megapixels.")
     }
 
     private fun spriteKey(request: RenderLayerRequest, brandId: String, brand: BrandStamp): String {
@@ -309,8 +319,7 @@ private fun elapsedMs(startedNanos: Long) = (System.nanoTime() - startedNanos) /
  * and then means other content.
  */
 internal fun pictureEtag(revision: Long, documentHash: String, brand: BrandStamp, scale: Double): String =
-    "\"$revision-${documentHash.take(12)}-${brand.instance.replace("-", "").take(12)}" +
-        "-${brand.revision}-${scaleText(scale)}\""
+    "\"$revision-${documentHash.take(12)}-${brand.instance.replace("-", "").take(12)}-${brand.revision}-${scaleText(scale)}\""
 
 /** 1, 0.5, 0.25 and 2, without a trailing ".0". */
 fun scaleText(scale: Double): String = if (scale == floor(scale)) scale.toLong().toString() else scale.toString()

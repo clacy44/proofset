@@ -54,7 +54,8 @@ internal fun decorShapes(
     type: PlanType,
     line: String = RING_WIDTH
 ): List<ShapeSpec> {
-    if (panel.shape.isMark) return markShapes(number, panel, shape, layout, type, line)
+    if (panel.shape.isMark)
+        return markShapes(number, panel, shape, layout, type, line)
 
     return plainDecorShapes(number, panel, shape, line)
 }
@@ -71,7 +72,7 @@ internal fun bannerDecorShapes(
     line: String = RING_WIDTH,
     marks: Int = MAX_LAYOUT_SHAPES
 ): List<ShapeSpec> {
-    if (panel.shape.isMark) {
+    if (panel.shape.isMark)
         return bannerMarkShapes(
             number = number,
             panel = panel,
@@ -79,7 +80,6 @@ internal fun bannerDecorShapes(
             line = line,
             count = marks
         )
-    }
 
     val plain = if (panel.shape.isDecor) {
         plainDecorShapes(number, panel, shape, line)
@@ -166,6 +166,7 @@ private fun fade(panel: Panel): FillSpec {
         PanelShape.FADE_FROM_RIGHT -> 180.0
         else -> 270.0
     }
+
     val color = brand(panel.color)
     val stops = listOf(
         GradientStop(offset = 0.0, color = color, opacity = 1.0),
@@ -182,7 +183,8 @@ private fun fade(panel: Panel): FillSpec {
  * edge.
  */
 internal fun Panel.coversCell(cell: Area): Boolean {
-    if (!area.shares(cell)) return false
+    if (!area.shares(cell))
+        return false
 
     return when (shape) {
         PanelShape.FADE_FROM_LEFT -> cell.x + 0.5 - area.x <= FADE_COVER_SHARE * area.w

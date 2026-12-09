@@ -100,9 +100,9 @@ fun Route.catalogRoutes(app: StudioApp) {
     // served.
     get("/fonts/{family}/{weight}") {
         val family = call.parameters["family"].orEmpty()
-        if (family.length > MAX_FONT_FAMILY_LENGTH) {
+
+        if (family.length > MAX_FONT_FAMILY_LENGTH)
             throw badRequest("The font family must be at most $MAX_FONT_FAMILY_LENGTH characters.")
-        }
 
         val weight = call.parameters["weight"]
             ?.takeIf { fontWeightPattern.matches(it) }
@@ -110,8 +110,7 @@ fun Route.catalogRoutes(app: StudioApp) {
             ?.takeIf { it in 1..1000 }
             ?: throw badRequest("The font weight must be a whole number from 1 to 1000.")
         val font = servedFonts[family to weight] ?: run {
-            val bytes = app.catalog.fontFile(family, weight)
-                ?: throw notFound("There is no bundled font \"$family\" in weight $weight.")
+            val bytes = app.catalog.fontFile(family, weight) ?: throw notFound("There is no bundled font \"$family\" in weight $weight.")
 
             ServedFont(bytes, fontEtag(bytes)).also { servedFonts[family to weight] = it }
         }
@@ -121,11 +120,11 @@ fun Route.catalogRoutes(app: StudioApp) {
         call.response.header(HttpHeaders.CacheControl, "public, max-age=86400")
 
         val seen = call.request.headers[HttpHeaders.IfNoneMatch]
-        if (seen != null && matches(seen, etag)) {
+
+        if (seen != null && matches(seen, etag))
             call.respond(HttpStatusCode.NotModified)
-        } else {
+        else
             call.respondBytes(font.bytes, fontFileType)
-        }
     }
 
     get("/providers") { call.respond(app.providerService.providers()) }
@@ -136,7 +135,9 @@ fun Route.catalogRoutes(app: StudioApp) {
         post {
             val request = call.receiveBody<CreateFormatRequest>()
             val name = request.name.trim()
-            if (name.isEmpty() || name.length > 80) throw badRequest("A format needs a name of 1 to 80 characters.")
+
+            if (name.isEmpty() || name.length > 80)
+                throw badRequest("A format needs a name of 1 to 80 characters.")
 
             val id = "custom-${request.width}x${request.height}"
             val format = Format(
@@ -148,10 +149,12 @@ fun Route.catalogRoutes(app: StudioApp) {
                 inDefaultSet = false
             )
             val problems = formatProblems(format)
-            if (problems.isNotEmpty()) throw badRequest(problems.first())
-            if (app.formats.find(id) != null) {
+
+            if (problems.isNotEmpty())
+                throw badRequest(problems.first())
+
+            if (app.formats.find(id) != null)
                 throw conflict("conflict", "A format of ${request.width} x ${request.height} px already exists.")
-            }
 
             app.formats.add(format)
             call.respond(HttpStatusCode.Created, format)
@@ -159,19 +162,21 @@ fun Route.catalogRoutes(app: StudioApp) {
 
         delete("/{formatId}") {
             val id = call.slug("formatId")
-            if (app.formats.presets().any { it.id == id }) {
+
+            if (app.formats.presets().any { it.id == id })
                 throw badRequest("\"$id\" is one of the built-in formats and cannot be deleted.")
-            }
-            if (app.formats.custom().none { it.id == id }) throw notFound("There is no custom format $id.")
+
+            if (app.formats.custom().none { it.id == id })
+                throw notFound("There is no custom format $id.")
 
             val users = app.campaigns.all().filter { id in it.formatIds }
-            if (users.isNotEmpty()) {
+
+            if (users.isNotEmpty())
                 throw conflict(
                     "conflict",
                     "That format is a deliverable of: ${users.joinToString { it.name }}.",
                     detailsOf("campaignIds", users.map { it.id })
                 )
-            }
 
             app.formats.remove(id)
             call.respond(HttpStatusCode.NoContent)

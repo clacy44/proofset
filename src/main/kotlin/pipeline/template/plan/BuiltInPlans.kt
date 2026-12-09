@@ -25,9 +25,9 @@ private val builtInPlans: Map<String, LayoutPlan> by lazy {
                 error("the built-in plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
             }
         }
-        if (plan.type.name.lowercase() != id) {
+
+        if (plan.type.name.lowercase() != id)
             error("the built-in plan $path is of the family ${plan.type.name.lowercase()}, not $id")
-        }
 
         plan
     }
@@ -49,9 +49,9 @@ internal fun readWorkedPlans(read: (String) -> String?): Map<PlanType, LayoutPla
                 error("the worked plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
             }
         }
-        if (plan.type != type) {
+
+        if (plan.type != type)
             error("the worked plan $path is of the family ${planTypeWord(plan.type)}, not ${planTypeWord(type)}")
-        }
 
         type to plan
     }.toMap()

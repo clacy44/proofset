@@ -57,6 +57,7 @@ class ExportCancelTest {
         val app = mirroredApp(dir, store)
         application { studioModule(app) }
         client.build(GOLDEN, listOf(SQUARE_ES))
+
         try {
             val job = cancelledDuringRecordWrite(app, store)
             assertEquals(JobStatus.CANCELLED, job.status)
@@ -77,6 +78,7 @@ class ExportCancelTest {
             val app = mirroredApp(dir, store)
             application { studioModule(app) }
             client.build(GOLDEN, listOf(SQUARE_ES))
+
             try {
                 val job = cancelledDuringRecordWrite(app, store)
                 assertEquals(JobStatus.FAILED, job.status)

@@ -22,6 +22,7 @@ class OpenAiImageGenerator internal constructor(
     override val model: String = DEFAULT_OPENAI_IMAGE_MODEL,
     private val client: OpenAiClient
 ) : ImageGenerator {
+
     override val id = "openai"
 
     /**
@@ -30,8 +31,7 @@ class OpenAiImageGenerator internal constructor(
      * refused.
      */
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
-        val data = client.imageData(openAiRequest(model, prompt, ratio))
-            ?: throw ImageGenerationException("OpenAI returned no image")
+        val data = client.imageData(openAiRequest(model, prompt, ratio)) ?: throw ImageGenerationException("OpenAI returned no image")
         // Decoding a few megabytes is work for the CPU, not for the thread that waited for the reply.
         return withContext(Dispatchers.Default) { decodeImageData(OPENAI, data) }
     }

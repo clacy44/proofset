@@ -39,6 +39,7 @@ class RenderContextThreadTest {
                 }
             }
         }
+
         try {
             assertTrue(withContext(Dispatchers.IO) { taken.await(60, TimeUnit.SECONDS) }, "the gate was not taken")
             // One thread for the load and for the probe: if the load blocked it, the probe could never run.

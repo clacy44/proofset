@@ -78,6 +78,7 @@ internal class GalleryBrand(
     val productIds: List<String>,
     private val copy: Map<String, ExampleCopy>
 ) {
+
     val tokens: BrandTokens = brandTokens(kit)
 
     val locales: List<String> = copy.keys.toList()
@@ -101,6 +102,7 @@ internal class GalleryBrand(
     /** The content of one creative: the brief's words in [locale] and the stand-in picture of [productId]. */
     fun content(productId: String, locale: String): CreativeContent {
         val c = copy.getValue(locale)
+
         return CreativeContent(
             productId = productId,
             locale = locale,

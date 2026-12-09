@@ -47,18 +47,13 @@ class PlanStrictReaderTest {
             PanelShape.RING,
             decoded("\"shape\":\"rect\"", "\"shape\":\"ring\"").layouts.skyscraper.panels.first().shape
         )
-        assertEquals(
-            PictureMask.ARCH_OUTLINED,
-            decoded("\"mask\":\"none\"", "\"mask\":\"archOutlined\"").layouts.skyscraper.picture!!.mask
-        )
-        assertEquals(
-            PictureMask.CIRCLE,
-            decoded("\"mask\":\"none\"", "\"mask\":\"circle\"").layouts.skyscraper.picture!!.mask
-        )
+        assertEquals(PictureMask.ARCH_OUTLINED, decoded("\"mask\":\"none\"", "\"mask\":\"archOutlined\"").layouts.skyscraper.picture!!.mask)
+        assertEquals(PictureMask.CIRCLE, decoded("\"mask\":\"none\"", "\"mask\":\"circle\"").layouts.skyscraper.picture!!.mask)
         assertEquals(
             PictureMask.CIRCLE_OUTLINED,
             decoded("\"mask\":\"none\"", "\"mask\":\"circleOutlined\"").layouts.skyscraper.picture!!.mask
         )
+
         for (word in listOf("Circle", "circle ", "arch_outlined", "archoutlined", "round", "circleOutline")) {
             val result = decodePlan(compact.replaceFirst("\"mask\":\"none\"", "\"mask\":\"$word\""))
             assertIs<PlanResult.Refused>(result, word)

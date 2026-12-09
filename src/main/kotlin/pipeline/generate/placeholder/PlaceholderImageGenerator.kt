@@ -44,11 +44,12 @@ class PlaceholderImageGenerator : ImageGenerator {
             g.fillRect(0, 0, width, height)
             g.color = Color(255, 255, 255, 40)
             g.stroke = BasicStroke(STRIPE_WIDTH)
+
             // Each stripe falls at 45 degrees down-left from the top edge; starts up to width + height reach the
             // bottom-right corner.
-            for (x in 0 until width + height step STRIPE_SPACING) {
+            for (x in 0 until width + height step STRIPE_SPACING)
                 g.drawLine(x, 0, x - height, height)
-            }
+
             g.dispose()
 
             // The encoder cannot be interrupted, so this is the last point where a cancelled caller stops the work.

@@ -7,16 +7,18 @@ import java.awt.image.BufferedImage
 
 /** The sentence for a picture that is not one product on one plain color with space around it. */
 const val NOT_PLAIN =
-    "The studio can remove a background only when the product stands whole on one plain color with space around it, " +
-        "and this picture is not like that. Use such a photograph, or generate the product alone."
+    "The studio can remove a background only when the product stands whole on one plain color with space around it, and this picture is not like that. " +
+        "Use such a photograph, or generate the product alone."
 
 /** The sentence for a picture in which a second thing, as large as a part of the product, stands on the background. */
 const val MANY_THINGS =
-    "This picture shows more than one thing on its background, so the studio cannot tell which one is the product."
+    "This picture shows more than one thing on its background, " +
+        "so the studio cannot tell which one is the product."
 
 /** The sentence for a product whose edge is too close in color to its background to be followed. */
 const val EDGE_LOST =
-    "The edge of the product is too close in color to its background, so the studio could not cut it out cleanly."
+    "The edge of the product is too close in color to its background, " +
+        "so the studio could not cut it out cleanly."
 
 /** What [cutOut] made of a picture. */
 sealed interface CutOutcome {
@@ -59,16 +61,16 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val argb = IntArray(w * h)
     image.getRGB(0, 0, w, h, argb, 0, w)
     val transparent = TRANSPARENT_SHARE * argb.size
-    if (image.colorModel.hasAlpha() && argb.count { (it ushr 24) < TRANSPARENT_BELOW } >= transparent) {
+
+    if (image.colorModel.hasAlpha() && argb.count { (it ushr 24) < TRANSPARENT_BELOW } >= transparent)
         return alreadyCut(argb, w, h)
-    }
 
     val facts = measurePicture(image)
     val subject = facts.subject
     val groundColor = facts.ground
-    if (facts.kind != PictureKind.PACK_SHOT || subject == null || groundColor == null) {
+
+    if (facts.kind != PictureKind.PACK_SHOT || subject == null || groundColor == null)
         return CutOutcome.NotCut(NOT_PLAIN)
-    }
 
     val rgb = IntArray(argb.size) { flatOnWhite(argb[it]) }
     val ground = (groundColor.red shl 16) or (groundColor.green shl 8) or groundColor.blue
@@ -94,25 +96,35 @@ fun cutOut(image: BufferedImage): CutOutcome {
     // and the specks it frees are dropped as specks are; the alpha is then what that step left.
     val pixels = IntArray(argb.size) {
         val a = alpha[it]
-        if (a <= 0f) 0 else colorOf(rgb[it], if (a < 1f) under[it] else null, a)
+
+        if (a <= 0f)
+            0
+        else
+            colorOf(rgb[it], if (a < 1f) under[it] else null, a)
     }
     var glass: BooleanArray? = null
+
     if (keyHueOf(ground) != null) {
         glass = removeKeySpill(pixels, w, h, ground)
-        for (p in pixels.indices) alpha[p] = (pixels[p] ushr 24) / 255f
+
+        for (p in pixels.indices)
+            alpha[p] = (pixels[p] ushr 24) / 255f
     }
 
     // One mask says what is solid, for the one thing and for the box: what was solid before the edge mend and is still
     // shown, and the see-through glass.
     val solid = glass?.let { g -> BooleanArray(alpha.size) { (edgeAlpha[it] >= SOLID && alpha[it] > 0f) || g[it] } }
 
-    if (!keepMainThing(alpha, w, h, solid)) return CutOutcome.NotCut(MANY_THINGS)
+    if (!keepMainThing(alpha, w, h, solid))
+        return CutOutcome.NotCut(MANY_THINGS)
 
     val boxed = if (solid == null) alpha else FloatArray(alpha.size) { if (solid[it] && alpha[it] > 0f) 1f else 0f }
     val box = solidBox(boxed, w, h) ?: return CutOutcome.NotCut(EDGE_LOST)
     val tooNarrow = box.width < COVERAGE * subject.w * w
     val tooShort = box.height < COVERAGE * subject.h * h
-    if (tooNarrow || tooShort) return CutOutcome.NotCut(EDGE_LOST)
+
+    if (tooNarrow || tooShort)
+        return CutOutcome.NotCut(EDGE_LOST)
 
     val trimmed = trimBox(
         alpha = alpha,
@@ -123,12 +135,14 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val outer = trimmed ?: return CutOutcome.NotCut(EDGE_LOST)
     val cut = BufferedImage(outer.width, outer.height, BufferedImage.TYPE_INT_ARGB)
     val cutPixels = IntArray(outer.width * outer.height)
+
     for (y in 0 until outer.height) {
         for (x in 0 until outer.width) {
             val p = (outer.y + y) * w + outer.x + x
             cutPixels[y * outer.width + x] = if (alpha[p] <= 0f) 0 else pixels[p]
         }
     }
+
     cut.setRGB(0, 0, outer.width, outer.height, cutPixels, 0, outer.width)
 
     val hex = "#%02X%02X%02X".format(groundColor.red, groundColor.green, groundColor.blue)

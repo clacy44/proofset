@@ -49,6 +49,7 @@ class TranslateRoutesTest {
         val result: () -> TranslationResult,
         val asked: MutableList<TranslationRequest>
     ) : Translator {
+
         override val id = "gemini"
                 override suspend fun translate(request: TranslationRequest): TranslationResult = result().also { asked += request }
     }
@@ -60,8 +61,7 @@ class TranslateRoutesTest {
     private fun written(
         vararg fields: Pair<CopyField, FieldOutcome>,
         facts: LayoutCallFacts = LayoutCallFacts(inputTokens = 420, outputTokens = 80, totalTokens = 500)
-    ) =
-        TranslationResult.Written(linkedMapOf(*fields), 3200.milliseconds, facts)
+    ) = TranslationResult.Written(linkedMapOf(*fields), 3200.milliseconds, facts)
 
     private fun app(
         settings: Map<String, String> = mapOf("GEMINI_API_KEY" to FAKE_KEY),
@@ -117,11 +117,7 @@ class TranslateRoutesTest {
             fields.getValue("badge").jsonObject.getValue("lines").jsonArray.map { it.jsonPrimitive.content }
         )
         val usage = json.getValue("usage").jsonObject
-        assertEquals(
-            setOf("inputTokens", "outputTokens", "totalTokens"),
-            usage.keys,
-            "a count the provider did not send is not there"
-        )
+        assertEquals(setOf("inputTokens", "outputTokens", "totalTokens"), usage.keys, "a count the provider did not send is not there")
         assertEquals(420L, usage.getValue("inputTokens").jsonPrimitive.content.toLong())
     }
 
@@ -261,11 +257,7 @@ class TranslateRoutesTest {
 
     @Test
     fun `a timeout names how long was waited`() = testApplication {
-        val message = refusal(
-            TranslationResult.TimedOut(60.seconds, 60.seconds),
-            HttpStatusCode.GatewayTimeout,
-            "provider_timeout"
-        )
+        val message = refusal(TranslationResult.TimedOut(60.seconds, 60.seconds), HttpStatusCode.GatewayTimeout, "provider_timeout")
         assertEquals("Gemini did not answer in 60 s. Nothing was written; try again.", message)
     }
 
@@ -346,10 +338,7 @@ class TranslateRoutesTest {
         }
         testApplication {
             val message = refused(body(headline = "Mornings $FAKE_KEY")).str("message")
-            assertEquals(
-                "The words hold something that looks like a secret key, so nothing was sent to the provider.",
-                message
-            )
+            assertEquals("The words hold something that looks like a secret key, so nothing was sent to the provider.", message)
             assertTrue(FAKE_KEY !in message)
         }
     }

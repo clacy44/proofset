@@ -7,9 +7,6 @@ package io.github.clacy44.creative.pipeline.template.plan.compiler
  */
 internal fun groupedProblems(problems: List<String>, limit: Int = 40): String =
     problems.groupingBy { problem ->
-        val where = problem.substringBefore(": ").replace(Regex(" \\[[^]]*]"), "").replace(
-            Regex(" (migasol|larkwell) (en|es-MX)"),
-            ""
-        )
+        val where = problem.substringBefore(": ").replace(Regex(" \\[[^]]*]"), "").replace(Regex(" (migasol|larkwell) (en|es-MX)"), "")
         where + ": " + problem.substringAfter(": ", "").replace(Regex("[0-9]+(\\.[0-9]+)?"), "N")
     }.eachCount().entries.sortedByDescending { it.value }.take(limit).joinToString("\n") { "${it.value}x ${it.key}" }

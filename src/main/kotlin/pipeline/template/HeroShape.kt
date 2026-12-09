@@ -22,8 +22,10 @@ fun heroShapeFor(windowAspect: Double, available: Set<AspectRatio>): AspectRatio
 
     var best: AspectRatio? = null
     var bestDistance = Double.MAX_VALUE
+
     for (shape in order.filter { it in available }) {
         val distance = abs(target - ln(shape.width.toDouble() / shape.height))
+
         // A shape replaces the best only when it is nearer by more than rounding, so two equally near shapes keep the
         // earlier one.
         if (distance < bestDistance - TIE) {

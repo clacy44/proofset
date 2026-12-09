@@ -73,8 +73,10 @@ class SystemPromptTest {
         assertTrue(at > 0, text.toString())
         assertEquals("system: \"red-geometric\" (${spec.plan.name}): ${spec.plan.idea}", text[at + 1])
         assertEquals(
-            "This candidate is a system: the worked example below is its target. Keep its devices: bandDown, triangleOutline, bandDownOutline, leanRight, the type set \"${spec.typeSet.promptWord()}\", the photograph tone \"${spec.tone.promptWord()}\". " +
-                "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. Where COMPOSITION in the standing instructions differs from the system, follow the system.",
+            "This candidate is a system: the worked example below is its target. " +
+                "Keep its devices: bandDown, triangleOutline, bandDownOutline, leanRight, the type set \"${spec.typeSet.promptWord()}\", the photograph tone \"${spec.tone.promptWord()}\". " +
+                "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. " +
+                "Where COMPOSITION in the standing instructions differs from the system, follow the system.",
             text[at + 2]
         )
         assertTrue(
@@ -85,10 +87,13 @@ class SystemPromptTest {
         assertEquals(header("red-geometric"), text[example + 1])
         assertEquals(notMade, text[example + 2])
         assertEquals(compactPlanText(spec.plan).lines().first(), text[example + 3])
-        for (other in listOf("A finished ", "The studio's own ", "It shows the format only")) assertFalse(
-            text.any { it.startsWith(other) },
-            other
-        )
+
+        for (other in listOf("A finished ", "The studio's own ", "It shows the format only"))
+            assertFalse(
+                text.any { it.startsWith(other) },
+                other
+            )
+
         assertEquals(1, text.count { it.startsWith("system: ") })
     }
 
@@ -99,8 +104,10 @@ class SystemPromptTest {
         val at = text.indexOfFirst { it.startsWith("system: \"flash-script\"") }
         assertTrue(at > 0)
         assertEquals(
-            "This candidate is a system: the worked example below is its target. Keep its devices: bandUp, brush, the type set \"script\". " +
-                "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. Where COMPOSITION in the standing instructions differs from the system, follow the system.",
+            "This candidate is a system: the worked example below is its target. " +
+                "Keep its devices: bandUp, brush, the type set \"script\". " +
+                "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. " +
+                "Where COMPOSITION in the standing instructions differs from the system, follow the system.",
             text[at + 1]
         )
         assertEquals(header("flash-script"), text[text.indexOf("WORKED EXAMPLE") + 1])
@@ -123,16 +130,20 @@ class SystemPromptTest {
         // Nothing offered (none of the caps, script and kicker type sets), so no candidate carries a system: every
         // prompt is the plain one.
         val offered = TypeSet.entries - TypeSet.SCRIPT - TypeSet.CAPS - TypeSet.KICKER
+
         for (kind in PictureKind.entries + null) {
             val plain = conceptsFor(3, kind, migasol.tokens, 0, offered)
             val laid = conceptsFor(3, kind, migasol.tokens, 0, offered, systemSpecs)
             assertEquals(plain, laid, "$kind")
-            for ((p, l) in plain.zip(laid)) assertEquals(
-                planUserPrompt(brief(p, plain)),
-                planUserPrompt(brief(l, laid)),
-                "$kind ${p.id}"
-            )
+
+            for ((p, l) in plain.zip(laid))
+                assertEquals(
+                    planUserPrompt(brief(p, plain)),
+                    planUserPrompt(brief(l, laid)),
+                    "$kind ${p.id}"
+                )
         }
+
         // The standing instructions are not touched either.
         assertFalse("system:" in planSystemPrompt())
         assertTrue(planSystemPrompt().length <= 20_500)

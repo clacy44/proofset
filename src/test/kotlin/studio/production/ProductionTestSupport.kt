@@ -47,6 +47,7 @@ class FakeGenerator(
      */
     private val answer: (Int, AspectRatio) -> ByteArray = { number, ratio -> pngBytes(ratio.width / 4, ratio.height / 4, rgb = 0x203080 + number * 0x101010) }
 ) : ImageGenerator {
+
     val calls = AtomicInteger()
     val prompts = CopyOnWriteArrayList<String>()
     val references = CopyOnWriteArrayList<Boolean>()
@@ -87,7 +88,9 @@ fun providerApp(
 
 /** Waits (at most [seconds]) until the job has ended and returns it as the runner holds it. */
 suspend fun StudioApp.awaitJob(jobId: String, seconds: Long = 300): Job = withTimeout(seconds.seconds) {
-    while (jobRunner.find(jobId)?.status?.isActive != false) delay(25.milliseconds)
+    while (jobRunner.find(jobId)?.status?.isActive != false)
+        delay(25.milliseconds)
+
     jobRunner.find(jobId)!!
 }
 
@@ -96,10 +99,14 @@ suspend fun StudioApp.awaitEvent(jobId: String, type: String, seconds: Long = 60
     seconds.seconds
 ) {
     var found: JobEvent? = null
+
     while (found == null) {
         found = jobRunner.find(jobId)?.events?.firstOrNull { it.type == type }
-        if (found == null) delay(10.milliseconds)
+
+        if (found == null)
+            delay(10.milliseconds)
     }
+
     found
 }
 

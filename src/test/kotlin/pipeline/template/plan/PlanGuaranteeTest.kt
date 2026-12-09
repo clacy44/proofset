@@ -22,6 +22,7 @@ class PlanGuaranteeTest {
     fun `every good plan builds every preset with every font case, at the copy limits, and keeps its copy apart`() {
         val report = StringBuilder()
         val failures = mutableListOf<String>()
+
         for (file in goodPlanFiles) {
             val template = compiled(readPlan(file), "made-guarantee")
             val run = runGuarantee(listOf(template), builtInFormats(), setOf("example copy", "limit copy"))
@@ -29,6 +30,7 @@ class PlanGuaranteeTest {
             run.failures.mapTo(failures) { "$file: $it" }
             run.problems.mapTo(failures) { "$file: $it" }
         }
+
         TemplateReport.put("5 plan guarantee", report.toString())
         assertTrue(failures.isEmpty(), "plans that fail the guarantee (see build/template-report.txt): ${failures.size}\n" + failures.take(40).joinToString("\n"))
     }

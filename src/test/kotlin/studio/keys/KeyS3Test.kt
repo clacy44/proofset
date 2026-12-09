@@ -48,29 +48,33 @@ class KeyS3Test {
         assertTrue(bucket.keys.isNotEmpty(), "the seed reached the bucket")
         assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", """{"key":"$KEY_ONE"}""").status)
         val request = """{"productId":"hot-cake-mix","shape":"1:1","count":1,"provider":"gemini"}"""
+
         for (key in listOf(KEY_ONE, KEY_TWO)) {
-            if (key == KEY_TWO) assertEquals(
-                HttpStatusCode.OK,
-                client.putJson("/api/settings/keys/gemini", """{"key":"$KEY_TWO"}""").status
-            )
+            if (key == KEY_TWO)
+                assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", """{"key":"$KEY_TWO"}""").status)
+
             val started = client.postJson("/api/campaigns/$GOLDEN/generations", request)
             app.awaitJob(started.bodyAsText().obj().str("jobId"))
         }
+
         assertEquals(HttpStatusCode.OK, client.delete("/api/settings/keys/gemini").status)
-        for (name in bucket.keys) assertNoPiece(
-            String(bucket.bytes(name)!!, Charsets.ISO_8859_1),
-            "the bucket object $name",
-            KEY_ONE,
-            KEY_TWO
-        )
-        for (file in withContext(Dispatchers.IO) { Files.walk(app.workspace.root).use { s -> s.filter { Files.isRegularFile(it) }.toList() } }) {
+
+        for (name in bucket.keys)
+            assertNoPiece(
+                String(bucket.bytes(name)!!, Charsets.ISO_8859_1),
+                "the bucket object $name",
+                KEY_ONE,
+                KEY_TWO
+            )
+
+        for (file in withContext(Dispatchers.IO) { Files.walk(app.workspace.root).use { s -> s.filter { Files.isRegularFile(it) }.toList() } })
             assertNoPiece(
                 String(withContext(Dispatchers.IO) { Files.readAllBytes(file) }, Charsets.ISO_8859_1),
                 "the working copy file $file",
                 KEY_ONE,
                 KEY_TWO
             )
-        }
+
         assertFalse(studio.settingsFile.startsWith(app.workspace.root), "the settings file is not in the working copy")
         assertFalse(bucket.keys.any { it.contains(".env") }, "and no object of the bucket is the settings file")
     }

@@ -66,6 +66,7 @@ class LayoutRepair(
     private val judge: LayoutJudge,
     private val calls: ProviderCalls
 ) {
+
     /**
      * The request that follows a refusal: for an answer that is a plan, the plan as the studio corrected it, the
      * corrections, the shapes that are kept and the faults of the others ([RepairBrief]); for one that is not, the
@@ -83,16 +84,19 @@ class LayoutRepair(
 
         val shown = shownFaults(result.faults).map { it.sentence }.toSet()
         val named = result.pictureProblems.filter { it in shown }
+
         val windows = if (named.isEmpty()) {
             emptyList()
         } else {
             smallestWindowSentences(look.labeled, named, design.formatsOf(plan))
         }
+
         val ranges = if (named.isEmpty()) {
             emptyList()
         } else {
             windowRangeSentences(look.labeled, named, design.formatsOf(plan))
         }
+
         val text = redactSecrets(encodePlan(corrected).take(MAX_PLAN_TEXT), secretSource.secretValues())
 
         return RepairBrief(
@@ -130,7 +134,9 @@ class LayoutRepair(
         sent: SentWords
     ): ToSave {
         val looker = plan.looker ?: return passed
-        if (plan.lookMode == LookMode.OFF || concept == null || look.prompt.isEmpty()) return passed
+
+        if (plan.lookMode == LookMode.OFF || concept == null || look.prompt.isEmpty())
+            return passed
 
         val hero = look.pictures.first()
 
@@ -146,7 +152,9 @@ class LayoutRepair(
             return passed.withLook(LayoutLookRecord(LOOK_NOT_LOOKED, reason = reason, model = model))
         }
 
-        if (plan.rateLimited != null) return notLooked("limited")
+        if (plan.rateLimited != null)
+            return notLooked("limited")
+
         jobContext.ensureActive()
 
         val renders = try {
@@ -165,7 +173,9 @@ class LayoutRepair(
         }
 
         // Another candidate may have been answered 429 while the renders were drawn: nothing is sent after that.
-        if (plan.rateLimited != null) return notLooked("limited")
+        if (plan.rateLimited != null)
+            return notLooked("limited")
+
         jobContext.ensureActive()
 
         val sizes = renders.map { it.size }
@@ -184,6 +194,7 @@ class LayoutRepair(
         )
 
         val model = looker.model
+
         val found = when (result) {
             is LookRateLimited -> return notLooked("limited", model = model)
             is LookUnusable -> return notLooked("unusable", result.sentence, model)
@@ -195,6 +206,7 @@ class LayoutRepair(
             }
             is LookFound -> result.findings.map { LookSeen(it.fault, renders[it.picture - 1]) }
         }
+
         val faults = found.map { LookFaultRecord(it.fault.word, it.render.shape.word) }
 
         fun kept(why: String): ToSave {
@@ -228,7 +240,9 @@ class LayoutRepair(
         }
 
         // Another candidate may have been answered 429 meanwhile, or the job stopped: the layout stays as it passed.
-        if (plan.rateLimited != null) return kept("limited")
+        if (plan.rateLimited != null)
+            return kept("limited")
+
         jobContext.ensureActive()
 
         val sentences = found.map { lookRepairSentence(it.fault, it.render.shape, it.render.size) }
@@ -241,6 +255,7 @@ class LayoutRepair(
             shapes = named.map { it.word }
         )
         val attempt = passed.attempts + 2
+
         val mended = try {
             val repaired = design.stoppable(plan.outOfTime) {
                 calls.call(
@@ -261,7 +276,9 @@ class LayoutRepair(
             throw e
         } catch (e: Exception) {
             val sentence = calls.failureSentence(plan.writer, e)
-            if (calls.isRateLimited(e)) plan.rateLimited = plan.rateLimited ?: sentence
+
+            if (calls.isRateLimited(e))
+                plan.rateLimited = plan.rateLimited ?: sentence
 
             calls.record(
                 plan = plan,
@@ -311,8 +328,12 @@ class LayoutRepair(
 
         val accepted = judged.accepted
         val proof = judged.proof
-        if (accepted == null || proof == null) return kept("refused")
-        if (guard != null) return kept(guard.word)
+
+        if (accepted == null || proof == null)
+            return kept("refused")
+
+        if (guard != null)
+            return kept(guard.word)
 
         looked(
             jobContext = jobContext,
@@ -344,12 +365,12 @@ class LayoutRepair(
     private fun guardOf(passed: ToSave, judged: Judged, named: List<AspectClass>): MendGuard? {
         val accepted = judged.accepted ?: return null
         val proof = judged.proof ?: return null
-        if (planDigest(accepted.plan) == planDigest(passed.accepted.plan)) {
+
+        if (planDigest(accepted.plan) == planDigest(passed.accepted.plan))
             return MendGuard(
                 word = "same",
                 sentence = "The mended layout was the same as the one that passed."
             )
-        }
 
         val unnamed = planShapes.filter { it !in named }
         val changedShapes = unnamed.filter { shape ->
@@ -361,19 +382,17 @@ class LayoutRepair(
         val changedType = listOfNotNull("type".takeIf { accepted.plan.type != passed.accepted.plan.type })
         val changed = changedShapes.map { it.word } + changedType
 
-        if (changed.isNotEmpty()) {
+        if (changed.isNotEmpty())
             return MendGuard(
                 word = "changedOthers",
                 sentence = "The mended layout changed shapes that were not named: ${wordsOf(changed)}."
             )
-        }
 
-        if (proof.dropped > passed.proof.dropped || proof.squeezed > passed.proof.squeezed) {
+        if (proof.dropped > passed.proof.dropped || proof.squeezed > passed.proof.squeezed)
             return MendGuard(
                 word = "worse",
                 sentence = "The mended layout leaves out or squeezes more than the one that passed."
             )
-        }
 
         return null
     }
@@ -396,6 +415,7 @@ class LayoutRepair(
     ) {
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
         val provider = looker.id.replaceFirstChar { it.uppercase() }
+
         val failure = when (result) {
             is LookClean, is LookFound -> null
             is LookUnusable -> result.sentence
@@ -403,15 +423,15 @@ class LayoutRepair(
             is LookRateLimited -> "$provider returned HTTP 429"
         }
 
-        if (result is LookRateLimited) {
+        if (result is LookRateLimited)
             plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
-        }
 
         val message = if (failure == null) {
             "$provider looked at layout $index in $seconds s."
         } else {
             "$provider did not look at layout $index after $seconds s: $failure"
         }
+
         calls.emitProviderCall(
             jobContext = jobContext,
             message = message,
@@ -429,6 +449,7 @@ class LayoutRepair(
         ) { put("layout", index) }
 
         val seen = (result as? LookFound)?.findings.orEmpty()
+
         val answer = when (result) {
             is LookClean -> buildJsonObject { put("faults", JsonArray(emptyList())) }.toString()
             is LookFound -> buildJsonObject {
@@ -442,6 +463,7 @@ class LayoutRepair(
             }.toString()
             else -> ""
         }
+
         val outcome = when (result) {
             is LookClean -> "clean"
             is LookFound -> "faults"
@@ -449,6 +471,7 @@ class LayoutRepair(
             is LookFailed -> "failed"
             is LookRateLimited -> "limited"
         }
+
         val problems = if (result is LookFound) {
             seen.map {
                 val render = renders[it.picture - 1]
@@ -523,7 +546,9 @@ class LayoutRepair(
                         }
                     )
                 )
-                if (reason != null) put("reason", reason)
+
+                if (reason != null)
+                    put("reason", reason)
             }
         )
     }

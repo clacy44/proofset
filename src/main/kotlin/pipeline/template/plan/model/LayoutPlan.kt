@@ -42,6 +42,7 @@ data class PlanLayouts(
     val square: ShapeLayout,
     val landscape: ShapeLayout
 ) {
+
     operator fun get(shape: AspectClass): ShapeLayout? = when (shape) {
         AspectClass.SKYSCRAPER -> skyscraper
         AspectClass.TALL -> tall

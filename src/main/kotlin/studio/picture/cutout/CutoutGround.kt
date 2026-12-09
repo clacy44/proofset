@@ -37,7 +37,9 @@ internal class PixelBox(
 /** The red, green and blue of [argb] laid over white, as 0xRRGGBB. */
 internal fun flatOnWhite(argb: Int): Int {
     val a = argb ushr 24
-    if (a == 255) return argb and 0xFFFFFF
+
+    if (a == 255)
+        return argb and 0xFFFFFF
 
     fun over(channel: Int) = ((channel * a + 255 * (255 - a)) / 255.0).roundToInt()
 
@@ -57,19 +59,26 @@ internal fun spreadOfBorder(rgb: IntArray, w: Int, h: Int, ground: Int): Int {
     val bandRows = max(BORDER_MIN, ceil(BORDER_SHARE * h).toInt())
     val counts = IntArray(256)
     var total = 0
+
     for (y in 0 until h) {
         val inRows = y < bandRows || y >= h - bandRows
+
         for (x in 0 until w) {
-            if (!inRows && x >= bandCols && x < w - bandCols) continue
+            if (!inRows && x >= bandCols && x < w - bandCols)
+                continue
+
             counts[distance(rgb[y * w + x], ground)]++
             total++
         }
     }
 
     var seen = 0
+
     for (d in counts.indices) {
         seen += counts[d]
-        if (seen >= SPREAD_PERCENTILE * total) return d
+
+        if (seen >= SPREAD_PERCENTILE * total)
+            return d
     }
 
     return 255
@@ -90,16 +99,24 @@ internal inline fun flood(
 ) {
     var head = 0
     var tail = seeded
+
     while (head < tail) {
         val from = queue[head++]
         val x = from % w
         val y = from / w
+
         for (k in 0 until 4) {
             val nx = x + stepX[k]
             val ny = y + stepY[k]
-            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h)
+                continue
+
             val p = ny * w + nx
-            if (member[p] || !joins(p, from)) continue
+
+            if (member[p] || !joins(p, from))
+                continue
+
             member[p] = true
             queue[tail++] = p
         }
@@ -114,11 +131,17 @@ internal fun groundRegion(rgb: IntArray, w: Int, h: Int, ground: Int, limit: Int
     val member = BooleanArray(rgb.size)
     val queue = IntArray(rgb.size)
     var seeded = 0
+
     for (y in 0 until h) {
         for (x in 0 until w) {
-            if (y != 0 && y != h - 1 && x != 0 && x != w - 1) continue
+            if (y != 0 && y != h - 1 && x != 0 && x != w - 1)
+                continue
+
             val p = y * w + x
-            if (distance(rgb[p], ground) > limit) continue
+
+            if (distance(rgb[p], ground) > limit)
+                continue
+
             member[p] = true
             queue[seeded++] = p
         }
@@ -138,9 +161,10 @@ internal fun groundRegion(rgb: IntArray, w: Int, h: Int, ground: Int, limit: Int
 internal fun shadowRegion(rgb: IntArray, w: Int, h: Int, ground: Int, removed: BooleanArray, fromRow: Double) {
     val queue = IntArray(rgb.size)
     var seeded = 0
-    for (p in removed.indices) {
-        if (removed[p]) queue[seeded++] = p
-    }
+
+    for (p in removed.indices)
+        if (removed[p])
+            queue[seeded++] = p
 
     val shade = ShadeOf(ground)
     flood(
@@ -163,13 +187,20 @@ private class ShadeOf(private val ground: Int) {
 
     fun looksLike(p: Int): Boolean {
         var counted = 0
+
         for (shift in intArrayOf(16, 8, 0)) {
             val g = (ground shr shift) and 0xFF
             val c = (p shr shift) and 0xFF
-            if (c > g + SHADOW_BRIGHTER) return false
-            if (g >= SHADOW_MIN_GROUND) ratios[counted++] = (c + SHADOW_OFFSET) / (g + SHADOW_OFFSET)
+
+            if (c > g + SHADOW_BRIGHTER)
+                return false
+
+            if (g >= SHADOW_MIN_GROUND)
+                ratios[counted++] = (c + SHADOW_OFFSET) / (g + SHADOW_OFFSET)
         }
-        if (counted == 0) return false
+
+        if (counted == 0)
+            return false
 
         val mean = (0 until counted).sumOf { ratios[it] } / counted
 
@@ -198,8 +229,10 @@ internal fun softEdge(
         reach = EDGE_REACH
     )
     val alpha = FloatArray(rgb.size) { if (removed[it]) 0f else 1f }
+
     for (p in rgb.indices) {
-        if (removed[p] || !near[p]) continue
+        if (removed[p] || !near[p])
+            continue
 
         val x = p % w
         val y = p / w
@@ -207,10 +240,14 @@ internal fun softEdge(
         var g = 0
         var b = 0
         var count = 0
+
         for (yy in max(0, y - EDGE_REACH)..min(h - 1, y + EDGE_REACH)) {
             for (xx in max(0, x - EDGE_REACH)..min(w - 1, x + EDGE_REACH)) {
                 val q = yy * w + xx
-                if (!removed[q]) continue
+
+                if (!removed[q])
+                    continue
+
                 r += (rgb[q] shr 16) and 0xFF
                 g += (rgb[q] shr 8) and 0xFF
                 b += rgb[q] and 0xFF
@@ -238,18 +275,16 @@ internal fun softEdge(
  */
 internal fun dilated(set: BooleanArray, w: Int, h: Int, reach: Int): BooleanArray {
     val across = BooleanArray(set.size)
-    for (y in 0 until h) {
-        for (x in 0 until w) {
+
+    for (y in 0 until h)
+        for (x in 0 until w)
             across[y * w + x] = (max(0, x - reach)..min(w - 1, x + reach)).any { set[y * w + it] }
-        }
-    }
 
     val grown = BooleanArray(set.size)
-    for (x in 0 until w) {
-        for (y in 0 until h) {
+
+    for (x in 0 until w)
+        for (y in 0 until h)
             grown[y * w + x] = (max(0, y - reach)..min(h - 1, y + reach)).any { across[it * w + x] }
-        }
-    }
 
     return grown
 }
@@ -267,32 +302,43 @@ internal fun keepMainThing(alpha: FloatArray, w: Int, h: Int, solid: BooleanArra
     val label = IntArray(alpha.size) { -1 }
     val sizes = ArrayList<Int>()
     val queue = IntArray(alpha.size)
+
     for (start in alpha.indices) {
-        if (!solidAt(start) || label[start] >= 0) continue
+        if (!solidAt(start) || label[start] >= 0)
+            continue
+
         val id = sizes.size
         label[start] = id
         var head = 0
         var tail = 0
         queue[tail++] = start
+
         while (head < tail) {
             val from = queue[head++]
             val x = from % w
             val y = from / w
+
             for (yy in max(0, y - 1)..min(h - 1, y + 1)) {
                 for (xx in max(0, x - 1)..min(w - 1, x + 1)) {
                     val q = yy * w + xx
-                    if (!solidAt(q) || label[q] >= 0) continue
+
+                    if (!solidAt(q) || label[q] >= 0)
+                        continue
+
                     label[q] = id
                     queue[tail++] = q
                 }
             }
         }
+
         sizes.add(tail)
     }
 
     val largest = sizes.maxOrNull() ?: return true
     val kept = sizes.map { it >= SPECKLE_SHARE * largest }
-    if (largest < MAIN_SHARE * sizes.filterIndexed { i, _ -> kept[i] }.sum()) return false
+
+    if (largest < MAIN_SHARE * sizes.filterIndexed { i, _ -> kept[i] }.sum())
+        return false
 
     val solid = BooleanArray(alpha.size) { label[it] >= 0 && kept[label[it]] }
     val reach = dilated(
@@ -301,9 +347,10 @@ internal fun keepMainThing(alpha: FloatArray, w: Int, h: Int, solid: BooleanArra
         h = h,
         reach = 2
     )
-    for (p in alpha.indices) {
-        if (alpha[p] > 0f && !(solid[p] || (alpha[p] < SOLID && reach[p]))) alpha[p] = 0f
-    }
+
+    for (p in alpha.indices)
+        if (alpha[p] > 0f && !(solid[p] || (alpha[p] < SOLID && reach[p])))
+            alpha[p] = 0f
 
     return true
 }
@@ -334,16 +381,21 @@ private fun boxOf(alpha: FloatArray, w: Int, h: Int, least: Double, margin: Int)
     var y0 = h
     var x1 = -1
     var y1 = -1
+
     for (y in 0 until h) {
         for (x in 0 until w) {
-            if (alpha[y * w + x] < least) continue
+            if (alpha[y * w + x] < least)
+                continue
+
             x0 = min(x0, x)
             x1 = max(x1, x)
             y0 = min(y0, y)
             y1 = max(y1, y)
         }
     }
-    if (x1 < 0) return null
+
+    if (x1 < 0)
+        return null
 
     val left = max(0, x0 - margin)
     val top = max(0, y0 - margin)

@@ -48,15 +48,15 @@ class JobContext internal constructor(private val live: LiveJob) {
      * Records one event (G.2: queued, started, stageStarted, creativeDone, ...) and sends it to everyone watching.
      * [message] is one plain sentence.
      */
-    fun emit(type: String, message: String, stage: String? = null, data: JsonObject? = null) =
-        live.emit(type, message, stage, data)
+    fun emit(type: String, message: String, stage: String? = null, data: JsonObject? = null) = live.emit(type, message, stage, data)
 
     /** True once someone asked for the job to be cancelled; a block with no suspension points checks this itself. */
     val isCancelled: Boolean get() = live.cancelRequested
 
     /** Throws [CancellationException] when the job was cancelled. */
     fun ensureActive() {
-        if (live.cancelRequested) throw CancellationException("The job was cancelled.")
+        if (live.cancelRequested)
+            throw CancellationException("The job was cancelled.")
     }
 }
 

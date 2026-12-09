@@ -71,6 +71,7 @@ internal fun buttonItem(where: String, base: ClassLayout, button: Button): ItemS
         ButtonShape.SQUARE -> "0px"
         ButtonShape.CIRCLE -> "circle"
     }
+
     val icon = when (button.icon) {
         ButtonIcon.ARROW -> CtaIcon.ARROW
         ButtonIcon.CHEVRON -> CtaIcon.CHEVRON
@@ -104,6 +105,7 @@ internal fun planCtaLook(baseCta: CtaStyleSpec, button: Button): CtaStyleSpec {
         ButtonShape.ROUNDED -> "0.012u"
         ButtonShape.SQUARE -> "0px"
     }
+
     val icon = when (button.icon) {
         ButtonIcon.ARROW -> CtaIcon.ARROW
         ButtonIcon.CHEVRON -> CtaIcon.CHEVRON

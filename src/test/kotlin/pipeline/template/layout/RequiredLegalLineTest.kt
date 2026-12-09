@@ -30,18 +30,22 @@ class RequiredLegalLineTest {
     /** Every build of the twelve designs with a required legal line: the result by key. */
     private fun buildAll(): Map<String, BuildResult> {
         val results = linkedMapOf<String, BuildResult>()
-        for (template in builtInTemplates()) for (format in presetFormats) for (brand in exampleBrands) {
-            val content = brand.content(brand.products.first(), "en").copy(legalRequired = true)
-            for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content))) {
-                results[key(template.id, format, brand.id, copy)] = buildDocument(
-                    template,
-                    format,
-                    words,
-                    brand.tokens,
-                    exampleFonts
-                )
-            }
-        }
+
+        for (template in builtInTemplates())
+            for (format in presetFormats)
+                for (brand in exampleBrands) {
+                    val content = brand.content(brand.products.first(), "en").copy(legalRequired = true)
+
+                    for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content)))
+                        results[key(template.id, format, brand.id, copy)] = buildDocument(
+                            template,
+                            format,
+                            words,
+                            brand.tokens,
+                            exampleFonts
+                        )
+                }
+
         return results
     }
 
@@ -57,30 +61,36 @@ class RequiredLegalLineTest {
         val others = builtInTemplates().map { it.id }.filter { it !in firstFour }
         val refusedWhereFourBuild = mutableListOf<String>()
         var checked = 0
-        for (format in presetFormats) for (brand in exampleBrands) for (copy in listOf("example", "limit")) {
-            val fourBuild = firstFour.all { results.getValue(key(it, format, brand.id, copy)) is BuildResult.Built }
-            if (!fourBuild) continue
-            for (id in others) {
-                checked++
-                when (val result = results.getValue(key(id, format, brand.id, copy))) {
-                    is BuildResult.Failed -> refusedWhereFourBuild += "${key(id, format, brand.id, copy)}: ${result.failure.slot}: ${result.failure.reason}"
-                    is BuildResult.Built -> {
-                        val origin = result.document.origin!!
-                        assertTrue(
-                            origin.legalRequired,
-                            "${key(id, format, brand.id, copy)} records that the legal line is required"
-                        )
-                        assertTrue(
-                            origin.dropped.none { it.slot == "legal" },
-                            "${key(id, format, brand.id, copy)} does not leave the legal line out"
-                        )
+
+        for (format in presetFormats)
+            for (brand in exampleBrands)
+                for (copy in listOf("example", "limit")) {
+                    val fourBuild = firstFour.all { results.getValue(key(it, format, brand.id, copy)) is BuildResult.Built }
+
+                    if (!fourBuild)
+                        continue
+
+                    for (id in others) {
+                        checked++
+
+                        when (val result = results.getValue(key(id, format, brand.id, copy))) {
+                            is BuildResult.Failed -> refusedWhereFourBuild += "${key(id, format, brand.id, copy)}: ${result.failure.slot}: ${result.failure.reason}"
+                            is BuildResult.Built -> {
+                                val origin = result.document.origin!!
+                                assertTrue(
+                                    origin.legalRequired,
+                                    "${key(id, format, brand.id, copy)} records that the legal line is required"
+                                )
+                                assertTrue(
+                                    origin.dropped.none { it.slot == "legal" },
+                                    "${key(id, format, brand.id, copy)} does not leave the legal line out"
+                                )
+                            }
+                        }
                     }
                 }
-            }
-        }
-        println(
-            "required legal line: ${results.size} builds, $checked builds of the other eight where all four build, refused: ${refusedWhereFourBuild.size}"
-        )
+
+        println("required legal line: ${results.size} builds, $checked builds of the other eight where all four build, refused: ${refusedWhereFourBuild.size}")
         assertEquals(emptyList<String>(), refusedWhereFourBuild, "refused where the first four build")
     }
 
@@ -89,10 +99,16 @@ class RequiredLegalLineTest {
         val roomy = listOf("social-square", "story", "half-page", "large-rectangle", "wide-skyscraper", "billboard")
         val results = buildAll()
         val missing = mutableListOf<String>()
-        for (template in builtInTemplates()) for (format in presetFormats.filter { it.id in roomy }) for (brand in exampleBrands) {
-            val built = results.getValue(key(template.id, format, brand.id, "example"))
-            if (built !is BuildResult.Built) missing += "${key(template.id, format, brand.id, "example")}: ${(built as BuildResult.Failed).failure.reason}"
-        }
+
+        for (template in builtInTemplates())
+            for (format in presetFormats.filter { it.id in roomy })
+                for (brand in exampleBrands) {
+                    val built = results.getValue(key(template.id, format, brand.id, "example"))
+
+                    if (built !is BuildResult.Built)
+                        missing += "${key(template.id, format, brand.id, "example")}: ${(built as BuildResult.Failed).failure.reason}"
+                }
+
         assertEquals(emptyList<String>(), missing, "a required legal line that a roomy format cannot place")
     }
 }

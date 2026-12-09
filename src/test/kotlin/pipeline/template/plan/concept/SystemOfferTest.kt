@@ -31,11 +31,7 @@ class SystemOfferTest {
             offered(PictureKind.PACK_SHOT, cutOut = true),
             "the tinted and the red systems tone the photograph, and a pack shot's own photograph is never toned"
         )
-        assertEquals(
-            listOf(flash, calm),
-            offered(null),
-            "with no photograph there is nothing to tone or to cover, and the full-bleed family is not among the four"
-        )
+        assertEquals(listOf(flash, calm), offered(null), "with no photograph there is nothing to tone or to cover, and the full-bleed family is not among the four")
     }
 
     @Test
@@ -74,6 +70,7 @@ class SystemOfferTest {
         val noScript = TypeSet.entries - TypeSet.SCRIPT
         val noCaps = TypeSet.entries - TypeSet.CAPS
         val noKicker = TypeSet.entries - TypeSet.KICKER
+
         for (kind in PictureKind.entries + null) {
             assertEquals(offered(kind).filter { it != flash }, offered(kind, noScript), "$kind without script")
             assertEquals(offered(kind).filter { it != red && it != calm }, offered(kind, noCaps), "$kind without caps")
@@ -81,6 +78,7 @@ class SystemOfferTest {
             assertEquals(emptyList(), offered(kind, listOf(TypeSet.CLASSIC, TypeSet.POSTER)), "$kind with neither")
             assertEquals(emptyList(), offered(kind, emptyList()), "$kind with no set")
         }
+
         assertEquals(listOf(red, calm), offered(PictureKind.SCENE, listOf(TypeSet.CLASSIC, TypeSet.CAPS)))
         assertEquals(
             listOf(flash, calm),

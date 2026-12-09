@@ -39,30 +39,33 @@ class PlanProofTest {
 
     @Test
     fun `every good plan passes the proof under both example campaigns, in every language, with the campaign's copy and with copy at the limits`() = runBlocking {
-        for (file in goodPlanFiles) for (brand in exampleBrands) {
-            val proof = proveTemplate(compiled(readPlan(file)), proofCampaignOf(brand))
-            assertEquals(emptyList(), proof.problems, "$file ${brand.id}")
-            assertTrue(proof.passed)
-            assertEquals(sizes, proof.sizes)
-            assertEquals(2, proof.locales)
-            assertEquals(sizes * 2 * 2, proof.builds)
-            assertTrue(proof.notes.size <= MAX_PROOF_NOTES)
-        }
+        for (file in goodPlanFiles)
+            for (brand in exampleBrands) {
+                val proof = proveTemplate(compiled(readPlan(file)), proofCampaignOf(brand))
+                assertEquals(emptyList(), proof.problems, "$file ${brand.id}")
+                assertTrue(proof.passed)
+                assertEquals(sizes, proof.sizes)
+                assertEquals(2, proof.locales)
+                assertEquals(sizes * 2 * 2, proof.builds)
+                assertTrue(proof.notes.size <= MAX_PROOF_NOTES)
+            }
     }
 
     @Test
     fun `the campaign's own copy counts for what is left out or squeezed are part of the totals, and the copy at the limits accounts for the rest`() = runBlocking {
         var limitOnly = 0
-        for (file in goodPlanFiles) for (brand in exampleBrands) {
-            val proof = proveTemplate(compiled(readPlan(file)), proofCampaignOf(brand))
-            assertTrue(proof.campaignDropped <= proof.dropped, "$file ${brand.id}")
-            assertTrue(proof.campaignSqueezed <= proof.squeezed, "$file ${brand.id}")
-            if (proof.campaignDropped < proof.dropped || proof.campaignSqueezed < proof.squeezed) limitOnly++
-        }
-        assertTrue(
-            limitOnly > 0,
-            "the limit copy never left anything out or squeezed it, so the two counts could not be told apart"
-        )
+
+        for (file in goodPlanFiles)
+            for (brand in exampleBrands) {
+                val proof = proveTemplate(compiled(readPlan(file)), proofCampaignOf(brand))
+                assertTrue(proof.campaignDropped <= proof.dropped, "$file ${brand.id}")
+                assertTrue(proof.campaignSqueezed <= proof.squeezed, "$file ${brand.id}")
+
+                if (proof.campaignDropped < proof.dropped || proof.campaignSqueezed < proof.squeezed)
+                    limitOnly++
+            }
+
+        assertTrue(limitOnly > 0, "the limit copy never left anything out or squeezed it, so the two counts could not be told apart")
         // A required legal line is not left out, so a layout that covers it fails; an optional one is left out with the
         // campaign's own copy as well as with the limit copy.
         val plan = basePlan.withShape(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.BOTTOM_LEFT, LogoSize.LARGE)) }
@@ -81,13 +84,13 @@ class PlanProofTest {
 
     @Test
     fun `each of the four built-in templates passes the proof, so the overlap rules hold at the limits for them too`() = runBlocking {
-        for (template in builtInTemplates()) for (brand in exampleBrands) {
-            assertEquals(
-                emptyList(),
-                proveTemplate(template, proofCampaignOf(brand)).problems,
-                "${template.id} ${brand.id}"
-            )
-        }
+        for (template in builtInTemplates())
+            for (brand in exampleBrands)
+                assertEquals(
+                    emptyList(),
+                    proveTemplate(template, proofCampaignOf(brand)).problems,
+                    "${template.id} ${brand.id}"
+                )
     }
 
     @Test
@@ -120,10 +123,7 @@ class PlanProofTest {
         // note, not a failure.
         val optional = proveTemplate(compiled(plan), proofCampaignOf(larkwell))
         assertEquals(emptyList(), optional.problems)
-        assertTrue(
-            optional.dropped > 0,
-            "dropped ${optional.dropped}, squeezed ${optional.squeezed}, notes ${optional.notes}"
-        )
+        assertTrue(optional.dropped > 0, "dropped ${optional.dropped}, squeezed ${optional.squeezed}, notes ${optional.notes}")
         assertTrue(optional.notes.any { "legal is left out" in it }, optional.notes.toString())
     }
 
@@ -145,21 +145,14 @@ class PlanProofTest {
         assertTrue(squares.isNotEmpty() && banners.isNotEmpty(), proof.problems.toString())
         assertEquals(setOf<AspectClass?>(AspectClass.SQUARE), squares.map { it.shape }.toSet())
         assertEquals(setOf<AspectClass?>(AspectClass.LANDSCAPE), banners.map { it.shape }.toSet())
-        assertEquals(
-            proof.faults.size,
-            squares.size + banners.size,
-            "every fault of this layout is in a square or a banner size"
-        )
+        assertEquals(proof.faults.size, squares.size + banners.size, "every fault of this layout is in a square or a banner size")
     }
 
     @Test
     fun `a fault found in one language and one copy case is told for that language and that copy case only`() = runBlocking {
         val base = proofCampaignOf(larkwell)
         val copy = base.copy + ("es-MX" to base.copy.getValue("es-MX").copy(cta = "x".repeat(41)))
-        val proof = proveTemplate(
-            compiled(basePlan),
-            ProofCampaign(base.tokens, base.fonts, base.locales, base.customFormats, copy)
-        )
+        val proof = proveTemplate(compiled(basePlan), ProofCampaign(base.tokens, base.fonts, base.locales, base.customFormats, copy))
         assertFalse(proof.passed)
         assertTrue(
             proof.problems.all { "cta: the button label has 41 characters; the limit is 40" in it },
@@ -174,10 +167,7 @@ class PlanProofTest {
         val base = proofCampaignOf(migasol)
         val campaign = ProofCampaign(base.tokens, base.fonts, listOf("en", "fr-CA"), emptyList(), base.copy)
         val proof = proveTemplate(compiled(basePlan), campaign)
-        assertEquals(
-            listOf("There is no copy for the language fr-CA, so the layout cannot be proved in it"),
-            proof.problems
-        )
+        assertEquals(listOf("There is no copy for the language fr-CA, so the layout cannot be proved in it"), proof.problems)
         assertEquals(1, proof.locales)
     }
 
@@ -201,10 +191,13 @@ class PlanProofTest {
         private val inner: Map<String, CreativeContent>,
         private val cancel: () -> Unit
     ) : Map<String, CreativeContent> by inner {
+
         val reads = AtomicInteger()
 
         override fun get(key: String): CreativeContent? {
-            if (reads.incrementAndGet() == 3) cancel()
+            if (reads.incrementAndGet() == 3)
+                cancel()
+
             return inner[key]
         }
     }
@@ -215,10 +208,7 @@ class PlanProofTest {
         var job: Deferred<PlanProof>? = null
         val copy = CancellingCopy(base.copy) { job?.cancel() }
         job = async(Dispatchers.Default, start = CoroutineStart.LAZY) {
-            proveTemplate(
-                compiled(basePlan),
-                ProofCampaign(base.tokens, base.fonts, base.locales, base.customFormats, copy)
-            )
+            proveTemplate(compiled(basePlan), ProofCampaign(base.tokens, base.fonts, base.locales, base.customFormats, copy))
         }
         assertFailsWith<CancellationException> { job.await() }
         assertEquals(3, copy.reads.get(), "the proof built again after the cancel, or did not reach it")

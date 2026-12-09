@@ -84,6 +84,7 @@ internal class HeadlineReach(
     val target: Double,
     val shortSide: Double
 ) {
+
     val ratio: Double get() = if (target > 0.0) have / target else 1.0
 }
 
@@ -174,16 +175,19 @@ internal fun referenceCopy(
  */
 internal fun headlineReaches(accepted: AcceptedPlan, shape: AspectClass, meter: WordsMeter): List<HeadlineReach> {
     val reference = referenceWords[shape] ?: return emptyList()
-    if (accepted.plan.layouts[shape] == null) return emptyList()
+
+    if (accepted.plan.layouts[shape] == null)
+        return emptyList()
 
     val best = mutableMapOf<String, Double>()
+
     for (x in placementsAlong(reference.cols)) {
         for (y in placementsAlong(reference.rows, setOf(2, 3))) {
             val copy = referenceCopy(accepted, shape, reference, x, y) ?: continue
 
-            for (reading in meter.read(copy.template, shape)) {
-                if (reading.headline > (best[reading.key] ?: 0.0)) best[reading.key] = reading.headline
-            }
+            for (reading in meter.read(copy.template, shape))
+                if (reading.headline > (best[reading.key] ?: 0.0))
+                    best[reading.key] = reading.headline
         }
     }
 
@@ -191,7 +195,9 @@ internal fun headlineReaches(accepted: AcceptedPlan, shape: AspectClass, meter: 
 
     return meter.read(accepted.template, shape).mapNotNull { have ->
         val can = best[have.key] ?: return@mapNotNull null
-        if (have.headline <= 0.0 || have.shortSide <= 0.0) return@mapNotNull null
+
+        if (have.headline <= 0.0 || have.shortSide <= 0.0)
+            return@mapNotNull null
 
         val target = if (law == null) can else minOf(can, law * have.shortSide)
 
@@ -219,9 +225,7 @@ internal fun worstHeadline(accepted: AcceptedPlan, shape: AspectClass, meter: Wo
  */
 internal fun smallHeadlineSentence(reach: HeadlineReach): String {
     val reference = checkNotNull(referenceWords[reach.shape])
-    return "${reach.shape.word}: ${headlineFigures(reach)}; " +
-        "make the words area at least ${reference.cols} columns wide and ${reference.rows} rows high, by putting the " +
-        "picture above, below or behind the words (on a panel) instead of beside them in a narrow column."
+    return "${reach.shape.word}: ${headlineFigures(reach)}; make the words area at least ${reference.cols} columns wide and ${reference.rows} rows high, by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column."
 }
 
 /**
@@ -230,16 +234,13 @@ internal fun smallHeadlineSentence(reach: HeadlineReach): String {
  */
 internal fun logoHeadlineSentence(reach: HeadlineReach, rows: Int): String {
     val noun = if (rows == 1) "row" else "rows"
-    return "${reach.shape.word}: ${headlineFigures(reach)}; the logo takes the top $rows $noun of the words area, " +
-        "which leaves the headline no room under it: " +
-        "start the words below the logo, or give the area $rows more ${noun}."
+    return "${reach.shape.word}: ${headlineFigures(reach)}; the logo takes the top $rows $noun of the words area, which leaves the headline no room under it: start the words below the logo, or give the area $rows more ${noun}."
 }
 
 private fun headlineFigures(reach: HeadlineReach): String {
     fun share(pixels: Double) = "%.1f".format(Locale.ROOT, 100 * pixels / reach.shortSide)
 
-    return "the headline is set at ${share(reach.have)}% of the short side at the ${reach.key.substringBefore('/')} " +
-        "size, and this copy can be set at ${share(reach.target)}%"
+    return "the headline is set at ${share(reach.have)}% of the short side at the ${reach.key.substringBefore('/')} size, and this copy can be set at ${share(reach.target)}%"
 }
 
 /**
@@ -251,16 +252,19 @@ private fun headlineFigures(reach: HeadlineReach): String {
  * measure and nothing is said.
  */
 internal fun smallHeadlineProblems(accepted: AcceptedPlan, meter: WordsMeter?): List<String> {
-    if (meter == null) return emptyList()
+    if (meter == null)
+        return emptyList()
 
     return planShapes.mapNotNull { shape ->
-        if (holdsReference(accepted.plan, shape)) return@mapNotNull null
+        if (holdsReference(accepted.plan, shape))
+            return@mapNotNull null
 
         val taken = logoRowsTaken(accepted.plan, shape)
         val worst = worstHeadline(accepted, shape, meter)?.takeIf { it.ratio < HEADLINE_FLOOR }
 
         worst?.let { reach ->
             val aboutLogo = taken > 0 && holdsReferenceBySize(accepted.plan, shape)
+
             if (aboutLogo) logoHeadlineSentence(reach, taken) else smallHeadlineSentence(reach)
         }
     }

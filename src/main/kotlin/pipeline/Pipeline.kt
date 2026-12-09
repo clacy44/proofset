@@ -52,13 +52,12 @@ import kotlin.time.measureTimedValue
 /** The template the brand names, or the reason it cannot be used. */
 internal fun brandTemplate(brand: BrandKit): Template {
     val template = builtInTemplate(brand.brand.template)
-    if (template != null) return template
+
+    if (template != null)
+        return template
 
     val known = builtInTemplateIds.joinToString(", ")
-    throw InvalidInputException(
-        "brand kit",
-        listOf("template \"${brand.brand.template}\" is not a template; use one of $known")
-    )
+    throw InvalidInputException("brand kit", listOf("template \"${brand.brand.template}\" is not a template; use one of $known"))
 }
 
 /**
@@ -81,6 +80,7 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
         localizedMessages(brief).also { localized ->
             val locale = brief.market.locale
             val untranslated = !isEnglish(locale) && localized.keys.none { it.equals(locale, ignoreCase = true) }
+
             if (untranslated) {
                 val produced = if (localized.size == 1) "English only" else "not produced"
                 warnings += "no translation for $locale: $produced"
@@ -103,7 +103,9 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
             .distinct()
             .onEach { events(PipelineEvent.LegalFlagged(it)) }
     }
-    if (flags.isEmpty()) warnings += missingCopyWarnings(contents.values.flatten())
+
+    if (flags.isEmpty())
+        warnings += missingCopyWarnings(contents.values.flatten())
 
     // Stage 4: heroes. A legal flag means nothing is generated or composed.
     val (heroResults, heroTime) = measureTimedValue {
@@ -124,9 +126,8 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
                     shapes = needed,
                     logo = logoReference(config.brand.logo)
                 )
-            } else {
+            } else
                 HeroResults(heroes = emptyMap(), failures = emptyList(), warnings = emptyList())
-            }
         }
     }
 
@@ -134,10 +135,9 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
     warnings += heroResults.warnings
     val heroes = heroResults.heroes
     val placeholders = heroes.values.count { it.source == HeroSource.PLACEHOLDER }
-    if (placeholders > 0) {
-        warnings += "$placeholders placeholder image(s) used: the placeholder generator ran " +
-            "(chosen with --generator, or because no image API key is set)"
-    }
+
+    if (placeholders > 0)
+        warnings += "$placeholders placeholder image(s) used: the placeholder generator ran (chosen with --generator, or because no image API key is set)"
 
     return PreparedRun(
         brief = brief,
@@ -181,7 +181,7 @@ suspend fun finishRun(prepared: PreparedRun, template: Template = prepared.confi
     // Stages 5 to 7: lay out, render, review, save.
     val (creatives, composeTime) = measureTimedValue {
         stage(events, Stage.COMPOSE_AND_CHECK) {
-            if (flags.isEmpty()) {
+            if (flags.isEmpty())
                 composeCreatives(
                     brief = brief,
                     config = config,
@@ -191,9 +191,8 @@ suspend fun finishRun(prepared: PreparedRun, template: Template = prepared.confi
                     failures = failures,
                     layoutFailures = layoutFailures
                 )
-            } else {
+            else
                 emptyList()
-            }
         }
     }
 
@@ -281,7 +280,9 @@ private fun composeCreatives(
             .filter { (productId, _) -> productId == product.id }
             .map { (_, shape) -> shape }
             .toSet()
-        if (available.isEmpty()) continue
+
+        if (available.isEmpty())
+            continue
 
         for (format in config.formats) {
             val shape = heroShapeForFormat(config.template, format, available)
@@ -364,6 +365,7 @@ private fun makeCreative(job: CreativeJob): MadeCreative {
         tokens = config.tokens,
         fonts = config.fonts
     )
+
     val document = when (built) {
         is BuildResult.Built -> built.document
         is BuildResult.Failed -> {
@@ -372,7 +374,9 @@ private fun makeCreative(job: CreativeJob): MadeCreative {
     }
 
     val problems = validateDocument(document)
-    if (problems.isNotEmpty()) return fail("the document built for it is not valid: ${problems.first()}")
+
+    if (problems.isNotEmpty())
+        return fail("the document built for it is not valid: ${problems.first()}")
 
     val renderContext = RenderContext(
         tokens = config.tokens,
@@ -448,6 +452,7 @@ private fun pngBytes(rendered: RenderedDocument): ByteArray {
     val image = rendered.image
     val pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
     val opaque = pixels.all { it ushr 24 == 0xFF }
+
     val out = if (opaque) {
         BufferedImage(image.width, image.height, BufferedImage.TYPE_INT_RGB).also {
             it.setRGB(0, 0, image.width, image.height, pixels, 0, image.width)

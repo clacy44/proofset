@@ -81,6 +81,7 @@ class PlanProof(
     val campaignSqueezed: Int = 0,
     val faults: List<ProofFault> = problems.map { ProofFault(shape = null, sentence = it) }
 ) {
+
     val passed: Boolean = problems.isEmpty()
 }
 
@@ -151,12 +152,18 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
                 }
                 found.dropped.forEach {
                     dropped++
-                    if (case == CopyCase.CAMPAIGN) campaignDropped++
+
+                    if (case == CopyCase.CAMPAIGN)
+                        campaignDropped++
+
                     notes += "$where: $it"
                 }
                 found.squeezed.forEach {
                     squeezed++
-                    if (case == CopyCase.CAMPAIGN) campaignSqueezed++
+
+                    if (case == CopyCase.CAMPAIGN)
+                        campaignSqueezed++
+
                     notes += "$where: $it"
                 }
                 found.engineErrors.forEach { engineErrors += "$where: $it" }
@@ -165,9 +172,9 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
     }
 
     // A proof that built nothing has proved nothing: it must not pass.
-    if (builds == 0 && campaignFaults.isEmpty()) {
+    if (builds == 0 && campaignFaults.isEmpty())
         campaignFaults += "The campaign has no language to prove the layout in"
-    }
+
     val faults = campaignFaults.map { ProofFault(shape = null, sentence = it) } + mergedFaults(builtFaults, languages)
 
     PlanProof(
@@ -270,21 +277,26 @@ private fun buildAndMeasure(
             for (layer in document.layers) {
                 when (layer) {
                     is Layer.Text -> measureLayer(layer, renderContext).text?.let {
-                        if (it.overflow) problems += "${layer.id}: the text does not fit its box"
-                        if (it.missingGlyphs) problems += "${layer.id}: the font has no glyph for some of the words"
+                        if (it.overflow)
+                            problems += "${layer.id}: the text does not fit its box"
+
+                        if (it.missingGlyphs)
+                            problems += "${layer.id}: the font has no glyph for some of the words"
                     }
 
                     is Layer.Cta -> measureLayer(layer, renderContext).text?.let {
-                        if (it.overflow) problems += "${layer.id}: the button label does not fit its button"
+                        if (it.overflow)
+                            problems += "${layer.id}: the button label does not fit its button"
                     }
 
                     is Layer.Badge -> measureLayer(layer, renderContext).text?.let {
-                        if (it.overflow) problems += "badge: the badge words do not fit"
+                        if (it.overflow)
+                            problems += "badge: the badge words do not fit"
                     }
-
                     else -> {}
                 }
             }
+
             overlapProblems(document, renderContext, format).forEach { problems += "copy too close: $it" }
             tintGroundProblems(document, renderContext).forEach { problems += it }
             val origin = checkNotNull(document.origin)

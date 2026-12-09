@@ -45,11 +45,7 @@ private val signedOutCodes = setOf(
     "RequestExpired",
     "MissingAuthenticationToken"
 )
-private val wrongRegionCodes = setOf(
-    "PermanentRedirect",
-    "AuthorizationHeaderMalformed",
-    "IllegalLocationConstraintException"
-)
+private val wrongRegionCodes = setOf("PermanentRedirect", "AuthorizationHeaderMalformed", "IllegalLocationConstraintException")
 private val safeCode = Regex("[A-Za-z0-9._-]{1,60}")
 
 /**
@@ -62,6 +58,7 @@ class S3ObjectStore(
     private val s3: S3Client,
     private val bucket: String
 ) : ObjectStore {
+
     override val location: String = "$S3_SCHEME$bucket"
 
     override fun check() {
@@ -222,7 +219,9 @@ private fun causedByNetwork(e: Throwable): Boolean {
     var depth = 0
 
     while (cause != null && depth++ < 8) {
-        if (cause is IOException) return true
+        if (cause is IOException)
+            return true
+
         cause = cause.cause?.takeIf { it !== cause }
     }
 
@@ -241,20 +240,16 @@ internal fun storeFailure(e: SdkException, bucket: String, bucketLevel: Boolean)
     val sentence = when (problem) {
         StoreProblem.NO_BUCKET -> "The bucket $bucket was not found. Check the bucket name (S3_BUCKET) and the region."
         StoreProblem.WRONG_REGION -> {
-            "The bucket $bucket is in another region than the one in use. " +
-                "Set the AWS_REGION environment variable to the region of the bucket, or set that region in " +
-                "~/.aws/config."
+            "The bucket $bucket is in another region than the one in use. Set the AWS_REGION environment variable to the region of the bucket, or set that region in ~/.aws/config."
         }
         StoreProblem.SIGNED_OUT -> {
-            "There is no valid AWS sign-in: it is missing or it has expired. Sign in again (run aws login) and " +
-                "try again."
+            "There is no valid AWS sign-in: it is missing or it has expired. Sign in again (run aws login) and try again."
         }
         StoreProblem.NO_REGION -> {
             "No AWS region is set. Set the AWS_REGION environment variable, or set a region in ~/.aws/config."
         }
         StoreProblem.DENIED -> {
-            "AWS did not allow this. The signed-in identity may not use the bucket $bucket: it needs to list the " +
-                "bucket and to read, write and delete objects under the prefix."
+            "AWS did not allow this. The signed-in identity may not use the bucket $bucket: it needs to list the bucket and to read, write and delete objects under the prefix."
         }
         StoreProblem.OFFLINE -> "AWS cannot be reached. Check the network connection and try again."
         StoreProblem.OTHER -> otherSentence(e)

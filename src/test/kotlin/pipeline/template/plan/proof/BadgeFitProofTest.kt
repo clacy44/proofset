@@ -60,9 +60,6 @@ class BadgeFitProofTest {
         assertTrue(long.dropped > 0, "positive control: the badges were left out at some sizes (${long.dropped})")
         assertTrue(long.notes.any { it.contains("badge") }, long.notes.toString())
         val short = proof(listOf("SALE"))
-        assertTrue(
-            long.dropped > short.dropped,
-            "more badges are left out for long words (${long.dropped}) than for a short one (${short.dropped})"
-        )
+        assertTrue(long.dropped > short.dropped, "more badges are left out for long words (${long.dropped}) than for a short one (${short.dropped})")
     }
 }

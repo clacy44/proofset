@@ -29,6 +29,7 @@ private const val BARRIER_LIMIT_SECONDS = 30L
 suspend fun defaultPoolIsFree(): Boolean {
     val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
     val barrier = CyclicBarrier(threads)
+
     return try {
         coroutineScope {
             (1..threads)
@@ -57,6 +58,7 @@ class HoldingStore(
     private val failAfterRelease: ObjectStoreException? = null,
     private val holds: (key: String) -> Boolean
 ) : ObjectStore by inner {
+
     @Volatile var armed = false
     val entered = CountDownLatch(1)
     val release = CountDownLatch(1)
@@ -68,6 +70,7 @@ class HoldingStore(
             release.await(RELEASE_LIMIT_SECONDS, TimeUnit.SECONDS)
             failAfterRelease?.let { throw it }
         }
+
         inner.put(key, bytes)
     }
 }

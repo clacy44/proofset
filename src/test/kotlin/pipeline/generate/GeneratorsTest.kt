@@ -10,16 +10,13 @@ class GeneratorsTest {
     private val openAiKey = mapOf("OPENAI_API_KEY" to "test-key")
 
     @Test
-    fun `no key and no name gives the placeholder`() =
-        assertEquals("placeholder", chooseGenerator(null, emptyMap()).id)
+    fun `no key and no name gives the placeholder`() = assertEquals("placeholder", chooseGenerator(null, emptyMap()).id)
 
     @Test
-    fun `a key and no name gives gemini`() =
-        assertEquals("gemini", chooseGenerator(null, geminiKey).id)
+    fun `a key and no name gives gemini`() = assertEquals("gemini", chooseGenerator(null, geminiKey).id)
 
     @Test
-    fun `the name placeholder wins over a key`() =
-        assertEquals("placeholder", chooseGenerator(GeneratorName.PLACEHOLDER, geminiKey).id)
+    fun `the name placeholder wins over a key`() = assertEquals("placeholder", chooseGenerator(GeneratorName.PLACEHOLDER, geminiKey).id)
 
     @Test
     fun `the name gemini without a key throws`() {
@@ -28,12 +25,10 @@ class GeneratorsTest {
     }
 
     @Test
-    fun `only an OpenAI key and no name gives openai`() =
-        assertEquals("openai", chooseGenerator(null, openAiKey).id)
+    fun `only an OpenAI key and no name gives openai`() = assertEquals("openai", chooseGenerator(null, openAiKey).id)
 
     @Test
-    fun `both keys and no name gives gemini`() =
-        assertEquals("gemini", chooseGenerator(null, geminiKey + openAiKey).id)
+    fun `both keys and no name gives gemini`() = assertEquals("gemini", chooseGenerator(null, geminiKey + openAiKey).id)
 
     @Test
     fun `the name openai without its key throws`() {
@@ -46,10 +41,8 @@ class GeneratorsTest {
         assertEquals("openai", chooseGenerator(GeneratorName.OPENAI, geminiKey + openAiKey).id)
 
     @Test
-    fun `a blank OpenAI key counts as no key`() =
-        assertEquals("placeholder", chooseGenerator(null, mapOf("OPENAI_API_KEY" to " ")).id)
+    fun `a blank OpenAI key counts as no key`() = assertEquals("placeholder", chooseGenerator(null, mapOf("OPENAI_API_KEY" to " ")).id)
 
     @Test
-    fun `a blank key counts as no key`() =
-        assertEquals("placeholder", chooseGenerator(null, mapOf("GEMINI_API_KEY" to "  ")).id)
+    fun `a blank key counts as no key`() = assertEquals("placeholder", chooseGenerator(null, mapOf("GEMINI_API_KEY" to "  ")).id)
 }

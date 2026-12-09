@@ -61,9 +61,7 @@ internal fun chooseForRemoval(
         .sortedWith(oldestFirst)
         .firstOrNull { !inUse(it) && (status == LayoutStatus.REJECTED || !running(it)) }
 
-    return oldestThatMayGo(LayoutStatus.REJECTED)
-        ?: oldestThatMayGo(LayoutStatus.CANDIDATE)
-        ?: oldestThatMayGo(LayoutStatus.ACCEPTED)
+    return oldestThatMayGo(LayoutStatus.REJECTED) ?: oldestThatMayGo(LayoutStatus.CANDIDATE) ?: oldestThatMayGo(LayoutStatus.ACCEPTED)
 }
 
 /**
@@ -89,6 +87,7 @@ internal class LayoutRoom(
     private val documents: DocumentStore,
     private val jobRunner: JobRunner
 ) {
+
     /**
      * True when a new design can be stored: there is a place, or one design may be removed. It holds no lock and writes
      * nothing, so it is a question about this moment (used before a job is queued and before a request is answered);
@@ -134,7 +133,9 @@ internal class LayoutRoom(
 
     private fun choose(ids: List<String>, keep: Set<String>): MadeLayout? {
         val layouts = ids.mapNotNull { this.layouts.peek(it) }
-        if (layouts.isEmpty()) return null
+
+        if (layouts.isEmpty())
+            return null
 
         val campaigns by lazy { this.campaigns.all() }
         val named by lazy { campaigns.map { it.templateId }.toSet() }

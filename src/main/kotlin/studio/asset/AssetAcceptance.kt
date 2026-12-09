@@ -56,6 +56,7 @@ class AssetAcceptance(
     private val hooks: StudioHooks,
     private val locks: CampaignLocks
 ) {
+
     /** The asset [id] made active, after [request]'s role for it, if it names one, is saved in the campaign. */
     suspend fun accept(id: String, request: AcceptAssetRequest): Asset {
         val asset = assets.require(id)
@@ -77,17 +78,17 @@ class AssetAcceptance(
 
     /** The role [request] gives its picture, or null when it gives none (the picture is only made active). */
     private fun choiceOf(request: AcceptAssetRequest): AcceptChoice? {
-        if (request.useAsHeroFor != null && (request.useAs != null || request.forProduct != null)) {
+        if (request.useAsHeroFor != null && (request.useAs != null || request.forProduct != null))
             throw badRequest("Send \"useAsHeroFor\", or \"useAs\" with \"forProduct\", not both.")
-        }
 
         val role = if (request.useAsHeroFor != null) AcceptRole.HERO else request.useAs
         val named = request.useAsHeroFor ?: request.forProduct
-        if ((role == null) != (named == null)) throw badRequest(
-            "\"useAs\" and \"forProduct\" go together: say what the picture is and which product it is for."
-        )
 
-        if (role == null) return null
+        if ((role == null) != (named == null))
+            throw badRequest("\"useAs\" and \"forProduct\" go together: say what the picture is and which product it is for.")
+
+        if (role == null)
+            return null
 
         val productId = requireSlug(if (request.useAsHeroFor != null) "useAsHeroFor" else "forProduct", named)
 
@@ -102,9 +103,7 @@ class AssetAcceptance(
         when (role) {
             AcceptRole.HERO -> {}
             AcceptRole.PRODUCT -> if (asset.kind != AssetKind.CUTOUT || asset.cutout == null) {
-                throw badRequest(
-                    "Only a picture the studio cut out can be the product. Choose Remove background on it first."
-                )
+                throw badRequest("Only a picture the studio cut out can be the product. Choose Remove background on it first.")
             }
             AcceptRole.BACKDROP -> if (asset.kind !in backdropKinds) {
                 throw badRequest("Only a background, hero, lifestyle or packshot picture can be the backdrop.")
@@ -114,9 +113,8 @@ class AssetAcceptance(
 
     /** [campaign] saved with [asset] in the role [choice] gives it; a backdrop made for it goes if the save fails. */
     private suspend fun withPicture(campaign: Campaign, asset: Asset, choice: AcceptChoice): Campaign {
-        if (campaign.brandId != asset.brandId) {
+        if (campaign.brandId != asset.brandId)
             throw badRequest("The asset belongs to another brand kit than the campaign.")
-        }
 
         val productId = choice.productId
         val found = campaign.brief.products.firstOrNull { it.id == productId }
@@ -125,6 +123,7 @@ class AssetAcceptance(
         // The product alone and its backdrop are set together, in one save: a creative is split only when
         // it has both.
         var plain: Asset? = null
+
         val chosen = when (choice.role) {
             // One photograph again: a hero picture holds the product in its scene, so the two layers of a
             // split product are cleared in the same save.
@@ -141,10 +140,9 @@ class AssetAcceptance(
                 current.copy(productAssetId = asset.id, backdropAssetId = backdrop)
             }
             AcceptRole.BACKDROP -> {
-                if (current.productAssetId == null) throw conflict(
-                    "not_separate",
-                    "This product is one photograph. Separate it into a product and a backdrop first."
-                )
+                if (current.productAssetId == null)
+                    throw conflict("not_separate", "This product is one photograph. Separate it into a product and a backdrop first.")
+
                 current.copy(backdropAssetId = asset.id)
             }
         }

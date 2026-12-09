@@ -18,17 +18,21 @@ class GallerySnapshotProbeTest {
         val out = System.getenv("GALLERY_SNAPSHOT_OUT") ?: return
         val formats = builtInFormats().filter { it.inDefaultSet }
         val lines = buildList {
-            for (brand in galleryBrands) for (template in builtInTemplates()) for (format in formats) for (locale in brand.locales) for (product in brand.productIds) {
-                val content = brand.content(product, locale)
-                for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content))) {
-                    add(
-                        snapshotLine(
-                            "$copy|${brand.id}|${template.id}|${format.id}|$locale|$product",
-                            buildDocument(template, format, words, brand.tokens, exampleFonts)
-                        )
-                    )
-                }
-            }
+            for (brand in galleryBrands)
+                for (template in builtInTemplates())
+                    for (format in formats)
+                        for (locale in brand.locales)
+                            for (product in brand.productIds) {
+                                val content = brand.content(product, locale)
+
+                                for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content)))
+                                    add(
+                                        snapshotLine(
+                                            "$copy|${brand.id}|${template.id}|${format.id}|$locale|$product",
+                                            buildDocument(template, format, words, brand.tokens, exampleFonts)
+                                        )
+                                    )
+                            }
         }
         Files.write(Path.of(out), lines)
     }

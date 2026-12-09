@@ -67,7 +67,9 @@ private class Made(
  */
 private fun mendCrossing(shape: AspectClass, layout: ShapeLayout, number: Int, word: WordArea): Made? {
     val panel = layout.panels[number - 1]
-    if (wordAreas(layout).any { panel.area.holds(it.area) }) return null
+
+    if (wordAreas(layout).any { panel.area.holds(it.area) })
+        return null
 
     val before = underFaults(shape, layout)
     val settles = { made: Made ->
@@ -102,8 +104,7 @@ private fun behindHolder(shape: AspectClass, layout: ShapeLayout, number: Int, w
         add(moved)
         addAll(rest.drop(at))
     }
-    val sentence = "${shape.word}: panel $number crossed the ${word.what}, which panel $holding already holds; " +
-        "it is now listed just before panel $holding$layer so that it passes behind it."
+    val sentence = "${shape.word}: panel $number crossed the ${word.what}, which panel $holding already holds; it is now listed just before panel $holding$layer so that it passes behind it."
 
     return Made(layout.copy(panels = reordered), sentence, moved)
 }
@@ -116,6 +117,7 @@ private class Cut(
     val edge: Edge,
     val cells: Int
 ) {
+
     /** The area with [edge] moved in by [cells]; it may have no width or height left. */
     fun trim(area: Area): Area = when (edge) {
         Edge.LEFT -> Area(x = area.x + cells, y = area.y, w = area.w - cells, h = area.h)
@@ -150,7 +152,9 @@ private fun depth(edge: Edge, area: Area, word: Area): Int? = when (edge) {
  */
 private fun cutsFor(area: Area, words: List<Area>): List<Cut> {
     val shared = words.filter { area.shares(it) }
-    if (shared.isEmpty()) return emptyList()
+
+    if (shared.isEmpty())
+        return emptyList()
 
     return Edge.entries.mapNotNull { edge ->
         val deepest = shared.maxOf { depth(edge, area, it) ?: return@mapNotNull null }
@@ -165,32 +169,35 @@ private fun cutsFor(area: Area, words: List<Area>): List<Cut> {
  */
 private fun trimmed(shape: AspectClass, layout: ShapeLayout, number: Int, settles: (Made) -> Boolean): Made? {
     val panel = layout.panels[number - 1]
+
     for (cut in cutsFor(panel.area, wordAreas(layout).map { it.area })) {
         val trim = cut.trim(panel.area)
         val trimmedPanel = panel.copy(area = trim)
         val fits = trim.w >= 1 && trim.h >= 1
-        val trimOk = fits &&
-            (bandProblem(shape, number, panel) != null || bandProblem(shape, number, trimmedPanel) == null)
+        val trimOk = fits && (bandProblem(shape, number, panel) != null || bandProblem(shape, number, trimmedPanel) == null)
         val area = if (trimOk) trim else cut.move(panel.area)
-        if (!inPanelRange(area)) continue
+
+        if (!inPanelRange(area))
+            continue
 
         val changed = panel.copy(area = area)
-        if (wordAreas(layout).any { changed.area.shares(it.area) }) continue
+
+        if (wordAreas(layout).any { changed.area.shares(it.area) })
+            continue
 
         val replaced = layout.panels.mapIndexed { index, other -> if (index == number - 1) changed else other }
         val candidate = layout.copy(panels = replaced)
+
         val how = if (trimOk) {
             "its ${cut.edge.name.lowercase()} edge is moved in by ${cells(cut.cells)}"
         } else {
-            "it is moved ${cells(cut.cells)} away from them, because trimming it would leave nothing of it or break " +
-                "its band rule"
+            "it is moved ${cells(cut.cells)} away from them, because trimming it would leave nothing of it or break its band rule"
         }
-        val made = Made(
-            candidate,
-            "${shape.word}: panel $number crossed the words by ${cells(cut.cells)}; $how.",
-            changed
-        )
-        if (settles(made)) return made
+
+        val made = Made(candidate, "${shape.word}: panel $number crossed the words by ${cells(cut.cells)}; $how.", changed)
+
+        if (settles(made))
+            return made
     }
 
     return null

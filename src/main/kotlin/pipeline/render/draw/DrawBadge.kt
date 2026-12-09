@@ -104,12 +104,17 @@ internal fun planBadge(layer: Layer.Badge, renderContext: RenderContext): LayerP
     }
 
     var size = layer.fontSize
+
     if (!fits(size)) {
         var low = SMALLEST_SIZE.coerceAtMost(size)
         var high = size
         repeat(12) {
             val mid = floor((low + high) / 2 * 100) / 100
-            if (fits(mid)) low = mid else high = mid
+
+            if (fits(mid))
+                low = mid
+            else
+                high = mid
         }
         size = low
     }

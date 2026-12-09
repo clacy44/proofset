@@ -54,9 +54,9 @@ class KeyStore(
     private val environment: Map<String, String>,
     val probe: KeyProbe?
 ) {
+
     /** What the start read: the settings file, then the environment over it. */
-    val start: Map<String, String> = file?.let { settingsFrom(it.path, environment) }
-        ?: environment.filterValues { it.isNotBlank() }
+    val start: Map<String, String> = file?.let { settingsFrom(it.path, environment) } ?: environment.filterValues { it.isNotBlank() }
 
     private val state = AtomicReference(KeyState(settings = start, versions = emptyMap()))
     private val heldValues = CopyOnWriteArraySet(
@@ -156,6 +156,7 @@ class KeyStore(
                     value = null,
                     done = "removed"
                 )
+
                 if (changed || current()[key.setting] != null) {
                     publish(key = key, value = null)
                     serverLog.info("The {} key was removed from the settings file.", key.label)
@@ -172,14 +173,13 @@ class KeyStore(
      */
     private fun writableFile(key: ProviderKey): KeyFile {
         val target = file ?: throw conflict("keys_fixed", KEYS_FIXED_SENTENCE)
-        if (source(key) == KeySource.ENVIRONMENT) {
+
+        if (source(key) == KeySource.ENVIRONMENT)
             throw conflict(
                 "key_from_environment",
-                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before " +
-                    "its settings file, so a key saved here would not be used. Change or clear the variable and " +
-                    "restart Proofset."
+                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before its settings file, so a key saved here would not be used. " +
+                    "Change or clear the variable and restart Proofset."
             )
-        }
 
         return target
     }
@@ -193,13 +193,9 @@ class KeyStore(
     } catch (e: KeyFileException) {
         serverLog.warn("The settings file could not be changed ({}).", e.reason)
 
-        if (e.notText) {
-            throw conflict(
-                "settings_file_unreadable",
-                "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or " +
-                    "remove the file, then try again."
-            )
-        }
+        if (e.notText)
+            throw conflict("settings_file_unreadable", "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or remove the file, then try again.")
+
         throw ApiException(
             HttpStatusCode.InternalServerError,
             "settings_not_saved",
@@ -222,7 +218,8 @@ class KeyStore(
      * the variable is set.
      */
     private fun fileAlsoHolds(key: ProviderKey): Boolean {
-        if (source(key) != KeySource.ENVIRONMENT) return false
+        if (source(key) != KeySource.ENVIRONMENT)
+            return false
 
         val saved = runCatching { file?.read()?.get(key.setting) }.getOrNull()
 

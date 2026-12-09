@@ -29,7 +29,10 @@ internal fun DesignInfo.phrase() =
     if (source == DesignSource.STANDARD) "the standard design $name" else "the design $name"
 
 private fun sentenceEnding(sentence: String): String = sentence.trimEnd().let {
-    if (it.isNotEmpty() && it.last() in ".!?") it else "$it."
+    if (it.isNotEmpty() && it.last() in ".!?")
+        it
+    else
+        "$it."
 }
 
 internal fun fallbackMessage(
@@ -38,27 +41,21 @@ internal fun fallbackMessage(
     phrase: String
 ): String = when (reason) {
     FallbackReason.UNAVAILABLE ->
-        "The model did not design these creatives because Gemini is not set up for designs. " +
-            "The creatives use $phrase."
+        "The model did not design these creatives because Gemini is not set up for designs. The creatives use $phrase."
     FallbackReason.LEGAL_REQUIRED ->
         "The model cannot design creatives while the legal line is marked required. The creatives use $phrase."
     FallbackReason.LIMIT ->
-        "No design was made because $MAX_MADE_LAYOUTS made designs are stored, and none can be removed to make room: " +
-            "every one of them is used by a campaign, belongs to a job that is still running, " +
-            "or cannot be read. The creatives use $phrase."
-    FallbackReason.KEY_IN_BRIEF ->
-        "Nothing was sent to the model because the brief holds the provider key. Remove it from the brief. " +
+        "No design was made because $MAX_MADE_LAYOUTS made designs are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. " +
             "The creatives use $phrase."
+    FallbackReason.KEY_IN_BRIEF ->
+        "Nothing was sent to the model because the brief holds the provider key. Remove it from the brief. The creatives use $phrase."
     FallbackReason.NONE_PASSED -> "None of the model's designs passed the checks. The creatives use $phrase."
     FallbackReason.CALLS_FAILED ->
-        "The model could not be asked: ${sentenceEnding(providerSentence ?: "No answer came back.")} " +
-            "The creatives use $phrase."
+        "The model could not be asked: ${sentenceEnding(providerSentence ?: "No answer came back.")} The creatives use $phrase."
     FallbackReason.TIME_LIMIT ->
-        "${sentenceEnding(providerSentence ?: "No design by the model passed the checks in time.")} " +
-            "The creatives use $phrase."
+        "${sentenceEnding(providerSentence ?: "No design by the model passed the checks in time.")} The creatives use $phrase."
     FallbackReason.CHANGED ->
-        "The campaign's design or its new designs changed while the model was designing, so none was used. " +
-            "The creatives use $phrase."
+        "The campaign's design or its new designs changed while the model was designing, so none was used. The creatives use $phrase."
 }
 
 private fun LayoutSource.asDesignSource() = if (this == LayoutSource.MODEL) DesignSource.MODEL else DesignSource.FILE
@@ -71,6 +68,7 @@ internal class DesignDescriptions(
     private val campaignViews: CampaignViews,
     private val providerService: ProviderService
 ) {
+
     /** The design [id] as a person sees it for a campaign of [brandId], or a stand-in that says it is not there. */
     fun labelOf(brandId: String, id: String): DesignInfo = describeDesign(brandId, id) ?: DesignInfo(
         templateId = id,
@@ -89,13 +87,17 @@ internal class DesignDescriptions(
         builtInTemplate(id)?.let {
             return DesignInfo(templateId = id, source = DesignSource.STANDARD, name = it.name, idea = it.description)
         }
-        if (!isMadeLayoutId(id)) return null
+
+        if (!isMadeLayoutId(id))
+            return null
 
         return when (val found = layouts.lookup(id)) {
             LayoutLookup.Missing -> null
             is LayoutLookup.Unreadable -> {
                 val layout = found.layout
-                if (layout != null && layout.provenance.brandId != brandId) return null
+
+                if (layout != null && layout.provenance.brandId != brandId)
+                    return null
 
                 // Nothing is repeated whole from a file that cannot be used: its words are cut short.
                 DesignInfo(
@@ -112,7 +114,9 @@ internal class DesignDescriptions(
             }
             is LayoutLookup.Found -> {
                 val layout = found.layout
-                if (layout.provenance.brandId != brandId) return null
+
+                if (layout.provenance.brandId != brandId)
+                    return null
 
                 val family = found.accepted.plan.type.name.lowercase()
                 DesignInfo(
@@ -140,6 +144,7 @@ internal class DesignDescriptions(
     fun campaignDesign(campaign: Campaign): CampaignDesignView {
         val model = providerService.layoutModelId()
         val step = designSteps.designStepFor(campaign, DesignChoice.AUTO)
+
         val next = when (step) {
             DesignStep.Standard -> NextDesign.STANDARD
             DesignStep.Keep -> NextDesign.KEEP

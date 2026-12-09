@@ -38,14 +38,20 @@ class UploadLimitTest {
     )
 
     private fun OutputStream.part(upload: Upload, bytes: ByteArray) {
-        if (upload.chunked) write("${Integer.toHexString(bytes.size)}\r\n".toByteArray())
+        if (upload.chunked)
+            write("${Integer.toHexString(bytes.size)}\r\n".toByteArray())
+
         write(bytes)
-        if (upload.chunked) write("\r\n".toByteArray())
+
+        if (upload.chunked)
+            write("\r\n".toByteArray())
     }
 
     /** Sends [from] to [to] megabytes of file data (the first call also sends the part header). */
     private fun OutputStream.sendMegabytes(upload: Upload, from: Int, to: Int) {
-        if (from == 0) part(upload, head().toByteArray())
+        if (from == 0)
+            part(upload, head().toByteArray())
+
         repeat((to - from) * 16) { part(upload, chunk) }
         flush()
     }
@@ -57,6 +63,7 @@ class UploadLimitTest {
     private fun answerTo(upload: Upload): String {
         val app = testApp(dir)
         val server = embeddedServer(Netty, port = 0, host = "127.0.0.1") { studioModule(app) }.start(wait = false)
+
         try {
             val port = runBlocking { server.engine.resolvedConnectors().first().port }
             Socket("127.0.0.1", port).use { socket ->
@@ -76,7 +83,10 @@ class UploadLimitTest {
                         release.await()
                         out.sendMegabytes(upload, firstPart, upload.megabytes)
                         out.part(upload, tail().toByteArray())
-                        if (upload.chunked) out.write("0\r\n\r\n".toByteArray())
+
+                        if (upload.chunked)
+                            out.write("0\r\n\r\n".toByteArray())
+
                         out.flush()
                     } catch (e: IOException) {
                         failure = e
@@ -123,6 +133,7 @@ class UploadLimitTest {
     fun `an upload that declares no length is refused 411 before any of it is read`() {
         val app = testApp(dir)
         val server = embeddedServer(Netty, port = 0, host = "127.0.0.1") { studioModule(app) }.start(wait = false)
+
         try {
             val port = runBlocking { server.engine.resolvedConnectors().first().port }
             Socket("127.0.0.1", port).use { socket ->

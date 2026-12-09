@@ -37,11 +37,14 @@ private val lineBreak = Regex("\r\n|\n|\r")
 private fun linesOf(text: String): List<FileLine> {
     val lines = ArrayList<FileLine>()
     var start = 0
+
     for (match in lineBreak.findAll(text)) {
         lines += FileLine(text.substring(start, match.range.first), match.value)
         start = match.range.last + 1
     }
-    if (start < text.length) lines += FileLine(text = text.substring(start), ending = "")
+
+    if (start < text.length)
+        lines += FileLine(text = text.substring(start), ending = "")
 
     return lines
 }
@@ -53,10 +56,7 @@ private fun linesOf(text: String): List<FileLine> {
 private fun setsName(line: String, name: String): Boolean {
     val trimmed = line.trim()
 
-    return trimmed.isNotEmpty() &&
-        !trimmed.startsWith("#") &&
-        trimmed.contains("=") &&
-        trimmed.substringBefore("=").trim() == name
+    return trimmed.isNotEmpty() && !trimmed.startsWith("#") && trimmed.contains("=") && trimmed.substringBefore("=").trim() == name
 }
 
 /** The line break the file uses: a carriage return and a line feed when any line ends with them, else a line feed. */
@@ -70,6 +70,7 @@ private fun breakOf(lines: List<FileLine>): String = if (lines.any { it.ending =
 private fun settingChanged(lines: List<FileLine>, name: String, value: String?): String {
     val out = StringBuilder()
     var placed = false
+
     for (line in lines) {
         when {
             !setsName(line.text, name) -> out.append(line.text).append(line.ending)
@@ -82,7 +83,10 @@ private fun settingChanged(lines: List<FileLine>, name: String, value: String?):
 
     if (value != null && !placed) {
         val ending = breakOf(lines)
-        if (out.isNotEmpty() && out.last() != '\n' && out.last() != '\r') out.append(ending)
+
+        if (out.isNotEmpty() && out.last() != '\n' && out.last() != '\r')
+            out.append(ending)
+
         out.append(name).append('=').append(value).append(ending)
     }
 
@@ -100,6 +104,7 @@ class KeyFile(
     path: Path,
     private val move: (from: Path, to: Path) -> Unit = ::replaceFile
 ) {
+
     /** The file, as an absolute and normalized path. */
     val path: Path = path.toAbsolutePath().normalize()
 
@@ -114,7 +119,9 @@ class KeyFile(
     fun write(name: String, value: String?): Boolean {
         val text = currentText()
         val updated = settingChanged(linesOf(text), name, value)
-        if (updated == text) return false
+
+        if (updated == text)
+            return false
 
         replaceWith(name, value, updated.toByteArray(Charsets.UTF_8))
 
@@ -140,12 +147,13 @@ class KeyFile(
      * a [KeyFileException].
      */
     private fun currentText(): String {
-        if (!Files.exists(path)) return ""
+        if (!Files.exists(path))
+            return ""
 
         val bytes = try {
-            if (!Files.isRegularFile(path) || Files.size(path) > MAX_FILE_BYTES) {
+            if (!Files.isRegularFile(path) || Files.size(path) > MAX_FILE_BYTES)
                 throw KeyFileException(notText = true, reason = "NotPlainFile")
-            }
+
             Files.readAllBytes(path)
         } catch (e: KeyFileException) {
             throw e
@@ -157,12 +165,15 @@ class KeyFile(
             .newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
+
         val text = try {
             decoder.decode(ByteBuffer.wrap(bytes)).toString()
         } catch (_: CharacterCodingException) {
             throw KeyFileException(notText = true, reason = "NotUtf8")
         }
-        if (text.contains('\u0000')) throw KeyFileException(notText = true, reason = "NulCharacter")
+
+        if (text.contains('\u0000'))
+            throw KeyFileException(notText = true, reason = "NulCharacter")
 
         return text
     }
@@ -182,7 +193,9 @@ class KeyFile(
 
             val onDisk = readEnvFile(path)
             val expected = if (value == null) onDisk - name else onDisk + (name to value)
-            if (readEnvFile(temp) != expected) throw KeyFileException(notText = false, reason = "ReadBackDiffers")
+
+            if (readEnvFile(temp) != expected)
+                throw KeyFileException(notText = false, reason = "ReadBackDiffers")
 
             move(temp, path)
         } catch (e: KeyFileException) {
@@ -209,6 +222,7 @@ class KeyFile(
         } else {
             PosixFilePermissions.fromString("rw-------")
         }
+
         Files.createFile(temp, PosixFilePermissions.asFileAttribute(permissions))
     }
 }

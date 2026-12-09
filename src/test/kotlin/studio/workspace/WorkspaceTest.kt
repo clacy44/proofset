@@ -113,10 +113,7 @@ class WorkspaceTest {
     fun `the folder layout helpers follow F1`() {
         val w = ws()
         assertEquals(w.resolve("brands", "larkwell"), w.brandDir("larkwell"))
-        assertEquals(
-            w.resolve("campaigns", "c", "documents", "p", "story", "en.json"),
-            w.documentFile("c", "p", "story", "en")
-        )
+        assertEquals(w.resolve("campaigns", "c", "documents", "p", "story", "en.json"), w.documentFile("c", "p", "story", "en"))
         assertEquals(w.resolve("jobs", "job_abcdefghij12.json"), w.jobFile("job_abcdefghij12"))
         assertFailsWith<UnsafePathException> { w.campaignDir("../x") }
     }
@@ -159,7 +156,9 @@ class WorkspaceTest {
     fun `a move that fails is retried three times, 50 ms apart, and then succeeds`() {
         var calls = 0
         val w = Workspace(dir.resolve("workspace")) { from, to ->
-            if (++calls <= 3) throw IOException("the file is in use")
+            if (++calls <= 3)
+                throw IOException("the file is in use")
+
             Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
         }
         val started = System.nanoTime()

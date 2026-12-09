@@ -25,6 +25,7 @@ import kotlinx.coroutines.ensureActive
 suspend fun probeGeminiKey(apiKey: String, baseUrl: String = GEMINI_BASE): KeyReply {
     val once = retryOptions(1, Duration.ZERO, rateLimited = false)
     val client = geminiClient(apiKey, baseUrl, once, MAX_KEY_CHECK_REPLY_BYTES, KEY_CHECK_TIMEOUT)
+
     try {
         // A valid key lists at least one model; an empty page is a reply that is not the listing.
         return KeyReply(200, listed = client.listsAModel())
@@ -32,11 +33,21 @@ suspend fun probeGeminiKey(apiKey: String, baseUrl: String = GEMINI_BASE): KeyRe
         throw e
     } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
-        if (e.tooLarge != null) throw replyTooLarge(GEMINI, MAX_KEY_CHECK_REPLY_BYTES)
-        if (e.causes.any { it is SocketTimeoutException }) throw SocketTimeoutException()
+
+        if (e.tooLarge != null)
+            throw replyTooLarge(GEMINI, MAX_KEY_CHECK_REPLY_BYTES)
+
+        if (e.causes.any { it is SocketTimeoutException })
+            throw SocketTimeoutException()
+
         val refusal = e.causes.filterIsInstance<ApiException>().firstOrNull()
-        if (refusal != null) return KeyReply(refusal.code(), codeWordOf(refusal.status().takeIf(::isStatusWord)))
-        if (e.noReply) return KeyReply(0)
+
+        if (refusal != null)
+            return KeyReply(refusal.code(), codeWordOf(refusal.status().takeIf(::isStatusWord)))
+
+        if (e.noReply)
+            return KeyReply(0)
+
         throw unreadableReply(GEMINI)
     }
 }

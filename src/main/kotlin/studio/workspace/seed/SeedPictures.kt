@@ -55,6 +55,7 @@ internal class ProductFolder(
     val productId: String,
     val productName: String
 ) {
+
     val where = "examples/$brandId/assets/$productId"
 }
 
@@ -89,7 +90,9 @@ internal fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<
     val where = product.where
     val cutoutFile = files.firstOrNull { it.fileName.toString().lowercase() == "cutout.png" }
     val backdropFile = files.firstOrNull { fileNamed("backdrop", it.fileName.toString().lowercase()) }
-    if (cutoutFile == null || backdropFile == null) return null
+
+    if (cutoutFile == null || backdropFile == null)
+        return null
 
     val origins = product.folder
         .resolve("pictures.json")
@@ -101,6 +104,7 @@ internal fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<
                 throw SeedException("$where/pictures.json is not valid: ${e.message?.lineSequence()?.first()}")
             }
         }
+
     val cut = when (val outcome = cutOutOriginal(Files.readAllBytes(cutoutFile))) {
         is CutOutcome.CutOut -> outcome
         is CutOutcome.NotCut -> throw SeedException(

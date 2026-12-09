@@ -42,19 +42,21 @@ internal fun underArea(where: String, what: String, layout: ShapeLayout, area: A
             panel = value,
             area = area
         )
-        if (covering != null) return covering
+
+        if (covering != null)
+            return covering
     }
 
     layout.picture?.let { picture ->
         // A tinted photograph is laid under the layout's background color, so words on it sit on that color, as on
         // the background itself (PlanTint.kt holds them to a contrast that survives any photograph).
         val tinted = picture.tone == PictureTone.TINTED && layout.background != Role.SECONDARY
-        if (picture.area.shares(area) && tinted) return Under.Color(layout.background)
-        if (picture.area.shares(area)) {
-            return Under.Problem(
-                "$at: it sits on the picture; move it, or put an opaque panel over the picture behind it"
-            )
-        }
+
+        if (picture.area.shares(area) && tinted)
+            return Under.Color(layout.background)
+
+        if (picture.area.shares(area))
+            return Under.Problem("$at: it sits on the picture; move it, or put an opaque panel over the picture behind it")
     }
 
     for ((index, value) in below) {
@@ -64,14 +66,13 @@ internal fun underArea(where: String, what: String, layout: ShapeLayout, area: A
             panel = value,
             area = area
         )
-        if (covering != null) return covering
+
+        if (covering != null)
+            return covering
     }
 
-    if (layout.background == Role.SECONDARY) {
-        return Under.Problem(
-            "$at: the background behind it is secondary, which has no text color; use primary, accent, surface or ink"
-        )
-    }
+    if (layout.background == Role.SECONDARY)
+        return Under.Problem("$at: the background behind it is secondary, which has no text color; use primary, accent, surface or ink")
 
     return Under.Color(layout.background)
 }
@@ -83,9 +84,11 @@ internal fun underArea(where: String, what: String, layout: ShapeLayout, area: A
 private fun panelUnder(at: String, number: Int, panel: Panel, area: Area): Under? {
     // A texture mark is never what the words sit on: the studio draws only the marks that keep off them
     // (MarkShapes.kt).
-    if (panel.shape.isMark || !panel.area.shares(area)) return null
+    if (panel.shape.isMark || !panel.area.shares(area))
+        return null
 
-    val covers = panel.area.x <= area.x &&
+    val covers =
+        panel.area.x <= area.x &&
         panel.area.y <= area.y &&
         panel.area.x + panel.area.w >= area.x + area.w &&
         panel.area.y + panel.area.h >= area.y + area.h
@@ -98,13 +101,11 @@ private fun panelUnder(at: String, number: Int, panel: Panel, area: Area): Under
             Under.Problem("$at: panel $number behind it is see-through; use opacity $MAX_OPACITY there")
         panel.color == Role.SECONDARY ->
             Under.Problem(
-                "$at: panel $number behind it is secondary, which has no text color; use primary, accent, " +
-                    "surface or ink"
+                "$at: panel $number behind it is secondary, which has no text color; use primary, accent, surface or ink"
             )
         !panel.holdsInSolidHalf(area) ->
             Under.Problem(
-                "$at: it sits on the fading half of panel $number; " +
-                    "keep it in the half nearest the fade's solid edge, or make the fade larger"
+                "$at: it sits on the fading half of panel $number; keep it in the half nearest the fade's solid edge, or make the fade larger"
             )
         else -> Under.Color(panel.color)
     }
@@ -117,7 +118,9 @@ internal fun underProblems(where: String, layout: ShapeLayout): List<String> = b
         layout = layout,
         area = layout.text.area
     )
-    if (text is Under.Problem) add(text.sentence)
+
+    if (text is Under.Problem)
+        add(text.sentence)
 
     val legal = underArea(
         where = where,
@@ -125,7 +128,9 @@ internal fun underProblems(where: String, layout: ShapeLayout): List<String> = b
         layout = layout,
         area = layout.legal.area
     )
-    if (legal is Under.Problem) add(legal.sentence)
+
+    if (legal is Under.Problem)
+        add(legal.sentence)
 
     val buttonArea = layout.button.area
     val straddle = layout.button.straddle
@@ -150,17 +155,18 @@ internal fun underProblems(where: String, layout: ShapeLayout): List<String> = b
                 area = buttonArea
             )
     }
-    if (buttonArea != null && button is Under.Problem) add(button.sentence)
-    if (button is Under.Color && button.role.name == layout.button.color.name) {
-        add(
-            "$where button: its color, ${layout.button.color.name.lowercase()}, is the color it sits on; " +
-                "use the other color"
-        )
-    }
-    if (layout.button.shape == ButtonShape.CIRCLE && buttonArea == null) {
+
+    if (buttonArea != null && button is Under.Problem)
+        add(button.sentence)
+
+    if (button is Under.Color && button.role.name == layout.button.color.name)
+        add("$where button: its color, ${layout.button.color.name.lowercase()}, is the color it sits on; use the other color")
+
+    if (layout.button.shape == ButtonShape.CIRCLE && buttonArea == null)
         add("$where button: a circle needs an area of its own; give it one")
-    }
-    if (straddle) addAll(straddleProblems(where, layout, buttonArea))
+
+    if (straddle)
+        addAll(straddleProblems(where, layout, buttonArea))
 }
 
 /**
@@ -187,18 +193,15 @@ private fun straddleProblems(where: String, layout: ShapeLayout, area: Area?): L
         }
         !area.shares(picture) ->
             listOf(
-                "$where button: it straddles the picture and lies wholly on the ground; " +
-                    "move its area so that it shares cells with the picture"
+                "$where button: it straddles the picture and lies wholly on the ground; move its area so that it shares cells with the picture"
             )
         picture.containsWhole(area) ->
             listOf(
-                "$where button: it straddles the picture and lies wholly inside it; " +
-                    "move its area so that part of it lies beyond the picture's edge"
+                "$where button: it straddles the picture and lies wholly inside it; move its area so that part of it lies beyond the picture's edge"
             )
         else -> emptyList()
     }
 }
 
 /** Whether [other] lies wholly inside this area. */
-private fun Area.containsWhole(other: Area) =
-    x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
+private fun Area.containsWhole(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h

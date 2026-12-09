@@ -30,11 +30,18 @@ private const val SUBJECT_MAX_PERCENT = 90
  * so no rounding decides a box at the limit.
  */
 fun subjectBoxOf(ymin: Int, xmin: Int, ymax: Int, xmax: Int): Frac? {
-    if (listOf(ymin, xmin, ymax, xmax).any { it !in 0..SUBJECT_BOX_SCALE }) return null
-    if (ymin >= ymax || xmin >= xmax) return null
+    if (listOf(ymin, xmin, ymax, xmax).any { it !in 0..SUBJECT_BOX_SCALE })
+        return null
+
+    if (ymin >= ymax || xmin >= xmax)
+        return null
+
     val area = (ymax - ymin).toLong() * (xmax - xmin)
     val whole = SUBJECT_BOX_SCALE.toLong() * SUBJECT_BOX_SCALE
-    if (area * 100 < whole * SUBJECT_MIN_PERCENT || area * 100 > whole * SUBJECT_MAX_PERCENT) return null
+
+    if (area * 100 < whole * SUBJECT_MIN_PERCENT || area * 100 > whole * SUBJECT_MAX_PERCENT)
+        return null
+
     val scale = SUBJECT_BOX_SCALE.toDouble()
     return Frac(xmin / scale, ymin / scale, (xmax - xmin) / scale, (ymax - ymin) / scale)
 }

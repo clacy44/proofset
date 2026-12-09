@@ -36,10 +36,7 @@ class PlanProofRefusalTest {
             ProofCampaign(base.tokens, base.fonts, listOf("fr-CA"), emptyList(), emptyMap())
         )
         assertFalse(proof.passed)
-        assertEquals(
-            listOf("There is no copy for the language fr-CA, so the layout cannot be proved in it"),
-            proof.problems
-        )
+        assertEquals(listOf("There is no copy for the language fr-CA, so the layout cannot be proved in it"), proof.problems)
     }
 
     /** Colors that cannot be read: the engine stops with an exception that no layout is to blame for. */
@@ -64,16 +61,14 @@ class PlanProofRefusalTest {
         )
         assertFalse(proof.passed)
         assertTrue(proof.problems.isNotEmpty())
+
         for (problem in proof.problems) {
             assertTrue(problem.endsWith(": the layout engine stopped before it could build this size"), problem)
             assertFalse("secret detail" in problem, problem)
             assertFalse("Exception" in problem, problem)
         }
-        assertEquals(
-            builtInFormats().size,
-            proof.problems.size,
-            "one sentence for each size, whatever the language and the copy"
-        )
+
+        assertEquals(builtInFormats().size, proof.problems.size, "one sentence for each size, whatever the language and the copy")
         assertTrue(
             proof.engineErrors.isNotEmpty() && proof.engineErrors.size <= MAX_PROOF_NOTES,
             proof.engineErrors.toString()

@@ -9,6 +9,7 @@ import io.github.clacy44.creative.studio.api.badRequest
  */
 fun parseProvider(value: String, field: String = "provider"): GeneratorName {
     val found = GeneratorName.entries.firstOrNull { it.flag == value }
+
     if (found == null) {
         val names = GeneratorName.entries.joinToString(", ") { it.flag }
         throw badRequest("The \"$field\" must be one of $names, but is \"${value.take(40)}\".")

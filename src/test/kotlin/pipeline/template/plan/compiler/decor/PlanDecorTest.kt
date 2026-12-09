@@ -117,10 +117,12 @@ class PlanDecorTest {
     @Test
     fun `a top corner's slanted edge is its lower one and a bottom corner's is its upper one in every shape`() {
         val message = "the top corners' long edge is their lower edge (PlanDecor slantUp line)"
+
         for (aspect in planShapes) {
             fun corner(shape: PanelShape) = decorOf(1, Panel(shape, Area(0, 6, 12, 2), Role.PRIMARY, 100, true), aspect)
                 .single()
                 .points
+
             for ((shape, x) in listOf(PanelShape.CORNER_TOP_LEFT to 0.0, PanelShape.CORNER_TOP_RIGHT to 1.0)) {
                 val p = corner(shape)
                 assertEquals(2, p.count { it.y == 0.0 }, "$message: ${shape.word} in ${aspect.word}")
@@ -128,6 +130,7 @@ class PlanDecorTest {
                 assertTrue(rest.y > 0.0, "$message: ${shape.word} in ${aspect.word}")
                 assertEquals(x, rest.x, "$message: ${shape.word} in ${aspect.word}")
             }
+
             for (shape in listOf(PanelShape.CORNER_BOTTOM_LEFT, PanelShape.CORNER_BOTTOM_RIGHT)) {
                 val p = corner(shape)
                 assertEquals(2, p.count { it.y == 1.0 }, "$message: ${shape.word} in ${aspect.word}")
@@ -198,6 +201,7 @@ class PlanDecorTest {
     @Test
     fun `a triangle has its point at the top middle and its base along the bottom, whatever the area, and every shape is a polygon with fill, opacity and side of the picture as the panel says`() {
         assertEquals(listOf(0.5 to 0.0, 1.0 to 1.0, 0.0 to 1.0), points(specs(PanelShape.TRIANGLE).single()))
+
         for (word in listOf(PanelShape.BAND_UP, PanelShape.BAND_DOWN, PanelShape.CORNER_TOP_LEFT, PanelShape.CORNER_BOTTOM_RIGHT, PanelShape.TRIANGLE)) {
             val spec = decorOf(3, panel(word, opacity = 60, over = false), AspectClass.SQUARE).single()
             assertEquals("panel-3", spec.slot, word.word)
@@ -212,31 +216,34 @@ class PlanDecorTest {
 
     @Test
     fun `every point is written to four decimals`() {
-        for (shape in planShapes) for (word in listOf(PanelShape.BAND_UP, PanelShape.BAND_DOWN, PanelShape.CORNER_TOP_LEFT, PanelShape.CORNER_BOTTOM_LEFT)) {
-            for (point in decorOf(1, panel(word, Area(0, 0, 7, 9)), shape).single().points) {
-                assertEquals((point.x * 10_000).roundToLong() / 10_000.0, point.x, 0.0, "${shape.word} ${word.word}")
-                assertEquals((point.y * 10_000).roundToLong() / 10_000.0, point.y, 0.0, "${shape.word} ${word.word}")
+        for (shape in planShapes)
+            for (word in listOf(PanelShape.BAND_UP, PanelShape.BAND_DOWN, PanelShape.CORNER_TOP_LEFT, PanelShape.CORNER_BOTTOM_LEFT)) {
+                for (point in decorOf(1, panel(word, Area(0, 0, 7, 9)), shape).single().points) {
+                    assertEquals((point.x * 10_000).roundToLong() / 10_000.0, point.x, 0.0, "${shape.word} ${word.word}")
+                    assertEquals((point.y * 10_000).roundToLong() / 10_000.0, point.y, 0.0, "${shape.word} ${word.word}")
+                }
             }
-        }
     }
 
     @Test
     fun `a leanRight is one parallelogram leaning to the right, and a leanLeft is its mirror, whatever the area and the shape`() {
         val right = listOf(0.4 to 0.0, 1.0 to 0.0, 0.6 to 1.0, 0.0 to 1.0)
         val left = listOf(0.0 to 0.0, 0.6 to 0.0, 1.0 to 1.0, 0.4 to 1.0)
-        for (shape in planShapes) for (box in listOf(Area(0, 0, 3, 3), Area(2, 5, 6, 2), Area(0, 0, 12, 4))) {
-            val label = "${shape.word} $box"
-            assertEquals(
-                right,
-                points(decorOf(1, panel(PanelShape.LEAN_RIGHT, box, over = false), shape).single()),
-                label
-            )
-            assertEquals(
-                left,
-                points(decorOf(1, panel(PanelShape.LEAN_LEFT, box, over = false), shape).single()),
-                label
-            )
-        }
+
+        for (shape in planShapes)
+            for (box in listOf(Area(0, 0, 3, 3), Area(2, 5, 6, 2), Area(0, 0, 12, 4))) {
+                val label = "${shape.word} $box"
+                assertEquals(
+                    right,
+                    points(decorOf(1, panel(PanelShape.LEAN_RIGHT, box, over = false), shape).single()),
+                    label
+                )
+                assertEquals(
+                    left,
+                    points(decorOf(1, panel(PanelShape.LEAN_LEFT, box, over = false), shape).single()),
+                    label
+                )
+            }
     }
 
     @Test
@@ -322,22 +329,25 @@ class PlanDecorTest {
     @Test
     fun `for every shape and each width the line of the instructions gives, a band of the rows it names passes the rule and one row fewer is refused with those rows`() {
         val widths = listOf(4, 6, 8, 10, 12)
-        for (shape in planShapes) for (cols in widths) {
-            val rows = bandRows(cols, shape)
-            val where = "${shape.word} $cols wide"
-            fun problems(rows: Int) = checkPlan(basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.BAND_UP, Area(12 - cols, 0, cols, rows), Role.ACCENT, 100, true))) })
-                .filter { "needs at least" in it }
-            assertEquals(null, bandProblem(shape, 1, Panel(PanelShape.BAND_UP, Area(12 - cols, 0, cols, rows), Role.ACCENT, 100, true)), where)
-            assertEquals(emptyList(), problems(rows), where)
-            if (rows > 1) {
-                val sentence = "${shape.word} panel 1: a bandUp $cols cells wide needs at least $rows rows at the design's angle; make it at least $rows high or narrower"
-                assertEquals(listOf(sentence), problems(rows - 1), where)
-            } else {
-                // A band of one row has no row fewer: an area of no rows is refused by the area's own limits, which the
-                // band rule leaves to them.
-                assertTrue(0 !in panelAreaLimits.h, where)
+
+        for (shape in planShapes)
+            for (cols in widths) {
+                val rows = bandRows(cols, shape)
+                val where = "${shape.word} $cols wide"
+                fun problems(rows: Int) = checkPlan(basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.BAND_UP, Area(12 - cols, 0, cols, rows), Role.ACCENT, 100, true))) })
+                    .filter { "needs at least" in it }
+                assertEquals(null, bandProblem(shape, 1, Panel(PanelShape.BAND_UP, Area(12 - cols, 0, cols, rows), Role.ACCENT, 100, true)), where)
+                assertEquals(emptyList(), problems(rows), where)
+
+                if (rows > 1) {
+                    val sentence = "${shape.word} panel 1: a bandUp $cols cells wide needs at least $rows rows at the design's angle; make it at least $rows high or narrower"
+                    assertEquals(listOf(sentence), problems(rows - 1), where)
+                } else {
+                    // A band of one row has no row fewer: an area of no rows is refused by the area's own limits, which the
+                    // band rule leaves to them.
+                    assertTrue(0 !in panelAreaLimits.h, where)
+                }
             }
-        }
     }
 
     @Test
@@ -348,19 +358,21 @@ class PlanDecorTest {
         val line = lines[at + 1]
         assertEquals(
             "A band's area is its bounding box, not its thickness: the band rises across the area and is as thick as what is left of the area's height. " +
-                "Least rows of the area for a width of 4, 6, 8, 10 and 12 columns: skyscraper 1, 1, 1, 2, 2; tall 2, 2, 3, 3, 4; portrait 2, 3, 3, 4, 5; square 2, 3, 4, 5, 6; " +
-                "landscape 4, 6, 8, 9, 11; each row more makes the band one row thicker.",
+                "Least rows of the area for a width of 4, 6, 8, 10 and 12 columns: skyscraper 1, 1, 1, 2, 2; tall 2, 2, 3, 3, 4; portrait 2, 3, 3, 4, 5; square 2, 3, 4, 5, 6; landscape 4, 6, 8, 9, 11; each row more makes the band one row thicker.",
             line
         )
         assertEquals(1, lines.count { it.startsWith("A band's area is its bounding box") })
         // The numbers of the line are the rule's: read them back from the sentence.
         val named = Regex("(skyscraper|tall|portrait|square|landscape) ((?:\\d+, ){4}\\d+)").findAll(line).associate { it.groupValues[1] to it.groupValues[2].split(", ").map(String::toInt) }
         assertEquals(planShapes.map { it.word }, named.keys.toList())
-        for (shape in planShapes) assertEquals(
-            listOf(4, 6, 8, 10, 12).map { bandRows(it, shape) },
-            named.getValue(shape.word),
-            shape.word
-        )
+
+        for (shape in planShapes)
+            assertEquals(
+                listOf(4, 6, 8, 10, 12).map { bandRows(it, shape) },
+                named.getValue(shape.word),
+                shape.word
+            )
+
         // The instructions carry it, in the place the decoration lines have.
         assertTrue(line in planSystemPrompt())
         // The claim of the last clause: the band is as thick as the area is high less what it rises, so a row more is a
@@ -376,6 +388,7 @@ class PlanDecorTest {
     @Test
     fun `a band behind the words, the legal line or a button's own area is refused like any shape that is not a plain rectangle, and so is a corner and a triangle`() {
         val words = "panel 1 behind it is not a plain rectangle; use a rect or rounded panel there"
+
         for (word in listOf(PanelShape.BAND_UP, PanelShape.BAND_DOWN, PanelShape.CORNER_TOP_LEFT, PanelShape.CORNER_BOTTOM_RIGHT, PanelShape.TRIANGLE)) {
             val found = checkPlan(basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = listOf(Panel(word, Area(0, 0, 12, 12), Role.PRIMARY, 100, false))) })
             assertTrue("square text area: $words" in found && "square legal area: $words" in found, "${word.word}: $found")
@@ -560,14 +573,13 @@ class PlanDecorTest {
                 legal = LegalBlock(Area(0, 10, 5, 2))
             )
         })
+
         // Width 10: the cells whose center is within 6 columns are columns 0 to 5, half of the picture, which is the
         // most allowed.
         assertEquals(emptyList(), cover(10))
         // Width 11: within 6.6 columns are columns 0 to 6, 7 of 12, 58 percent.
-        assertEquals(
-            listOf("square picture: opaque panels over it cover 58 percent of it; keep that to 50 or less"),
-            cover(11)
-        )
+        assertEquals(listOf("square picture: opaque panels over it cover 58 percent of it; keep that to 50 or less"), cover(11))
+
         // The same fade from the top, bottom and right.
         fun coverOf(word: PanelShape, area: Area) = checkPlan(basePlan.withShape(AspectClass.SQUARE) {
             it.copy(
@@ -577,6 +589,7 @@ class PlanDecorTest {
                 legal = LegalBlock(Area(0, 10, 5, 2))
             )
         }).filter { "picture:" in it }
+
         assertEquals(
             listOf("square picture: opaque panels over it cover 58 percent of it; keep that to 50 or less"),
             coverOf(PanelShape.FADE_FROM_RIGHT, Area(1, 0, 11, 12))
@@ -629,6 +642,7 @@ class PlanDecorTest {
         val fromBottom = Panel(PanelShape.FADE_FROM_BOTTOM, Area(0, 0, 12, 12), Role.PRIMARY, 100, true)
         val tallFromBottom = Panel(PanelShape.FADE_FROM_BOTTOM, Area(0, -4, 12, 16), Role.PRIMARY, 100, true)
         val fromLeft = Panel(PanelShape.FADE_FROM_LEFT, Area(0, 0, fadeWidth, 12), Role.PRIMARY, 100, true)
+
         return basePlan.copy(
             name = "Full bleed fade", type = PlanType.FULLBLEED,
             layouts = PlanLayouts(
@@ -702,6 +716,7 @@ class PlanDecorTest {
                 panels = listOf(Panel(word, Area(6, 0, 6, 12), Role.PRIMARY, 100, true))
             )
         }
+
         for ((outline, filled) in outlines) {
             assertEquals(emptyList(), checkPlan(plan(outline)).filter { "picture:" in it }, outline.word)
             // The band words need a taller area than 6 by 12 allows for the plan's other checks, and the plain rect or
@@ -726,6 +741,7 @@ class PlanDecorTest {
                 outline.word
             )
         }
+
         // The control: the same pack shot with the filled word does give a finding on the built document.
         val control = pictureProblems(
             compiled(plan(PanelShape.RECT)),
@@ -741,6 +757,7 @@ class PlanDecorTest {
     @Test
     fun `an outline or the arcs behind the words, the legal line or a button's own area is refused like any shape that is not a plain rectangle`() {
         val words = "panel 1 behind it is not a plain rectangle; use a rect or rounded panel there"
+
         for (word in outlines.keys + PanelShape.ARCS) {
             val found = checkPlan(basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = listOf(Panel(word, Area(0, 0, 12, 12), Role.PRIMARY, 100, false))) })
             assertTrue("square text area: $words" in found && "square legal area: $words" in found, "${word.word}: $found")
@@ -779,21 +796,21 @@ class PlanDecorTest {
     fun `on a built document the three arcs share a center within half a pixel and their widths are in the ratio 100 to 72 to 44, in every size of every shape`() {
         for (shape in planShapes) {
             val plan = basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.ARCS, Area(6, 0, 6, 2), Role.ACCENT, 100, true))) }
+
             for (format in builtInFormats().filter { layoutClassOf(it) == shape }) {
                 val built = assertIs<BuildResult.Built>(buildDocument(compiled(plan), format, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
                 val layers = built.document.layers.filterIsInstance<Layer.Shape>().filter { it.slot?.startsWith("panel-1") == true }
                 assertEquals(3, layers.size, "${shape.word} ${format.name}")
                 val centers = layers.map { (it.x + it.width / 2) to (it.y + it.height / 2) }
+
                 for (c in centers) {
                     assertEquals(centers[0].first, c.first, 0.5, "${shape.word} ${format.name} x")
                     assertEquals(centers[0].second, c.second, 0.5, "${shape.word} ${format.name} y")
                 }
-                for (layer in layers) assertEquals(
-                    layer.width,
-                    layer.height,
-                    0.5,
-                    "${shape.word} ${format.name} each is a circle"
-                )
+
+                for (layer in layers)
+                    assertEquals(layer.width, layer.height, 0.5, "${shape.word} ${format.name} each is a circle")
+
                 assertEquals(0.72, layers[1].width / layers[0].width, 0.002, "${shape.word} ${format.name}")
                 assertEquals(0.44, layers[2].width / layers[0].width, 0.002, "${shape.word} ${format.name}")
             }
@@ -831,6 +848,7 @@ class PlanDecorTest {
             assertEquals("brand:surface", hero.stroke!!.color, background.name)
             assertEquals("0.016u + 2px", hero.stroke.width, background.name)
         }
+
         val onSurface = framedHero(Role.SURFACE)
         assertEquals(null, onSurface.mask)
         assertEquals("brand:ink", onSurface.stroke!!.color)
@@ -841,6 +859,7 @@ class PlanDecorTest {
     @Test
     fun `on a built document the border of a framed picture is sixteen thousandths of the shorter side plus 2 pixels, in every size, and the other masks have the borders they had`() {
         val plan = basePlan.withShape(AspectClass.SQUARE) { it.copy(background = Role.ACCENT, panels = emptyList(), button = it.button.copy(color = FillRole.PRIMARY), picture = it.picture!!.copy(mask = PictureMask.FRAMED)) }
+
         for (format in builtInFormats().filter { aspectClassOf(it) == AspectClass.SQUARE }) {
             val built = assertIs<BuildResult.Built>(
                 buildDocument(
@@ -855,6 +874,7 @@ class PlanDecorTest {
             assertEquals(null, hero.mask, format.name)
             assertEquals(0.016 * minOf(format.width, format.height) + 2, hero.stroke!!.width, 0.01, format.name)
         }
+
         val plain = basePlan.withShape(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(mask = PictureMask.NONE)) }
         val built = assertIs<BuildResult.Built>(buildDocument(compiled(plain), builtInFormats().first { aspectClassOf(it) == AspectClass.SQUARE }, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
         assertEquals(null, built.document.layers.filterIsInstance<Layer.Image>().single { it.slot == "hero" }.stroke)

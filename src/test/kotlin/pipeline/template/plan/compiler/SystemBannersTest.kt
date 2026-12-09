@@ -55,6 +55,7 @@ class SystemBannersTest {
     @Test
     fun `both system plans carry banner devices, for the wide shape and for the strip shape`() {
         assertEquals(7, bannerSizes.size)
+
         for (id in systemPlanIds) {
             val banners = checkNotNull(systemPlan(id)?.banners) { "$id has no banners" }
             assertTrue(banners.wide != null && banners.wide.panels.isNotEmpty(), "$id wide")
@@ -67,11 +68,13 @@ class SystemBannersTest {
         for (id in systemPlanIds) {
             val plan = accepted(id)
             assertEquals(emptyList(), checkPlan(plan.plan), id)
-            for (brand in exampleBrands) assertEquals(
-                emptyList(),
-                proveTemplate(plan.template, proofCampaignOf(brand)).problems,
-                "$id ${brand.id}"
-            )
+
+            for (brand in exampleBrands)
+                assertEquals(
+                    emptyList(),
+                    proveTemplate(plan.template, proofCampaignOf(brand)).problems,
+                    "$id ${brand.id}"
+                )
         }
     }
 
@@ -81,43 +84,51 @@ class SystemBannersTest {
      */
     private fun coveringProduct(template: Template): List<String> {
         val covered = mutableListOf<String>()
-        for (example in splitExamples) for (format in builtInFormats()) {
-            val built = buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts) as? BuildResult.Built ?: continue
-            val layers = built.document.layers
-            val product = layers.indexOfFirst { it.slot == "product" }
-            if (product < 0) continue
-            val box = Rectangle2D.Double(layers[product].x, layers[product].y, layers[product].width, layers[product].height)
-            layers.asSequence()
-                .drop(product + 1)
-                .filterIsInstance<Layer.Shape>()
-                .filter {
-                    it.visible && (it.slot?.startsWith("panel-") == true || it.slot?.startsWith("banner-") == true)
-                }
-                .forEach { layer ->
-                    // A line is what an outline draws: the area its stroke covers; any other shape covers its whole
-                    // outline.
-                    val outline: Shape = shapePath(
-                        layer.shape,
-                        Box(layer.x, layer.y, layer.width, layer.height),
-                        layer.cornerRadius,
-                        layer.points
-                    )
-                    val drawn = if (layer.fill == null) {
-                        layer.stroke?.let { BasicStroke(it.width.toFloat()).createStrokedShape(outline) } ?: outline
-                    } else {
-                        outline
+
+        for (example in splitExamples)
+            for (format in builtInFormats()) {
+                val built = buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts) as? BuildResult.Built ?: continue
+                val layers = built.document.layers
+                val product = layers.indexOfFirst { it.slot == "product" }
+
+                if (product < 0)
+                    continue
+
+                val box = Rectangle2D.Double(layers[product].x, layers[product].y, layers[product].width, layers[product].height)
+                layers.asSequence()
+                    .drop(product + 1)
+                    .filterIsInstance<Layer.Shape>()
+                    .filter {
+                        it.visible && (it.slot?.startsWith("panel-") == true || it.slot?.startsWith("banner-") == true)
                     }
-                    if (OutlineArea(drawn).apply { intersect(OutlineArea(box)) }.isEmpty.not()) {
-                        covered += "${example.brand.id}/${example.product.id} ${format.id}: ${layer.slot}"
+                    .forEach { layer ->
+                        // A line is what an outline draws: the area its stroke covers; any other shape covers its whole
+                        // outline.
+                        val outline: Shape = shapePath(
+                            layer.shape,
+                            Box(layer.x, layer.y, layer.width, layer.height),
+                            layer.cornerRadius,
+                            layer.points
+                        )
+
+                        val drawn = if (layer.fill == null) {
+                            layer.stroke?.let { BasicStroke(it.width.toFloat()).createStrokedShape(outline) } ?: outline
+                        } else {
+                            outline
+                        }
+
+                        if (OutlineArea(drawn).apply { intersect(OutlineArea(box)) }.isEmpty.not())
+                            covered += "${example.brand.id}/${example.product.id} ${format.id}: ${layer.slot}"
                     }
-                }
-        }
+            }
+
         return covered
     }
 
     @Test
     fun `no panel of a system plan lies over the product of an example campaign in any of the five shapes, in any of the seventeen sizes`() {
-        for (id in systemPlanIds) assertEquals(emptyList(), coveringProduct(accepted(id).template).take(40), id)
+        for (id in systemPlanIds)
+            assertEquals(emptyList(), coveringProduct(accepted(id).template).take(40), id)
     }
 
     @Test
@@ -139,16 +150,22 @@ class SystemBannersTest {
     @Test
     fun `at each of the seven banner sizes, with each example product as the seeded campaigns show it (the product over its backdrop), the document holds at least one banner device`() {
         val bare = mutableListOf<String>()
+
         for (id in systemPlanIds) {
             val template = accepted(id).template
-            for (example in splitExamples) for (format in bannerSizes) {
-                val built = assertIs<BuildResult.Built>(
-                    buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts),
-                    "$id ${example.brand.id}/${example.product.id} ${format.id}"
-                )
-                if (built.document.layers.none { it.slot?.startsWith("banner-") == true }) bare += "$id ${example.brand.id}/${example.product.id} ${format.id} (${format.width}x${format.height})"
-            }
+
+            for (example in splitExamples)
+                for (format in bannerSizes) {
+                    val built = assertIs<BuildResult.Built>(
+                        buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts),
+                        "$id ${example.brand.id}/${example.product.id} ${format.id}"
+                    )
+
+                    if (built.document.layers.none { it.slot?.startsWith("banner-") == true })
+                        bare += "$id ${example.brand.id}/${example.product.id} ${format.id} (${format.width}x${format.height})"
+                }
         }
+
         assertEquals(emptyList(), bare, "banner sizes with no device")
     }
 
@@ -156,23 +173,22 @@ class SystemBannersTest {
     fun `at each of the seven banner sizes, with each example brand and one photograph, the document holds at least one banner device`() {
         for (id in systemPlanIds) {
             val template = accepted(id).template
-            for (brand in exampleBrands) for (format in bannerSizes) {
-                val built = assertIs<BuildResult.Built>(
-                    buildDocument(
-                        template,
-                        format,
-                        brand.content(brand.products.first(), exampleLocales.first()),
-                        brand.tokens,
-                        exampleFonts
-                    ),
-                    "$id ${brand.id} ${format.id}"
-                )
-                val devices = built.document.layers.filter { it.slot?.startsWith("banner-") == true }
-                assertTrue(
-                    devices.isNotEmpty(),
-                    "$id ${brand.id} ${format.id} (${format.width}x${format.height}) has no banner device"
-                )
-            }
+
+            for (brand in exampleBrands)
+                for (format in bannerSizes) {
+                    val built = assertIs<BuildResult.Built>(
+                        buildDocument(
+                            template,
+                            format,
+                            brand.content(brand.products.first(), exampleLocales.first()),
+                            brand.tokens,
+                            exampleFonts
+                        ),
+                        "$id ${brand.id} ${format.id}"
+                    )
+                    val devices = built.document.layers.filter { it.slot?.startsWith("banner-") == true }
+                    assertTrue(devices.isNotEmpty(), "$id ${brand.id} ${format.id} (${format.width}x${format.height}) has no banner device")
+                }
         }
     }
 }

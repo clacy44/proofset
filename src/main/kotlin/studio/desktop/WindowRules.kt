@@ -59,11 +59,15 @@ private fun withoutDotSegments(path: String): String {
 
     parts.forEachIndexed { index, part ->
         val last = index == parts.lastIndex
+
         when (part) {
             "." -> if (last) kept += ""
             ".." -> {
-                if (kept.size > 1) kept.removeAt(kept.lastIndex)
-                if (last) kept += ""
+                if (kept.size > 1)
+                    kept.removeAt(kept.lastIndex)
+
+                if (last)
+                    kept += ""
             }
             else -> kept += part
         }
@@ -98,14 +102,25 @@ fun route(address: String, appOrigin: Origin): Route {
     return when (uri.scheme?.lowercase()) {
         "http", "https" -> {
             val origin = originOf(uri) ?: return Route.Refused("the address has no host")
-            if (origin == appOrigin) Route.Stay else Route.DefaultBrowser(normalized(uri))
+
+            if (origin == appOrigin)
+                Route.Stay
+            else
+                Route.DefaultBrowser(normalized(uri))
         }
         "about" -> {
-            if (uri.rawSchemeSpecificPart == "blank") Route.Stay else Route.Refused("only about:blank is allowed")
+            if (uri.rawSchemeSpecificPart == "blank")
+                Route.Stay
+            else
+                Route.Refused("only about:blank is allowed")
         }
         "blob" -> {
             val inner = parse(uri.rawSchemeSpecificPart)?.let(::originOf)
-            if (inner == appOrigin) Route.Stay else Route.Refused("a blob address of another origin")
+
+            if (inner == appOrigin)
+                Route.Stay
+            else
+                Route.Refused("a blob address of another origin")
         }
         else -> Route.Refused("the scheme ${uri.scheme ?: "(none)"} is not allowed")
     }
@@ -118,7 +133,9 @@ fun route(address: String, appOrigin: Origin): Route {
  */
 fun routePopup(address: String, appOrigin: Origin): Route {
     val decided = route(address, appOrigin)
-    if (decided !is Route.Stay) return decided
+
+    if (decided !is Route.Stay)
+        return decided
 
     val uri = parse(address) ?: return Route.Refused("the address does not parse")
     val isWebAddress = uri.scheme?.lowercase() in webSchemes
@@ -163,13 +180,14 @@ fun fitToScreen(wanted: WindowSize, areaWidth: Int, areaHeight: Int): WindowSize
  */
 fun closeQuestion(unsavedPage: Boolean, activeJobs: Int): String? {
     val sentences = buildList {
-        if (unsavedPage) add("This page has changes that are not saved. They will be lost if you close Proofset.")
-        if (activeJobs == 1) add(
-            "A job is still running. If you close Proofset now it will show as failed at the next start."
-        )
-        if (activeJobs > 1) add(
-            "$activeJobs jobs are still running. If you close Proofset now they will show as failed at the next start."
-        )
+        if (unsavedPage)
+            add("This page has changes that are not saved. They will be lost if you close Proofset.")
+
+        if (activeJobs == 1)
+            add("A job is still running. If you close Proofset now it will show as failed at the next start.")
+
+        if (activeJobs > 1)
+            add("$activeJobs jobs are still running. If you close Proofset now they will show as failed at the next start.")
     }
     return if (sentences.isEmpty()) null else sentences.joinToString(" ") + "\n\nClose Proofset anyway?"
 }

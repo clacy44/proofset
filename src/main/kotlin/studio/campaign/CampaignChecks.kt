@@ -28,7 +28,9 @@ private const val MAX_NAME_LENGTH = 120
 /** The same refusal as [requireSlug], with the field and kind attached where it is made. */
 internal fun requireCampaignSlug(field: String, value: String?): String {
     val kind = slugProblem(value)
-    if (kind == null && value != null) return value
+
+    if (kind == null && value != null)
+        return value
 
     val message = parameterProblem(field, value)
     throw badRequest(message, InputProblem(field, kind ?: ProblemKind.INVALID, message))
@@ -36,7 +38,8 @@ internal fun requireCampaignSlug(field: String, value: String?): String {
 
 /** The same refusal as [requireLocale]: [name] words the sentence, [field] and [key] say what it is about. */
 private fun requireCampaignLocale(name: String, field: String, value: String, key: String?): String {
-    if (isLocaleTag(value)) return value
+    if (isLocaleTag(value))
+        return value
 
     val message = parameterProblem(name, value)
     throw badRequest(
@@ -110,15 +113,15 @@ class CampaignChecks(
     private val assets: AssetStore,
     private val providerService: ProviderService
 ) {
+
     /**
      * A made layout was proved on the content of the campaign it was made for, and no layout passes that proof with the
      * legal line marked required, so a campaign that marks it required in any of its languages names none: the same
      * kind of refusal as an unknown template, on the field `templateId`.
      */
     internal fun checkLegalLine(campaign: Campaign) {
-        if (isMadeLayoutId(campaign.templateId) && campaignViews.marksLegalRequired(campaign)) {
+        if (isMadeLayoutId(campaign.templateId) && campaignViews.marksLegalRequired(campaign))
             refuse("templateId", ProblemKind.INVALID, LAYOUT_LEGAL_REQUIRED_SENTENCE)
-        }
     }
 
     /**
@@ -131,7 +134,7 @@ class CampaignChecks(
         requireCampaignSlug("brandId", campaign.brandId)
         brands.requireBrand(campaign.brandId)
 
-        if (campaign.formatIds.isEmpty()) {
+        if (campaign.formatIds.isEmpty())
             refuse(
                 field = "formatIds",
                 kind = ProblemKind.TOO_FEW,
@@ -139,10 +142,9 @@ class CampaignChecks(
                 limit = 1,
                 actual = 0
             )
-        }
-        if (campaign.formatIds.toSet().size != campaign.formatIds.size) {
+
+        if (campaign.formatIds.toSet().size != campaign.formatIds.size)
             refuse("formatIds", ProblemKind.DUPLICATE, "The formats of a campaign must not repeat.")
-        }
 
         val known = formats.all().map { it.id }.toSet()
         campaign.formatIds.firstOrNull { it !in known }?.let { formatId ->
@@ -155,11 +157,14 @@ class CampaignChecks(
         }
 
         val templates = catalog.templates().map { it.id }
+
         // A layout a model or a person made is a choice once it is accepted, and only for the brand it was made for:
         // another brand's is no template.
         if (templates.isNotEmpty()) {
             val accepted = layoutLibrary.acceptedTemplates(campaign.brandId).map { it.id }
-            if (campaign.templateId !in templates + accepted) refuseUnknownTemplate(campaign.templateId)
+
+            if (campaign.templateId !in templates + accepted)
+                refuseUnknownTemplate(campaign.templateId)
         }
 
         campaign.copy.keys.forEach { locale ->
@@ -192,42 +197,33 @@ class CampaignChecks(
 
         val productIds = campaign.brief.products.map { it.id }.toSet()
         campaign.media.forEach { (productId, media) ->
-            if (productId !in productIds) {
+            if (productId !in productIds)
                 refuse(
                     field = "media",
                     kind = ProblemKind.UNKNOWN,
                     message = "The media entry \"$productId\" is not a product of this campaign.",
                     key = productId
                 )
-            }
 
             // A product is shown as a product and a backdrop only when it has both, so a media entry never holds one
             // without the other.
-            if ((media.productAssetId == null) != (media.backdropAssetId == null)) {
+            if ((media.productAssetId == null) != (media.backdropAssetId == null))
                 refuse(
                     field = "media",
                     kind = ProblemKind.INVALID,
-                    message = "The media entry \"$productId\" needs a product picture and a backdrop together, or " +
-                        "neither.",
+                    message = "The media entry \"$productId\" needs a product picture and a backdrop together, or neither.",
                     key = productId
                 )
-            }
 
-            val assetIds = listOfNotNull(
-                media.heroAssetId,
-                media.referenceAssetId,
-                media.productAssetId,
-                media.backdropAssetId
-            )
+            val assetIds = listOfNotNull(media.heroAssetId, media.referenceAssetId, media.productAssetId, media.backdropAssetId)
             assetIds.forEach { assetId ->
-                if (!isPrefixedId(assetId, "ast")) {
+                if (!isPrefixedId(assetId, "ast"))
                     refuse(
                         field = "media",
                         kind = ProblemKind.INVALID,
                         message = parameterProblem("media asset", assetId),
                         key = productId
                     )
-                }
 
                 val stored = assets.get(assetId)
                 val asset = stored ?: refuse(
@@ -236,14 +232,14 @@ class CampaignChecks(
                     message = "There is no asset $assetId.",
                     key = productId
                 )
-                if (asset.brandId != campaign.brandId) {
+
+                if (asset.brandId != campaign.brandId)
                     refuse(
                         field = "media",
                         kind = ProblemKind.INVALID,
                         message = "The asset $assetId belongs to another brand kit.",
                         key = productId
                     )
-                }
             }
         }
 
@@ -261,8 +257,7 @@ class CampaignChecks(
             DirectionFault.TOO_LONG -> refuse(
                 field = "designDirection",
                 kind = ProblemKind.TOO_LONG,
-                message = "The design direction must be at most $MAX_DIRECTION_LENGTH characters, but has " +
-                    "${direction.length}.",
+                message = "The design direction must be at most $MAX_DIRECTION_LENGTH characters, but has ${direction.length}.",
                 limit = MAX_DIRECTION_LENGTH,
                 actual = direction.length
             )

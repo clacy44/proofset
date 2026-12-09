@@ -46,26 +46,21 @@ class AcceptHeaderAndSlotsTest {
         val view = client.builtSquare()
         val broken = view.document().layer("headline").withText("color", "not-a-color")
         val body = buildJsonObject {
-            put("locale", "es-MX"); put("artboard", view.document().getValue("artboard")); put("layer", broken); put(
-                "scale",
-                1.0
-            )
+            put("locale", "es-MX"); put("artboard", view.document().getValue("artboard")); put("layer", broken); put("scale", 1.0)
         }.toString()
+
         for (accept in listOf("image/png", "image/*", "text/html", "application/json")) {
             val response = client.post("/api/campaigns/$GOLDEN/render/layer") {
                 contentType(ContentType.Application.Json); header(HttpHeaders.Accept, accept); setBody(body)
             }
-            assertEquals(
-                HttpStatusCode.UnprocessableEntity,
-                response.status,
-                "Accept $accept: ${response.bodyAsText()}"
-            )
+            assertEquals(HttpStatusCode.UnprocessableEntity, response.status, "Accept $accept: ${response.bodyAsText()}")
             assertTrue(response.headers[HttpHeaders.ContentType]!!.startsWith("application/json"), "Accept $accept")
             assertEquals(
                 "invalid",
                 response.bodyAsText().obj().getValue("error").let { (it as JsonObject).str("code") }
             )
         }
+
         // The other kinds of failure too: not found, bad request, and an unknown path.
         for (path in listOf("/api/campaigns/no-such/matrix", "/api/campaigns/NOT_A_SLUG/matrix", "/api/nothing-here", "$SQUARE_ES_PATH/nope/render.png")) {
             val response = client.get(path) { header(HttpHeaders.Accept, "image/png") }

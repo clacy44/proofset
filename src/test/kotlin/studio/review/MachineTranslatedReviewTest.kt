@@ -125,16 +125,19 @@ class MachineTranslatedReviewTest {
         application { studioModule(app) }
         val view = client.getJson("/api/campaigns/$GOLDEN")
         val campaign = view.getValue("campaign").jsonObject
+
         suspend fun put(marked: List<String>): HttpStatusCode {
             val copy = campaign.getValue("copy").jsonObject
             val es = copy.getValue("es-MX").jsonObject
             val changed = JsonObject(campaign + ("copy" to JsonObject(copy + ("es-MX" to JsonObject(es + ("machineTranslated" to buildJsonArray { marked.forEach { add(JsonPrimitive(it)) } }))))))
             val revision = app.campaigns.require(GOLDEN).revision
+
             return client.putJson(
                 "/api/campaigns/$GOLDEN",
                 buildJsonObject { put("baseRevision", revision); put("campaign", changed) }.toString()
             ).status
         }
+
         assertEquals(HttpStatusCode.OK, put(listOf("headline", "badge")))
         assertEquals(
             listOf("headline", "badge"),

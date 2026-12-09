@@ -33,9 +33,9 @@ class ImageToneTest {
 
     /** Hundreds of distinct colors with alpha, so that a channel mix that is wrong for any of them shows. */
     private fun colored(): BufferedImage = BufferedImage(40, 30, BufferedImage.TYPE_INT_ARGB).also { image ->
-        for (y in 0 until image.height) for (x in 0 until image.width) {
-            image.setRGB(x, y, ((x * 6) % 256 shl 24) or ((x * 37 + y) % 256 shl 16) or ((y * 53 + x * 11) % 256 shl 8) or (x * 7 + y * 29) % 256)
-        }
+        for (y in 0 until image.height)
+            for (x in 0 until image.width)
+                image.setRGB(x, y, ((x * 6) % 256 shl 24) or ((x * 37 + y) % 256 shl 16) or ((y * 53 + x * 11) % 256 shl 8) or (x * 7 + y * 29) % 256)
     }
 
     private fun resolved(tone: ImageTone) = resolveTone(tone, ctx().tokens)
@@ -45,11 +45,13 @@ class ImageToneTest {
         val source = colored()
         val made = toned(source, resolved(mono))
         assertEquals(source.width to source.height, made.width to made.height)
-        for (y in 0 until source.height) for (x in 0 until source.width) {
-            val c = made.rgbAt(x, y)
-            assertTrue(c.red == c.green && c.green == c.blue, "($x, $y) is $c")
-            assertEquals(source.alphaAt(x, y), made.alphaAt(x, y), "alpha at ($x, $y)")
-        }
+
+        for (y in 0 until source.height)
+            for (x in 0 until source.width) {
+                val c = made.rgbAt(x, y)
+                assertTrue(c.red == c.green && c.green == c.blue, "($x, $y) is $c")
+                assertEquals(source.alphaAt(x, y), made.alphaAt(x, y), "alpha at ($x, $y)")
+            }
     }
 
     @Test
@@ -139,10 +141,13 @@ class ImageToneTest {
             ctx()
         )
         assertTrue(near(plain.image.rgbAt(30, 150), Color.RED), "the left half is red without a tone")
-        for (x in listOf(30, 150, 270)) for (y in listOf(20, 150, 280)) {
-            val c = gray.image.rgbAt(x, y)
-            assertTrue(c.red == c.green && c.green == c.blue, "($x, $y) is $c")
-        }
+
+        for (x in listOf(30, 150, 270))
+            for (y in listOf(20, 150, 280)) {
+                val c = gray.image.rgbAt(x, y)
+                assertTrue(c.red == c.green && c.green == c.blue, "($x, $y) is $c")
+            }
+
         assertTrue(
             gray.image.rgbAt(30, 150).red > gray.image.rgbAt(270, 150).red,
             "red is brighter than blue in the grays"

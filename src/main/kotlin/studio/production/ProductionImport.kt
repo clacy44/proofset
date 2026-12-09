@@ -31,6 +31,7 @@ class ProductionImport(
     private val documentBuilder: DocumentBuilder,
     private val locks: CampaignLocks
 ) {
+
     /**
      * After a run (E.2 stage 7 for the studio): the documents the pipeline made are stored under the campaign lock, so
      * no save of the editor can fall between reading a creative and writing it.
@@ -73,12 +74,13 @@ class ProductionImport(
                 for ((productId, assetId) in heroAssets) {
                     // A product shown as a product and a backdrop keeps no hero: the picture the run found for it is
                     // its backdrop.
-                    if (assets.splitPictures(media[productId]) != null) continue
+                    if (assets.splitPictures(media[productId]) != null)
+                        continue
 
                     val chosen = media[productId]?.heroAssetId?.let(assets::get)
-                    if (chosen == null || chosen.provenance.placeholder) {
+
+                    if (chosen == null || chosen.provenance.placeholder)
                         media[productId] = (media[productId] ?: ProductMedia()).copy(heroAssetId = assetId)
-                    }
                 }
 
                 if (media != campaign.media) {
@@ -92,6 +94,7 @@ class ProductionImport(
                 // Each creative is judged on its own; what is to be saved is collected and saved together, so that the
                 // bucket gets the documents a few at a time.
                 val pending = ArrayList<DocumentStore.Pending>()
+
                 for ((key, runDoc) in runDocs.entries.sortedBy { it.key.toString() }) {
                     val current = documentService.readDocument(campaign.id, key)
                     val drawing = brand.context(key.locale)
@@ -104,7 +107,6 @@ class ProductionImport(
                         }
 
                         current.origin == null || current.origin.templateOverridden == true -> kept++
-
                         else -> {
                             val next = withContext(Dispatchers.Default) {
                                 val merged = mergeRebuild(runDoc, current)
@@ -119,9 +121,10 @@ class ProductionImport(
                             // same creative with them filled in.
                             val same = next.copy(revision = current.revision)
                             val unchanged = same == current || same == current.withLegacyDropKinds()
-                            if (unchanged) {
+
+                            if (unchanged)
                                 kept++
-                            } else {
+                            else {
                                 pending += DocumentStore.Pending(key, next, current.revision)
                                 updated++
                             }

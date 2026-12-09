@@ -25,10 +25,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.serializer
 import org.junit.jupiter.api.io.TempDir
 
-private val refusal = ObjectStoreException(
-    StoreProblem.OFFLINE,
-    "AWS cannot be reached. Check the network connection and try again."
-)
+private val refusal = ObjectStoreException(StoreProblem.OFFLINE, "AWS cannot be reached. Check the network connection and try again.")
 
 class MirrorTest {
     @TempDir
@@ -228,18 +225,11 @@ class MirrorTest {
         ws.writeBytes(file, "old".toByteArray())
         locked = true
         assertFailsWith<IOException> { ws.writeBytes(file, "new".toByteArray()) }
-        assertContentEquals(
-            "old".toByteArray(),
-            bucket.bytes("proofset/campaigns/summer/campaign.json"),
-            "the bucket keeps the old bytes"
-        )
+        assertContentEquals("old".toByteArray(), bucket.bytes("proofset/campaigns/summer/campaign.json"), "the bucket keeps the old bytes")
         assertEquals("old", Files.readString(file))
         val fresh = ws.resolve("campaigns", "other", "campaign.json")
         assertFailsWith<IOException> { ws.writeBytes(fresh, "x".toByteArray()) }
-        assertNull(
-            bucket.bytes("proofset/campaigns/other/campaign.json"),
-            "a file that was never made on disk is not left in the bucket"
-        )
+        assertNull(bucket.bytes("proofset/campaigns/other/campaign.json"), "a file that was never made on disk is not left in the bucket")
         assertFalse(Files.exists(fresh))
     }
 
@@ -262,10 +252,7 @@ class MirrorTest {
         bucket.refusing = { operation, _ -> if (operation == "put") refusal else null }
         assertFailsWith<ObjectStoreException> { ws.publish(part, ws.resolve("campaigns", "a", "exports", "e1", "a-e1.zip")) }
         assertFalse(Files.exists(ws.resolve("campaigns", "a", "exports", "e1", "a-e1.zip")), "the target was not made")
-        assertTrue(
-            Files.exists(part),
-            "the part file is the caller's to remove (the exporter removes the whole export folder)"
-        )
+        assertTrue(Files.exists(part), "the part file is the caller's to remove (the exporter removes the whole export folder)")
         assertTrue(bucket.keys.isEmpty())
     }
 

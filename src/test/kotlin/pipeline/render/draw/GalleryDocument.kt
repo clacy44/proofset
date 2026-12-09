@@ -47,6 +47,7 @@ internal fun galleryDocument(): CreativeDocument {
         layers += textLayer(id("cap"), text, x, y, width, 34.0, 23.0, weight = 600, color = CAPTION, maxLines = 1,
             fit = TextFit(14.0, 23.0, 1))
     }
+
     fun heading(y: Double, text: String) {
         layers += textLayer(
             id("head"),
@@ -70,6 +71,7 @@ internal fun galleryDocument(): CreativeDocument {
             solid("brand:accent")
         )
     }
+
     fun frame(x: Double, y: Double, w: Double, h: Double) {
         layers += shapeLayer(id("frame"), ShapeKind.RECT, x, y, w, h, stroke = Stroke(FRAME, 1.5))
     }
@@ -307,7 +309,8 @@ internal fun galleryDocument(): CreativeDocument {
         Preset("square", solid("brand:secondary"), "#FFFFFF", 0.0, null),
         Preset("ghost", ghost, "brand:primary", 42.0, null)
     )
-    for ((rowIndex, icon) in listOf(CtaIcon.NONE, CtaIcon.ARROW).withIndex()) {
+
+    for ((rowIndex, icon) in listOf(CtaIcon.NONE, CtaIcon.ARROW).withIndex())
         presets.forEachIndexed { i, p ->
             val x = MARGIN + i * 468.0
             val top = y + rowIndex * 130.0
@@ -328,7 +331,7 @@ internal fun galleryDocument(): CreativeDocument {
             )
             caption(x, top + 90.0, 430.0, "${p.name}, " + if (icon == CtaIcon.NONE) "no icon" else "arrow icon")
         }
-    }
+
     val extra = y + 260.0
     layers += ctaLayer(
         "cta-chevron",
@@ -543,15 +546,18 @@ internal fun galleryDocument(): CreativeDocument {
     )
     imageCells.forEachIndexed { i, cell ->
         val x = MARGIN + i * 390.0
-        if (cell.fit == ImageFit.CONTAIN) layers += shapeLayer(
-            id("under"),
-            ShapeKind.RECT,
-            x,
-            y,
-            360.0,
-            300.0,
-            solid("#D8CDBB")
-        )
+
+        if (cell.fit == ImageFit.CONTAIN)
+            layers += shapeLayer(
+                id("under"),
+                ShapeKind.RECT,
+                x,
+                y,
+                360.0,
+                300.0,
+                solid("#D8CDBB")
+            )
+
         layers += imageLayer(id("image"), cell.asset, x, y, 360.0, 300.0, cell.mask, cell.crop, cell.fit, cell.stroke)
         caption(x, y + 312.0, 380.0, cell.name)
     }

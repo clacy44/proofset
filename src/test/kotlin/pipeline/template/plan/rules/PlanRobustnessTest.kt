@@ -74,14 +74,17 @@ class PlanRobustnessTest {
         val buttonArea = if (random.nextBoolean()) null else areaApart(button.cols, button.rows, listOf(textArea, legalArea)) ?: return null
         val copy = listOfNotNull(textArea, legalArea, buttonArea)
         val badgeArea = if (shape == AspectClass.SKYSCRAPER || random.nextBoolean()) null else areaApart(1, 1, copy)
+
         val picture = if (random.nextInt(5) == 0) null else {
             val window = (1..60).map { Area(random.nextInt(-3, GRID), random.nextInt(-3, GRID), random.nextInt(2, 19), random.nextInt(2, 19)) }.firstOrNull { w -> copy.none { w.touches(it) } }
             window?.let { Picture(it, pick(), pick(), random.nextInt(MIN_ZOOM, MAX_ZOOM + 1)) }
         }
+
         val panels = List(random.nextInt(0, MAX_PANELS + 1)) {
             val frame = (1..60).map { looseArea() }.firstOrNull { p -> copy.none { p.touches(it) } } ?: looseArea()
             Panel(pick(), frame, pick(), random.nextInt(MIN_OPACITY, MAX_OPACITY + 1), random.nextBoolean())
         }
+
         return ShapeLayout(
             background = pick(),
             panels = panels,
@@ -98,13 +101,16 @@ class PlanRobustnessTest {
     private fun passingShape(shape: AspectClass): ShapeLayout? {
         repeat(20_000) {
             val candidate = randomShape(shape) ?: return@repeat
-            if (checkPlan(basePlan.withShape(shape) { candidate }).isEmpty()) return candidate
+
+            if (checkPlan(basePlan.withShape(shape) { candidate }).isEmpty())
+                return candidate
         }
         return null
     }
 
     private fun randomPlan(): LayoutPlan {
         val shapes = planShapes.associateWith { checkNotNull(passingShape(it)) { "no random layout for ${it.word} passed the checks" } }
+
         return LayoutPlan(
             "Random Plan",
             "",
@@ -130,14 +136,17 @@ class PlanRobustnessTest {
             val template = assertIs<PlanResult.Ok<*>>(compilePlan(plan, "made-random"), "plan $n").value as Template
             assertEquals(emptyList(), templateProblems(template), "plan $n")
             assertEquals(template, (compilePlan(plan, "made-random") as PlanResult.Ok<*>).value)
-            for (format in formats) for (copy in listOf(false, true)) {
-                val base = migasol.content(migasol.products.first(), "en")
-                val content = if (copy) limitCopy(base) else base
-                when (val result = buildDocument(template, format, content, migasol.tokens, exampleFonts)) {
-                    is BuildResult.Built -> { built++; assertEquals(emptyList(), validateDocument(result.document), "plan $n ${format.id}") }
-                    else -> failed++
+
+            for (format in formats)
+                for (copy in listOf(false, true)) {
+                    val base = migasol.content(migasol.products.first(), "en")
+                    val content = if (copy) limitCopy(base) else base
+
+                    when (val result = buildDocument(template, format, content, migasol.tokens, exampleFonts)) {
+                        is BuildResult.Built -> { built++; assertEquals(emptyList(), validateDocument(result.document), "plan $n ${format.id}") }
+                        else -> failed++
+                    }
                 }
-            }
         }
         assertTrue(built > 0, "no random plan built at all")
     }

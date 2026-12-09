@@ -92,12 +92,18 @@ private fun covered(cell: Area, earlier: List<Panel>): Boolean = earlier.any { p
  * that is not under an opaque panel drawn over the picture before it.
  */
 private fun keeps(part: MarkPart, index: Int, layout: ShapeLayout, keepOut: List<Area>): Boolean {
-    if (!part.reach.onArtboard()) return false
+    if (!part.reach.onArtboard())
+        return false
+
     val cells = part.reach.cells()
-    if (cells.any { cell -> keepOut.any { it.shares(cell) } }) return false
+
+    if (cells.any { cell -> keepOut.any { it.shares(cell) } })
+        return false
 
     val picture = layout.picture?.area
-    if (picture == null || !layout.panels[index].overPicture) return true
+
+    if (picture == null || !layout.panels[index].overPicture)
+        return true
 
     val earlier = layout.panels.take(index)
 
@@ -105,8 +111,7 @@ private fun keeps(part: MarkPart, index: Int, layout: ShapeLayout, keepOut: List
 }
 
 /** The shapes the plain panels of [panels] compile to: three for arcs, one for every other word that is not a mark. */
-private fun plainShapes(panels: List<Panel>): Int =
-    panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
+private fun plainShapes(panels: List<Panel>): Int = panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
 
 /**
  * How many small shapes each mark may keep when [counts] are what each wants and [budget] shapes remain: no mark gets
@@ -117,10 +122,13 @@ private fun plainShapes(panels: List<Panel>): Int =
 internal fun shareOut(counts: List<Int>, budget: Int): List<Int> {
     var level = 0
     val widest = counts.maxOrNull() ?: 0
-    while (level < widest && counts.sumOf { min(it, level + 1) } <= budget) level++
+
+    while (level < widest && counts.sumOf { min(it, level + 1) } <= budget)
+        level++
 
     val given = counts.map { min(it, level) }.toMutableList()
     var left = budget - given.sum()
+
     for (i in counts.indices) {
         if (left > 0 && counts[i] > given[i]) {
             given[i]++
@@ -175,6 +183,7 @@ internal fun markShapes(
                 keepOut = out
             )
         }
+
         if (left.size < min(minimumParts.getValue(markPanel.shape), all.size)) emptyList() else left
     }
     val shares = shareOut(kept.map { it.size }, MAX_LAYOUT_SHAPES - plainShapes(placed.panels))

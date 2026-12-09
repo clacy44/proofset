@@ -49,8 +49,7 @@ class PipelineRunnerTest {
     private suspend fun HttpClient.produce(
         campaign: String,
         body: String
-    ): HttpResponse =
-        postJson("/api/campaigns/$campaign/produce", body)
+    ): HttpResponse = postJson("/api/campaigns/$campaign/produce", body)
 
     @Test
     fun `a PRODUCE job on a seeded campaign with the placeholder generator emits stageStarted and stageFinished for every stage in order and creativeDone for every key`() = testApplication {
@@ -92,11 +91,7 @@ class PipelineRunnerTest {
         expected.forEach { text ->
             val key = DocKey.parse(text)!!
             val doc = app.documents.read(summer, key)!!
-            assertEquals(
-                doc.revision,
-                app.reviews.readReview(summer, key)?.revision,
-                "$text is reviewed at its saved revision"
-            )
+            assertEquals(doc.revision, app.reviews.readReview(summer, key)?.revision, "$text is reviewed at its saved revision")
         }
         assertTrue(
             job.events.none { it.type == "providerCall" },
@@ -146,11 +141,7 @@ class PipelineRunnerTest {
         val reviewedBlocked = app.documents.keys(summer).count { key ->
             app.reviews.readReview(summer, key)?.outcomes.orEmpty().any { it.check == "placeholder_image" && it.status == Status.BLOCKING }
         }
-        assertEquals(
-            blocked,
-            reviewedBlocked,
-            "the number the run says is the number of creatives whose review is blocked by the stand-in"
-        )
+        assertEquals(blocked, reviewedBlocked, "the number the run says is the number of creatives whose review is blocked by the stand-in")
     }
 
     @Test
@@ -178,18 +169,10 @@ class PipelineRunnerTest {
         assertEquals(JobStatus.SUCCEEDED, app.awaitJob(ok.bodyAsText().obj().str("jobId")).status)
         // A provider that needs a key it has not got, a provider that does not exist, a product or format outside the
         // campaign.
-        assertError(
-            client.produce(summer, "{\"provider\":\"gemini\"}"),
-            HttpStatusCode.Conflict,
-            "provider_unavailable"
-        )
+        assertError(client.produce(summer, "{\"provider\":\"gemini\"}"), HttpStatusCode.Conflict, "provider_unavailable")
         assertError(client.produce(summer, "{\"provider\":\"midjourney\"}"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.produce(summer, "{\"productIds\":[\"nope\"]}"), HttpStatusCode.BadRequest, "bad_request")
-        assertError(
-            client.produce(summer, "{\"formatIds\":[\"billboard-xl\"]}"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.produce(summer, "{\"formatIds\":[\"billboard-xl\"]}"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.produce("no-such-campaign", "{}"), HttpStatusCode.NotFound, "not_found")
     }
 

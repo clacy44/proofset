@@ -34,13 +34,18 @@ private val reductions = WeakHashMap<BufferedImage, MutableList<BufferedImage>>(
  */
 private fun reducedFor(image: BufferedImage, ratio: Double): BufferedImage {
     val levels = if (ratio < 2.0) 0 else (ln(ratio) / ln(2.0)).toInt()
-    if (levels == 0) return image
+
+    if (levels == 0)
+        return image
 
     synchronized(reductions) {
         val chain = reductions.getOrPut(image) { mutableListOf() }
+
         while (chain.size < levels) {
             val previous = chain.lastOrNull() ?: image
-            if (previous.width <= 1 || previous.height <= 1) break
+
+            if (previous.width <= 1 || previous.height <= 1)
+                break
 
             chain += reduceTo(previous, (previous.width + 1) / 2, (previous.height + 1) / 2)
         }
@@ -53,9 +58,8 @@ internal fun reduceTo(image: BufferedImage, width: Int, height: Int): BufferedIm
     var current = image
 
     // Halve at most by two per step; a bigger single step skips pixels.
-    while (current.width / 2 > width || current.height / 2 > height) {
+    while (current.width / 2 > width || current.height / 2 > height)
         current = reduceStep(current, max(width, current.width / 2), max(height, current.height / 2))
-    }
 
     return reduceStep(current, width, height)
 }
@@ -110,6 +114,7 @@ internal fun drawHatch(g: Graphics2D, box: Box) {
     g.color = HATCH_LINE
     g.stroke = BasicStroke(max(1.5f, (min(box.width, box.height) / 150).toFloat()))
     var offset = -box.height
+
     while (offset < box.width) {
         g.draw(Line2D.Double(box.x + offset, box.y + box.height, box.x + offset + box.height, box.y))
         offset += HATCH_SPACING

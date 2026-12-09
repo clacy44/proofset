@@ -47,21 +47,22 @@ class RunHelpersTest {
             .newDocument(campaign, DocKey("hot-cake-mix", "social-square", "en")) as BuildResult.Built
         val ctx = app.renderContexts.forBrand("migasol").context("en")
         val cta = built.document.layers.filterIsInstance<Layer.Cta>().single()
+
         for (anchor in HAlign.entries) {
             val wide = cta.copy(anchor = anchor, width = cta.width + 100)
             val fixed = normalize(built.document.copy(layers = built.document.layers.map { if (it.id == cta.id) wide else it }), ctx)
                 .layers.filterIsInstance<Layer.Cta>().single()
-            assertTrue(
-                abs(fixed.width - cta.width) < 0.01,
-                "$anchor: width ${fixed.width} should be the label's ${cta.width}"
-            )
+            assertTrue(abs(fixed.width - cta.width) < 0.01, "$anchor: width ${fixed.width} should be the label's ${cta.width}")
+
             val edge = when (anchor) {
                 HAlign.LEFT -> fixed.x to wide.x
                 HAlign.RIGHT -> fixed.x + fixed.width to wide.x + wide.width
                 HAlign.CENTER -> fixed.x + fixed.width / 2 to wide.x + wide.width / 2
             }
+
             assertTrue(abs(edge.first - edge.second) < 0.01, "$anchor edge moved: $edge")
         }
+
         val once = normalize(built.document, ctx)
         assertEquals(once, normalize(once, ctx))
         val fixedSize = cta.copy(hug = false, width = 500.0)

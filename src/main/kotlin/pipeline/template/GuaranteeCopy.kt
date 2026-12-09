@@ -21,9 +21,8 @@ internal fun wideWords(length: Int, wordLength: Int, capitals: Boolean): String 
         if (capitals) {
             val rest = (1 until wordLength).map { lower[(w + it) % lower.length] }.joinToString("")
             caps[w % caps.length] + rest
-        } else {
+        } else
             (0 until wordLength).map { if ((w + it) % 2 == 0) 'M' else 'W' }.joinToString("")
-        }
     }
 
     return words.take(length).joinToString(" ").take(length).trimEnd()

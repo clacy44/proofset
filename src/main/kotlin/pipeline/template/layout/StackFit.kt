@@ -85,14 +85,14 @@ class FitItem(
     val headroom: Double = 1.0,
     val measure: (size: Double) -> ItemFit
 ) {
+
     /**
      * The maximum the scale of 1.0 stands for: the size of the walk's step 1.0, below which the item is set as it
      * always was.
      */
     internal val walkBase: Double get() = maxSize / headroom
 
-    internal fun isFinite() =
-        gapBefore.isFinite() && minSize.isFinite() && maxSize.isFinite() && squeezeFloor.isFinite()
+    internal fun isFinite() = gapBefore.isFinite() && minSize.isFinite() && maxSize.isFinite() && squeezeFloor.isFinite()
 
     /** The same item with a lower minimum: what a squeeze changes. */
     internal fun withMinimum(size: Double) = FitItem(
@@ -163,8 +163,11 @@ private fun keepsTheOthers(
     soft: List<FitItem>,
     core: List<FitItem>
 ): Boolean {
-    if (with.items.size != without.items.size + soft.size) return false
-    if (with.dropped.map { it.slot } != without.dropped.map { it.slot }) return false
+    if (with.items.size != without.items.size + soft.size)
+        return false
+
+    if (with.dropped.map { it.slot } != without.dropped.map { it.slot })
+        return false
 
     // An item's headroom is no loss to measure the soft item's cost against: the size it would have had without any is
     // what the others lose at most [YIELD_TOLERANCE] of.
@@ -202,6 +205,7 @@ private class StackColumn(
     val legalRequired: Boolean,
     val clearance: Double
 ) {
+
     private val noRoom: String get() = "not enough room at ${width.roundToInt()} x ${height.roundToInt()} px"
 
     /** The fit of [items] in this column: the soft items stay only while they cost the others little. */
@@ -216,14 +220,20 @@ private class StackColumn(
         }
 
         val soft = items.filter { it.yields && !isRequiredLegal(it.slot) }
-        if (soft.isEmpty()) return fitAll(items)
+
+        if (soft.isEmpty())
+            return fitAll(items)
 
         val core = items.filter { it !in soft }
         val without = fitAll(core)
-        if (without !is StackFit.Fitted) return fitAll(items)
+
+        if (without !is StackFit.Fitted)
+            return fitAll(items)
 
         val with = fitAll(items)
-        if (with is StackFit.Fitted && keepsTheOthers(with, without, soft, core)) return with
+
+        if (with is StackFit.Fitted && keepsTheOthers(with, without, soft, core))
+            return with
 
         val left = soft.map { DroppedSlot(it.slot, noRoom, DropKind.NO_ROOM) }
         return StackFit.Fitted(without.items, without.dropped + left, without.squeezed)
@@ -246,20 +256,25 @@ private class StackColumn(
         while (live.isNotEmpty()) {
             var attempt = shrinkTogether(live)
             var placedItems = live
+
             if (!attempt.fitted) {
                 val squeezed = squeezeMisfits(live, attempt)
                 placedItems = squeezed.items
                 attempt = squeezed.attempt
             }
 
-            if (attempt.fitted) return fitted(Squeezed(placedItems, attempt), items, dropped)
+            if (attempt.fitted)
+                return fitted(Squeezed(placedItems, attempt), items, dropped)
 
             val victim = dropOrder.firstOrNull { slot -> live.any { it.slot == slot } && !isRequiredLegal(slot) }
+
             if (victim == null) {
                 // Nothing optional is left to give up: the required items shrink below their minimums, the headline
                 // first.
                 val squeezed = squeezeForHeight(placedItems)
-                if (squeezed.attempt.fitted) return fitted(squeezed, items, dropped)
+
+                if (squeezed.attempt.fitted)
+                    return fitted(squeezed, items, dropped)
 
                 return failure(squeezed.items, squeezed.attempt)
             }
@@ -275,6 +290,7 @@ private class StackColumn(
         val placed = place(squeeze.items, squeeze.attempt)
         val squeezed = placed.mapNotNull { item ->
             val minimum = original.first { it.slot == item.slot }.minSize
+
             if (item.size < minimum - 0.01) SqueezedSlot(item.slot, item.size, minimum) else null
         }
 
@@ -290,7 +306,9 @@ private class StackColumn(
         val squeezable = items.indices.filter {
             attempt.fits[it] is ItemFit.Misfit && items[it].squeezeFloor < items[it].minSize
         }
-        if (squeezable.isEmpty()) return Squeezed(items, attempt)
+
+        if (squeezable.isEmpty())
+            return Squeezed(items, attempt)
 
         val lowered = items.mapIndexed { i, item ->
             if (i !in squeezable) item else item.withMinimum(largestSettable(item))
@@ -303,9 +321,9 @@ private class StackColumn(
     private fun largestSettable(item: FitItem): Double {
         var size = item.minSize - SQUEEZE_STEP
         var steps = 0
-        while (size > item.squeezeFloor && item.measure(size) !is ItemFit.Fits && steps++ < MAX_SQUEEZE_STEPS) {
+
+        while (size > item.squeezeFloor && item.measure(size) !is ItemFit.Fits && steps++ < MAX_SQUEEZE_STEPS)
             size -= SQUEEZE_STEP
-        }
 
         return max(size, item.squeezeFloor)
     }
@@ -325,12 +343,15 @@ private class StackColumn(
             val floor = current[index].squeezeFloor
             var size = current[index].minSize
             var steps = 0
+
             while (!attempt.fitted && size > floor && steps++ < MAX_SQUEEZE_STEPS) {
                 size = max(floor, size - SQUEEZE_STEP)
                 current = current.mapIndexed { i, item -> if (i == index) item.withMinimum(size) else item }
                 attempt = shrinkTogether(current)
             }
-            if (attempt.fitted) break
+
+            if (attempt.fitted)
+                break
         }
 
         return Squeezed(current, attempt)
@@ -350,10 +371,14 @@ private class StackColumn(
         while (true) {
             val scale = if (step < above) top - SCALE_STEP * step else max(0.0, 1.0 - SCALE_STEP * (step - above))
             val attempt = attemptAt(items, scale)
-            if (attempt.fitted) return attempt
+
+            if (attempt.fitted)
+                return attempt
 
             val walkedOut = step - above >= MAX_SCALE_STEPS || items.all { it.walkBase * scale <= it.minSize }
-            if (step >= above && walkedOut) return attempt
+
+            if (step >= above && walkedOut)
+                return attempt
 
             step++
         }
@@ -365,12 +390,12 @@ private class StackColumn(
         val fits = items.mapIndexed { i, item -> item.measure(sizes[i]) }
         val allFit = fits.all { it is ItemFit.Fits }
         val gaps = items.mapIndexed { i, item ->
-            if (i > 0 && allFit) {
+            if (i > 0 && allFit)
                 gapBetween(item.gapBefore, fits[i - 1] as ItemFit.Fits, fits[i] as ItemFit.Fits)
-            } else {
+            else
                 item.gapBefore
-            }
         }
+
         val total = if (allFit) {
             fits.mapIndexed { i, fit -> (fit as ItemFit.Fits).height + if (i > 0) gaps[i] else 0.0 }.sum()
         } else {
@@ -395,7 +420,10 @@ private class StackColumn(
 
         return items.mapIndexed { i, item ->
             val fit = attempt.fits[i] as ItemFit.Fits
-            if (i > 0) y += attempt.gaps[i]
+
+            if (i > 0)
+                y += attempt.gaps[i]
+
             val placed = PlacedItem(
                 slot = item.slot,
                 size = attempt.sizes[i],
@@ -409,10 +437,12 @@ private class StackColumn(
 
     private fun failure(items: List<FitItem>, attempt: Attempt): StackFit.Failed {
         val misfits = items.indices.mapNotNull { i -> (attempt.fits[i] as? ItemFit.Misfit)?.let { items[i] to it } }
+
         if (misfits.isNotEmpty()) {
             val (item, misfit) = misfits.maxBy { (_, candidate) ->
                 (candidate.needed ?: 0.0) - (candidate.available ?: 0.0)
             }
+
             return StackFit.Failed(
                 slot = item.slot,
                 reason = misfit.reason,

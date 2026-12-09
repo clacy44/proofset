@@ -174,6 +174,7 @@ class ExportHardeningTest {
         suspend fun exportAll(): Pair<JsonObject, ByteArray> {
             val job = app.awaitJob(client.postJson(exports, "{\"selection\":\"all\"}").bodyAsText().obj().str("jobId"))
             val folder = app.workspace.exportDir(GOLDEN, job.result!!.str("exportId"))
+
             return withContext(Dispatchers.IO) {
                 val item = Files
                     .readString(folder.resolve("manifest.json"))
@@ -209,12 +210,13 @@ class ExportHardeningTest {
             .jsonObject
         val bytes = withContext(Dispatchers.IO) { Files.readAllBytes(folder.resolve(item.str("file"))) }
         val revision = item.getValue("brandRevision").toString().toLong()
+
         if (item.getValue("approved").toString() == "true") {
             assertEquals(before, revision, "an approval counts only for the kit it covers")
             assertTrue(bytes.contentEquals(baseline), "counted as approved, so drawn with the old kit")
-        } else {
+        } else
             assertEquals(before + 1, revision)
-        }
+
         // The control: the new kit does draw a different picture, so the check above can tell the two apart.
         app.renderContexts.invalidate("migasol")
         assertFalse(exportAll().second.contentEquals(baseline), "the new kit is drawn differently from the old one")

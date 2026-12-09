@@ -46,19 +46,21 @@ class CutoutTest {
         // The canvas corners lie outside the trimmed picture, and so does everything round the carton; the picture's
         // own corners are transparent too.
         assertTrue(facts.x + cut.width < facts.canvasWidth && facts.y + cut.height < facts.canvasHeight)
-        for ((x, y) in listOf(0 to 0, cut.width - 1 to 0, 0 to cut.height - 1, cut.width - 1 to cut.height - 1)) assertEquals(0, cut.alphaAt(x, y), "corner $x, $y")
+
+        for ((x, y) in listOf(0 to 0, cut.width - 1 to 0, 0 to cut.height - 1, cut.width - 1 to cut.height - 1))
+            assertEquals(0, cut.alphaAt(x, y), "corner $x, $y")
+
         // The cream face, the light line inside the top band and the brown at the foot are the product and stay opaque.
-        for ((x, y) in listOf(500 to 420, 500 to 376, 627 to 1060)) assertEquals(
-            255,
-            cut.alphaAt(x - facts.x, y - facts.y),
-            "product at $x, $y"
-        )
+        for ((x, y) in listOf(500 to 420, 500 to 376, 627 to 1060))
+            assertEquals(255, cut.alphaAt(x - facts.x, y - facts.y), "product at $x, $y")
+
         // The ground between the carton and the picture's edge, and the floor shadow under it, are gone: nothing is
         // drawn below the carton's foot.
         assertTrue(cut.height < 730, "the cut-out is as tall as the carton, ${cut.height}")
 
         val plate = assertIs<BufferedImage>(result.plate)
         assertEquals(source.width, plate.width); assertEquals(source.height, plate.height)
+
         for ((x, y) in listOf(627 to 540, 627 to 760, 627 to 1040, 440 to 700, 810 to 700)) {
             val c = Color(plate.getRGB(x, y))
             assertTrue(
@@ -196,6 +198,7 @@ class CutoutTest {
         val k = intArrayOf(red(key), green(key), blue(key))
         val c = intArrayOf(red(p), green(p), blue(p))
         val z = k.indices.minByOrNull { k[it] }!!
+
         return k.indices
             .filter { it != z && k[it] - k[z] >= 64 }
             .minOf { (c[it] - c[z]).toDouble() / (k[it] - k[z]) }
@@ -216,10 +219,12 @@ class CutoutTest {
             val result = assertIs<CutOutcome.CutOut>(cutOut(image))
             assertEquals(0, result.pixel(346, 250) ushr 24, "$name: the opening")
             assertEquals(0, result.pixel(337, 221) ushr 24, "$name: the corner of the opening")
+
             for ((x, y) in listOf(326 to 250, 366 to 250, 346 to 210, 346 to 290, 250 to 250, 330 to 205)) {
                 assertEquals(255, result.pixel(x, y) ushr 24, "$name: the product at $x, $y")
                 assertEquals(0xC87828, result.pixel(x, y) and 0xFFFFFF, "$name: its color at $x, $y")
             }
+
             assertEquals(194, result.facts.x); assertEquals(154, result.facts.y)
             assertEquals(184, result.cutout.width); assertEquals(204, result.cutout.height)
         }
@@ -243,11 +248,13 @@ class CutoutTest {
                     abs((at ushr 24) - expected) <= 2,
                     "$name: alpha ${at ushr 24} of a band at share $s, rule says $expected"
                 )
+
                 when (name) {
                     "blue" -> assertTrue(blue(at) - maxOf(red(at), green(at)) <= 2, "$name: leans to blue")
                     "green" -> assertTrue(green(at) - maxOf(red(at), blue(at)) <= 2, "$name: leans to green")
                     else -> assertTrue(minOf(red(at), blue(at)) - green(at) <= 2, "$name: leans to magenta")
                 }
+
                 at ushr 24
             }
             assertTrue(
@@ -364,10 +371,14 @@ class CutoutTest {
         // The ground fades from 101 to 155 across the picture; the block is 157 where the ground beside it is 150, so
         // it is a product to measure but not to follow.
         val image = BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB)
+
         for (x in 0 until 400) {
             val level = 128 + ((x / 399.0 * 2 - 1) * 27).roundToInt()
-            for (y in 0 until 400) image.setRGB(x, y, (level shl 16) or (level shl 8) or level)
+
+            for (y in 0 until 400)
+                image.setRGB(x, y, (level shl 16) or (level shl 8) or level)
         }
+
         block(image, 240, 120, 120, 160, 0x9D9D9D)
         assertEquals(CutOutcome.NotCut(EDGE_LOST), cutOut(image))
     }

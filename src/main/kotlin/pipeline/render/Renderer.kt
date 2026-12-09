@@ -50,27 +50,35 @@ fun renderDocument(
 
     val groups = document.layers.filterIsInstance<Layer.Group>().associateBy { it.id }
     val metrics = LinkedHashMap<String, LayerMetrics>()
+
     for (layer in document.layers) {
-        if (layer.id in hide) continue
+        if (layer.id in hide)
+            continue
 
         val plan = planLayer(layer, renderContext)
         metrics[layer.id] = plan.metrics
-        if (layer is Layer.Group) continue
+
+        if (layer is Layer.Group)
+            continue
 
         val group = layer.groupId?.let { groups[it] }
-        if (!layer.visible || group?.visible == false || group?.id in hide) continue
+
+        if (!layer.visible || group?.visible == false || group?.id in hide)
+            continue
 
         val opacity = layer.opacity * (group?.opacity ?: 1.0)
-        if (opacity <= 0.0) continue
+
+        if (opacity <= 0.0)
+            continue
 
         val layerGraphics = g.create() as Graphics2D
-        if (layer.rotation != 0.0) {
-            layerGraphics.rotate(Math.toRadians(layer.rotation), layer.x + layer.width / 2, layer.y + layer.height / 2)
-        }
 
-        if (opacity >= 1.0 && plan.shadow == null) {
+        if (layer.rotation != 0.0)
+            layerGraphics.rotate(Math.toRadians(layer.rotation), layer.x + layer.width / 2, layer.y + layer.height / 2)
+
+        if (opacity >= 1.0 && plan.shadow == null)
             plan.paint(layerGraphics, scale)
-        } else {
+        else {
             // Opacity applies to the layer as a whole (fill, stroke and text together), so it is drawn alone first.
             val sprite = plan.metrics.sprite
             blit(
@@ -82,8 +90,10 @@ fun renderDocument(
                 opacity = opacity
             )
         }
+
         layerGraphics.dispose()
     }
+
     g.dispose()
 
     return RenderedDocument(image, metrics)
@@ -99,7 +109,8 @@ class RenderedDocument(
  * covers.
  */
 fun renderLayer(layer: Layer, renderContext: RenderContext, scale: Double): LayerSprite? {
-    if (layer is Layer.Group) return null
+    if (layer is Layer.Group)
+        return null
 
     val plan = planLayer(layer, renderContext)
 

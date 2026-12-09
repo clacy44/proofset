@@ -69,6 +69,7 @@ class LayoutGoldenAnswersTest {
         assertEquals(listOf("arch", "diagonal", "orbit", "fullbleed"), concepts.map { planTypeWord(it.family) })
         val formats = (builtInFormats() + context.proof.customFormats).distinctBy { it.id }
         val leftOut = mutableMapOf<String, Int>()
+
         for ((name, conceptFamily) in fixtures) {
             val text = recordedText(name)
             val accepted = (acceptPlan(text, "golden-$name") as? PlanResult.Ok)?.value ?: error("$name is not a plan the studio reads")
@@ -82,13 +83,16 @@ class LayoutGoldenAnswersTest {
             val concept = concepts.single { planTypeWord(it.family) == conceptFamily }
             assertEquals(emptyList(), conceptProblems(accepted.plan, concept), name)
             assertEquals(emptyList(), directionProblems(accepted.plan, concept), name)
+
             // The fixture answers any request that asks its family for one of these grounds (the ground a family is
             // asked for depends on the kind of photograph and on the round).
-            for (ground in servedGrounds.getValue(family)) assertEquals(
-                emptyList(),
-                directionProblems(accepted.plan, concept.copy(ground = ground)),
-                "$name: ${ground.word}"
-            )
+            for (ground in servedGrounds.getValue(family))
+                assertEquals(
+                    emptyList(),
+                    directionProblems(accepted.plan, concept.copy(ground = ground)),
+                    "$name: ${ground.word}"
+                )
+
             // The designer sets zoom and focus of a pack shot's window before it judges the picture, and proves and
             // stores the fitted plan: so the fixture is judged fitted.
             val proofOf = context.proof
@@ -109,13 +113,13 @@ class LayoutGoldenAnswersTest {
             assertTrue(proof.passed, "$name: " + proof.problems)
             leftOut[name] = proof.dropped
         }
+
         // DesignStageTest answers the diagonal candidate with the wide-text diagonal so that a candidate other than the
         // first is the one adopted: it must leave out fewer than the arch (candidate 1) and than every other answer a
         // candidate is given there.
         val wide = leftOut.getValue("good-diagonal-wide-text-golden")
-        for (name in listOf("good-arch-golden", "good-diagonal-golden", "good-orbit-golden")) assertTrue(
-            wide < leftOut.getValue(name),
-            "the wide-text diagonal leaves out $wide, $name leaves out " + leftOut.getValue(name)
-        )
+
+        for (name in listOf("good-arch-golden", "good-diagonal-golden", "good-orbit-golden"))
+            assertTrue(wide < leftOut.getValue(name), "the wide-text diagonal leaves out $wide, $name leaves out " + leftOut.getValue(name))
     }
 }

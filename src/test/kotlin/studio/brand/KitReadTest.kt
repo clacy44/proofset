@@ -78,16 +78,20 @@ class KitReadTest {
             "/api/campaigns/$GOLDEN/matrix",
             "/api/campaigns/$GOLDEN"
         )
+
         for (path in paths) {
             assertEquals(HttpStatusCode.OK, client.get(path).status, path)
             app.renderContexts.invalidate("migasol")
         }
+
         val seen = mutableListOf<String>()
+
         while (true) {
             val key = withContext(Dispatchers.IO) { watch.poll(300, TimeUnit.MILLISECONDS) } ?: break
             key.pollEvents().forEach { seen += "${it.kind()} ${it.context()}" }
             key.reset()
         }
+
         withContext(Dispatchers.IO) { watch.close() }
         assertEquals(emptyList(), seen, "nothing was created, changed or removed in the kit's folder")
         assertEquals(before, tree(app.workspace.root), "and no file of the workspace differs after the reads")
@@ -102,6 +106,7 @@ class KitReadTest {
         val pool = Executors.newFixedThreadPool(ImageGate.LIMIT)
         val taken = CountDownLatch(ImageGate.LIMIT)
         val letGo = CountDownLatch(1)
+
         try {
             repeat(ImageGate.LIMIT) { pool.submit { ImageGate.decoding { taken.countDown(); letGo.await(120, TimeUnit.SECONDS) } } }
             assertTrue(withContext(Dispatchers.IO) { taken.await(30, TimeUnit.SECONDS) })
@@ -140,6 +145,7 @@ class KitReadTest {
         val pool = Executors.newFixedThreadPool(ImageGate.LIMIT)
         val taken = CountDownLatch(ImageGate.LIMIT)
         val letGo = CountDownLatch(1)
+
         try {
             repeat(ImageGate.LIMIT) { pool.submit { ImageGate.decoding { taken.countDown(); letGo.await(120, TimeUnit.SECONDS) } } }
             assertTrue(withContext(Dispatchers.IO) { taken.await(30, TimeUnit.SECONDS) })

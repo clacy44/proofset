@@ -23,11 +23,7 @@ class BrandTest {
     lateinit var dir: Path
 
     private fun writeKit(brand: Brand): Path {
-        Files.copy(
-            Path.of("examples/larkwell/logo.png"),
-            dir.resolve("logo.png"),
-            StandardCopyOption.REPLACE_EXISTING
-        )
+        Files.copy(Path.of("examples/larkwell/logo.png"), dir.resolve("logo.png"), StandardCopyOption.REPLACE_EXISTING)
         Files.createDirectories(dir.resolve("fonts"))
         Files.copy(
             Path.of("examples/fonts/Inter-SemiBold.ttf"),
@@ -93,10 +89,7 @@ class BrandTest {
     @Test
     fun `a template with an unknown name is rejected naming it`() {
         val problem = problemsOf(writeKit(goodBrand.copy(promptTemplate = "A {mood} photo of {product}"))).single()
-        assertEquals(
-            "promptTemplate uses {mood}, but only {product}, {description}, {style}, {audience} and {region} are known",
-            problem
-        )
+        assertEquals("promptTemplate uses {mood}, but only {product}, {description}, {style}, {audience} and {region} are known", problem)
     }
 
     @Test
@@ -203,10 +196,7 @@ class BrandTest {
         assertEquals(BrandColors("#49271A", "#B15219", "#FDF2E2", "#49271A", "#49271A"), migasol.colors)
         assertEquals(Typography(FontRef("Outfit", 800), FontRef("Outfit", 500)), migasol.typography)
         assertEquals("arch", migasol.template)
-        assertEquals(
-            AdCopy("Encuentra tu tienda", "MigaSol es una marca ficticia creada para esta demostración."),
-            migasol.adCopy["es-MX"]
-        )
+        assertEquals(AdCopy("Encuentra tu tienda", "MigaSol es una marca ficticia creada para esta demostración."), migasol.adCopy["es-MX"])
         val larkwell = loadBrandKit(exampleBrand).brand
         assertEquals(BrandColors("#0C3B49", "#1F6F78", "#F3EFE7", "#0C3B49", "#0C3B49"), larkwell.colors)
         assertEquals("diagonal", larkwell.template)
@@ -250,10 +240,7 @@ class BrandTest {
     @Test
     fun `a logo variant name that is not a variant is rejected`() {
         val problem = problemsOf(writeKit(goodBrand.copy(logos = mapOf("primary" to "logo.png")))).single()
-        assertTrue(
-            problem.startsWith("logos[\"primary\"] is not a logo variant; use secondary, mark, light, dark"),
-            problem
-        )
+        assertTrue(problem.startsWith("logos[\"primary\"] is not a logo variant; use secondary, mark, light, dark"), problem)
     }
 
     @Test

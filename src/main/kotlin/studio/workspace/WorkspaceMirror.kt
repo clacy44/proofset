@@ -51,9 +51,7 @@ inline fun <T> Workspace.duringStart(block: () -> T): T =
     try {
         block()
     } catch (e: ObjectStoreException) {
-        throw StorageStartException(
-            "${mirror?.location ?: "The workspace"} could not be written during the start. ${e.message}"
-        )
+        throw StorageStartException("${mirror?.location ?: "The workspace"} could not be written during the start. ${e.message}")
     }
 
 /**
@@ -67,6 +65,7 @@ class WorkspaceMirror(
     prefix: String,
     private val parallelism: Int = UPLOAD_PARALLELISM
 ) {
+
     /** The prefix, with no slash at either end. */
     val prefix: String = prefix.trim('/')
 
@@ -120,8 +119,7 @@ class WorkspaceMirror(
      * Stores every (`key`, bytes) pair, at most [parallelism] at a time. The first failure stops the rest from starting
      * and is thrown once the ones under way have ended.
      */
-    fun putAll(items: List<Pair<String, ByteArray>>) =
-        inParallel(items) { (key, bytes) -> store.put(objectKey(key), bytes) }
+    fun putAll(items: List<Pair<String, ByteArray>>) = inParallel(items) { (key, bytes) -> store.put(objectKey(key), bytes) }
 
     /**
      * Fetches every key of [keys], at most [parallelism] at a time; the bytes come back in the order of [keys], null
@@ -135,7 +133,8 @@ class WorkspaceMirror(
      * start thread.
      */
     private fun <T, R> inParallel(items: List<T>, work: (T) -> R): List<R> {
-        if (items.size <= 1) return items.map(work)
+        if (items.size <= 1)
+            return items.map(work)
 
         return runBlocking(Dispatchers.IO.limitedParallelism(parallelism)) {
             items
@@ -183,33 +182,29 @@ fun openWorkspace(
     openStore: (bucket: String) -> ObjectStore = ::openS3ObjectStore
 ): Workspace {
     val bucket = settings[S3_BUCKET_SETTING]?.trim().orEmpty()
-    if (bucket.isEmpty()) return Workspace(root)
 
-    if (!bucketNamePattern.matches(bucket)) {
-        throw StorageStartException(
-            "The setting $S3_BUCKET_SETTING (\"${bucket.take(60)}\") is not a bucket name. Use the name of the " +
-                "bucket, with letters, digits, dots and dashes."
-        )
-    }
+    if (bucket.isEmpty())
+        return Workspace(root)
+
+    if (!bucketNamePattern.matches(bucket))
+        throw StorageStartException("The setting $S3_BUCKET_SETTING (\"${bucket.take(60)}\") is not a bucket name. Use the name of the bucket, with letters, digits, dots and dashes.")
 
     val prefix = settings[S3_PREFIX_SETTING]
         ?.trim()
         ?.trim('/')
         ?.takeIf { it.isNotEmpty() }
         ?: DEFAULT_S3_PREFIX
-    if (prefix.split('/').any { !prefixNamePattern.matches(it) || it.endsWith('.') || isWindowsDeviceName(it) }) {
+
+    if (prefix.split('/').any { !prefixNamePattern.matches(it) || it.endsWith('.') || isWindowsDeviceName(it) })
         throw StorageStartException(
-            "The setting $S3_PREFIX_SETTING (\"${prefix.take(60)}\") is not a plain folder name inside the bucket. " +
-                "Use letters, digits, dots, dashes and underscores, with slashes between names."
+            "The setting $S3_PREFIX_SETTING (\"${prefix.take(60)}\") is not a plain folder name inside the bucket. Use letters, digits, dots, dashes and underscores, with slashes between names."
         )
-    }
 
     val mirror = try {
         WorkspaceMirror(openStore(bucket), prefix).also { it.check() }
     } catch (e: ObjectStoreException) {
         throw StorageStartException(
-            "$S3_BUCKET_SETTING is set to $bucket, so everything is kept in Amazon S3, but the bucket cannot be " +
-                "used. ${e.message} Proofset does not fall back to a folder on this computer."
+            "$S3_BUCKET_SETTING is set to $bucket, so everything is kept in Amazon S3, but the bucket cannot be used. ${e.message} Proofset does not fall back to a folder on this computer."
         )
     }
 

@@ -32,6 +32,7 @@ class LaidOutText(
     val size: Double,
     val wordTooWide: Boolean
 ) {
+
     val widest: Double get() = lines.maxOfOrNull { it.width } ?: 0.0
 }
 
@@ -112,12 +113,12 @@ fun fitText(
     repeat(FIT_ITERATIONS) {
         val mid = floor((low + upper) / 2 * 100) / 100 // whole hundredths: stable sizes, no jitter
         val laid = at(mid)
+
         if (laid != null) {
             fits = laid
             low = mid
-        } else {
+        } else
             upper = mid
-        }
     }
 
     return fits
@@ -177,6 +178,7 @@ internal fun breakLines(
     val trailing = letterSpacing * size // tracking is added after every glyph, the last one included
     var tooWide = false
     val lines = mutableListOf<TextLine>()
+
     for (paragraph in text.split('\n')) {
         if (paragraph.isEmpty()) {
             lines += TextLine(layout = TextLayout(" ", styled, textRenderContext), width = 0.0)
@@ -186,6 +188,7 @@ internal fun breakLines(
         val offsets = segmentOffsets(paragraph, locale)
         val segments = offsets.zipWithNext { a, b -> TextLayout(paragraph.substring(a, b), styled, textRenderContext) }
         var first = 0
+
         while (first < segments.size) {
             var end = first
             var used = 0.0
@@ -197,6 +200,7 @@ internal fun breakLines(
                 used += segments[end].advance
                 end++
             }
+
             var layout = TextLayout(paragraph.substring(offsets[first], offsets[end]), styled, textRenderContext)
 
             // The sum ignores kerning across a space; if the real line is wider, give its last word to the next line.
@@ -206,7 +210,10 @@ internal fun breakLines(
             }
 
             val width = (layout.visibleAdvance - trailing).coerceAtLeast(0.0)
-            if (width > maxWidth + 0.01) tooWide = true
+
+            if (width > maxWidth + 0.01)
+                tooWide = true
+
             lines += TextLine(layout, width)
             first = end
         }
@@ -219,12 +226,14 @@ private fun segmentOffsets(paragraph: String, locale: Locale): List<Int> {
     val breaks = BreakIterator.getLineInstance(locale).also { it.setText(paragraph) }
     val offsets = mutableListOf(0)
     var next = breaks.next()
+
     while (next != BreakIterator.DONE) {
         offsets += next
         next = breaks.next()
     }
 
-    if (offsets.last() != paragraph.length) offsets += paragraph.length
+    if (offsets.last() != paragraph.length)
+        offsets += paragraph.length
 
     return offsets
 }

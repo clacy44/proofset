@@ -52,21 +52,14 @@ private val familyWithoutPicture = listOf(PlanType.ARCH, PlanType.DIAGONAL, Plan
  * The families in the order that candidates take them for a campaign whose photograph is [kind] (null: none chosen
  * yet).
  */
-internal fun familyOrderOf(kind: PictureKind?): List<PlanType> =
-    kind?.let { familyOrder.getValue(it) } ?: familyWithoutPicture
+internal fun familyOrderOf(kind: PictureKind?): List<PlanType> = kind?.let { familyOrder.getValue(it) } ?: familyWithoutPicture
 
 private val familySentence = mapOf(
-    PlanType.ARCH to "A light page; the photograph stands whole in a tall arch window, the decoration of your motif " +
-        "rises behind it, and a badge, where the campaign has badge words, sits on the arch's shoulder.",
-    PlanType.DIAGONAL to "A block of color carries the words and meets the photograph along a slanted edge, drawn " +
-        "over the photograph's edge in the block's color: a slantUp, a slantDown or a bottom corner " +
-        "(cornerBottomLeft, cornerBottomRight) where the block lies below the photograph, a cornerTopLeft or " +
-        "cornerTopRight where it lies above it, a corner where it lies beside it. A thin accent band runs beside the " +
-        "slanted edge.",
-    PlanType.ORBIT to "The photograph in a round window on a calm ground, the decoration of your motif around it; " +
-        "the words beside or below it.",
-    PlanType.FULLBLEED to "The photograph covers most of the artboard; the words sit on a block or a fade of one " +
-        "color that keeps clear of the product."
+    PlanType.ARCH to "A light page; the photograph stands whole in a tall arch window, the decoration of your motif rises behind it, and a badge, where the campaign has badge words, sits on the arch's shoulder.",
+    PlanType.DIAGONAL to "A block of color carries the words and meets the photograph along a slanted edge, drawn over the photograph's edge in the block's color: a slantUp, a slantDown or a bottom corner (cornerBottomLeft, cornerBottomRight) where the block lies below the photograph, a cornerTopLeft or cornerTopRight where it lies above it, a corner where it lies beside it. " +
+        "A thin accent band runs beside the slanted edge.",
+    PlanType.ORBIT to "The photograph in a round window on a calm ground, the decoration of your motif around it; the words beside or below it.",
+    PlanType.FULLBLEED to "The photograph covers most of the artboard; the words sit on a block or a fade of one color that keeps clear of the product."
 )
 
 internal val positionSentence = listOf(
@@ -205,13 +198,16 @@ private fun withSystems(
     round: Int,
     offered: List<SystemSpec>
 ): List<PlanConcept> {
-    if (offered.none { system -> order.any { it == system.family } }) return concepts
+    if (offered.none { system -> order.any { it == system.family } })
+        return concepts
 
     val stride = roundStride(count, order.size)
     val seen = mutableMapOf<PlanType, Int>()
-    for (earlier in 0 until round * stride) {
-        if (earlier % stride < count) seen.merge(order[earlier % order.size], 1, Int::plus)
-    }
+
+    for (earlier in 0 until round * stride)
+        if (earlier % stride < count)
+            seen.merge(order[earlier % order.size], 1, Int::plus)
+
     val carried = mutableListOf<String>()
 
     return concepts.map { concept ->
@@ -240,12 +236,8 @@ private fun withSystems(
  * [directionProblems] (DirectionRules.kt).
  */
 fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buildList {
-    if (plan.type != concept.family) {
-        add(
-            "type: is \"${planTypeWord(plan.type)}\"; this candidate's family is " +
-                "\"${planTypeWord(concept.family)}\"; write \"type\": \"${planTypeWord(concept.family)}\""
-        )
-    }
+    if (plan.type != concept.family)
+        add("type: is \"${planTypeWord(plan.type)}\"; this candidate's family is \"${planTypeWord(concept.family)}\"; write \"type\": \"${planTypeWord(concept.family)}\"")
 
     for (shape in planShapes) {
         val layout = plan.layouts[shape] ?: continue
@@ -255,11 +247,8 @@ fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buil
             layout = layout,
             area = layout.text.area
         )
-        if (under is Under.Color && under.role != concept.wordsOn) {
-            add(
-                "${shape.word} text area: the words sit on ${under.role.name.lowercase()}; in this candidate they " +
-                    "sit on ${concept.wordsOn.name.lowercase()}"
-            )
-        }
+
+        if (under is Under.Color && under.role != concept.wordsOn)
+            add("${shape.word} text area: the words sit on ${under.role.name.lowercase()}; in this candidate they sit on ${concept.wordsOn.name.lowercase()}")
     }
 }

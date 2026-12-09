@@ -114,16 +114,8 @@ class ReviewBindingTest {
             review["approval"] == null || review["approval"] is JsonNull,
             "an approval that no longer counts is not shown"
         )
-        assertError(
-            client.postJson(approvedExport, "{\"selection\":\"approved\"}"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
-        assertError(
-            client.postJson("$SQUARE_ES_PATH/approval", "{\"revision\":$revision}"),
-            HttpStatusCode.Conflict,
-            "not_reviewed"
-        )
+        assertError(client.postJson(approvedExport, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(client.postJson("$SQUARE_ES_PATH/approval", "{\"revision\":$revision}"), HttpStatusCode.Conflict, "not_reviewed")
         // A new review draws it with the new kit: the headline now holds a prohibited word, so it cannot be approved.
         val again = client.postJson("$SQUARE_ES_PATH/review", "").bodyAsText().obj()
         assertEquals("blocking", again.str("worst"))
@@ -155,21 +147,14 @@ class ReviewBindingTest {
         assertTrue(client.cell().getValue("approved").jsonPrimitive.content.toBoolean())
         // The delete is asked for with another spelling of the locale; it takes the review and the approval of the
         // creative all the same.
-        assertEquals(
-            HttpStatusCode.NoContent,
-            client.delete("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/ES-mx").status
-        )
+        assertEquals(HttpStatusCode.NoContent, client.delete("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/ES-mx").status)
         assertNull(app.reviews.readReview(GOLDEN, key))
         assertTrue(app.reviews.approvals(GOLDEN).isEmpty(), "the approval went with the creative")
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
         val cell = client.cell()
         assertFalse(cell.getValue("approved").jsonPrimitive.content.toBoolean(), cell.toString())
         assertFalse(cell.getValue("approvalStale").jsonPrimitive.content.toBoolean(), cell.toString())
-        assertError(
-            client.postJson(approvedExport, "{\"selection\":\"approved\"}"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.postJson(approvedExport, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("$SQUARE_ES_PATH/review"), HttpStatusCode.NotFound, "not_found")
     }
 
@@ -190,19 +175,12 @@ class ReviewBindingTest {
                 emptyList()
             )
         )
-        app.reviews.approve(
-            GOLDEN,
-            Approval(SQUARE_ES, doc.revision, "2026-01-01T00:00:00Z")
-        )
+        app.reviews.approve(GOLDEN, Approval(SQUARE_ES, doc.revision, "2026-01-01T00:00:00Z"))
         val cell = client.cell()
         assertFalse(cell.getValue("approved").jsonPrimitive.content.toBoolean())
         assertTrue(cell["worst"] == null || cell["worst"] is JsonNull)
         assertTrue(client.getJson("$SQUARE_ES_PATH/review").getValue("stale").jsonPrimitive.content.toBoolean())
-        assertError(
-            client.postJson(approvedExport, "{\"selection\":\"approved\"}"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.postJson(approvedExport, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
     }
 
     @Test
@@ -211,6 +189,7 @@ class ReviewBindingTest {
         application { studioModule(app) }
         client.builtSquare()
         val revision = client.approveCurrent("Looks right")
+
         for (review in listOf(client.getJson("$SQUARE_ES_PATH/review"), client.postJson("$SQUARE_ES_PATH/review", "").bodyAsText().obj())) {
             val approval = review.getValue("approval").jsonObject
             assertEquals(setOf("revision", "approvedAt", "note"), approval.keys)
@@ -218,6 +197,7 @@ class ReviewBindingTest {
             assertEquals("Looks right", approval.str("note"))
             assertTrue(approval.str("approvedAt").endsWith("Z"), approval.toString())
         }
+
         // Without a note the field is absent, and a withdrawn approval is absent altogether.
         client.delete("$SQUARE_ES_PATH/approval")
         assertNull(client.getJson("$SQUARE_ES_PATH/review")["approval"])

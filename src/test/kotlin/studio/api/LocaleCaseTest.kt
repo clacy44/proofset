@@ -69,15 +69,10 @@ class LocaleCaseTest {
         // A sprite and a preview for the creative as the editor draws it.
         val layer = view.document().layer("headline")
         val sprite = client.postJson("/api/campaigns/$GOLDEN/render/layer", buildJsonObject {
-            put("locale", "ES-MX"); put("artboard", view.document().getValue("artboard")); put("layer", layer); put(
-                "scale",
-                1.0
-            )
+            put("locale", "ES-MX"); put("artboard", view.document().getValue("artboard")); put("layer", layer); put("scale", 1.0)
         }.toString())
         assertEquals(HttpStatusCode.OK, sprite.status, sprite.bodyAsText())
-        val preview = client.get(
-            "/api/campaigns/$GOLDEN/preview.png?productId=hot-cake-mix&formatId=social-square&locale=es-mx"
-        )
+        val preview = client.get("/api/campaigns/$GOLDEN/preview.png?productId=hot-cake-mix&formatId=social-square&locale=es-mx")
         assertEquals(HttpStatusCode.OK, preview.status)
         // Deleting under the other spelling removes the creative and its review and approval.
         assertEquals(HttpStatusCode.NoContent, client.delete(cased).status)
@@ -97,10 +92,7 @@ class LocaleCaseTest {
             built.bodyAsText().obj().getValue("built").jsonArray.map { it.toString().trim('"') }
         )
         assertEquals(listOf(key), app.documents.keys(GOLDEN))
-        val reviewed = client.postJson(
-            "/api/campaigns/$GOLDEN/review",
-            "{\"keys\":[\"hot-cake-mix/social-square/es-mx\"]}"
-        )
+        val reviewed = client.postJson("/api/campaigns/$GOLDEN/review", "{\"keys\":[\"hot-cake-mix/social-square/es-mx\"]}")
         assertEquals(HttpStatusCode.OK, reviewed.status, reviewed.bodyAsText())
         assertEquals(
             listOf(SQUARE_ES),
@@ -123,10 +115,12 @@ class LocaleCaseTest {
         application { studioModule(app) }
         client.builtSquare()
         val base = "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/xx"
+
         for (response in listOf(client.get(base), client.get("$base/review"), client.postJson("$base/review", ""), client.postJson("$base/approval", "{\"revision\":1}"), client.delete(base), client.delete("$base/approval"))) {
             val error = assertError(response, HttpStatusCode.NotFound, "not_found")
             assertEquals(missing, error.str("message"))
         }
+
         assertEquals(missing, assertError(client.build(GOLDEN, listOf("hot-cake-mix/social-square/xx")), HttpStatusCode.NotFound, "not_found").str("message"))
         assertEquals(missing, assertError(client.postJson("/api/campaigns/$GOLDEN/review", "{\"keys\":[\"hot-cake-mix/social-square/xx\"]}"), HttpStatusCode.NotFound, "not_found").str("message"))
         assertEquals(missing, assertError(client.postJson("/api/campaigns/$GOLDEN/exports", "{\"selection\":\"keys\",\"keys\":[\"hot-cake-mix/social-square/xx\"]}"), HttpStatusCode.NotFound, "not_found").str("message"))

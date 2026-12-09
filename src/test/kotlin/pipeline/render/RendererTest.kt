@@ -33,6 +33,7 @@ class RendererTest {
             add(601 to 301)
         }
         assertEquals(18, sizes.size)
+
         for ((w, h) in sizes) {
             val rendered = renderDocument(
                 doc(w, h, shapeLayer("bg", ShapeKind.RECT, 0.0, 0.0, w.toDouble(), h.toDouble(), solid("#112233"))),
@@ -41,6 +42,7 @@ class RendererTest {
             assertEquals(w to h, rendered.image.width to rendered.image.height)
             assertEquals(BufferedImage.TYPE_INT_ARGB, rendered.image.type)
         }
+
         val half = renderDocument(doc(1080, 1080), ctx(), scale = 0.5)
         assertEquals(540 to 540, half.image.width to half.image.height)
     }

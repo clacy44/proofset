@@ -151,10 +151,7 @@ class FormatTest {
     fun `custom formats load from a JSON list, and a missing file gives none`() {
         assertEquals(emptyList(), loadCustomFormats(dir.resolve("formats.json")))
         val file = dir.resolve("formats.json")
-        Files.writeString(
-            file,
-            """[{"id":"promo-tile","name":"Promo tile","group":"custom","width":500,"height":500}]"""
-        )
+        Files.writeString(file, """[{"id":"promo-tile","name":"Promo tile","group":"custom","width":500,"height":500}]""")
         val loaded = loadCustomFormats(file)
         assertEquals(listOf("promo-tile"), loaded.map { it.id })
         assertTrue(loaded.single().inDefaultSet)

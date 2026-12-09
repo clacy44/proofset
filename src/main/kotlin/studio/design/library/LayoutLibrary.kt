@@ -137,6 +137,7 @@ class LayoutLibrary internal constructor(
     private val machinePaths: MachinePaths,
     private val locks: CampaignLocks
 ) {
+
     private val proofs = Semaphore(PROOFS_AT_ONCE)
 
     /** Taking an accepted design of another brand into a campaign (LayoutReuse.kt). */
@@ -187,13 +188,16 @@ class LayoutLibrary internal constructor(
         requireRoom()
 
         val id = layouts.newId()
+
         val accepted = when (val gated = gateLayout(plan.toString(), id, secretSource.secretValues())) {
             is PlanResult.Ok -> gated.value
             is PlanResult.Refused -> throw layoutRefused(gated.problems.map(::clean))
         }
 
         val proof = prove(accepted, context)
-        if (!proof.passed) throw layoutRefused(proof.problems.map(::clean))
+
+        if (!proof.passed)
+            throw layoutRefused(proof.problems.map(::clean))
 
         val provenance = LayoutProvenance(
             provider = from?.provenance?.provider,
@@ -263,7 +267,8 @@ class LayoutLibrary internal constructor(
 
     /** 409 layout_limit when the folder holds the most it may and no design can be removed to make room. */
     fun requireRoom() {
-        if (!room.hasRoom()) throw limitReached()
+        if (!room.hasRoom())
+            throw limitReached()
     }
 
     /**
@@ -276,8 +281,7 @@ class LayoutLibrary internal constructor(
      * GET /api/layouts: the layouts made for [campaignId] when given, with [status] when given, newest first. A file
      * that cannot be read is listed with its problem.
      */
-    fun list(campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> =
-        list(layouts.ids(), campaignId, status)
+    fun list(campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> = list(layouts.ids(), campaignId, status)
 
     /** [list] over the given [ids]: one whose file has gone since the ids were read is left out. */
     internal fun list(ids: List<String>, campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> = ids
@@ -290,12 +294,10 @@ class LayoutLibrary internal constructor(
             }
 
             // A file that tells nothing of its campaign or status is shown only when nothing was asked for.
-            if (layout == null) {
+            if (layout == null)
                 campaignId == null && status == null
-            } else {
-                (campaignId == null || layout.provenance.campaignId == campaignId) &&
-                    (status == null || layout.status == status)
-            }
+            else
+                (campaignId == null || layout.provenance.campaignId == campaignId) && (status == null || layout.status == status)
         }
         .map(::view)
         .sortedWith(compareByDescending<MadeLayoutView> { it.createdAt }.thenBy { it.id })
@@ -340,23 +342,24 @@ class LayoutLibrary internal constructor(
         locks.withCampaignLock(campaignId) {
             locks.withCampaignLock(LAYOUTS_LOCK) {
                 val current = campaigns.require(campaignId)
+
                 if (
                     current.templateId != expectedTemplateId ||
                     current.designMode != DesignMode.AI ||
                     campaignViews.marksLegalRequired(current)
-                ) {
+                )
                     return@withCampaignLock AdoptResult.CampaignChanged(current)
-                }
 
                 val looked = withContext(Dispatchers.IO) { layouts.lookup(layoutId) }
                 val found = looked as? LayoutLookup.Found ?: return@withCampaignLock AdoptResult.LayoutGone
                 val layout = found.layout
                 val unusable = layout.status == LayoutStatus.REJECTED || layout.provenance.brandId != current.brandId
-                if (unusable) return@withCampaignLock AdoptResult.LayoutGone
 
-                if (layout.status != LayoutStatus.ACCEPTED) {
+                if (unusable)
+                    return@withCampaignLock AdoptResult.LayoutGone
+
+                if (layout.status != LayoutStatus.ACCEPTED)
                     layouts.write(layout.copy(status = LayoutStatus.ACCEPTED, decidedAt = nowIso()))
-                }
 
                 val next = current.copy(templateId = layoutId, revision = current.revision + 1, updatedAt = nowIso())
                 campaigns.write(next)
@@ -376,14 +379,18 @@ class LayoutLibrary internal constructor(
 
     /** POST .../reject: the layout is hidden and kept; 409 in_use when a campaign or one of its creatives uses it. */
     suspend fun reject(id: String): MadeLayoutView = decide(id) { layout ->
-        if (layout.status == LayoutStatus.REJECTED) return@decide layout
+        if (layout.status == LayoutStatus.REJECTED)
+            return@decide layout
+
         requireUnused(id)
         layout.copy(status = LayoutStatus.REJECTED, decidedAt = nowIso())
     }
 
     /** DELETE: the file goes; 409 in_use as for a reject. */
     suspend fun delete(id: String) = locks.withCampaignLock(LAYOUTS_LOCK) {
-        if (layouts.lookup(id) == LayoutLookup.Missing) throw notFound("There is no such layout.")
+        if (layouts.lookup(id) == LayoutLookup.Missing)
+            throw notFound("There is no such layout.")
+
         requireUnused(id)
         layouts.delete(id)
     }
@@ -428,21 +435,20 @@ class LayoutLibrary internal constructor(
                 )
             }
 
-            if (holdsKey(layout.plan.toString(), secretSource.secretValues())) {
+            if (holdsKey(layout.plan.toString(), secretSource.secretValues()))
                 return@runBlocking stale("its text holds something that looks like a secret key")
-            }
 
             val context = layoutContexts.layoutContext(campaignId)
-            if (context.brandId != brandId) {
+
+            if (context.brandId != brandId)
                 return@runBlocking stale("the campaign it was made for now belongs to another brand")
-            }
 
             val proof = prove(accepted, context)
-            if (proof.passed) {
+
+            if (proof.passed)
                 Reproof.Passed(proofRecord(proof, accepted))
-            } else {
+            else
                 stale(shortText(clean(proof.problems.first()), MAX_REPROOF_PROBLEM))
-            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: ApiException) {
@@ -477,7 +483,9 @@ class LayoutLibrary internal constructor(
             }
 
             val changed = change(found.layout)
-            if (changed != found.layout) layouts.write(changed)
+
+            if (changed != found.layout)
+                layouts.write(changed)
 
             view(layouts.lookup(id))
         }
@@ -487,7 +495,9 @@ class LayoutLibrary internal constructor(
         val users = campaigns.all().filter { campaign ->
             campaign.templateId == id || id in room.overriddenDesigns(campaign)
         }
-        if (users.isEmpty()) return
+
+        if (users.isEmpty())
+            return
 
         throw conflict(
             "in_use",

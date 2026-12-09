@@ -22,6 +22,7 @@ internal class SplitExample(
     val brand: ExampleBrand,
     val product: ExampleProduct
 ) {
+
     private val folder: Path = Path.of("examples/${brand.id}/assets/${product.id}")
     private val cut: CutOutcome.CutOut = checkNotNull(cutOutOriginal(Files.readAllBytes(folder.resolve("cutout.png"))) as? CutOutcome.CutOut) { "${folder.resolve("cutout.png")} cannot be cut" }
     private val backdrop: BufferedImage = ImageIO.read(

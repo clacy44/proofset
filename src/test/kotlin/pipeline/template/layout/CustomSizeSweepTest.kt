@@ -76,8 +76,7 @@ internal val sweepSizes: List<Format> =
  * True when a refusal says that something the template lays out has no room: a decoration, the picture or a slot with
  * no area, or a box that cannot be placed.
  */
-private fun LayoutFailure.hasNoArea(): Boolean =
-    slot == "template" || "has no area" in reason || "lies outside the safe area" in reason
+private fun LayoutFailure.hasNoArea(): Boolean = slot == "template" || "has no area" in reason || "lies outside the safe area" in reason
 
 /**
  * The custom sizes the product accepts are 16 to 4096 px each way. Every design is laid out for both example brands at
@@ -101,15 +100,20 @@ class CustomSizeSweepTest {
     private fun sweep(templates: List<Template>): Sweep {
         val refused = linkedMapOf<String, LayoutFailure>()
         var built = 0
-        for (template in templates) for (format in sweepSizes) for (brand in exampleBrands) {
-            val content = brand.content(brand.products.first(), "en")
-            for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content))) {
-                when (val result = buildDocument(template, format, words, brand.tokens, exampleFonts)) {
-                    is BuildResult.Built -> built++
-                    is BuildResult.Failed -> refused["${template.id} ${format.width}x${format.height} ${brand.id} $copy"] = result.failure
+
+        for (template in templates)
+            for (format in sweepSizes)
+                for (brand in exampleBrands) {
+                    val content = brand.content(brand.products.first(), "en")
+
+                    for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content))) {
+                        when (val result = buildDocument(template, format, words, brand.tokens, exampleFonts)) {
+                            is BuildResult.Built -> built++
+                            is BuildResult.Failed -> refused["${template.id} ${format.width}x${format.height} ${brand.id} $copy"] = result.failure
+                        }
+                    }
                 }
-            }
-        }
+
         return Sweep(refused, built)
     }
 
@@ -126,10 +130,13 @@ class CustomSizeSweepTest {
             formatProblems(customFormat(15, 100)).isNotEmpty() && formatProblems(customFormat(100, 4097)).isNotEmpty()
         )
         assertTrue(sweepSizes.size > 300, "sizes in the sweep: ${sweepSizes.size}")
-        for (needed in namedSizes) assertTrue(
-            sweepSizes.any { it.width == needed.first && it.height == needed.second },
-            "$needed is in the sweep"
-        )
+
+        for (needed in namedSizes)
+            assertTrue(
+                sweepSizes.any { it.width == needed.first && it.height == needed.second },
+                "$needed is in the sweep"
+            )
+
         for (ratio in classEdgeRatios) {
             assertTrue(sweepSizes.any { it.width.toDouble() / it.height < ratio && it.width.toDouble() / it.height > ratio - 0.05 }, "a size just under $ratio")
             assertTrue(sweepSizes.any { it.width.toDouble() / it.height >= ratio && it.width.toDouble() / it.height < ratio + 0.05 }, "a size at or just over $ratio")

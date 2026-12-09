@@ -26,6 +26,7 @@ import kotlinx.coroutines.ensureActive
  */
 suspend fun probeOpenAiKey(apiKey: String, baseUrl: String = OPENAI_BASE): KeyReply {
     val client = openAiClient(apiKey, baseUrl, 0, KEY_CHECK_TIMEOUT, MAX_KEY_CHECK_REPLY_BYTES)
+
     try {
         return KeyReply(200, listed = client.listsModels())
     } catch (e: CancellationException) {
@@ -34,8 +35,13 @@ suspend fun probeOpenAiKey(apiKey: String, baseUrl: String = OPENAI_BASE): KeyRe
         throw e
     } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
-        if (e.tooLarge != null) throw replyTooLarge(OPENAI, MAX_KEY_CHECK_REPLY_BYTES)
-        if (e.causes.any { it is SocketTimeoutException }) throw SocketTimeoutException()
+
+        if (e.tooLarge != null)
+            throw replyTooLarge(OPENAI, MAX_KEY_CHECK_REPLY_BYTES)
+
+        if (e.causes.any { it is SocketTimeoutException })
+            throw SocketTimeoutException()
+
         return when (e) {
             is OpenAIServiceException -> KeyReply(e.statusCode(), codeWordOf(e.codeOrNull(), e.typeOrNull()))
             is OpenAIIoException -> KeyReply(0)

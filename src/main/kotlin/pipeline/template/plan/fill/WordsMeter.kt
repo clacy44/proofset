@@ -77,11 +77,13 @@ fun campaignMeter(
                     val words = layers.filter { (it is Layer.Text || it is Layer.Cta) && it.slot in slots }
                     val top = words.minOfOrNull { it.y }
                     val bottom = words.maxOfOrNull { it.y + it.height }
+
                     val rows = if (top == null || bottom == null) {
                         0.0
                     } else {
                         (bottom - top) / (format.height / GRID.toDouble())
                     }
+
                     val headlineText = layers.filterIsInstance<Layer.Text>().firstOrNull { it.slot == "headline" }
                     val headline = headlineText?.fontSize ?: 0.0
 
@@ -105,6 +107,7 @@ fun campaignMeter(
                         0.0
                     } else {
                         val heroAsset = measured.first().asset
+
                         val shown = if (content.hero == heroAsset) {
                             built.document
                         } else {
@@ -117,14 +120,15 @@ fun campaignMeter(
                             )
                             (rebuilt as? BuildResult.Built)?.document
                         }
+
                         val window = shown?.let { document ->
                             val artboard = layoutArtboardOf(template, format)
                             heroWindowOf(document = document, shape = shape, where = key, artboard = artboard)
                         }
 
-                        if (window == null) {
+                        if (window == null)
                             0.0
-                        } else {
+                        else
                             measured.maxOf { picture ->
                                 measureHero(
                                     heroWindow = window,
@@ -134,7 +138,6 @@ fun campaignMeter(
                                     sampled = false
                                 ).cut
                             }
-                        }
                     }
 
                     WordsReading(
@@ -147,7 +150,6 @@ fun campaignMeter(
                         cut = cut
                     )
                 }
-
                 else -> WordsReading(key = key, headline = 0.0, rows = 0.0, leftOut = setOf("does not build"))
             }
         }
@@ -161,15 +163,20 @@ fun campaignMeter(
 internal fun worsened(before: List<WordsReading>, now: List<WordsReading>): String? {
     for (was in before) {
         val reading = now.firstOrNull { it.key == was.key } ?: return "${was.key} is no longer built"
-        if (reading.headline < was.headline - HEADLINE_TOLERANCE) return "the headline would be smaller at ${was.key}"
+
+        if (reading.headline < was.headline - HEADLINE_TOLERANCE)
+            return "the headline would be smaller at ${was.key}"
 
         val added = reading.leftOut - was.leftOut
-        if (added.isNotEmpty()) return "${was.key} would have ${added.first()}"
 
-        if (reading.subject < was.subject * (1 - SUBJECT_TOLERANCE)) {
+        if (added.isNotEmpty())
+            return "${was.key} would have ${added.first()}"
+
+        if (reading.subject < was.subject * (1 - SUBJECT_TOLERANCE))
             return "the picture would be drawn smaller at ${was.key}"
-        }
-        if (reading.cut > was.cut + CUT_TOLERANCE) return "the picture would cut more of the product at ${was.key}"
+
+        if (reading.cut > was.cut + CUT_TOLERANCE)
+            return "the picture would cut more of the product at ${was.key}"
     }
 
     return null

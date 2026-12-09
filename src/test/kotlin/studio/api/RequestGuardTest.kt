@@ -88,14 +88,17 @@ class RequestGuardTest {
         val approval = "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/approval"
         val before = snapshot(app)
         val answers = mutableListOf<HttpResponse>()
-        for (type in listOf(ContentType.Text.Plain, ContentType.Application.FormUrlEncoded, ContentType.Application.Json)) {
-            for (url in listOf("/api/campaigns/$campaign/produce", "/api/campaigns/$GOLDEN/generations", "/api/campaigns/$campaign/archive", approval, "/api/brands/larkwell/save-check")) {
+
+        for (type in listOf(ContentType.Text.Plain, ContentType.Application.FormUrlEncoded, ContentType.Application.Json))
+            for (url in listOf("/api/campaigns/$campaign/produce", "/api/campaigns/$GOLDEN/generations", "/api/campaigns/$campaign/archive", approval, "/api/brands/larkwell/save-check"))
                 answers += bare.post(url) { contentType(type); setBody("{\"revision\":1,\"provider\":\"placeholder\"}") }
-            }
-        }
+
         // The asset upload as a multipart form, which is the one form a page can send without a preflight.
         answers += bare.upload(pngBytes(40, 40), "logo.png", uploadMeta(), "image/png")
-        for (answer in answers) assertError(answer, HttpStatusCode.Forbidden, "forbidden")
+
+        for (answer in answers)
+            assertError(answer, HttpStatusCode.Forbidden, "forbidden")
+
         assertEquals(before, snapshot(app), "no file was written, changed or removed")
         assertTrue(
             app.jobRunner.active(campaign).isEmpty() && app.jobRunner.active(GOLDEN).isEmpty(),
@@ -116,7 +119,9 @@ class RequestGuardTest {
             encodedPath = path.substringBefore('?')
             path.substringAfter('?', "").takeIf { it.isNotEmpty() }?.split('&')?.forEach { pair -> encodedParameters.append(pair.substringBefore('='), pair.substringAfter('=', "")) }
         }
-        if (site != null) header("Sec-Fetch-Site", site)
+
+        if (site != null)
+            header("Sec-Fetch-Site", site)
     }
 
     private suspend fun HttpClient.delete(url: String) = request(url) { method = HttpMethod.Delete }
@@ -147,6 +152,7 @@ class RequestGuardTest {
         application { studioModule(app) }
         val asset = app.assets.all().first().id
         val before = snapshot(app)
+
         for (url in listOf(
             "/api/health",
             "/api/campaigns",
@@ -171,6 +177,7 @@ class RequestGuardTest {
             val answer = bare.get(url)
             assertTrue(answer.status.value < 500, "$url: ${answer.status}")
         }
+
         assertEquals(before, snapshot(app))
     }
 
@@ -178,6 +185,7 @@ class RequestGuardTest {
     fun `a request for any host name but this machine's own is refused, on an API route and on a web file`() = testApplication {
         val app = appWithWeb(frontEnd())
         application { studioModule(app) }
+
         for (host in listOf("evil.example", "evil.example:7191", "127.0.0.1.evil.example", "localhost.evil.example:7191", "10.0.0.5:7191", "[::2]:7191", "192.168.1.9")) {
             assertError(bare.get("/api/health") { header(HttpHeaders.Host, host) }, HttpStatusCode.Forbidden, "forbidden")
             assertError(bare.get("/") { header(HttpHeaders.Host, host) }, HttpStatusCode.Forbidden, "forbidden")
@@ -192,6 +200,7 @@ class RequestGuardTest {
                 "forbidden"
             )
         }
+
         for (host in listOf("127.0.0.1", "127.0.0.1:7191", "localhost", "LOCALHOST:3000", "[::1]", "[::1]:7191")) {
             assertEquals(HttpStatusCode.OK, bare.get("/api/health") { header(HttpHeaders.Host, host) }.status, host)
             assertEquals("<html>front end</html>", bare.get("/") { header(HttpHeaders.Host, host) }.bodyAsText(), host)
@@ -209,8 +218,11 @@ class RequestGuardTest {
             add(bare.get("/"))
             add(bare.get("/api/health") { header(HttpHeaders.Host, "evil.example") })
             add(bare.post("/api/campaigns"))
-            if (own.isNotEmpty()) add(bare.get("/api/assets/${own.first().id}/thumbnail"))
+
+            if (own.isNotEmpty())
+                add(bare.get("/api/assets/${own.first().id}/thumbnail"))
         }
+
         for (answer in answers) {
             assertEquals("DENY", answer.headers["X-Frame-Options"], answer.status.toString())
             assertEquals("frame-ancestors 'none'", answer.headers["Content-Security-Policy"])
@@ -240,7 +252,8 @@ class RequestGuardTest {
         // When one ends, there is room again.
         gates.first().complete(Unit)
         withTimeout(30.seconds) {
-            while (app.jobRunner.find(started.first().id)?.status?.isActive != false) delay(20.milliseconds)
+            while (app.jobRunner.find(started.first().id)?.status?.isActive != false)
+                delay(20.milliseconds)
         }
         val accepted = client.post("/api/campaigns/$GOLDEN/generations") {
             contentType(ContentType.Application.Json)
@@ -254,10 +267,12 @@ class RequestGuardTest {
     fun `a front end path with a colon, a backslash or a control character is a 404, never a 500`() = testApplication {
         val app = appWithWeb(frontEnd())
         application { studioModule(app) }
+
         for (path in listOf("/a:b", "/C:/Windows/win.ini", "/index.html:stream", "/..%5C..%5Cx", "/a%5Cb", "/%00", "/x:/y")) {
             val answer = bare.get(path)
             assertEquals(HttpStatusCode.NotFound, answer.status, "$path: ${answer.bodyAsText().take(120)}")
         }
+
         assertEquals("<html>front end</html>", bare.get("/index.html").bodyAsText())
     }
 
@@ -266,10 +281,12 @@ class RequestGuardTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val base = "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square"
+
         for (locale in listOf("con", "nul", "aux", "com1")) {
             assertError(client.get("$base/$locale"), HttpStatusCode.BadRequest, "bad_request")
             assertError(client.get("$base/$locale/review"), HttpStatusCode.BadRequest, "bad_request")
         }
+
         assertError(client.get("$base/es-MX/../x"), HttpStatusCode.NotFound, "not_found")
     }
 
@@ -293,6 +310,7 @@ class RequestGuardTest {
         )
         assertEquals(HttpStatusCode.OK, built.status, built.bodyAsText())
         val picture = "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/render.png?scale=2"
+
         for (site in listOf("cross-site", "same-site", "Cross-Site")) {
             val refused = bare.get(picture) { header("Sec-Fetch-Site", site); header(HttpHeaders.Origin, "https://evil.example") }
             val error = assertError(refused, HttpStatusCode.Forbidden, "forbidden")
@@ -301,8 +319,10 @@ class RequestGuardTest {
                 error.getValue("message").toString().trim('"')
             )
         }
+
         assertError(bare.get("/api/campaigns") { header("Sec-Fetch-Site", "cross-site") }, HttpStatusCode.Forbidden, "forbidden")
         assertError(bare.post("/api/campaigns/summer-refresh/archive") { header("Sec-Fetch-Site", "cross-site"); header(STUDIO_REQUEST_HEADER, "1") }, HttpStatusCode.Forbidden, "forbidden")
+
         for (site in listOf("same-origin", "none", null)) {
             val answer = bare.get(picture) { if (site != null) header("Sec-Fetch-Site", site) }
             assertEquals(HttpStatusCode.OK, answer.status, "Sec-Fetch-Site: $site")
@@ -314,9 +334,9 @@ class RequestGuardTest {
     fun `a web file is served whatever the browser says about the page that linked to it`() = testApplication {
         val app = appWithWeb(frontEnd())
         application { studioModule(app) }
-        for (site in listOf("cross-site", "same-site", "same-origin", "none")) {
+
+        for (site in listOf("cross-site", "same-site", "same-origin", "none"))
             assertEquals("<html>front end</html>", bare.get("/") { header("Sec-Fetch-Site", site) }.bodyAsText(), site)
-        }
     }
 
     @Test
@@ -330,6 +350,7 @@ class RequestGuardTest {
         assertEquals(HttpStatusCode.OK, built.status, built.bodyAsText())
         val render = "api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/render.png?scale=2"
         val plain = listOf("/api/health", "/$render", "/api/fonts/Inter/400")
+
         // The plain spellings are answered, with the header that makes them a cross-site request refused (the positive
         // control).
         for (path in plain) {
@@ -340,6 +361,7 @@ class RequestGuardTest {
                 "forbidden"
             )
         }
+
         val spellings = listOf(
             "//api/health",
             "/api//health",
@@ -359,10 +381,13 @@ class RequestGuardTest {
             "/%61pi/$render.substring(4)",
             "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/render%2epng?scale=2"
         )
-        for (path in spellings) for (site in listOf(null, "cross-site", "same-site", "same-origin")) {
-            val answer = bare.spelled(path, site)
-            assertEquals(HttpStatusCode.NotFound, answer.status, "$path with Sec-Fetch-Site $site")
-        }
+
+        for (path in spellings)
+            for (site in listOf(null, "cross-site", "same-site", "same-origin")) {
+                val answer = bare.spelled(path, site)
+                assertEquals(HttpStatusCode.NotFound, answer.status, "$path with Sec-Fetch-Site $site")
+            }
+
         // An encoded reserved character keeps its meaning and is not refused by this rule (it reaches the route, which
         // rejects the id itself).
         assertError(client.get("/api/campaigns/no%20such"), HttpStatusCode.BadRequest, "bad_request")
@@ -372,20 +397,20 @@ class RequestGuardTest {
     fun `a web file path with a doubled slash or a needlessly encoded letter is a 404, and the plain spelling is served`() = testApplication {
         val app = appWithWeb(frontEnd())
         application { studioModule(app) }
-        for (path in listOf("//index.html", "/a//index.html", "//", "/%69ndex.html", "/index%2ehtml", "///")) {
+
+        for (path in listOf("//index.html", "/a//index.html", "//", "/%69ndex.html", "/index%2ehtml", "///"))
             assertEquals(HttpStatusCode.NotFound, bare.spelled(path, null).status, path)
-        }
+
         assertEquals("<html>front end</html>", bare.get("/index.html").bodyAsText())
         assertEquals("<html>front end</html>", bare.get("/").bodyAsText())
     }
 
     @Test
     fun `a request target that does not start with a slash is not a path of this server`() {
-        for (target in listOf("api/health", "http://localhost/api/health", "*", "", "a/b", "%2Fapi/health")) {
+        for (target in listOf("api/health", "http://localhost/api/health", "*", "", "a/b", "%2Fapi/health"))
             assertEquals(false, pathIsPlain(target), "target: $target")
-        }
-        for (target in listOf("/", "/api/health", "/api/campaigns/x/documents/a/b/en/render.png", "/api/campaigns/no%20such", "/index.html", "/api/health/")) {
+
+        for (target in listOf("/", "/api/health", "/api/campaigns/x/documents/a/b/en/render.png", "/api/campaigns/no%20such", "/index.html", "/api/health/"))
             assertEquals(true, pathIsPlain(target), "target: $target")
-        }
     }
 }

@@ -51,6 +51,7 @@ private class FakeBucketClient(
     var failure: SdkException? = null,
     val pageSize: Int = 1000
 ) : S3Client {
+
     val bytesByKey = TreeMap<String, ByteArray>()
     val contentTypeByKey = mutableMapOf<String, String>()
 
@@ -65,7 +66,10 @@ private class FakeBucketClient(
 
     override fun headObject(request: HeadObjectRequest): HeadObjectResponse {
         failure?.let { throw it }
-        if (request.key() !in bytesByKey) throw NoSuchKeyException.builder().message("not found").build()
+
+        if (request.key() !in bytesByKey)
+            throw NoSuchKeyException.builder().message("not found").build()
+
         return HeadObjectResponse.builder().build()
     }
 
@@ -94,6 +98,7 @@ private class FakeBucketClient(
         val matching = bytesByKey.keys.filter { it.startsWith(request.prefix().orEmpty()) }.filter { after == null || it > after }
         val page = matching.take(pageSize)
         val more = matching.size > page.size
+
         return ListObjectsV2Response.builder()
             .contents(
                 page.map {

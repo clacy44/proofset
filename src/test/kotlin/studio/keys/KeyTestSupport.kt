@@ -51,7 +51,9 @@ fun piecesOf(key: String, size: Int = 8): List<String> = (0..key.length - size).
 
 /** Fails when [text] holds any piece of eight characters of any of [keys]; [where] says what was searched. */
 fun assertNoPiece(text: String, where: String, vararg keys: String) {
-    for (key in keys) for (piece in piecesOf(key)) assertFalse(text.contains(piece), "$where holds a piece of a key")
+    for (key in keys)
+        for (piece in piecesOf(key))
+            assertFalse(text.contains(piece), "$where holds a piece of a key")
 }
 
 /**
@@ -135,6 +137,7 @@ fun listingFor(): KeyReply = KeyReply(200, listed = true)
 fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatchers.IO) {
     // Its own scope, so that a test that runs on virtual time still waits for the server of this machine.
     val provider = FakeProvider.replying(reply)
+
     when (key) {
         ProviderKey.GEMINI -> probeGeminiKey(TEST_KEY, provider.baseUrl)
         ProviderKey.OPENAI -> probeOpenAiKey(TEST_KEY, provider.baseUrl + "/v1")
@@ -209,6 +212,7 @@ fun keyedStudio(
         FakeTranslator(model)
     }
     val opened = workspace ?: openWorkspace(config.workspace, store.start)
+
     val app = if (renderer) {
         StudioApp(
             config,
@@ -236,5 +240,6 @@ fun keyedStudio(
             keyStore = store
         )
     }
+
     return KeyedStudio(app, store, settingsFile, recorder, probed)
 }

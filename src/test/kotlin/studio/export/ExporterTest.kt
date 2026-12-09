@@ -68,8 +68,12 @@ class ExporterTest {
     private fun body(selection: String, keys: List<String>? = null, format: String? = null): String = JsonObject(
         buildMap {
             put("selection", JsonPrimitive(selection))
-            if (keys != null) put("keys", JsonArray(keys.map { JsonPrimitive(it) }))
-            if (format != null) put("format", JsonPrimitive(format))
+
+            if (keys != null)
+                put("keys", JsonArray(keys.map { JsonPrimitive(it) }))
+
+            if (format != null)
+                put("format", JsonPrimitive(format))
         }
     ).toString()
 
@@ -79,7 +83,8 @@ class ExporterTest {
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val jobId = started.bodyAsText().obj().str("jobId")
         withTimeout(120.seconds) {
-            while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false) delay(20.milliseconds)
+            while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false)
+                delay(20.milliseconds)
         }
         return getJson("/api/jobs/$jobId")
     }
@@ -153,11 +158,7 @@ class ExporterTest {
         }
         val image = decodePng(files.getValue(square.str("file")))
         assertEquals(1080, image.width); assertEquals(1080, image.height)
-        assertEquals(
-            255,
-            image.getRGB(0, 0) ushr 24,
-            "a template document draws its own background, so the PNG is opaque"
-        )
+        assertEquals(255, image.getRGB(0, 0) ushr 24, "a template document draws its own background, so the PNG is opaque")
         // The images are written with the default compression: smaller than the fast setting the sprites use.
         val fast = client.getBytes("/api/campaigns/$GOLDEN/documents/$SQUARE_ES/render.png").second
         assertTrue(
@@ -245,6 +246,7 @@ class ExporterTest {
         assertEquals(true, reviewed.getValue("approved").jsonPrimitive.content.toBoolean())
         val outcome = reviewed.getValue("outcomes").jsonArray.single().jsonObject
         assertEquals("contrast", outcome.str("check")); assertEquals("headline", outcome.str("layerId"))
+
         for (key in listOf(en, leaderboard)) {
             val item = items.getValue(key)
             assertEquals("not reviewed", item.str("review"), key)
@@ -252,6 +254,7 @@ class ExporterTest {
             assertNull(item["outcomes"], "a review of another revision is not this creative's review")
             assertEquals(false, item.getValue("approved").jsonPrimitive.content.toBoolean())
         }
+
         val heroAsset = client
             .getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES")
             .document()
@@ -322,10 +325,8 @@ class ExporterTest {
         client.build(GOLDEN, listOf(SQUARE_ES))
         val view = client.getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES")
         val bareDoc = view.document().changingLayer("background") { it.with("visible" to JsonPrimitive(false)) }
-        assertEquals(
-            HttpStatusCode.OK,
-            client.save("/api/campaigns/$GOLDEN/documents/$SQUARE_ES", view, bareDoc).status
-        )
+        assertEquals(HttpStatusCode.OK, client.save("/api/campaigns/$GOLDEN/documents/$SQUARE_ES", view, bareDoc).status)
+
         for ((format, expectAlpha) in listOf("png" to 0, "jpeg" to 255)) {
             val exportId = client
                 .exportAndWait(app, body("keys", listOf(SQUARE_ES), format))
@@ -335,7 +336,9 @@ class ExporterTest {
             val files = entries(client.getBytes("$exports/$exportId/zip").second)
             val image = decodePng(files.entries.first { it.key != "manifest.json" }.value)
             assertEquals(expectAlpha, image.getRGB(0, 0) ushr 24, format)
-            if (format == "jpeg") assertEquals(0xFFFFFF, image.getRGB(0, 0) and 0xFFFFFF, "flattened on white")
+
+            if (format == "jpeg")
+                assertEquals(0xFFFFFF, image.getRGB(0, 0) and 0xFFFFFF, "flattened on white")
         }
     }
 
@@ -346,6 +349,7 @@ class ExporterTest {
         // no creatives yet
         assertError(client.postJson(exports, body("all")), HttpStatusCode.BadRequest, "bad_request")
         client.build(GOLDEN, listOf(SQUARE_ES))
+
         for (bad in listOf(
             body("keys"),
             body("keys", emptyList()),
@@ -354,7 +358,9 @@ class ExporterTest {
             body("keys", listOf("../x/y/en")),
             body("keys", listOf(unbuilt)),                              // none of them exists
             body("all", listOf(SQUARE_ES)), body("some"), body("all", format = "gif"), "{}", "not json"
-        )) assertError(client.postJson(exports, bad), HttpStatusCode.BadRequest, "bad_request")
+        ))
+            assertError(client.postJson(exports, bad), HttpStatusCode.BadRequest, "bad_request")
+
         // A locale the campaign does not have is a 404 in the build route's words, whatever the case it was written in.
         val noLocale = assertError(
             client.postJson(exports, body("keys", listOf("hot-cake-mix/story/fr-CA"))),
@@ -386,7 +392,8 @@ class ExporterTest {
         assertEquals(HttpStatusCode.Accepted, started.status)
         val jobId = started.bodyAsText().obj().str("jobId")
         withTimeout(60.seconds) {
-            while (app.jobRunner.find(jobId)!!.events.none { it.type == "creativeDone" }) delay(5.milliseconds)
+            while (app.jobRunner.find(jobId)!!.events.none { it.type == "creativeDone" })
+                delay(5.milliseconds)
         }
         val cancelled = client.postJson("/api/jobs/$jobId/cancel", "")
         assertEquals(HttpStatusCode.OK, cancelled.status, cancelled.bodyAsText())

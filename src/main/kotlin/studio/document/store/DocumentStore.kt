@@ -28,6 +28,7 @@ data class DocKey(
     val formatId: String,
     val locale: String
 ) {
+
     override fun toString() = "$productId/$formatId/$locale"
 
     companion object {
@@ -55,7 +56,9 @@ private val failuresSerializer = MapSerializer(String.serializer(), LayoutFailur
 class DocumentStore(private val workspace: Workspace) {
     fun keys(campaignId: String): List<DocKey> {
         val root = workspace.resolve("campaigns", campaignId, "documents")
-        if (!Files.isDirectory(root)) return emptyList()
+
+        if (!Files.isDirectory(root))
+            return emptyList()
 
         val keys = Files.walk(root, 3).use { stream ->
             stream
@@ -90,8 +93,7 @@ class DocumentStore(private val workspace: Workspace) {
     }
 
     /** The stored revision, read without decoding the layers; null when there is no such document. */
-    fun revision(campaignId: String, key: DocKey): Long? =
-        existingFile(campaignId, key)?.let { revisionIn(Files.readString(it)) }
+    fun revision(campaignId: String, key: DocKey): Long? = existingFile(campaignId, key)?.let { revisionIn(Files.readString(it)) }
 
     /**
      * Saves [document] with revision = the stored one + 1 (1 for a new document) and returns it. With [baseRevision]
@@ -104,7 +106,9 @@ class DocumentStore(private val workspace: Workspace) {
         baseRevision: Long? = null
     ): CreativeDocument {
         val current = revision(campaignId, key)
-        if (baseRevision != null && current != null && current != baseRevision) throw revisionConflict(current)
+
+        if (baseRevision != null && current != null && current != baseRevision)
+            throw revisionConflict(current)
 
         val saved = document.copy(revision = (current ?: 0L) + 1)
         workspace.writeJsonAtomic(
@@ -132,9 +136,9 @@ class DocumentStore(private val workspace: Workspace) {
     fun writeMany(campaignId: String, pending: List<Pending>) {
         val saved = pending.map { item ->
             val current = revision(campaignId, item.key)
-            if (item.baseRevision != null && current != null && current != item.baseRevision) {
+
+            if (item.baseRevision != null && current != null && current != item.baseRevision)
                 throw revisionConflict(current)
-            }
 
             val document = item.document.copy(revision = (current ?: 0L) + 1)
             fileOf(campaignId, item.key) to workspace.encodeJson(document, CreativeDocument.serializer(), pretty)
@@ -173,18 +177,20 @@ class DocumentStore(private val workspace: Workspace) {
     /** Records or, with null, clears the failure of one key. */
     fun setFailure(campaignId: String, key: DocKey, failure: LayoutFailure?) {
         val updated = failures(campaignId).toMutableMap()
-        if (failure == null) updated.remove(key.toString()) else updated[key.toString()] = failure
+
+        if (failure == null)
+            updated.remove(key.toString())
+        else
+            updated[key.toString()] = failure
 
         workspace.writeJsonAtomic(failuresFile(campaignId), updated.toMap(), failuresSerializer)
     }
 
     /** The file of the document [key] of [campaignId]; it need not exist. */
-    private fun fileOf(campaignId: String, key: DocKey): Path =
-        workspace.documentFile(campaignId, key.productId, key.formatId, key.locale)
+    private fun fileOf(campaignId: String, key: DocKey): Path = workspace.documentFile(campaignId, key.productId, key.formatId, key.locale)
 
     /** [fileOf] when that file exists, otherwise null. */
-    private fun existingFile(campaignId: String, key: DocKey): Path? =
-        fileOf(campaignId, key).takeIf { Files.isRegularFile(it) }
+    private fun existingFile(campaignId: String, key: DocKey): Path? = fileOf(campaignId, key).takeIf { Files.isRegularFile(it) }
 
     /** The failures.json of [campaignId]. */
     private fun failuresFile(campaignId: String): Path = workspace.resolve("campaigns", campaignId, "failures.json")

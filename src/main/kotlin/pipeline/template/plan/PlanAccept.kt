@@ -25,7 +25,9 @@ fun acceptPlan(text: String, id: String): PlanResult<AcceptedPlan> {
     }
 
     val problems = checkPlan(plan)
-    if (problems.isNotEmpty()) return PlanResult.Refused(problems)
+
+    if (problems.isNotEmpty())
+        return PlanResult.Refused(problems)
 
     return when (val compiled = compilePlan(plan, id)) {
         is PlanResult.Ok -> PlanResult.Ok(AcceptedPlan(plan, compiled.value))

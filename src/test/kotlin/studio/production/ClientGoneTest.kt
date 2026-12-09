@@ -65,6 +65,7 @@ class ClientGoneTest {
         val app = providerApp(dir) { FakeGenerator(onCall = { delay(1_500.milliseconds) }) }
         app.jobRunner.keepAliveMs = 100 // a write to the gone client is tried every tenth of a second
         val server = embeddedServer(Netty, port = 0, host = "127.0.0.1") { studioModule(app) }.start(wait = false)
+
         try {
             runBlocking {
                 val port = server.engine.resolvedConnectors().first().port
@@ -113,6 +114,7 @@ class ClientGoneTest {
             server.stop(100, 1_000)
             root.detachAppender(appender)
         }
+
         val errors = appender.list.filter { it.level.isGreaterOrEqual(Level.ERROR) }
         assertEquals(
             emptyList(),
@@ -148,6 +150,7 @@ class ClientGoneTest {
         val appender = ListAppender<ILoggingEvent>().also { it.start() }
         val root = LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME) as ch.qos.logback.classic.Logger
         root.addAppender(appender)
+
         try {
             testApplication {
                 application {
@@ -159,6 +162,7 @@ class ClientGoneTest {
         } finally {
             root.detachAppender(appender)
         }
+
         assertTrue(appender.list.any { it.level == Level.ERROR && it.formattedMessage.startsWith("Unhandled error on GET /boom") }, "the server's own failure is still logged as an error")
     }
 }

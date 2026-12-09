@@ -63,7 +63,10 @@ class ImageGateTest {
                 async { client.upload(pngBytes(1800, 1800, rgb = 0x101010 * n), "photo-$n.png", uploadMeta(), "image/png") }
             }.awaitAll()
         }
-        for (answer in answers) assertEquals(HttpStatusCode.Created, answer.status, answer.bodyAsText().take(300))
+
+        for (answer in answers)
+            assertEquals(HttpStatusCode.Created, answer.status, answer.bodyAsText().take(300))
+
         assertTrue(ImageGate.peak in 1..ImageGate.LIMIT, "most decodes at once: ${ImageGate.peak}")
     }
 

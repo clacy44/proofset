@@ -43,9 +43,8 @@ fun buildDocument(
     tokens: BrandTokens,
     fonts: FontRegistry
 ): BuildResult {
-    if (template.virtualFrame && format.safeArea != null) {
+    if (template.virtualFrame && format.safeArea != null)
         return buildInVirtualFrame(template, format, content, tokens, fonts)
-    }
 
     val first = buildWithRetries(
         template = template,
@@ -58,7 +57,9 @@ fun buildDocument(
     val shape = aspectClassOf(format.width, format.height)
     val layout = template.layouts[shape]
     val picture = layout?.bannerPicture
-    if (first !is BuildResult.Built || layout == null || picture == null) return first
+
+    if (first !is BuildResult.Built || layout == null || picture == null)
+        return first
 
     // A banner of a made design asks for a larger picture (BannerShare.kt). The share is decided for this copy and
     // locale against the headline the build above gave it: the widest share, from the largest the layout names down, at
@@ -66,9 +67,12 @@ fun buildDocument(
     // always gives the same share.
     val frame = frameOf(format)
     val family = layout.familyPictureShare(frame) ?: return first
-    if (family >= picture.maxShare) return first
+
+    if (family >= picture.maxShare)
+        return first
 
     val floor = (first.document.headlineSize() ?: return first) * BANNER_HEADLINE_KEEP
+
     for (share in bannerShares(picture, family)) {
         val tried = buildWithRetries(
             template = template,
@@ -78,10 +82,14 @@ fun buildDocument(
             fonts = fonts,
             bannerShare = share
         )
-        if (tried !is BuildResult.Built) continue
+
+        if (tried !is BuildResult.Built)
+            continue
 
         val headlineKept = tried.document.headlineSize()?.let { it >= floor - HEADLINE_TOLERANCE } == true
-        if (headlineKept && tried.document.leavesNoMoreThan(first.document)) return tried
+
+        if (headlineKept && tried.document.leavesNoMoreThan(first.document))
+            return tried
     }
 
     return first
@@ -128,6 +136,7 @@ private enum class LayoutTry(
     val besideWidenedLogo: Boolean = false,
     val lowStripFloor: Boolean = false
 ) {
+
     RAISED(raiseWidenedLogo = true),
     BESIDE(besideWidenedLogo = true),
     RAISED_LOW_STRIP(raiseWidenedLogo = true, lowStripFloor = true),
@@ -151,11 +160,15 @@ private fun buildWithRetries(
 ): BuildResult {
     val builder = LayoutBuilder(template, format, content, tokens, fonts, bannerShare = bannerShare)
     val first = builder.run()
-    if (first !is BuildResult.Failed || !builder.logoWidened) return first
+
+    if (first !is BuildResult.Failed || !builder.logoWidened)
+        return first
 
     val lowStrip = format.height < LOW_STRIP_HEIGHT && aspectClassOf(format.width, format.height) == AspectClass.STRIP
+
     for (retry in LayoutTry.entries) {
-        if (retry.lowStripFloor && !lowStrip) return first
+        if (retry.lowStripFloor && !lowStrip)
+            return first
 
         val retried = LayoutBuilder(
             template = template,
@@ -168,7 +181,9 @@ private fun buildWithRetries(
             lowStripFloor = retry.lowStripFloor,
             bannerShare = bannerShare
         ).run()
-        if (retried is BuildResult.Built) return retried
+
+        if (retried is BuildResult.Built)
+            return retried
     }
 
     return first

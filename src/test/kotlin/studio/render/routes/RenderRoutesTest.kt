@@ -118,7 +118,11 @@ class RenderRoutesTest {
         val image = decodePng(bytes)
         // The arch window holds the photograph: many distinct colors; a missing image would be a two-color hatch.
         val colors = HashSet<Int>()
-        for (y in 300 until 1000 step 7) for (x in 600 until 1000 step 7) colors += image.getRGB(x, y)
+
+        for (y in 300 until 1000 step 7)
+            for (x in 600 until 1000 step 7)
+                colors += image.getRGB(x, y)
+
         assertTrue(colors.size > 40, "only ${colors.size} colors in the hero window")
     }
 
@@ -180,6 +184,7 @@ class RenderRoutesTest {
     fun `render layer draws every kind of layer of a built creative and answers 204 for a group`() = testApplication {
         application { studioModule(realApp(dir)) }
         val view = client.builtSquare()
+
         for (layer in view.document().getValue("layers").let { (it as JsonArray).map { l -> l.jsonObject } }) {
             val response = client.postJson("/api/campaigns/$GOLDEN/render/layer", layerRequest(view, layer))
             assertEquals(
@@ -189,6 +194,7 @@ class RenderRoutesTest {
             )
             assertTrue(response.bodyAsBytes().isPng())
         }
+
         val group = buildJsonObject {
             put("type", "group"); put("id", "g1"); put("name", "Group"); put("x", 0.0); put("y", 0.0); put("width", 10.0); put("height", 10.0)
         }

@@ -51,6 +51,7 @@ private fun convert(element: JsonElement): JsonElement = when (element) {
 
 private fun convertObject(schema: JsonObject): JsonObject {
     val nullable = (schema["nullable"] as? JsonPrimitive)?.content == "true"
+
     return buildJsonObject {
         for ((key, value) in schema) {
             when (key) {

@@ -186,11 +186,7 @@ class SplitMediaTest {
         assertEquals(media, saved.single().second.media.getValue(HOT_CAKE_MIX))
 
         // Neither the cut-out nor the backdrop can be deleted while the campaign holds it.
-        val cutoutError = assertError(
-            client.delete("/api/assets/${cutout.id}"),
-            HttpStatusCode.Conflict,
-            "asset_in_use"
-        )
+        val cutoutError = assertError(client.delete("/api/assets/${cutout.id}"), HttpStatusCode.Conflict, "asset_in_use")
         assertEquals(listOf("campaignProduct"), dependentsOf(cutoutError).map { it.type })
         val plainError = assertError(client.delete("/api/assets/${plain.id}"), HttpStatusCode.Conflict, "asset_in_use")
         assertEquals(listOf("campaignBackdrop"), dependentsOf(plainError).map { it.type })
@@ -206,6 +202,7 @@ class SplitMediaTest {
         app.hooks.campaignSaved = { before, after -> saved += before to after }
         val split = app.campaigns.require(GOLDEN).media.getValue(HOT_CAKE_MIX)
         assertNotNull(split.productAssetId, "the seeded product is split"); assertNotNull(split.backdropAssetId)
+
         for ((index, body) in listOf("""{"campaignId":"$GOLDEN","useAsHeroFor":"$HOT_CAKE_MIX"}""", """{"campaignId":"$GOLDEN","useAs":"hero","forProduct":"$HOT_CAKE_MIX"}""").withIndex()) {
             val photo = app.addAsset("Photograph $index", AssetKind.HERO, "migasol", GOLDEN, HOT_CAKE_MIX, pngBytes(40, 40))
             val before = app.campaigns.require(GOLDEN)
@@ -378,11 +375,7 @@ class SplitMediaTest {
                 .lookImages(app.campaigns.require(GOLDEN), picture, app.renderContexts.forBrand("migasol").images)
                 .image(picture.assetId)
         )
-        assertEquals(
-            CANVAS to CANVAS,
-            drawn.width to drawn.height,
-            "the look draws the backdrop with the cut-out, not the cut-out alone"
-        )
+        assertEquals(CANVAS to CANVAS, drawn.width to drawn.height, "the look draws the backdrop with the cut-out, not the cut-out alone")
         assertEquals(0x203080, drawn.getRGB(CUT_X + CUT_WIDTH / 2, CUT_Y + CUT_HEIGHT / 2) and 0xFFFFFF)
         val corner = Color(drawn.getRGB(2, 2))
         assertTrue(listOf(corner.red - surface.red, corner.green - surface.green, corner.blue - surface.blue).all { abs(it) <= 2 }, "the corner is the backdrop: $corner")
@@ -418,20 +411,18 @@ class SplitMediaTest {
         val picture = look.pictures.first()
         assertEquals(cutout.id, picture.assetId)
         assertEquals(PictureKind.PRODUCT, picture.facts.kind)
-        assertEquals(
-            Frac(CUT_X / 1254.0, CUT_Y / 1254.0, CUT_WIDTH / 1254.0, CUT_HEIGHT / 1254.0),
-            picture.facts.subject
-        )
+        assertEquals(Frac(CUT_X / 1254.0, CUT_Y / 1254.0, CUT_WIDTH / 1254.0, CUT_HEIGHT / 1254.0), picture.facts.subject)
         assertTrue(
             picture.sentences[0].startsWith("It is a product on its own backdrop, which rule 9 treats as a pack shot"),
             picture.sentences[0]
         )
-        for (shape in planShapes) {
+
+        for (shape in planShapes)
             assertTrue(
                 picture.sentences.any { it.startsWith("${shape.word}: a window keeps all of the product in view") },
                 "a range for the ${shape.word} shape: ${picture.sentences}"
             )
-        }
+
         assertTrue(FIT_SENTENCE in picture.sentences, "the fit is told: ${picture.sentences}")
         assertEquals(listOf("Maple Style Syrup"), locator.asked.toList(), "the one request is for the product that is still one photograph (control: the locator does answer when asked)")
     }
@@ -451,7 +442,10 @@ class SplitMediaTest {
             smallest(after, "skyscraper"),
             "the narrow size changes the sentence of the skyscraper shape: ${smallest(after, "skyscraper")}"
         )
-        for (shape in listOf("tall", "portrait", "square", "landscape")) assertEquals(smallest(before, shape), smallest(after, shape), shape)
+
+        for (shape in listOf("tall", "portrait", "square", "landscape"))
+            assertEquals(smallest(before, shape), smallest(after, shape), shape)
+
         assertEquals(windowGuides(after.facts, builtInFormats() + customFormat(100, 600)), after.sentences.filter { "a window keeps" in it || "smallest window" in it })
     }
 

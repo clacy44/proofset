@@ -141,8 +141,7 @@ internal const val MAX_REASONS = 16
 private fun legalRequiredRefusal() = ApiException(
     HttpStatusCode.UnprocessableEntity,
     "legal_required",
-    "Layouts cannot be made while the legal line is marked required. " +
-        "Mark it as not required in the brief, or choose one of the standard designs that come with the studio."
+    "Layouts cannot be made while the legal line is marked required. Mark it as not required in the brief, or choose one of the standard designs that come with the studio."
 )
 
 /**
@@ -210,6 +209,7 @@ class LayoutDesign internal constructor(
     private val designPictures: DesignPictures,
     private val systemSpecs: () -> List<SystemSpec>
 ) {
+
     private val lock = Any()
     internal val calls = ProviderCalls(providerService, layouts)
     internal val judge = LayoutJudge(providerService, layoutLibrary, this)
@@ -262,22 +262,25 @@ class LayoutDesign internal constructor(
 
         // Said after the layout is known to be one of this brand's, so that a layout of another brand is not told apart
         // from one that is not there.
-        if (source != null && direction == null) {
+        if (source != null && direction == null)
             throw badRequest("The \"direction\" must say what to change when a layout is revised.")
-        }
 
         val context = layoutContexts.layoutContext(campaignId)
-        if (context.legalRequired) throw legalRequiredRefusal()
+
+        if (context.legalRequired)
+            throw legalRequiredRefusal()
 
         // Told once for the job, before the key check: the check builds the requests of this round, and the candidates
         // are made in it.
         val round = designRound(campaignId)
-        if (designSteps.briefHoldsKey(context, direction, round, count)) throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
+
+        if (designSteps.briefHoldsKey(context, direction, round, count))
+            throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
 
         val provider = request.provider?.let { parseProvider(it) }
-        if (provider != null && provider != GeneratorName.GEMINI) throw badRequest(
-            "Layouts are written by gemini only; \"${provider.flag}\" cannot write them yet."
-        )
+
+        if (provider != null && provider != GeneratorName.GEMINI)
+            throw badRequest("Layouts are written by gemini only; \"${provider.flag}\" cannot write them yet.")
 
         val writer = providerService.layoutWriterFor()
         layoutLibrary.requireRoom()
@@ -302,13 +305,11 @@ class LayoutDesign internal constructor(
         val asJson = studioJson.encodeToJsonElement(GenerateLayoutsRequest.serializer(), checked) as JsonObject
 
         synchronized(lock) {
-            if (jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT }) {
+            if (jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT })
                 throw conflict("conflict", "Layouts are already being made for this campaign.")
-            }
-            if (designRegistry.isDesigning(campaignId)) throw conflict(
-                "conflict",
-                "The production of this campaign is making its design. Wait for it to finish, or cancel it."
-            )
+
+            if (designRegistry.isDesigning(campaignId))
+                throw conflict("conflict", "The production of this campaign is making its design. Wait for it to finish, or cancel it.")
 
             return jobRunner.submit(JobKind.DESIGN_LAYOUT, campaignId, asJson) { jobContext ->
                 design(jobContext, plan)
@@ -333,11 +334,11 @@ class LayoutDesign internal constructor(
 
     /** The direction as it will be sent (trimmed; null when blank), after the request's own mistakes are refused. */
     private fun checkRequest(request: GenerateLayoutsRequest, count: Int): String? {
-        if (count !in 1..MAX_LAYOUT_COUNT) throw badRequest(
-            "The \"count\" must be 1 to $MAX_LAYOUT_COUNT, but is $count."
-        )
+        if (count !in 1..MAX_LAYOUT_COUNT)
+            throw badRequest("The \"count\" must be 1 to $MAX_LAYOUT_COUNT, but is $count.")
 
         val direction = request.direction?.trim()?.takeIf { it.isNotEmpty() }
+
         if (direction != null) {
             // The direction is kept in the job and in every layout made from it, and is sent to the provider: no key
             // goes into it. The rule is the gate's own (holdsKey), so a hyphenated phrase with no digit is a direction.
@@ -354,8 +355,11 @@ class LayoutDesign internal constructor(
         }
 
         request.fromLayoutId?.let { id ->
-            if (!isMadeLayoutId(id)) throw badRequest("The \"fromLayoutId\" is not the id of a made layout.")
-            if (layouts.lookup(id) == LayoutLookup.Missing) throw noLayout(id)
+            if (!isMadeLayoutId(id))
+                throw badRequest("The \"fromLayoutId\" is not the id of a made layout.")
+
+            if (layouts.lookup(id) == LayoutLookup.Missing)
+                throw noLayout(id)
         }
 
         return direction
@@ -409,11 +413,7 @@ class LayoutDesign internal constructor(
         // campaign's words: neither is the model's designing.
         if (timed) {
             plan.look.get {
-                designPictures.designLook(
-                    plan.context,
-                    providerService.layoutPicturesOn(),
-                    calls.locating(jobContext, plan)
-                )
+                designPictures.designLook(plan.context, providerService.layoutPicturesOn(), calls.locating(jobContext, plan))
             }
             plan.base?.let { plan.typeSets = fittingSets(it, plan) }
         }
@@ -477,23 +477,22 @@ class LayoutDesign internal constructor(
 
         val seconds = started.elapsedNow().inWholeSeconds
         val budget = designBudget.inWholeSeconds
+
         val summary = when {
             stopped == 0 -> "Made ${saved.size} of ${plan.count} designs in $seconds s."
-            saved.isNotEmpty() -> "Made ${saved.size} of ${plan.count} designs in $seconds s. " +
-                "A design had passed the checks, so the studio stopped asking for $stopped more."
-            else -> "Made 0 of ${plan.count} designs in $seconds s. " +
-                "None had passed the checks within $budget s, so the studio stopped asking."
+            saved.isNotEmpty() -> "Made ${saved.size} of ${plan.count} designs in $seconds s. A design had passed the checks, so the studio stopped asking for $stopped more."
+            else -> "Made 0 of ${plan.count} designs in $seconds s. None had passed the checks within $budget s, so the studio stopped asking."
         }
+
         jobContext.emit("stageFinished", summary, "ask")
 
-        if (saved.isNotEmpty()) {
+        if (saved.isNotEmpty())
             return DesignAsk(
                 saved = saved,
                 reason = null,
                 sentence = null,
                 stopped = stopped
             )
-        }
 
         val failures = outcomes.filterIsInstance<Outcome.CallFailed>()
 
@@ -555,11 +554,7 @@ class LayoutDesign internal constructor(
             )
         }
 
-        jobContext.emit(
-            "stageFinished",
-            "Made ${saved.size} of ${plan.count} layouts in ${started.elapsedNow().inWholeSeconds} s.",
-            "ask"
-        )
+        jobContext.emit("stageFinished", "Made ${saved.size} of ${plan.count} layouts in ${started.elapsedNow().inWholeSeconds} s.", "ask")
 
         return buildJsonObject {
             put("layoutIds", buildJsonArray { saved.forEach { add(JsonPrimitive(it)) } })
@@ -579,11 +574,7 @@ class LayoutDesign internal constructor(
         // The photographs are read once for the job, by the first candidate that needs them: a scene's product is
         // located then (once for each photograph), before any call.
         val look = plan.look.get {
-            designPictures.designLook(
-                plan.context,
-                providerService.layoutPicturesOn(),
-                calls.locating(jobContext, plan)
-            )
+            designPictures.designLook(plan.context, providerService.layoutPicturesOn(), calls.locating(jobContext, plan))
         }
 
         // A revision has no concept: it keeps what the layout it changes has. A new design is asked for its own family
@@ -600,6 +591,7 @@ class LayoutDesign internal constructor(
         } else {
             emptyList()
         }
+
         val concept = concepts.getOrNull(index - 1)
         concept?.let { emitCandidateStarted(jobContext, index, it) }
 
@@ -649,9 +641,11 @@ class LayoutDesign internal constructor(
      * cancelled passes on as it is. A value the block has returned is kept even when the signal arrives as it returns.
      */
     internal suspend fun <T : Any> stoppable(signal: CompletableDeferred<Unit>, block: suspend () -> T): T? {
-        if (signal.isCompleted) return null
+        if (signal.isCompleted)
+            return null
 
         var value: T? = null
+
         try {
             coroutineScope {
                 val scope = this
@@ -671,15 +665,15 @@ class LayoutDesign internal constructor(
             currentCoroutineContext().ensureActive()
 
             // A value that came back is kept, even when the signal arrived as it returned.
-            if (value == null && !signal.isCompleted) throw e
+            if (value == null && !signal.isCompleted)
+                throw e
         }
 
         return value
     }
 
     /** The sizes a layout is judged on: the built-in ones and the campaign's custom ones, each once. */
-    internal fun formatsOf(plan: DesignPlan): List<Format> =
-        (builtInFormats() + plan.context.proof.customFormats).distinctBy { it.id }
+    internal fun formatsOf(plan: DesignPlan): List<Format> = (builtInFormats() + plan.context.proof.customFormats).distinctBy { it.id }
 
     /** What one call of a candidate came to: the reply to judge, or the outcome that ends the candidate. */
     private sealed interface Called {
@@ -700,6 +694,7 @@ class LayoutDesign internal constructor(
         private val look: DesignLook,
         private val brief: PlanBrief
     ) {
+
         private val first = planUserPrompt(brief)
 
         /** Asks until an answer passes, is refused for good, or the candidate is stopped or not made. */
@@ -714,7 +709,9 @@ class LayoutDesign internal constructor(
             for (attempt in 1..MAX_ATTEMPTS) {
                 jobContext.ensureActive()
                 plan.rateLimited?.let { sentence -> return notMade(sentence) }
-                if (plan.stopAsking.isCompleted) return stopped(attempt = attempt, ms = null)
+
+                if (plan.stopAsking.isCompleted)
+                    return stopped(attempt = attempt, ms = null)
 
                 val kind = if (attempt == 1) "compose" else "repair"
                 val pictures = look.prompt
@@ -726,12 +723,14 @@ class LayoutDesign internal constructor(
                     kind = kind,
                     thinking = asked
                 )
+
                 val reply = when (called) {
                     is Called.Answered -> called.reply
                     is Called.Ended -> return called.outcome
                 }
 
-                if (reply is LayoutCutOff) thinking = asked?.let { lowerLayoutThinking(it) }
+                if (reply is LayoutCutOff)
+                    thinking = asked?.let { lowerLayoutThinking(it) }
 
                 val result = judge.judge(jobContext, plan, index, id, reply, concept, look, previous)
                 calls.record(
@@ -766,9 +765,14 @@ class LayoutDesign internal constructor(
                 }
 
                 val willRepair = attempt < MAX_ATTEMPTS && result.canRepair
-                if (result.mends.isNotEmpty()) mendedEvent(attempt = attempt, layoutId = null, mends = result.mends)
+
+                if (result.mends.isNotEmpty())
+                    mendedEvent(attempt = attempt, layoutId = null, mends = result.mends)
+
                 emitRefused(attempt, result, willRepair)
-                if (!willRepair) return Outcome.Refused
+
+                if (!willRepair)
+                    return Outcome.Refused
 
                 jobContext.emit(
                     type = "warning",
@@ -797,14 +801,18 @@ class LayoutDesign internal constructor(
                 val reply = stoppable(plan.stopAsking) {
                     calls.call(jobContext, plan, index, attempt, prompt, pictures, kind, thinking)
                 }
-                if (reply == null) return Called.Ended(stopped(attempt, calling.elapsedNow().inWholeMilliseconds))
+
+                if (reply == null)
+                    return Called.Ended(stopped(attempt, calling.elapsedNow().inWholeMilliseconds))
 
                 return Called.Answered(reply)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 val sentence = calls.failureSentence(plan.writer, e)
-                if (calls.isRateLimited(e)) plan.rateLimited = plan.rateLimited ?: sentence
+
+                if (calls.isRateLimited(e))
+                    plan.rateLimited = plan.rateLimited ?: sentence
 
                 calls.record(
                     plan = plan,
@@ -903,12 +911,11 @@ class LayoutDesign internal constructor(
                 source = LayoutSource.MODEL,
                 provenance = provenance
             )
+
             if (saved == null) {
                 jobContext.emit(
                     type = "warning",
-                    message = "Layout $index passed, but the most made layouts are stored and none can be removed " +
-                        "to make room: every one of them is used by a campaign, belongs to a job that is still " +
-                        "running, or cannot be read.",
+                    message = "Layout $index passed, but the most made layouts are stored and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read.",
                     stage = "ask",
                     data = buildJsonObject { put("index", index) }
                 )
@@ -931,9 +938,10 @@ class LayoutDesign internal constructor(
             }
 
             val layout = saved.layout
-            if (chosen.mends.isNotEmpty()) {
+
+            if (chosen.mends.isNotEmpty())
                 mendedEvent(attempt = chosen.attempts, layoutId = layout.id, mends = chosen.mends)
-            }
+
             jobContext.emit(
                 type = "layoutSaved",
                 message = "Layout $index is ready: ${layout.name}.",
@@ -1000,6 +1008,7 @@ class LayoutDesign internal constructor(
          */
         private fun stopped(attempt: Int, ms: Long?): Outcome {
             val ready = plan.anyPassed || plan.firstSaved.isCompleted
+
             val message = if (ready) {
                 "Layout $index was stopped: another design had passed the checks."
             } else {

@@ -28,8 +28,7 @@ import kotlinx.coroutines.withTimeout
  * limits and retries.
  */
 class CancelTest {
-    private val geminiText =
-        """{"status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"hi"}]}]}"""
+    private val geminiText = """{"status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"hi"}]}]}"""
     private val openAiImage = """{"created":1,"data":[{"b64_json":"AQID"}]}"""
 
     private fun cancelledCallEndsAtOnce(call: suspend (baseUrl: String) -> Unit) = runBlocking {
@@ -54,8 +53,7 @@ class CancelTest {
     }
 
     @Test
-    fun `a cancelled OpenAI key check ends at once`() =
-        cancelledCallEndsAtOnce { url -> probeOpenAiKey(TEST_KEY, "$url/v1") }
+    fun `a cancelled OpenAI key check ends at once`() = cancelledCallEndsAtOnce { url -> probeOpenAiKey(TEST_KEY, "$url/v1") }
 
     @Test
     fun `a cancelled Gemini text call ends at once and sends nothing more`() = cancelledCallEndsAtOnce { url ->
@@ -67,7 +65,8 @@ class CancelTest {
 
     private suspend fun FakeProvider.awaitReceived(count: Int) {
         withTimeout(30.seconds) {
-            while (received.size < count) delay(10.milliseconds)
+            while (received.size < count)
+                delay(10.milliseconds)
         }
     }
 

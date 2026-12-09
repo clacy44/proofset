@@ -101,10 +101,7 @@ class ReviewServiceTest {
             HttpStatusCode.Conflict,
             "blocking_issues"
         )
-        assertEquals(
-            "This creative has 2 things to fix and cannot be approved yet: ${blocking.first().str("message")}",
-            refused.str("message")
-        )
+        assertEquals("This creative has 2 things to fix and cannot be approved yet: ${blocking.first().str("message")}", refused.str("message"))
         assertEquals(2, refused.getValue("details").jsonObject.getValue("outcomes").jsonArray.size)
     }
 
@@ -155,11 +152,7 @@ class ReviewServiceTest {
         // Withdrawing it.
         assertEquals(HttpStatusCode.NoContent, client.delete(approvalPath).status)
         assertFalse(client.cell().getValue("approved").jsonPrimitive.content.toBoolean())
-        assertEquals(
-            HttpStatusCode.NoContent,
-            client.delete(approvalPath).status,
-            "withdrawing what is not there is not an error"
-        )
+        assertEquals(HttpStatusCode.NoContent, client.delete(approvalPath).status, "withdrawing what is not there is not an error")
     }
 
     @Test

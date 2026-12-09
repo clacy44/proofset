@@ -30,8 +30,10 @@ internal fun heroSpec(picture: Picture, background: Role, outline: String): Hero
         PictureMask.ARCH, PictureMask.ARCH_OUTLINED -> Mask(ShapeKind.ARCH)
         PictureMask.CIRCLE, PictureMask.CIRCLE_OUTLINED -> Mask(ShapeKind.ELLIPSE)
     }
+
     val round = picture.mask == PictureMask.CIRCLE || picture.mask == PictureMask.CIRCLE_OUTLINED
     val outlined = picture.mask == PictureMask.ARCH_OUTLINED || picture.mask == PictureMask.CIRCLE_OUTLINED
+
     val (focusX, focusY) = when (picture.focus) {
         PictureFocus.CENTER -> 0.5 to 0.5
         PictureFocus.TOP -> 0.5 to 0.3
@@ -41,6 +43,7 @@ internal fun heroSpec(picture: Picture, background: Role, outline: String): Hero
     }
 
     val frameRole = if (background == Role.SURFACE) Role.INK else Role.SURFACE
+
     val stroke = when {
         outlined -> StrokeSpec(outlineColor(background), outline)
         picture.mask == PictureMask.FRAMED -> StrokeSpec(brand(frameRole), FRAME_WIDTH)
@@ -68,6 +71,7 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
         LogoSize.REGULAR -> 1.0
         LogoSize.LARGE -> 1.25
     }
+
     val width = parseLength(base.logo.w).terms
     val height = parseLength(scaled(base.logo.h, factor)).terms
 
@@ -82,6 +86,7 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
         LogoCorner.TOP, LogoCorner.BOTTOM -> far(LengthTerm(0.5, LengthUnit.W), width, 0.5)
         LogoCorner.TOP_RIGHT, LogoCorner.BOTTOM_RIGHT -> far(LengthTerm(1.0, LengthUnit.W), width, 1.0)
     }
+
     val y = when (logo.place) {
         LogoCorner.TOP_LEFT, LogoCorner.TOP, LogoCorner.TOP_RIGHT -> "0h"
         LogoCorner.BOTTOM_LEFT, LogoCorner.BOTTOM, LogoCorner.BOTTOM_RIGHT -> far(
@@ -90,6 +95,7 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
             1.0
         )
     }
+
     val anchor = when (logo.place) {
         LogoCorner.TOP_LEFT -> Anchor.TOP_LEFT
         LogoCorner.TOP -> Anchor.TOP
@@ -115,6 +121,7 @@ internal fun badgeSpec(badge: Badge, base: ClassLayout): BadgeSpec {
         BadgeStyle.PILL -> BadgeShape.PILL
         BadgeStyle.RIBBON -> BadgeShape.RIBBON
     }
+
     val round = badge.shape == BadgeStyle.CIRCLE || badge.shape == BadgeStyle.BURST
     val fill = if (badge.color == FillRole.PRIMARY) Role.PRIMARY else Role.ACCENT
 

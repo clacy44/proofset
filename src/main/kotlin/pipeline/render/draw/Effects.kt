@@ -18,10 +18,11 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
     val argb = content.getRGB(0, 0, w, h, null, 0, w)
     val alpha = FloatArray(w * h) { (argb[it] ushr 24) / 255f }
     val radius = (shadow.blur * scale / BLUR_PASSES).roundToInt()
+
     if (radius > 0) {
         val scratch = FloatArray(max(w, h))
         repeat(BLUR_PASSES) {
-            for (y in 0 until h) {
+            for (y in 0 until h)
                 boxBlur(
                     a = alpha,
                     start = y * w,
@@ -30,8 +31,8 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
                     r = radius,
                     scratch = scratch
                 )
-            }
-            for (x in 0 until w) {
+
+            for (x in 0 until w)
                 boxBlur(
                     a = alpha,
                     start = x,
@@ -40,7 +41,6 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
                     r = radius,
                     scratch = scratch
                 )
-            }
         }
     }
 
@@ -49,6 +49,7 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
     val rgb = shadow.color.rgb and 0xFFFFFF
     val strength = shadow.color.alpha / 255f
     val out = IntArray(w * h)
+
     for (y in max(0, dy) until min(h, h + dy)) {
         for (x in max(0, dx) until min(w, w + dx)) {
             val a = alpha[(y - dy) * w + (x - dx)] * strength
@@ -69,15 +70,22 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
 private fun boxBlur(a: FloatArray, start: Int, stride: Int, n: Int, r: Int, scratch: FloatArray) {
     val inverse = 1f / (2 * r + 1)
     var sum = 0f
-    for (i in 0..min(r, n - 1)) sum += a[start + i * stride]
+
+    for (i in 0..min(r, n - 1))
+        sum += a[start + i * stride]
 
     for (x in 0 until n) {
         scratch[x] = sum * inverse
         val entering = x + r + 1
         val leaving = x - r
-        if (entering < n) sum += a[start + entering * stride]
-        if (leaving >= 0) sum -= a[start + leaving * stride]
+
+        if (entering < n)
+            sum += a[start + entering * stride]
+
+        if (leaving >= 0)
+            sum -= a[start + leaving * stride]
     }
 
-    for (x in 0 until n) a[start + x * stride] = scratch[x]
+    for (x in 0 until n)
+        a[start + x * stride] = scratch[x]
 }

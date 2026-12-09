@@ -62,6 +62,7 @@ fun recordedAnswer(name: String, key: String = ""): String =
 /** What a recorded answer says as the plan: the text of its answer, which is a plan or not. */
 fun recordedText(name: String, key: String = ""): String {
     val reply = Json.parseToJsonElement(recordedAnswer(name, key)).jsonObject
+
     return reply
         .getValue("steps")
         .jsonArray
@@ -83,9 +84,7 @@ fun madeLayoutFile(
     name: String = "Hand Made",
     templateDigest: String? = null
 ): String =
-    "{\"id\":\"$id\",\"name\":\"$name\",\"idea\":\"\",\"status\":\"$status\",\"plan\":$plan,\"source\":\"file\"," +
-        "\"provenance\":{\"promptVersion\":1,\"campaignId\":\"migasol-golden-mornings\",\"brandId\":\"migasol\",\"attempts\":0,\"createdAt\":\"2026-12-05T00:00:00Z\"}," +
-        "\"proof\":{\"sizes\":17,\"locales\":1,\"builds\":68,\"dropped\":0,\"squeezed\":0" +
+    "{\"id\":\"$id\",\"name\":\"$name\",\"idea\":\"\",\"status\":\"$status\",\"plan\":$plan,\"source\":\"file\",\"provenance\":{\"promptVersion\":1,\"campaignId\":\"migasol-golden-mornings\",\"brandId\":\"migasol\",\"attempts\":0,\"createdAt\":\"2026-12-05T00:00:00Z\"},\"proof\":{\"sizes\":17,\"locales\":1,\"builds\":68,\"dropped\":0,\"squeezed\":0" +
         (templateDigest?.let { ",\"templateDigest\":\"$it\"" } ?: "") + "}}"
 
 /** A production's timer that never stops a candidate, for a test where the clock is not the subject. */
@@ -137,6 +136,7 @@ private class KeptRequest(
     private val carried: List<String>,
     val pictures: List<ScriptedPicture>
 ) {
+
     fun text(): String = buildString {
         segments.forEachIndexed { index, segment ->
             append(segment)
@@ -193,6 +193,7 @@ class ScriptedGemini(private val answer: suspend (call: Int, input: String, body
         val number = calls.incrementAndGet()
         val now = inFlight.incrementAndGet()
         synchronized(this) { if (now > mostInFlight) mostInFlight = now }
+
         try {
             val parsed = try {
                 Json.parseToJsonElement(body).jsonObject
@@ -200,6 +201,7 @@ class ScriptedGemini(private val answer: suspend (call: Int, input: String, body
                 requests += KeptRequest(listOf(body), emptyList(), emptyList())
                 throw e
             }
+
             requests += keep(body, parsed["input"])
             return answer(number, inputText(parsed["input"]), parsed).also { if (it.status == 429) rateLimitReturned.set(true) }
         } finally {
@@ -221,12 +223,17 @@ class ScriptedGemini(private val answer: suspend (call: Int, input: String, body
         val pictures = pooled.map { it.picture }
         val segments = mutableListOf<String>()
         var from = 0
+
         for (picture in pooled) {
             val at = body.indexOf(picture.data, from)
-            if (at < 0) return KeptRequest(listOf(body), emptyList(), pictures)
+
+            if (at < 0)
+                return KeptRequest(listOf(body), emptyList(), pictures)
+
             segments += body.substring(from, at)
             from = at + picture.data.length
         }
+
         segments += body.substring(from)
         return KeptRequest(segments, pooled.map { it.data }, pictures)
     }
@@ -259,11 +266,14 @@ fun goodAnswerFor(input: String): HttpReply = okRecorded("good-" + conceptOf(inp
  * keeps its subject whatever family is asked for.
  */
 fun recordedAnsweringConcept(name: String, input: String): HttpReply {
-    if (!hasConcept(input)) return okRecorded(name)
+    if (!hasConcept(input))
+        return okRecorded(name)
+
     val plan = recordedText("good-" + conceptOf(input) + "-golden")
     val reply = Json.parseToJsonElement(recordedAnswer(name)).jsonObject
     val steps = reply.getValue("steps").jsonArray.map { step ->
         val object0 = step.jsonObject
+
         if (object0["type"]?.jsonPrimitive?.content != "model_output") object0
         else JsonObject(
             object0 + ("content" to JsonArray(listOf(buildJsonObject { put("type", "text"); put("text", plan) })))

@@ -65,14 +65,19 @@ class ScriptTypeSetTest {
             "Czech" to "čďěňřšťůžČĎĚŇŘŠŤŮŽ",
             "marks" to "0123456789%&!?'\"-–—…€£©®™"
         )
-        for ((name, text) in drawn) assertEquals("", missing(text), name)
-        for ((name, text) in mapOf("Greek" to "ΩΑΒΓ", "Cyrillic" to "Привет", "Vietnamese stacks" to "ặếồ", "arrow" to "→")) assertTrue(missing(text).isNotEmpty(), name)
+
+        for ((name, text) in drawn)
+            assertEquals("", missing(text), name)
+
+        for ((name, text) in mapOf("Greek" to "ΩΑΒΓ", "Cyrillic" to "Привет", "Vietnamese stacks" to "ặếồ", "arrow" to "→"))
+            assertTrue(missing(text).isNotEmpty(), name)
     }
 
     /** The campaign of the example brand set in Inter, which draws Cyrillic, with this headline in every language. */
     private fun campaignWith(): ProofCampaign {
         val base = proofCampaignOf(larkwell)
         val tokens: BrandTokens = larkwell.under(Pairing("Inter", FontRef("Inter", 600), FontRef("Inter", 400)))
+
         return ProofCampaign(
             tokens,
             base.fonts,

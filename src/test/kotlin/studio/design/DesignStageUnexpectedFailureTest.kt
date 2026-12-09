@@ -92,8 +92,10 @@ class DesignStageUnexpectedFailureTest {
         assertEquals("fallback", block.str("outcome"))
         assertEquals("callsFailed", block.str("reason"))
         assertEquals(standard, block.str("templateId"))
-        val sentence = "The model could not be asked: The design stage stopped because of a problem on the server. The details are in the server log. " +
-            "The creatives use the standard design ${builtInTemplate(standard)!!.name}."
+        val sentence =
+            "The model could not be asked: The design stage stopped because of a problem on the server. " +
+                "The details are in the server log. " +
+                "The creatives use the standard design ${builtInTemplate(standard)!!.name}."
         assertEquals(sentence, block.str("message"))
         assertTrue((job.result!!.getValue("built").jsonPrimitive.content.toInt()) > 0, "the creatives were built")
         assertEquals(setOf(standard), templatesOfCreatives(app).values.toSet())

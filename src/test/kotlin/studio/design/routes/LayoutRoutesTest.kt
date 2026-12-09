@@ -91,6 +91,7 @@ class LayoutRoutesTest {
 
     private suspend fun HttpClient.useTemplate(templateId: String): HttpResponse {
         val current = campaign()
+
         return putJson(
             "/api/campaigns/$GOLDEN",
             studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = templateId)))
@@ -170,10 +171,7 @@ class LayoutRoutesTest {
 
         // In use: the campaign names it, and the answer says which.
         val inUse = assertError(client.postJson("/api/layouts/$id/reject", ""), HttpStatusCode.Conflict, "in_use")
-        assertEquals(
-            "In use by " + client.campaign().name + ". Choose another layout there first.",
-            inUse.str("message")
-        )
+        assertEquals("In use by " + client.campaign().name + ". Choose another layout there first.", inUse.str("message"))
         assertEquals(
             listOf(GOLDEN),
             inUse.getValue("details").jsonObject.getValue("campaignIds").jsonArray.map { it.jsonPrimitive.content }
@@ -230,9 +228,10 @@ class LayoutRoutesTest {
             "The \"status\" parameter must be candidate, accepted or rejected, but is \"done\".",
             assertError(client.get("/api/layouts?status=done"), HttpStatusCode.BadRequest, "bad_request").str("message")
         )
-        for (bad in listOf("nonsense", "made-ZZZZZZZZ", "made-1234567")) {
+
+        for (bad in listOf("nonsense", "made-ZZZZZZZZ", "made-1234567"))
             assertError(client.postJson("/api/layouts/$bad/accept", ""), HttpStatusCode.BadRequest, "bad_request")
-        }
+
         assertError(client.postJson("/api/layouts/made-aaaaaaaa/accept", ""), HttpStatusCode.NotFound, "not_found")
         assertError(client.postJson("/api/layouts/made-aaaaaaaa/reject", ""), HttpStatusCode.NotFound, "not_found")
         assertError(
@@ -256,6 +255,7 @@ class LayoutRoutesTest {
             "wrong-shape" to "Not valid layout data: the top level has the key \"layout\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners.",
             "oversized" to "The answer has 32712 characters; at most 24000 are read."
         )
+
         for ((name, sentence) in expected) {
             val refused = assertError(
                 client.import(recordedText(name)),
@@ -266,6 +266,7 @@ class LayoutRoutesTest {
             assertEquals(listOf(sentence), problemsOf(refused), name)
             assertEquals(emptyList(), files(app), name)
         }
+
         assertEquals(0, noCalls.calls.get())
     }
 
@@ -325,11 +326,7 @@ class LayoutRoutesTest {
 
         // Changed by hand to a plan the rules refuse: the cache is not kept past the change.
         withContext(Dispatchers.IO) { Files.writeString(file, original.replace(Regex("\"zoom\"\\s*:\\s*100"), "\"zoom\":9999")) }
-        val changed = assertError(
-            client.get("$preview&templateId=$id&scale=0.25"),
-            HttpStatusCode.UnprocessableEntity,
-            "invalid"
-        )
+        val changed = assertError(client.get("$preview&templateId=$id&scale=0.25"), HttpStatusCode.UnprocessableEntity, "invalid")
         assertTrue(
             changed.str("message").startsWith("The made layout \"Split Window\" cannot be read: "),
             changed.str("message")
@@ -341,11 +338,7 @@ class LayoutRoutesTest {
             client.getText("/api/templates?campaignId=$GOLDEN").contains(id),
             "an unreadable layout is not offered"
         )
-        assertError(
-            client.postJson("$SQUARE_ES_PATH/rebuild", "{\"templateId\":\"$id\"}"),
-            HttpStatusCode.UnprocessableEntity,
-            "invalid"
-        )
+        assertError(client.postJson("$SQUARE_ES_PATH/rebuild", "{\"templateId\":\"$id\"}"), HttpStatusCode.UnprocessableEntity, "invalid")
 
         // Damaged: not JSON at all.
         withContext(Dispatchers.IO) { Files.writeString(file, "{ this is not json") }
@@ -406,10 +399,7 @@ class LayoutRoutesTest {
         val id = "made-deep0002"
         val depth = 30_000
         val text = madeLayoutFile(id, "accepted", "{\"x\":" + "[".repeat(depth) + "]".repeat(depth) + "}")
-        assertTrue(
-            text.length < 65_536,
-            "the file is under the size limit, so that the depth is what refuses it: ${text.length}"
-        )
+        assertTrue(text.length < 65_536, "the file is under the size limit, so that the depth is what refuses it: ${text.length}")
         writeLayoutFile(app, id, text)
         assertStillServing(client, id, "the file is not a layout file")
     }
@@ -534,11 +524,7 @@ class LayoutRoutesTest {
         val plan = studioJson.parseToJsonElement(changed).jsonObject.getValue("plan").toString()
         assertTrue(acceptPlan(plan, id) is PlanResult.Ok, "the rules still accept the changed plan")
         withContext(Dispatchers.IO) { Files.writeString(file, changed) }
-        val refused = assertError(
-            client.get("$preview&templateId=$id&scale=0.25"),
-            HttpStatusCode.UnprocessableEntity,
-            "invalid"
-        )
+        val refused = assertError(client.get("$preview&templateId=$id&scale=0.25"), HttpStatusCode.UnprocessableEntity, "invalid")
         assertTrue(
             refused.str("message").contains("the layout is not the one that was checked; make or import it again"),
             refused.str("message")
@@ -580,6 +566,7 @@ class LayoutRoutesTest {
         templateId: String
     ): HttpResponse {
         val current = studioJson.decodeFromString<CampaignView>(getText("/api/campaigns/$campaignId")).campaign
+
         return putJson(
             "/api/campaigns/$campaignId",
             studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = templateId)))
@@ -774,6 +761,7 @@ class LayoutRoutesTest {
             unknown.all { it.second.contains(nowhere) },
             "the control: every answer names the id it was given, so that the comparison below changes something"
         )
+
         for (id in listOf(accepted, candidate, rejected)) {
             val refused = answers(id)
             assertEquals(unknown.map { it.first }, refused.map { it.first }, id)
@@ -783,6 +771,7 @@ class LayoutRoutesTest {
                 "$id: the whole body of save, create, rebuild, preview and produce"
             )
         }
+
         assertEquals(emptyList(), app.jobs.forCampaign(summer))
         assertEquals("diagonal", app.campaigns.require(summer).templateId)
         assertFalse(app.campaigns.exists("another-summer"))
@@ -820,6 +809,7 @@ class LayoutRoutesTest {
             assertEquals("templateId", issue.str("field"), what)
             assertEquals("invalid", issue.str("kind"), what)
         }
+
         assertRefusedAsField(assertError(client.useTemplate(id), HttpStatusCode.BadRequest, "bad_request"), "save")
         assertEquals(before.templateId, app.campaigns.require(GOLDEN).templateId, "nothing was changed")
         val create = studioJson.encodeToString(
@@ -978,6 +968,7 @@ class LayoutRoutesTest {
         client.postJson("/api/layouts/$rejected/reject", "")
         val theirs = client.import(recordedText("good-split-window"), summer).bodyAsText().obj().str("id")
         client.postJson("/api/layouts/$theirs/accept", "")
+
         for (id in listOf(candidate, rejected, theirs, "made-zzzzzzzz")) {
             // A campaign that names it was written past the routes, as a race with a reject leaves it.
             app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = id))
@@ -997,6 +988,7 @@ class LayoutRoutesTest {
         application { studioModule(app) }
         val brand = app.workspace.campaignLock(brandLockName(app.campaigns.require(GOLDEN).brandId))
         brand.lock()
+
         try {
             coroutineScope {
                 val copied = async(Dispatchers.Default) { client.postJson(duplicate, copyBody) }
@@ -1007,8 +999,10 @@ class LayoutRoutesTest {
                 assertEquals(HttpStatusCode.Created, copied.await().status)
             }
         } finally {
-            if (brand.isLocked) brand.unlock()
+            if (brand.isLocked)
+                brand.unlock()
         }
+
         assertEquals(
             "orbit",
             app.campaigns.require("golden-copy").templateId,
@@ -1023,6 +1017,7 @@ class LayoutRoutesTest {
         val source = app.campaigns.require(GOLDEN)
         val brand = app.workspace.campaignLock(brandLockName(source.brandId))
         brand.lock()
+
         try {
             coroutineScope {
                 val copied = async(Dispatchers.Default) { client.postJson(duplicate, copyBody) }
@@ -1034,8 +1029,10 @@ class LayoutRoutesTest {
                 assertError(copied.await(), HttpStatusCode.Conflict, "conflict")
             }
         } finally {
-            if (brand.isLocked) brand.unlock()
+            if (brand.isLocked)
+                brand.unlock()
         }
+
         assertFalse(app.campaigns.exists("golden-copy"), "nothing was written")
     }
 
@@ -1046,6 +1043,7 @@ class LayoutRoutesTest {
         val id = acceptedGood(client)
         val layouts = app.workspace.campaignLock(LAYOUTS_LOCK)
         layouts.lock()
+
         try {
             val builtIn = client.postJson(duplicate, "{\"id\":\"golden-plain\",\"name\":\"Plain\"}")
             assertEquals(HttpStatusCode.Created, builtIn.status, "a built-in is not held up by the layouts lock")
@@ -1058,8 +1056,10 @@ class LayoutRoutesTest {
                 assertEquals(HttpStatusCode.Created, copied.await().status)
             }
         } finally {
-            if (layouts.isLocked) layouts.unlock()
+            if (layouts.isLocked)
+                layouts.unlock()
         }
+
         assertEquals(id, app.campaigns.require("golden-copy").templateId)
     }
 
@@ -1078,12 +1078,9 @@ class LayoutRoutesTest {
         val id = acceptedGood(client)
         val layouts = app.workspace.campaignLock(LAYOUTS_LOCK)
         layouts.lock()
+
         try {
-            assertEquals(
-                HttpStatusCode.OK,
-                client.useTemplate("fullbleed").status,
-                "a built-in is not held up by the layouts lock"
-            )
+            assertEquals(HttpStatusCode.OK, client.useTemplate("fullbleed").status, "a built-in is not held up by the layouts lock")
             coroutineScope {
                 val put = async(Dispatchers.Default) { client.useTemplate(id) }
                 withContext(Dispatchers.Default) { delay(700.milliseconds) }
@@ -1092,8 +1089,10 @@ class LayoutRoutesTest {
                 assertEquals(HttpStatusCode.OK, put.await().status)
             }
         } finally {
-            if (layouts.isLocked) layouts.unlock()
+            if (layouts.isLocked)
+                layouts.unlock()
         }
+
         assertEquals(id, client.campaign().templateId)
     }
 
@@ -1108,6 +1107,7 @@ class LayoutRoutesTest {
         )
         val layouts = app.workspace.campaignLock(LAYOUTS_LOCK)
         layouts.lock()
+
         try {
             coroutineScope {
                 val rebuild = async(Dispatchers.Default) { client.postJson("$SQUARE_ES_PATH/rebuild", "{\"templateId\":\"$id\"}") }
@@ -1117,7 +1117,8 @@ class LayoutRoutesTest {
                 assertEquals(HttpStatusCode.OK, rebuild.await().status)
             }
         } finally {
-            if (layouts.isLocked) layouts.unlock()
+            if (layouts.isLocked)
+                layouts.unlock()
         }
     }
 
@@ -1137,6 +1138,7 @@ class LayoutRoutesTest {
                     async { client.useTemplate(id).status == HttpStatusCode.OK },
                     async {
                         delay((round % 4).milliseconds)
+
                         try {
                             app.layoutLibrary.reject(id)
                             true
@@ -1151,10 +1153,18 @@ class LayoutRoutesTest {
             val (put, reject) = results
             assertFalse(put && reject, "round $round: the campaign names the layout and the layout was rejected")
             val now = (app.layouts.lookup(id) as LayoutLookup.Found).layout.status
-            if (put) assertEquals(LayoutStatus.ACCEPTED, now, "round $round: a campaign names it, so it stays accepted")
-            if (reject) assertEquals("arch", client.campaign().templateId, "round $round")
-            if (put) chosen++
-            if (reject) rejected++
+
+            if (put)
+                assertEquals(LayoutStatus.ACCEPTED, now, "round $round: a campaign names it, so it stays accepted")
+
+            if (reject)
+                assertEquals("arch", client.campaign().templateId, "round $round")
+
+            if (put)
+                chosen++
+
+            if (reject)
+                rejected++
         }
         assertEquals(30, chosen + rejected, "every round ends with exactly one of the two")
     }

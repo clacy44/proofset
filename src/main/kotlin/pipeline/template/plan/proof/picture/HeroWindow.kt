@@ -61,6 +61,7 @@ internal class HeroMeasure(
      */
     val crossedBy: String? = null
 ) {
+
     val cutWide: Double = min(1.0, cutLeft + cutRight)
     val cutHigh: Double = min(1.0, cutTop + cutBottom)
     val cut: Double = max(cutWide, cutHigh)
@@ -93,6 +94,7 @@ internal class HeroWindow(
      */
     val product: Box? = null
 ) {
+
     /** The part of the window that lies on the artboard; null when none does. */
     val view: Box? = intersection(window, artboard)
 }
@@ -173,14 +175,14 @@ internal fun maskOutline(picture: Layer.Image): Shape? = picture.mask?.let {
 }
 
 /** Whether a layer draws a line and no surface: no fill, and a stroke that shows. */
-internal fun isLine(layer: Layer.Shape): Boolean =
-    layer.fill == null && (layer.stroke?.width ?: 0.0) > 0.0 && layer.opacity > 0.0
+internal fun isLine(layer: Layer.Shape): Boolean = layer.fill == null && (layer.stroke?.width ?: 0.0) > 0.0 && layer.opacity > 0.0
 
 internal fun heroAssetOf(content: CreativeContent, pictures: List<LabeledFacts>): String =
     pictures.firstOrNull()?.asset ?: content.hero ?: PROOF_HERO
 
 internal fun heroMeasures(window: HeroWindow?, packShots: List<LabeledFacts>): List<HeroMeasure> {
-    if (window == null) return emptyList()
+    if (window == null)
+        return emptyList()
 
     return packShots.map {
         measureHero(
@@ -298,22 +300,19 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
     val name = measure.name
 
     if (measure.cut > PICTURE_MAX_CUT) {
-        val cuts = listOf(
-            "left" to measure.cutLeft,
-            "right" to measure.cutRight,
-            "top" to measure.cutTop,
-            "bottom" to measure.cutBottom
-        )
+        val cuts = listOf("left" to measure.cutLeft, "right" to measure.cutRight, "top" to measure.cutTop, "bottom" to measure.cutBottom)
         val sides = cuts
             .filter { (_, cut) -> cut > SIDE_REPORTED }
             .map { (side, _) -> side }
         val vertical = measure.cutHigh >= measure.cutWide
+
         val focus = when {
             vertical && measure.cutTop > measure.cutBottom -> "top"
             vertical -> "bottom"
             measure.cutLeft > measure.cutRight -> "left"
             else -> "right"
         }
+
         val cutSides = sides.joinToString(" and ").ifEmpty { focus }
         val extent = if (vertical) "height" else "width"
         val growth = if (vertical) "taller" else "wider"
@@ -325,39 +324,33 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
                 kind = Kind.CUT,
                 shape = shape,
                 label = measure.label,
-                sentence = "${shape.word} picture (${measure.where}): " +
-                    "$name is cut at the $cutSides (${percent(measure.cut)}% of its $extent is out of " +
-                    "view); make the window $growth"
+                sentence = "${shape.word} picture (${measure.where}): $name is cut at the $cutSides (${percent(measure.cut)}% of its $extent is out of view); make the window $growth"
             )
         )
     }
 
-    if (measure.masked > PICTURE_MAX_MASKED) {
+    if (measure.masked > PICTURE_MAX_MASKED)
         add(
             Finding(
                 kind = Kind.MASK,
                 shape = shape,
                 label = measure.label,
-                sentence = "${shape.word} picture (${measure.where}): " +
-                    "the ${measure.maskWord} window hides ${percent(measure.masked)}% of $name at its " +
-                    "edges; use a window with no mask or make the window larger"
+                sentence = "${shape.word} picture (${measure.where}): the ${measure.maskWord} window hides ${percent(measure.masked)}% of $name at its edges; use a window with no mask or make the window larger"
             )
         )
-    }
 
     if (measure.covered > PICTURE_MAX_COVERED) {
         val by = checkNotNull(measure.coveredBy)
         val named = objectOf(by)
         val lies = liesIn(measure)
         val alone = measure.coveredByShare > PICTURE_MAX_COVERED || measure.coveredByShare >= measure.covered * 0.9
+
         val sentence = if (alone) {
-            "${shape.word} $by (${measure.where}): it covers ${percent(measure.coveredByShare)}% " +
-                "of $name, $lies; move $named off the product or move the window"
+            "${shape.word} $by (${measure.where}): it covers ${percent(measure.coveredByShare)}% of $name, $lies; move $named off the product or move the window"
         } else {
-            "${shape.word} $by (${measure.where}): it and other layers over the picture cover " +
-                "${percent(measure.covered)}% of $name, $lies; " +
-                "move $named and the others off the product or move the window"
+            "${shape.word} $by (${measure.where}): it and other layers over the picture cover ${percent(measure.covered)}% of $name, $lies; move $named and the others off the product or move the window"
         }
+
         add(
             Finding(
                 kind = Kind.COVER,
@@ -374,18 +367,20 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
                 kind = Kind.LINE,
                 shape = shape,
                 label = measure.label,
-                sentence = "${shape.word} $by (${measure.where}): its line crosses $name, ${liesIn(measure)}; " +
-                    "move ${objectOf(by)} off the product or move the window"
+                sentence = "${shape.word} $by (${measure.where}): its line crosses $name, ${liesIn(measure)}; move ${objectOf(by)} off the product or move the window"
             )
         )
     }
 
-    if (measure.scene) return@buildList
+    if (measure.scene)
+        return@buildList
 
     val margin = measure.margin
+
     if (margin != null && margin < PICTURE_MIN_MARGIN) {
         val sideways = measure.marginSide == "left" || measure.marginSide == "right"
         val extent = if (sideways) "width" else "height"
+
         val relation = if (margin < 0) {
             val past = "%.1f".format(Locale.ROOT, -margin * 100)
             "runs $past% of the window's $extent past its ${measure.marginSide} edge"
@@ -393,19 +388,20 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
             val within = "%.1f".format(Locale.ROOT, margin * 100)
             "comes within $within% of the window's $extent of its ${measure.marginSide} edge"
         }
+
         val widening = if (sideways) "wider" else "taller"
         add(
             Finding(
                 kind = Kind.MARGIN,
                 shape = shape,
                 label = measure.label,
-                sentence = "${shape.word} picture (${measure.where}): $name $relation; " +
-                    "keep at least ${percent(PICTURE_MIN_MARGIN)}% clear by making the window $widening"
+                sentence = "${shape.word} picture (${measure.where}): $name $relation; keep at least ${percent(PICTURE_MIN_MARGIN)}% clear by making the window $widening"
             )
         )
     }
 
     val least = sizeFloor(shape)
+
     if (measure.size < least) {
         val drawnPercent = "%.1f".format(Locale.ROOT, measure.size * 100)
         add(
@@ -413,9 +409,7 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
                 kind = Kind.SIZE,
                 shape = shape,
                 label = measure.label,
-                sentence = "${shape.word} picture (${measure.where}): " +
-                    "$name is drawn at $drawnPercent% of the artboard; " +
-                    "it needs at least ${percent(least)}%; make the window larger"
+                sentence = "${shape.word} picture (${measure.where}): $name is drawn at $drawnPercent% of the artboard; it needs at least ${percent(least)}%; make the window larger"
             )
         )
     }

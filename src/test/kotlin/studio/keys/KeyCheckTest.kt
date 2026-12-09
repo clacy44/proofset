@@ -29,15 +29,13 @@ class KeyCheckTest {
         key: ProviderKey = ProviderKey.GEMINI,
         value: String = KEY_ONE,
         answer: suspend (ProviderKey, String) -> KeyReply
-    ): KeyStore =
-        KeyStore(KeyFile(settingsFileWith(dir.resolve("settings/.env"), "${key.setting}=$value\n")), emptyMap(), answer)
+    ): KeyStore = KeyStore(KeyFile(settingsFileWith(dir.resolve("settings/.env"), "${key.setting}=$value\n")), emptyMap(), answer)
 
     private fun check(
         key: ProviderKey = ProviderKey.GEMINI,
         held: Collection<String> = listOf(KEY_ONE),
         answer: suspend (ProviderKey, String) -> KeyReply
-    ): KeyCheckView =
-        runBlocking { checkKey(storeAnswering(key, answer = answer), key, held) }
+    ): KeyCheckView = runBlocking { checkKey(storeAnswering(key, answer = answer), key, held) }
 
     private fun gemini(status: Int, body: String) = check { key, _ -> probeOf(key, HttpReply(status, body)) }
 
@@ -47,17 +45,11 @@ class KeyCheckTest {
     fun `a model list is an accepted key, for each provider, with its sentence`() {
         val gemini = gemini(200, """{"models": [{"name": "models/a"}]}""")
         assertEquals(KeyCheckOutcome.ACCEPTED, gemini.outcome)
-        assertEquals(
-            "Gemini accepted this key. The check asked Gemini which models the key can use; nothing was made.",
-            gemini.sentence
-        )
+        assertEquals("Gemini accepted this key. The check asked Gemini which models the key can use; nothing was made.", gemini.sentence)
         assertEquals("gemini", gemini.provider)
         val openai = openai(200, """{"object": "list", "data": []}""")
         assertEquals(KeyCheckOutcome.ACCEPTED, openai.outcome)
-        assertEquals(
-            "OpenAI accepted this key. The check asked OpenAI which models the key can use; nothing was made.",
-            openai.sentence
-        )
+        assertEquals("OpenAI accepted this key. The check asked OpenAI which models the key can use; nothing was made.", openai.sentence)
     }
 
     @Test
@@ -65,11 +57,9 @@ class KeyCheckTest {
         for (body in listOf("", "not json", "[]", """{"models": "none"}""", """{"data": []}""")) {
             val view = gemini(200, body)
             assertEquals(KeyCheckOutcome.UNANSWERED, view.outcome, body)
-            assertEquals(
-                "Gemini answered in a form Proofset does not read, so the key was not checked. It is saved.",
-                view.sentence
-            )
+            assertEquals("Gemini answered in a form Proofset does not read, so the key was not checked. It is saved.", view.sentence)
         }
+
         assertEquals(KeyCheckOutcome.UNANSWERED, openai(200, """{"models": []}""").outcome)
     }
 
@@ -78,10 +68,7 @@ class KeyCheckTest {
         val invalid = """{"error": {"code": 400, "status": "INVALID_ARGUMENT", "message": "API key not valid. Please pass a valid API key.", "details": [{"@type": "x", "reason": "API_KEY_INVALID"}]}}"""
         gemini(400, invalid).let {
             assertEquals(KeyCheckOutcome.REFUSED, it.outcome)
-            assertEquals(
-                "Gemini refused this key (INVALID_ARGUMENT). It is saved: replace it or remove it.",
-                it.sentence
-            )
+            assertEquals("Gemini refused this key (INVALID_ARGUMENT). It is saved: replace it or remove it.", it.sentence)
         }
         assertEquals(
             "Gemini refused this key (PERMISSION_DENIED). It is saved: replace it or remove it.",
@@ -95,20 +82,13 @@ class KeyCheckTest {
         assertEquals(KeyCheckOutcome.UNANSWERED, gemini(400, """{"error": {"status": "FAILED_PRECONDITION"}}""").outcome, "a 400 that is not an invalid key tells nothing")
         openai(401, """{"error": {"message": "Incorrect API key provided", "type": "invalid_request_error", "code": "invalid_api_key"}}""").let {
             assertEquals(KeyCheckOutcome.REFUSED, it.outcome)
-            assertEquals(
-                "OpenAI refused this key (invalid_api_key). It is saved: replace it or remove it.",
-                it.sentence
-            )
+            assertEquals("OpenAI refused this key (invalid_api_key). It is saved: replace it or remove it.", it.sentence)
         }
         assertEquals(
             "OpenAI refused this key (invalid_request_error). It is saved: replace it or remove it.",
             openai(401, """{"error": {"code": null, "type": "invalid_request_error"}}""").sentence
         )
-        assertEquals(
-            KeyCheckOutcome.UNANSWERED,
-            openai(403, "{}").outcome,
-            "a restricted but valid key can get a 403 from OpenAI"
-        )
+        assertEquals(KeyCheckOutcome.UNANSWERED, openai(403, "{}").outcome, "a restricted but valid key can get a 403 from OpenAI")
     }
 
     @Test
@@ -117,18 +97,12 @@ class KeyCheckTest {
             "Gemini is limiting this account right now (HTTP 429, RESOURCE_EXHAUSTED), so the key was not checked. It is saved.",
             gemini(429, """{"error": {"status": "RESOURCE_EXHAUSTED"}}""").sentence
         )
-        assertEquals(
-            "OpenAI is limiting this account right now (HTTP 429), so the key was not checked. It is saved.",
-            openai(429, "").sentence
-        )
+        assertEquals("OpenAI is limiting this account right now (HTTP 429), so the key was not checked. It is saved.", openai(429, "").sentence)
         assertEquals(
             "Gemini answered HTTP 503 (UNAVAILABLE), so this check could not tell whether the key works. It is saved.",
             gemini(503, """{"error": {"status": "UNAVAILABLE"}}""").sentence
         )
-        assertEquals(
-            "OpenAI answered HTTP 403, so this check could not tell whether the key works. It is saved.",
-            openai(403, "{}").sentence
-        )
+        assertEquals("OpenAI answered HTTP 403, so this check could not tell whether the key works. It is saved.", openai(403, "{}").sentence)
     }
 
     @Test
@@ -169,6 +143,7 @@ class KeyCheckTest {
             """{"error": {"message": "key ending in ...key-one", "code": "$KEY_ONE"}}""",
             """{"error": {"message": "x", "status": "$link", "details": [{"reason": "${KEY_ONE.replace("-", "_")}"}]}}"""
         )
+
         for (body in echoes) {
             for (key in ProviderKey.entries) {
                 val view = check(key, listOf(KEY_ONE)) { _, _ -> probeOf(key, HttpReply(401, body)) }
@@ -227,10 +202,7 @@ class KeyCheckTest {
         )
         val e = assertFailsWith<ApiException> { checkKey(unusable, ProviderKey.GEMINI, emptyList()) }
         assertEquals("key_unusable", e.code)
-        assertEquals(
-            "The Gemini key has a character a key cannot have, so it cannot be sent to check it. Replace it.",
-            e.message
-        )
+        assertEquals("The Gemini key has a character a key cannot have, so it cannot be sent to check it. Replace it.", e.message)
         val noProbe = KeyStore(null, mapOf(ProviderKey.GEMINI.setting to KEY_ONE), null)
         val p = assertFailsWith<ApiException> { checkKey(noProbe, ProviderKey.GEMINI, emptyList()) }
         assertEquals("provider_unavailable", p.code)

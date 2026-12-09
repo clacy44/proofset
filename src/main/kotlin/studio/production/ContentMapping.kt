@@ -73,8 +73,7 @@ fun AssetStore.splitPictures(media: ProductMedia?): ProductOnBackdrop? {
 }
 
 /** [AssetStore.splitPictures] for the product [productId] of [campaign]. */
-fun AssetStore.splitPictures(campaign: Campaign, productId: String): ProductOnBackdrop? =
-    splitPictures(campaign.media[productId])
+fun AssetStore.splitPictures(campaign: Campaign, productId: String): ProductOnBackdrop? = splitPictures(campaign.media[productId])
 
 /** [this] showing [split] as two pictures, the product alone over its backdrop, when there is one; otherwise [this]. */
 fun CreativeContent.withSplit(split: ProductOnBackdrop?): CreativeContent =

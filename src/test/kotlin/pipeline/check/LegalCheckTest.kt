@@ -18,16 +18,13 @@ private fun brand(words: List<String> = emptyList(), byLocale: Map<String, List<
         prohibitedWordsByLocale = byLocale
     )
 
-private fun flaggedLocales(messages: Map<String, String>, brand: Brand) =
-    legalCheck(messages, brand).map { it.locale }
+private fun flaggedLocales(messages: Map<String, String>, brand: Brand) = legalCheck(messages, brand).map { it.locale }
 
-private fun isFlagged(message: String, word: String) =
-    legalCheck(mapOf("en" to message), brand(listOf(word))).isNotEmpty()
+private fun isFlagged(message: String, word: String) = legalCheck(mapOf("en" to message), brand(listOf(word))).isNotEmpty()
 
 class LegalCheckTest {
     @Test
-    fun `a clean message gives no flags`() =
-        assertEquals(emptyList(), legalCheck(mapOf("en" to "Fresh and fizzy"), brand(listOf("free"))))
+    fun `a clean message gives no flags`() = assertEquals(emptyList(), legalCheck(mapOf("en" to "Fresh and fizzy"), brand(listOf("free"))))
 
     @Test
     fun `a prohibited word is flagged with its locale, word and message`() =

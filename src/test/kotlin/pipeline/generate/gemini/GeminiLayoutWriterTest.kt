@@ -87,10 +87,7 @@ class GeminiLayoutWriterTest {
         val script = Script(reply("{}"))
         write(script)
         val body = Json.parseToJsonElement(script.bodies.single()).jsonObject
-        assertEquals(
-            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
-            body.keys
-        )
+        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
         assertEquals("some-model", body.getValue("model").jsonPrimitive.content)
         assertEquals("the rules", body.getValue("system_instruction").jsonPrimitive.content)
         assertEquals("the request", body.getValue("input").jsonPrimitive.content)
@@ -183,6 +180,7 @@ class GeminiLayoutWriterTest {
                     .jsonPrimitive.content
             )
         }
+
         assertEquals(listOf("low", "medium", "high", "xhigh"), LAYOUT_THINKING_LEVELS)
         assertEquals("medium", DEFAULT_LAYOUT_THINKING)
         assertFailsWith<IllegalArgumentException> { writerOf(Script(reply("{}")), "minimal") }
@@ -193,14 +191,12 @@ class GeminiLayoutWriterTest {
         // The two strings are the output of the earlier function (thinking_level "low", max_output_tokens 16384) for
         // these arguments, with those two values as they are now (medium, 65536).
         assertEquals(
-            "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536}," +
-                "\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\"}}",
+            "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536},\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\"}}",
             geminiLayoutRequestBody("m", "S", "P", schema = null)
         )
         val schema = buildJsonObject { put("type", "OBJECT"); put("required", buildJsonObject { put("name", "STRING") }) }
         assertEquals(
-            "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536}," +
-                "\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\",\"schema\":{\"type\":\"OBJECT\",\"required\":{\"name\":\"STRING\"}}}}",
+            "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536},\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\",\"schema\":{\"type\":\"OBJECT\",\"required\":{\"name\":\"STRING\"}}}}",
             geminiLayoutRequestBody("m", "S", "P", schema = schema)
         )
     }
@@ -232,10 +228,13 @@ class GeminiLayoutWriterTest {
         val rate = assertIs<RateLimitedFailure>(limited)
         assertEquals("Gemini returned HTTP 429", summaryOf(rate))
         assertEquals("Resource has been exhausted", failureOf(rate).reason)
-        for (status in listOf(400, 403, 500, 503)) assertFalse(
-            fail(Script(HttpReply(status, "{}"))) is RateLimitedFailure,
-            "status $status"
-        )
+
+        for (status in listOf(400, 403, 500, 503))
+            assertFalse(
+                fail(Script(HttpReply(status, "{}"))) is RateLimitedFailure,
+                "status $status"
+            )
+
         val once = Script(HttpReply(429, "{}"), reply("{}"))
         assertIs<RateLimitedFailure>(fail(once))
         assertEquals(1, once.bodies.size, "a 429 is not tried again, though an answer would have followed it")
@@ -268,8 +267,12 @@ class GeminiLayoutWriterTest {
     @Test
     fun `the default model and a model setting are names that can go into a request`() {
         assertTrue(isModelId(DEFAULT_GEMINI_LAYOUT_MODEL), DEFAULT_GEMINI_LAYOUT_MODEL)
-        for (good in listOf("gemini-3.8-flash", "gemini-4-hydrogen", "a", "m1.2-x")) assertTrue(isModelId(good), good)
-        for (bad in listOf("", "-x", ".x", "Gemini", "a b", "a/b", "a\"b", "a".repeat(65), "gemini-3.8-flash\n")) assertFalse(isModelId(bad), bad)
+
+        for (good in listOf("gemini-3.8-flash", "gemini-4-hydrogen", "a", "m1.2-x"))
+            assertTrue(isModelId(good), good)
+
+        for (bad in listOf("", "-x", ".x", "Gemini", "a b", "a/b", "a\"b", "a".repeat(65), "gemini-3.8-flash\n"))
+            assertFalse(isModelId(bad), bad)
     }
 
     // The reply.
@@ -342,11 +345,13 @@ class GeminiLayoutWriterTest {
     @Test
     fun `a reply with no status field, or a status that is not text, is a reply that could not be read`() {
         val noStatus = """{"steps":[{"type":"model_output","content":[{"type":"text","text":"{}"}]}]}"""
+
         for (body in listOf(noStatus, """{"steps":[]}""", "{}", """{"status":null,"steps":[]}""", """{"status":5,"steps":[]}""")) {
             val script = Script(HttpReply(200, body))
             assertEquals(UNREAD, summaryOf(fail(script)), body)
             assertEquals(1, script.bodies.size, "a reply that cannot be read is not asked again")
         }
+
         // The control: the same reply with a status is its layout.
         assertIs<LayoutText>(write(Script(HttpReply(200, noStatus.replace("{\"steps\"", "{\"status\":\"completed\",\"steps\"")))))
         assertIs<LayoutNone>(write(Script(HttpReply(200, """{"status":"completed","steps":null}"""))))
@@ -480,8 +485,11 @@ class GeminiLayoutWriterTest {
 
     @Test
     fun `the provider's message that refused the schema is kept as one line of at most 300 characters with no link in it`() {
-        val expected = "The response schema was refused. Field 'layouts.square.panels' is rejected for key {{key}}: too many states in the constraint graph. " +
-            "See [link removed] and [link removed] for the documented limits. Reduce the nesting depth, the number of properties or the size of the enums, and send the request agai"
+        val expected =
+            "The response schema was refused. " +
+                "Field 'layouts.square.panels' is rejected for key {{key}}: too many states in the constraint graph. " +
+                "See [link removed] and [link removed] for the documented limits. " +
+                "Reduce the nesting depth, the number of properties or the size of the enums, and send the request agai"
         val refused = HttpReply(400, resource("http-400-schema-refused-multiline-with-link-and-key"))
         assertEquals(expected, refusalOf(refused))
         assertEquals(
@@ -555,12 +563,15 @@ class GeminiLayoutWriterTest {
         // stays.
         val mixed = """{"total_input_tokens":10,"total_output_tokens":null,"total_thought_tokens":-1}"""
         assertEquals(LayoutCallFacts(status = "completed", inputTokens = 10), write(Script(withUsage(mixed))).facts)
+
         // A usage that is null or empty leaves the reply readable.
-        for (usage in listOf("null", "{}")) assertEquals(
-            LayoutCallFacts(status = "completed"),
-            write(Script(withUsage(usage))).facts,
-            usage
-        )
+        for (usage in listOf("null", "{}"))
+            assertEquals(
+                LayoutCallFacts(status = "completed"),
+                write(Script(withUsage(usage))).facts,
+                usage
+            )
+
         assertEquals(LayoutCallFacts(status = "completed"), write(Script(reply("{}"))).facts)
         // The SDK reads a count as an Integer and a usage as an object, and refuses the whole reply that holds anything
         // else, where a count that was not a whole number was left out and the answer kept. A change of behavior forced by
@@ -570,7 +581,9 @@ class GeminiLayoutWriterTest {
             """{"total_thought_tokens":[1]}""", """{"total_tokens":9223372036854775808}""",
             "\"n/a\"", "5", "[1,2]"
         )
-        for (usage in malformed) assertEquals(UNREAD, summaryOf(fail(Script(withUsage(usage)))), usage)
+
+        for (usage in malformed)
+            assertEquals(UNREAD, summaryOf(fail(Script(withUsage(usage)))), usage)
     }
 
     @Test
@@ -625,6 +638,7 @@ class GeminiLayoutWriterTest {
         var arrays = 0
         walk(schema) { node ->
             val type = node["type"]
+
             if (type is JsonArray) {
                 arrays++
                 assertEquals("null", type.last().jsonPrimitive.content)

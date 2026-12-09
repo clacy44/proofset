@@ -75,10 +75,7 @@ class PictureRoutesTest {
         val facts = assertNotNull(made.cutout)
         assertEquals(1254, facts.canvasWidth); assertEquals(1254, facts.canvasHeight)
         assertEquals(made.file.width, decode(app.assets.readOriginal(made)).width)
-        assertEquals(AssetOrigin.DERIVED, made.provenance.origin); assertEquals(
-            listOf(source.id),
-            made.provenance.derivedFrom
-        )
+        assertEquals(AssetOrigin.DERIVED, made.provenance.origin); assertEquals(listOf(source.id), made.provenance.derivedFrom)
         assertEquals("Background removed from \"${source.name}\".", made.provenance.note)
         assertTrue(before.contentEquals(app.assets.readOriginal(source)), "the source file is never changed")
         assertNull(app.assets.require(source.id).cutout)
@@ -109,14 +106,8 @@ class PictureRoutesTest {
             client.post("/api/assets/${source.id}/cutout").bodyAsText()
         )
         val p = made.provenance
-        assertEquals(AssetOrigin.GENERATED, p.origin); assertEquals("gemini", p.provider); assertEquals(
-            "fake-model",
-            p.model
-        )
-        assertEquals("the full prompt", p.prompt); assertEquals("the creative part", p.creativePrompt); assertEquals(
-            "1:1",
-            p.shape
-        )
+        assertEquals(AssetOrigin.GENERATED, p.origin); assertEquals("gemini", p.provider); assertEquals("fake-model", p.model)
+        assertEquals("the full prompt", p.prompt); assertEquals("the creative part", p.creativePrompt); assertEquals("1:1", p.shape)
         assertEquals(given.derivedFrom, p.derivedFrom); assertEquals(false, p.placeholder)
         assertNotNull(made.cutout, "the cut-out has facts")
     }
@@ -128,11 +119,7 @@ class PictureRoutesTest {
         assertError(client.post("/api/assets/ast_aaaaaaaaaaaa/cutout"), HttpStatusCode.NotFound, "not_found")
         val scene = app.assets.all().first { it.productId == "citrus-sparkling-water" }
         val assetsBefore = app.assets.all().size
-        val error = assertError(
-            client.post("/api/assets/${scene.id}/cutout"),
-            HttpStatusCode.UnprocessableEntity,
-            "cannot_cut_out"
-        )
+        val error = assertError(client.post("/api/assets/${scene.id}/cutout"), HttpStatusCode.UnprocessableEntity, "cannot_cut_out")
         assertEquals(NOT_PLAIN, error.getValue("message").jsonPrimitive.content)
         assertEquals(assetsBefore, app.assets.all().size, "a refused picture makes no asset")
     }

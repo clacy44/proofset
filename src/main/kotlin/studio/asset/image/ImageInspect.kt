@@ -38,6 +38,7 @@ class InspectedImage(
      */
     val thumbnail: ByteArray
 ) {
+
     /** "png" or "jpg": the extension of original.* in the library. */
     val extension: String get() = extensionOf(mediaType)
 }
@@ -79,24 +80,22 @@ fun sniffMediaType(bytes: ByteArray): String? = when {
 fun inspectImage(bytes: ByteArray): InspectedImage = ImageGate.decoding { inspect(bytes) }
 
 private fun inspect(bytes: ByteArray): InspectedImage {
-    if (bytes.size > MAX_UPLOAD_BYTES) throw ApiException(
-        HttpStatusCode.PayloadTooLarge,
-        "too_large",
-        "That file is larger than 25 MB."
-    )
+    if (bytes.size > MAX_UPLOAD_BYTES)
+        throw ApiException(HttpStatusCode.PayloadTooLarge, "too_large", "That file is larger than 25 MB.")
 
     val mediaType = sniffMediaType(bytes) ?: throw unsupported()
     val formatName = if (mediaType == "image/png") "png" else "jpeg"
-    val unreadable =
-        "That picture could not be read; it may be damaged or use a color mode the studio does not support."
+    val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
     ImageIO.createImageInputStream(ByteArrayInputStream(bytes)).use { input ->
         val readers = ImageIO.getImageReaders(input).asSequence()
         val reader = readers.firstOrNull { it.formatName.equals(formatName, ignoreCase = true) }
             ?: throw invalid(unreadable, listOf(unreadable))
+
         try {
             reader.input = input
             val width: Int
             val height: Int
+
             try {
                 width = reader.getWidth(0)
                 height = reader.getHeight(0)
@@ -107,10 +106,9 @@ private fun inspect(bytes: ByteArray): InspectedImage {
             }
 
             val badSide = width < 1 || height < 1 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE
+
             if (badSide || width.toLong() * height > MAX_IMAGE_PIXELS) {
-                val message =
-                    "That picture is $width x $height px; the largest accepted is $MAX_IMAGE_SIDE px on a side and " +
-                        "40 megapixels."
+                val message = "That picture is $width x $height px; the largest accepted is $MAX_IMAGE_SIDE px on a side and 40 megapixels."
                 throw invalid(message, listOf(message))
             }
 
@@ -121,6 +119,7 @@ private fun inspect(bytes: ByteArray): InspectedImage {
             } catch (_: RuntimeException) {
                 throw invalid(unreadable, listOf(unreadable))
             } ?: throw invalid(unreadable, listOf(unreadable))
+
             val digest = sha256Hex(bytes)
 
             return InspectedImage(
@@ -148,19 +147,23 @@ private fun thumbnailOf(source: BufferedImage): ByteArray {
     val width = max(1, (source.width * scale).roundToInt())
     val height = max(1, (source.height * scale).roundToInt())
     var current = source
+
     // Halve while the picture is more than twice the target, so reduction averages pixels instead of skipping them.
-    while (current.width / 2 >= width && current.height / 2 >= height) {
+    while (current.width / 2 >= width && current.height / 2 >= height)
         current = resample(current, current.width / 2, current.height / 2)
-    }
-    if (current.width != width || current.height != height) current = resample(current, width, height)
+
+    if (current.width != width || current.height != height)
+        current = resample(current, width, height)
 
     val canvas = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
     val g = canvas.createGraphics()
+
     try {
         if (current.colorModel.hasAlpha()) {
             val light = Color(0xF4, 0xF4, 0xF4)
             val dark = Color(0xC8, 0xC8, 0xC8)
             val square = 8
+
             for (y in 0 until height step square) {
                 for (x in 0 until width step square) {
                     g.color = if (((x / square) + (y / square)) % 2 == 0) light else dark
@@ -168,12 +171,14 @@ private fun thumbnailOf(source: BufferedImage): ByteArray {
                 }
             }
         }
+
         g.drawImage(current, 0, 0, null)
     } finally {
         g.dispose()
     }
 
     val writer = ImageIO.getImageWritersByFormatName("jpeg").next()
+
     try {
         val params = writer.defaultWriteParam.apply {
             compressionMode = ImageWriteParam.MODE_EXPLICIT
@@ -195,6 +200,7 @@ private fun resample(source: BufferedImage, width: Int, height: Int): BufferedIm
     val type = if (source.colorModel.hasAlpha()) BufferedImage.TYPE_INT_ARGB else BufferedImage.TYPE_INT_RGB
     val target = BufferedImage(width, height, type)
     val g = target.createGraphics()
+
     try {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
         g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)

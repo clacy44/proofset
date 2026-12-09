@@ -107,6 +107,7 @@ class DesktopHomeTest {
         val out = System.out
         val err = System.err
         val log = redirectConsoleToLog(home)
+
         try {
             println("a line with a non-ASCII letter: \u00e9")
             System.err.println("an error line")
@@ -115,6 +116,7 @@ class DesktopHomeTest {
             System.setErr(err)
             log.close()
         }
+
         assertEquals("last run\n", Files.readString(home.previousLogFile))
         val written = Files.readString(home.logFile)
         assertTrue("a line with a non-ASCII letter: \u00e9" in written, written)

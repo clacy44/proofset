@@ -83,7 +83,9 @@ private fun layoutsOfSystem(id: String, plan: LayoutPlan): List<ShapeLayout> =
  */
 internal fun coversPicture(layout: ShapeLayout): Boolean {
     val picture = layout.picture ?: return false
-    if (picture.tone != PictureTone.NONE) return true
+
+    if (picture.tone != PictureTone.NONE)
+        return true
 
     val grid = (0 until GRID).flatMap { y ->
         (0 until GRID).map { x ->
@@ -118,8 +120,7 @@ fun systemSpec(id: String, plan: LayoutPlan): SystemSpec {
         layout = landscape,
         area = landscape.text.area
     )
-    val wordsOn = (under as? Under.Color)?.role
-        ?: error("the system plan $id has no color under its words in landscape: ${(under as Under.Problem).sentence}")
+    val wordsOn = (under as? Under.Color)?.role ?: error("the system plan $id has no color under its words in landscape: ${(under as Under.Problem).sentence}")
 
     val devices = PanelShape.entries.filter { shape ->
         shape !in plainPanelWords && layouts.any { layout -> layout.panels.any { it.shape == shape } }
@@ -211,7 +212,9 @@ fun systemProblems(plan: LayoutPlan, concept: PlanConcept, specs: List<SystemSpe
     val used = spec.devices.count { device -> layouts.any { layout -> layout.panels.any { it.shape == device } } }
     val need = devicesNeeded(spec)
     val fewDevices = used < need
-    if (!wrongType && !wrongTone && !fewDevices) return emptyList()
+
+    if (!wrongType && !wrongTone && !fewDevices)
+        return emptyList()
 
     val missing = listOfNotNull(
         "the type set".takeIf { wrongType },
@@ -227,16 +230,14 @@ fun systemProblems(plan: LayoutPlan, concept: PlanConcept, specs: List<SystemSpe
         toneClause.takeIf { wrongTone },
         devicesClause.takeIf { fewDevices }
     )
+
     val list = if (clauses.size < 2) {
         clauses.joinToString()
     } else {
         clauses.dropLast(1).joinToString(", ") + ", and " + clauses.last()
     }
 
-    return listOf(
-        "system ${spec.id}: this candidate is the \"${spec.id}\" system and the answer is missing " +
-            "${missing.joinToSentence()}; $list, as in the system's plan."
-    )
+    return listOf("system ${spec.id}: this candidate is the \"${spec.id}\" system and the answer is missing ${missing.joinToSentence()}; $list, as in the system's plan.")
 }
 
 private fun List<String>.joinToSentence(): String =

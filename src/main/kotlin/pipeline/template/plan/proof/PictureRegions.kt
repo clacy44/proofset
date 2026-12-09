@@ -83,6 +83,7 @@ private class Surface(
     val opacity: Double,
     val panel: Boolean
 ) {
+
     private val bounds = outline.bounds2D
 
     /**
@@ -90,7 +91,9 @@ private class Surface(
      */
     fun paintsAt(point: Point2D): Boolean {
         val inside = bounds.contains(point) && outline.contains(point)
-        if (!inside) return false
+
+        if (!inside)
+            return false
 
         val alpha = opacity * (fill?.let { opacityAt(it, box, point) } ?: 1.0)
 
@@ -156,6 +159,7 @@ private class Component(
     surfaces: Int,
     val group: Int
 ) {
+
     var points = 0
     var minX = Int.MAX_VALUE
     var maxX = 0
@@ -257,7 +261,8 @@ private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: 
  * strip one sample wide reads 1.5 points (0.52% of a 288 point side).
  */
 private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): List<Region> {
-    if (surfaces.isEmpty()) return emptyList()
+    if (surfaces.isEmpty())
+        return emptyList()
 
     val scale = min(1.0, PICTURE_MAP_SIDE / min(width, height))
     val cols = max(1, (width * scale).roundToInt())
@@ -275,7 +280,8 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
     val stack = IntArray(cols * rows)
 
     for (start in owner.indices) {
-        if (label[start] != NO_REGION) continue
+        if (label[start] != NO_REGION)
+            continue
 
         val part = Component(surfaces.size, group(start))
         val id = components.size
@@ -283,6 +289,7 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
         var top = 0
         stack[top++] = start
         label[start] = id
+
         while (top > 0) {
             val cell = stack[--top]
             val x = cell % cols
@@ -292,14 +299,18 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
             part.maxX = max(part.maxX, x)
             part.minY = min(part.minY, y)
             part.maxY = max(part.maxY, y)
-            if (owner[cell] != NO_REGION) part.owned[owner[cell]]++
+
+            if (owner[cell] != NO_REGION)
+                part.owned[owner[cell]]++
 
             val left = if (x > 0) cell - 1 else -1
             val right = if (x < cols - 1) cell + 1 else -1
             val above = if (y > 0) cell - cols else -1
             val below = if (y < rows - 1) cell + cols else -1
+
             for (next in listOf(left, right, above, below)) {
-                if (next < 0 || label[next] != NO_REGION || group(next) != part.group) continue
+                if (next < 0 || label[next] != NO_REGION || group(next) != part.group)
+                    continue
 
                 label[next] = id
                 stack[top++] = next
@@ -310,11 +321,16 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
     for (cell in owner.indices) {
         val right = if (cell % cols < cols - 1) cell + 1 else -1
         val below = if (cell / cols < rows - 1) cell + cols else -1
-        for (next in listOf(right, below)) {
-            if (next < 0 || label[next] == label[cell]) continue
 
-            if (owner[next] != NO_REGION) components[label[cell]].touching[owner[next]]++
-            if (owner[cell] != NO_REGION) components[label[next]].touching[owner[cell]]++
+        for (next in listOf(right, below)) {
+            if (next < 0 || label[next] == label[cell])
+                continue
+
+            if (owner[next] != NO_REGION)
+                components[label[cell]].touching[owner[next]]++
+
+            if (owner[cell] != NO_REGION)
+                components[label[next]].touching[owner[cell]]++
         }
     }
 
@@ -334,6 +350,7 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
                 .take(2)
                 .sorted()
                 .toList()
+
             val panel = if (surfaces[own].panel) {
                 surfaces[own].name
             } else {
@@ -370,11 +387,10 @@ private fun deepestPoint(label: IntArray, cols: Int, id: Int, part: Component): 
     val w = part.maxX - part.minX + 3
     val h = part.maxY - part.minY + 3
     val inside = BooleanArray(w * h)
-    for (y in part.minY..part.maxY) {
-        for (x in part.minX..part.maxX) {
+
+    for (y in part.minY..part.maxY)
+        for (x in part.minX..part.maxX)
             inside[(y - part.minY + 1) * w + x - part.minX + 1] = label[y * cols + x] == id
-        }
-    }
 
     val squared = squaredDistances(inside, w, h)
 
@@ -392,15 +408,25 @@ private fun squaredDistances(inside: BooleanArray, w: Int, h: Int): DoubleArray 
     val out = DoubleArray(longest)
     val parabolas = IntArray(longest)
     val bounds = DoubleArray(longest + 1)
+
     for (x in 0 until w) {
-        for (y in 0 until h) line[y] = grid[y * w + x]
+        for (y in 0 until h)
+            line[y] = grid[y * w + x]
+
         lowerEnvelope(line, h, out, parabolas, bounds)
-        for (y in 0 until h) grid[y * w + x] = out[y]
+
+        for (y in 0 until h)
+            grid[y * w + x] = out[y]
     }
+
     for (y in 0 until h) {
-        for (x in 0 until w) line[x] = grid[y * w + x]
+        for (x in 0 until w)
+            line[x] = grid[y * w + x]
+
         lowerEnvelope(line, w, out, parabolas, bounds)
-        for (x in 0 until w) grid[y * w + x] = out[x]
+
+        for (x in 0 until w)
+            grid[y * w + x] = out[x]
     }
 
     return grid
@@ -417,20 +443,27 @@ private fun lowerEnvelope(f: DoubleArray, n: Int, out: DoubleArray, parabolas: I
     parabolas[0] = 0
     bounds[0] = -FAR
     bounds[1] = FAR
+
     for (q in 1 until n) {
         var s = crossing(q, parabolas[k])
+
         while (s <= bounds[k]) {
             k--
             s = crossing(q, parabolas[k])
         }
+
         k++
         parabolas[k] = q
         bounds[k] = s
         bounds[k + 1] = FAR
     }
+
     k = 0
+
     for (q in 0 until n) {
-        while (bounds[k + 1] < q) k++
+        while (bounds[k + 1] < q)
+            k++
+
         val p = parabolas[k]
         out[q] = (q - p).toDouble() * (q - p) + f[p]
     }
@@ -458,11 +491,13 @@ internal fun cutMeasures(document: CreativeDocument, shape: AspectClass, where: 
             val outline = outlineOf(layer)
             val bounds = outline.bounds2D
             val total = areaOf(outline)
+
             val on = if (artboard.contains(bounds)) {
                 total
             } else {
                 areaOf(ShapeArea(outline).apply { intersect(ShapeArea(artboard)) })
             }
+
             val offLeft = bounds.minX < -0.5
             val offRight = bounds.maxX > artboard.width + 0.5
             val offTop = bounds.minY < -0.5
@@ -494,9 +529,7 @@ internal fun cutFindings(measures: List<CutMeasure>): List<Finding> =
             kind = Kind.STUB,
             shape = shape,
             label = null,
-            sentence = "${shape.word} ${least.name} (${least.where}): " +
-                "only ${least.percentOn}% of it is on the artboard; " +
-                "keep an angular shape inside the artboard or remove it"
+            sentence = "${shape.word} ${least.name} (${least.where}): only ${least.percentOn}% of it is on the artboard; keep an angular shape inside the artboard or remove it"
         )
     }
 
@@ -533,6 +566,7 @@ private fun areaOf(shape: Shape): Double {
                 lastY = startY
             }
         }
+
         iterator.next()
     }
 

@@ -41,7 +41,9 @@ class RendererAccentTest {
         val baseline = text.baselines[index]
         val top = (baseline - 0.7 * text.fontSize).toInt()
         var count = 0
+
         for (y in top..baseline.toInt()) for (x in layer.x.toInt() until (layer.x + layer.width).toInt()) if (test(rendered.image.rgbAt(x, y))) count++
+
         return count
     }
 
@@ -53,6 +55,7 @@ class RendererAccentTest {
         val rendered = render(layer)
         val lines = linesOf(rendered, layer)
         assertTrue(lines >= 2, "lines: " + lines)
+
         for (i in 0 until lines) {
             if (i == lines - 1) {
                 assertTrue(inBand(rendered, layer, i, ::isRed) > 50, "red pixels in the last line")
@@ -88,14 +91,15 @@ class RendererAccentTest {
         val drawn = render(withAccent)
         assertEquals(1, linesOf(drawn, withAccent))
         var red = 0
+
         for (y in 0 until drawn.image.height) for (x in 0 until drawn.image.width) if (isRed(drawn.image.rgbAt(x, y))) red++
+
         assertEquals(0, red)
         val reference = render(plain).image
-        for (y in 0 until reference.height) for (x in 0 until reference.width) assertEquals(
-            reference.argb(x, y),
-            drawn.image.argb(x, y),
-            "pixel " + x + "," + y
-        )
+
+        for (y in 0 until reference.height)
+            for (x in 0 until reference.width)
+                assertEquals(reference.argb(x, y), drawn.image.argb(x, y), "pixel " + x + "," + y)
     }
 
     @Test

@@ -65,6 +65,7 @@ private fun wordmark(color: Color): BufferedImage {
 private fun BrandTokens.withVariant(variant: LogoVariant, color: Color): BrandTokens {
     val image = wordmark(color)
     val ink: LogoInk = assertNotNull(logoInkOf(image))
+
     return BrandTokens(
         colors,
         display,
@@ -84,11 +85,7 @@ class LogoReadableTest {
             val doc = brand.built("diagonal", "social-square").document
             val plate = assertIs<Layer.Shape>(doc.layers.single { it.id == PLATE }, brand.id)
             val logo = doc.layers.single { it.id == "logo" } as Layer.Logo
-            assertEquals(
-                doc.layers.indexOf(plate) + 1,
-                doc.layers.indexOf(logo),
-                "${brand.id}: the plate is directly under the logo"
-            )
+            assertEquals(doc.layers.indexOf(plate) + 1, doc.layers.indexOf(logo), "${brand.id}: the plate is directly under the logo")
             val color = (plate.fill as Fill.Solid).color
             assertTrue(color == "brand:surface" || color == "brand:ink", "${brand.id}: $color")
             val ink = brand.tokens.logoInks.getValue(logo.variant)
@@ -100,80 +97,93 @@ class LogoReadableTest {
                 p.x <= l.x && p.y <= l.y && p.x + p.width >= l.x + l.width && p.y + p.height >= l.y + l.height,
                 "${brand.id}: the plate holds the logo"
             )
-            assertEquals(
-                p.height / 2,
-                plate.cornerRadius,
-                1e-6,
-                "${brand.id}: Diagonal's button is a pill, so the plate is"
-            )
+            assertEquals(p.height / 2, plate.cornerRadius, 1e-6, "${brand.id}: Diagonal's button is a pill, so the plate is")
         }
     }
 
     @Test
     fun `a logo on the page color needs no plate, and the primary variant stays`() {
-        for (brand in galleryBrands) for (template in listOf("arch", "orbit")) {
-            val doc = brand.built(template, "social-square").document
-            assertNull(doc.layers.firstOrNull { it.id == PLATE }, "${brand.id} $template")
-            assertEquals(LogoVariant.PRIMARY, (doc.layers.single { it.id == "logo" } as Layer.Logo).variant)
-        }
+        for (brand in galleryBrands)
+            for (template in listOf("arch", "orbit")) {
+                val doc = brand.built(template, "social-square").document
+                assertNull(doc.layers.firstOrNull { it.id == PLATE }, "${brand.id} $template")
+                assertEquals(LogoVariant.PRIMARY, (doc.layers.single { it.id == "logo" } as Layer.Logo).variant)
+            }
     }
 
     @Test
     fun `the example brands never get a plate or another logo variant on any standard design at any default size`() {
         var built = 0
-        for (brand in exampleBrands) for (template in builtInTemplates()) for (format in defaultFormats) for (locale in exampleLocales) {
-            val doc = assertIs<BuildResult.Built>(
-                buildDocument(
-                    template,
-                    format,
-                    brand.content(brand.products.first(), locale),
-                    brand.tokens,
-                    exampleFonts
-                )
-            ).document
-            built++
-            assertNull(doc.layers.firstOrNull { it.id == PLATE }, "${brand.id} ${template.id} ${format.id}")
-            assertEquals(LogoVariant.PRIMARY, (doc.layers.single { it.id == "logo" } as Layer.Logo).variant)
-        }
+
+        for (brand in exampleBrands)
+            for (template in builtInTemplates())
+                for (format in defaultFormats)
+                    for (locale in exampleLocales) {
+                        val doc = assertIs<BuildResult.Built>(
+                            buildDocument(
+                                template,
+                                format,
+                                brand.content(brand.products.first(), locale),
+                                brand.tokens,
+                                exampleFonts
+                            )
+                        ).document
+                        built++
+                        assertNull(doc.layers.firstOrNull { it.id == PLATE }, "${brand.id} ${template.id} ${format.id}")
+                        assertEquals(LogoVariant.PRIMARY, (doc.layers.single { it.id == "logo" } as Layer.Logo).variant)
+                    }
+
         assertEquals(2 * builtInTemplateIds.size * 15 * 2, built)
     }
 
     @Test
     fun `the plate changes nothing else, every other layer is where it is without a plate`() {
         var plated = 0
-        for (brand in galleryBrands) for (template in builtInTemplates()) for (format in defaultFormats) {
-            val with = brand.build(template.id, format.id)
-            val without = brand.build(template.id, format.id, brand.tokens.withoutInks())
-            assertEquals(
-                without is BuildResult.Built,
-                with is BuildResult.Built,
-                "${brand.id} ${template.id} ${format.id}: the plate decides nothing about whether a size builds"
-            )
-            if (with !is BuildResult.Built || without !is BuildResult.Built) continue
-            if (with.document.layers.any { it.id == PLATE }) plated++
-            assertEquals(
-                without.document.layers,
-                with.document.layers.filter { it.id != PLATE },
-                "${brand.id} ${template.id} ${format.id}"
-            )
-            assertEquals(without.document.origin, with.document.origin)
-        }
+
+        for (brand in galleryBrands)
+            for (template in builtInTemplates())
+                for (format in defaultFormats) {
+                    val with = brand.build(template.id, format.id)
+                    val without = brand.build(template.id, format.id, brand.tokens.withoutInks())
+                    assertEquals(
+                        without is BuildResult.Built,
+                        with is BuildResult.Built,
+                        "${brand.id} ${template.id} ${format.id}: the plate decides nothing about whether a size builds"
+                    )
+
+                    if (with !is BuildResult.Built || without !is BuildResult.Built)
+                        continue
+
+                    if (with.document.layers.any { it.id == PLATE })
+                        plated++
+
+                    assertEquals(
+                        without.document.layers,
+                        with.document.layers.filter { it.id != PLATE },
+                        "${brand.id} ${template.id} ${format.id}"
+                    )
+                    assertEquals(without.document.origin, with.document.origin)
+                }
+
         assertTrue(plated > 100, "plates set: $plated")
     }
 
     @Test
     fun `the plate keeps off the copy and the badge, and stays inside the artboard`() {
-        for (brand in galleryBrands) for (template in builtInTemplates()) for (format in defaultFormats) {
-            val doc = (brand.build(template.id, format.id) as? BuildResult.Built)?.document ?: continue
-            val plate = doc.layers.firstOrNull { it.id == PLATE }?.box() ?: continue
-            val where = "${brand.id} ${template.id} ${format.id}"
-            assertTrue(plate.x >= 0.0 && plate.y >= 0.0 && plate.x + plate.width <= format.width + 1e-6 && plate.y + plate.height <= format.height + 1e-6, "$where: inside the artboard")
-            val ctx = brand.context(brand.locales.first())
-            for (layer in doc.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }) {
-                val drawn = measureLayer(layer, ctx).bounds
-                assertTrue(!drawn.overlaps(plate), "$where: ${layer.id} is under the plate")
-            }
-        }
+        for (brand in galleryBrands)
+            for (template in builtInTemplates())
+                for (format in defaultFormats) {
+                    val doc = (brand.build(template.id, format.id) as? BuildResult.Built)?.document ?: continue
+                    val plate = doc.layers.firstOrNull { it.id == PLATE }?.box() ?: continue
+                    val where = "${brand.id} ${template.id} ${format.id}"
+                    assertTrue(plate.x >= 0.0 && plate.y >= 0.0 && plate.x + plate.width <= format.width + 1e-6 && plate.y + plate.height <= format.height + 1e-6, "$where: inside the artboard")
+                    val ctx = brand.context(brand.locales.first())
+
+                    for (layer in doc.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }) {
+                        val drawn = measureLayer(layer, ctx).bounds
+                        assertTrue(!drawn.overlaps(plate), "$where: ${layer.id} is under the plate")
+                    }
+                }
     }
 
     @Test
@@ -221,9 +231,11 @@ class LogoReadableTest {
             assertTrue(seen("primary") <= 0.3, "${brand.id} on primary: ${seen("primary")}")
             assertTrue(seen("surface") >= 0.7, "${brand.id} on surface: ${seen("surface")}")
         }
-        for (brand in exampleBrands) assertTrue(
-            brand.tokens.logoInks.getValue(LogoVariant.PRIMARY).carriesGround,
-            "${brand.id}'s logo is a badge with its own ground"
-        )
+
+        for (brand in exampleBrands)
+            assertTrue(
+                brand.tokens.logoInks.getValue(LogoVariant.PRIMARY).carriesGround,
+                "${brand.id}'s logo is a badge with its own ground"
+            )
     }
 }

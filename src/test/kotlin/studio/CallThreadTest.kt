@@ -32,6 +32,7 @@ private class GatedStore(private val inner: ObjectStore) : ObjectStore by inner 
             entered.countDown()
             release.await(RELEASE_LIMIT_SECONDS, TimeUnit.SECONDS)
         }
+
         inner.put(key, bytes)
     }
 }
@@ -61,6 +62,7 @@ class CallThreadTest {
         val server = studioServer(app, port = 0) { callGroupSize = 1 }
         server.start(wait = false)
         val http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
+
         try {
             val port = runBlocking { server.engine.resolvedConnectors().first().port }
             val base = "http://127.0.0.1:$port"
@@ -78,11 +80,13 @@ class CallThreadTest {
                 HttpRequest.newBuilder(URI("$base/api/health")).GET().build(),
                 HttpResponse.BodyHandlers.ofString()
             )
+
             val answer = try {
                 health.get(1, TimeUnit.SECONDS)
             } catch (_: TimeoutException) {
                 fail("GET /api/health was not answered within 1 second while a write waited on the bucket")
             }
+
             assertEquals(200, answer.statusCode())
             gate.release.countDown()
             assertEquals(200, write.get(10, TimeUnit.SECONDS).statusCode())

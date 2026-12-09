@@ -46,21 +46,29 @@ class ExampleCampaignsReviewTest {
     ): List<String> {
         val problems = mutableListOf<String>()
         val brief = briefOf(brand)
-        for (variant in CopyVariant.entries) for (locale in localesOf(brand)) for (product in brief.products) for (format in formats) {
-            val where = "${template.id} ${brand.id} $variant ${format.id} $locale ${product.id}"
-            val content = campaignContent(brand, variant, product, locale)
-            val review = reviewedCreative(template, format, brand, content)
-            if (review == null) { problems += "$where: the format could not be built"; continue }
-            creatives += where
-            review.outcomes.filter { it.isLayoutWarning() }.forEach { problems += "$where: ${it.status} ${it.check} ${it.layerId ?: ""}: ${it.message}" }
-            overlapProblems(review.document, review.context, format).forEach { problems += "$where: $it" }
-        }
+
+        for (variant in CopyVariant.entries)
+            for (locale in localesOf(brand))
+                for (product in brief.products)
+                    for (format in formats) {
+                        val where = "${template.id} ${brand.id} $variant ${format.id} $locale ${product.id}"
+                        val content = campaignContent(brand, variant, product, locale)
+                        val review = reviewedCreative(template, format, brand, content)
+
+                        if (review == null) { problems += "$where: the format could not be built"; continue }
+
+                        creatives += where
+                        review.outcomes.filter { it.isLayoutWarning() }.forEach { problems += "$where: ${it.status} ${it.check} ${it.layerId ?: ""}: ${it.message}" }
+                        overlapProblems(review.document, review.context, format).forEach { problems += "$where: $it" }
+                    }
+
         return problems
     }
 
     @Test
     fun `the example campaigns review without a layout warning`() {
         val problems = mutableListOf<String>()
+
         for (brand in exampleBrands) {
             val template = checkNotNull(builtInTemplate(brand.kit.brand.template)) { "${brand.id} names a template that is not built in" }
             val creatives = mutableListOf<String>()
@@ -68,10 +76,8 @@ class ExampleCampaignsReviewTest {
             // 15 default formats x 2 products x 2 locales, for each of the two sets of words.
             assertEquals(60 * CopyVariant.entries.size, creatives.size, "creatives reviewed for ${brand.id}")
         }
-        assertTrue(
-            problems.isEmpty(),
-            "layout warnings in the example campaigns (${problems.size}):\n" + problems.joinToString("\n")
-        )
+
+        assertTrue(problems.isEmpty(), "layout warnings in the example campaigns (${problems.size}):\n" + problems.joinToString("\n"))
     }
 
     /**
@@ -83,17 +89,23 @@ class ExampleCampaignsReviewTest {
     fun `every template reviews without a layout warning under both example brands`() {
         val lines = mutableListOf<String>()
         val all = mutableListOf<String>()
-        for (template in builtInTemplates()) for (brand in exampleBrands) {
-            val own = template.id == brand.kit.brand.template
-            val problems = problemsOf(template, brand)
-            all += problems
-            lines += "${template.id} with ${brand.id}${if (own) " (the brand's own template)" else ""}: ${problems.size} problem(s)"
-            problems.forEach { lines += "    $it" }
-        }
+
+        for (template in builtInTemplates())
+            for (brand in exampleBrands) {
+                val own = template.id == brand.kit.brand.template
+                val problems = problemsOf(template, brand)
+                all += problems
+                lines += "${template.id} with ${brand.id}${if (own) " (the brand's own template)" else ""}: ${problems.size} problem(s)"
+                problems.forEach { lines += "    $it" }
+            }
+
         lines += ""
         lines += "Optional slots left out, by format (every built-in format, every template, both brands, both locales, both products, the sheet, brief and studio words):"
         val left = slotsLeftOut(builtInFormats())
-        if (left.isEmpty()) lines += "    none"
+
+        if (left.isEmpty())
+            lines += "    none"
+
         left.entries.groupBy { it.key.first }.forEach { (formatId, entries) ->
             val format = builtInFormats().first { it.id == formatId }
             lines += "    $formatId (${format.width} x ${format.height}):"
@@ -102,7 +114,10 @@ class ExampleCampaignsReviewTest {
         lines += ""
         lines += "The legal line is left out on:"
         val legal = left.filterKeys { it.second == "legal" }
-        if (legal.isEmpty()) lines += "    no format"
+
+        if (legal.isEmpty())
+            lines += "    no format"
+
         legal.forEach { (key, hits) -> lines += "    ${key.first}: ${hits.size} creative(s) under ${hits.map { it.substringBefore(' ') }.distinct().joinToString(", ")} (${whyCounts(hits)})" }
         val report = Path.of("build/campaign-review-survey.txt")
         Files.createDirectories(report.parent)
@@ -120,6 +135,7 @@ class ExampleCampaignsReviewTest {
         locale: String
     ): List<Pair<String, CreativeContent>> {
         val brief = briefOf(brand).products.first { it.id == product.id }
+
         return buildList {
             add("sheet" to brand.content(product, locale))
             CopyVariant.entries.mapTo(this) { it.name.lowercase() to campaignContent(brand, it, brief, locale) }
@@ -134,28 +150,43 @@ class ExampleCampaignsReviewTest {
      */
     private fun slotsLeftOut(formats: List<Format>): Map<Pair<String, String>, List<String>> {
         val left = linkedMapOf<Pair<String, String>, MutableList<String>>()
-        for (template in builtInTemplates()) for (brand in exampleBrands) for (locale in localesOf(brand)) for (product in brand.products) for (format in formats) {
-            for (words in wordsOf(brand, product, locale)) {
-                val content = words.second
-                val doc = (buildDocument(template, format, content, brand.tokens, exampleFonts) as? BuildResult.Built ?: continue).document
-                val drawn = doc.layers.map { it.slot }.toSet()
-                val recorded = doc.origin?.dropped.orEmpty().associate { it.slot to it.reason }
-                val has = buildList {
-                    if (!content.eyebrow.isNullOrBlank()) add("eyebrow")
-                    if (!content.subheadline.isNullOrBlank()) add("subheadline")
-                    if (!content.legal.isNullOrBlank()) add("legal")
-                    if (content.badge.any { it.isNotBlank() }) add("badge")
-                }
-                for (slot in has.filter { it !in drawn }) {
-                    val why = when {
-                        slot !in recorded -> "NOT RECORDED"
-                        recorded.getValue(slot).startsWith("this layout has no place") -> "no place in the layout"
-                        else -> "not enough room"
-                    }
-                    left.getOrPut(format.id to slot) { mutableListOf() } += "${template.id} ${brand.id} ${words.first} $locale ${product.id} [$why]"
-                }
-            }
-        }
+
+        for (template in builtInTemplates())
+            for (brand in exampleBrands)
+                for (locale in localesOf(brand))
+                    for (product in brand.products)
+                        for (format in formats) {
+                            for (words in wordsOf(brand, product, locale)) {
+                                val content = words.second
+                                val doc = (buildDocument(template, format, content, brand.tokens, exampleFonts) as? BuildResult.Built ?: continue).document
+                                val drawn = doc.layers.map { it.slot }.toSet()
+                                val recorded = doc.origin?.dropped.orEmpty().associate { it.slot to it.reason }
+                                val has = buildList {
+                                    if (!content.eyebrow.isNullOrBlank())
+                                        add("eyebrow")
+
+                                    if (!content.subheadline.isNullOrBlank())
+                                        add("subheadline")
+
+                                    if (!content.legal.isNullOrBlank())
+                                        add("legal")
+
+                                    if (content.badge.any { it.isNotBlank() })
+                                        add("badge")
+                                }
+
+                                for (slot in has.filter { it !in drawn }) {
+                                    val why = when {
+                                        slot !in recorded -> "NOT RECORDED"
+                                        recorded.getValue(slot).startsWith("this layout has no place") -> "no place in the layout"
+                                        else -> "not enough room"
+                                    }
+
+                                    left.getOrPut(format.id to slot) { mutableListOf() } += "${template.id} ${brand.id} ${words.first} $locale ${product.id} [$why]"
+                                }
+                            }
+                        }
+
         return left
     }
 
@@ -194,16 +225,24 @@ class ExampleCampaignsReviewTest {
     fun `copy keeps its contrast on a white picture and on a black picture in every template`() {
         val problems = mutableListOf<String>()
         var reviewed = 0
-        for (template in builtInTemplates()) for (brand in exampleBrands) for (picture in listOf("white" to Color.WHITE, "black" to Color.BLACK)) {
-            val images = flatHeroes(brand, picture.second)
-            for (locale in exampleLocales) for (product in brand.products) for (format in formats) for (words in wordsOf(brand, product, locale)) {
-                val review = reviewedCreative(template, format, brand, words.second, images) ?: continue
-                reviewed++
-                review.outcomes.filter { it.check == "text_contrast" && (it.status == Status.WARNING || it.status == Status.BLOCKING) }.forEach {
-                    problems += "${template.id} ${brand.id} ${picture.first} ${words.first} ${format.id} $locale ${product.id}: ${it.layerId}: ${it.message}"
+
+        for (template in builtInTemplates())
+            for (brand in exampleBrands)
+                for (picture in listOf("white" to Color.WHITE, "black" to Color.BLACK)) {
+                    val images = flatHeroes(brand, picture.second)
+
+                    for (locale in exampleLocales)
+                        for (product in brand.products)
+                            for (format in formats)
+                                for (words in wordsOf(brand, product, locale)) {
+                                    val review = reviewedCreative(template, format, brand, words.second, images) ?: continue
+                                    reviewed++
+                                    review.outcomes.filter { it.check == "text_contrast" && (it.status == Status.WARNING || it.status == Status.BLOCKING) }.forEach {
+                                        problems += "${template.id} ${brand.id} ${picture.first} ${words.first} ${format.id} $locale ${product.id}: ${it.layerId}: ${it.message}"
+                                    }
+                                }
                 }
-            }
-        }
+
         assertTrue(reviewed > 0)
         assertTrue(
             problems.isEmpty(),

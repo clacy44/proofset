@@ -33,6 +33,7 @@ class GeminiImageGenerator internal constructor(
     override val model: String = DEFAULT_GEMINI_IMAGE_MODEL,
     private val client: GeminiClient
 ) : ImageGenerator {
+
     override val id = "gemini"
     override val usesReference = true
 
@@ -71,6 +72,7 @@ internal fun geminiImageRequest(
         .aspectRatio(ImageResponseFormatAspectRatio.of(ratio.label))
         .imageSize(ImageResponseFormatImageSize.TWO_K)
         .build()
+
     return CreateModelInteraction.builder()
         .model(model)
         .input(GeminiRequest.input(prompt, listOfNotNull(reference?.let(::imageBlockOf))))
@@ -85,6 +87,9 @@ private fun noImageMessage(blocks: List<Content>): String {
         .filterIsInstance<TextContent>()
         .mapNotNull { it.text().getOrNull() }
         .joinToString(" ")
-    if (text.isEmpty()) return "Gemini returned no image"
+
+    if (text.isEmpty())
+        return "Gemini returned no image"
+
     return "Gemini returned no image, only text: ${text.take(MAX_QUOTED_CHARACTERS)}"
 }

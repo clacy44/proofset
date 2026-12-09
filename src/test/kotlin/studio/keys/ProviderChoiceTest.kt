@@ -33,10 +33,7 @@ class ProviderChoiceTest {
         val second = app("GEMINI_API_KEY" to "a key with spaces", "OPENAI_API_KEY" to "sk-made-up-key-for-a-test")
         assertEquals("openai", second.providerService.generatorFor(null).id)
         // Both usable: Gemini first, as the list orders them.
-        val both = app(
-            "GEMINI_API_KEY" to "AIza-made-up-key-for-a-test",
-            "OPENAI_API_KEY" to "sk-made-up-key-for-a-test"
-        )
+        val both = app("GEMINI_API_KEY" to "AIza-made-up-key-for-a-test", "OPENAI_API_KEY" to "sk-made-up-key-for-a-test")
         assertEquals("gemini", both.providerService.generatorFor(null).id)
         assertEquals("placeholder", app().providerService.generatorFor(null).id)
     }

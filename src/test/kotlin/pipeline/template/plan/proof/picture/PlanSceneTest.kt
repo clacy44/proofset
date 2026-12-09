@@ -95,8 +95,8 @@ class PlanSceneTest {
     @Test
     fun `the request says where the located product is, with no window guide and no sentence about the fit, and says the old words for a scene with no box`() {
         assertEquals(
-            "It is a scene; the product spans 41 to 59 percent of the width and 32 to 76 percent of the height of the photograph. Keep all of it in view, and put no panel, " +
-                "gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.",
+            "It is a scene; the product spans 41 to 59 percent of the width and 32 to 76 percent of the height of the photograph. " +
+                "Keep all of it in view, and put no panel, gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.",
             pictureFactSentence(located)
         )
         assertEquals(emptyList(), windowGuides(located))
@@ -111,10 +111,7 @@ class PlanSceneTest {
     @Test
     fun `a window that cuts the located product is told as the pack shot's cut sentence, which names the window only, and the fit mends it at focus center`() {
         val own = window(Area(2, 2, 8, 6), PictureFocus.TOP, 160)
-        assertEquals(
-            listOf("tall picture (Half-page 300x600): the product is cut at the bottom (30% of its height is out of view); make the window taller"),
-            problems(own)
-        )
+        assertEquals(listOf("tall picture (Half-page 300x600): the product is cut at the bottom (30% of its height is out of view); make the window taller"), problems(own))
         // The sentence names the window only: the studio sets zoom and focus, so it is the fit, not the model, that
         // goes to focus center.
         val fitted = fit(own)
@@ -146,10 +143,7 @@ class PlanSceneTest {
     fun `a scene is judged for the cut, the mask and the cover only, with no size floor and no margin, which a pack shot of the same box is judged for`() {
         val small = window(Area(3, 3, 6, 4), PictureFocus.CENTER, 100)
         assertEquals(emptyList(), problems(small))
-        assertEquals(
-            listOf("tall picture (Half-page 300x600): the product is drawn at 14.5% of the artboard; it needs at least 20%; make the window larger"),
-            problems(small, asPackShot)
-        )
+        assertEquals(listOf("tall picture (Half-page 300x600): the product is drawn at 14.5% of the artboard; it needs at least 20%; make the window larger"), problems(small, asPackShot))
         val everySize = pictureProblems(small.template, formats, copy, larkwell.tokens, exampleFonts, pictures(located))
         assertTrue(
             everySize.none { "is drawn at" in it || "clear by" in it || "of the window's" in it },
@@ -214,12 +208,10 @@ class PlanSceneTest {
         for ((focus, zoom) in listOf(PictureFocus.TOP to 160, PictureFocus.LEFT to 100, PictureFocus.BOTTOM to 120, PictureFocus.CENTER to 180)) {
             for (area in listOf(Area(2, 2, 8, 6), Area(0, 2, 12, 4), Area(4, 2, 4, 6))) {
                 val fitted = fit(window(area, focus, zoom))
-                assertTrue(
-                    tallPicture(fitted.accepted).zoom <= zoom,
-                    "$area $focus $zoom -> ${tallPicture(fitted.accepted)}"
-                )
+                assertTrue(tallPicture(fitted.accepted).zoom <= zoom, "$area $focus $zoom -> ${tallPicture(fitted.accepted)}")
             }
         }
+
         val left = fit(window(Area(4, 2, 4, 6), PictureFocus.LEFT, 100))
         assertEquals(
             PictureFocus.CENTER to 100,

@@ -40,7 +40,9 @@ const val SQUARE_ES_PATH = "/api/campaigns/$GOLDEN/documents/$SQUARE_ES"
 
 suspend fun HttpClient.build(campaignId: String, keys: List<String>?, mode: String = "missing"): HttpResponse {
     val body = buildJsonObject {
-        if (keys != null) put("keys", buildJsonArray { keys.forEach { add(JsonPrimitive(it)) } })
+        if (keys != null)
+            put("keys", buildJsonArray { keys.forEach { add(JsonPrimitive(it)) } })
+
         put("mode", mode)
     }
     return postJson("/api/campaigns/$campaignId/documents/build", body.toString())
@@ -84,7 +86,9 @@ fun saveBody(view: JsonObject, document: JsonObject = view.document(), reset: Js
     buildJsonObject {
         put("baseRevision", view.document().long("revision"))
         put("document", document)
-        if (reset != null) put("reset", reset)
+
+        if (reset != null)
+            put("reset", reset)
     }.toString()
 
 suspend fun HttpClient.save(
@@ -92,8 +96,7 @@ suspend fun HttpClient.save(
     view: JsonObject,
     document: JsonObject = view.document(),
     reset: JsonElement? = null
-): HttpResponse =
-    putJson(path, saveBody(view, document, reset))
+): HttpResponse = putJson(path, saveBody(view, document, reset))
 
 fun resetOf(layerId: String, vararg properties: String): JsonElement = buildJsonArray {
     add(buildJsonObject { put("layerId", layerId); put("properties", buildJsonArray { properties.forEach { add(JsonPrimitive(it)) } }) })

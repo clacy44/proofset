@@ -17,8 +17,7 @@ class StackFitTest {
         lines: Int = 1,
         gap: Double = 0.0,
         lineHeight: Double = 1.0
-    ) =
-        FitItem(slot, gap, min, max) { size -> ItemFit.Fits(size * 5, size * lineHeight * lines) }
+    ) = FitItem(slot, gap, min, max) { size -> ItemFit.Fits(size * 5, size * lineHeight * lines) }
 
     private fun fitted(result: StackFit): StackFit.Fitted = assertIs<StackFit.Fitted>(result)
 
@@ -145,6 +144,7 @@ class StackFitTest {
      */
     private fun button(floor: Double) = FitItem("cta", 0.0, 10.0, 20.0, floor) { size ->
         val width = size * 12
+
         if (width <= 100.0) ItemFit.Fits(width, size) else ItemFit.Misfit { MisfitDetail("the button label needs ${width.toInt()} px", width, 100.0) }
     }
 

@@ -39,7 +39,9 @@ class KeyStoreTest {
         environment: Map<String, String> = emptyMap(),
         move: ((Path, Path) -> Unit)? = null
     ): KeyStore {
-        if (text != null) settingsFileWith(file, text)
+        if (text != null)
+            settingsFileWith(file, text)
+
         return KeyStore(if (move == null) KeyFile(file) else KeyFile(file, move), environment, null)
     }
 
@@ -81,11 +83,7 @@ class KeyStoreTest {
         assertFalse(removed.configured)
         assertEquals(3, removed.version)
         assertNull(store.current()[gemini])
-        assertEquals(
-            3,
-            store.remove(ProviderKey.GEMINI).version,
-            "removing what is not there changes nothing and counts nothing"
-        )
+        assertEquals(3, store.remove(ProviderKey.GEMINI).version, "removing what is not there changes nothing and counts nothing")
         assertEquals(0, store.version(ProviderKey.OPENAI))
     }
 
@@ -127,15 +125,19 @@ class KeyStoreTest {
             "a".repeat(MIN_KEY_LENGTH - 1),
             "b".repeat(MAX_KEY_LENGTH + 1)
         )
+
         for (value in refused) {
             val e = refusal { store.save(ProviderKey.GEMINI, value) }
             assertEquals(HttpStatusCode.BadRequest, e.status)
             assertEquals("bad_request", e.code)
-            for (piece in piecesOf(value)) assertFalse(
-                e.message.orEmpty().contains(piece),
-                "the sentence quotes part of the value"
-            )
+
+            for (piece in piecesOf(value))
+                assertFalse(
+                    e.message.orEmpty().contains(piece),
+                    "the sentence quotes part of the value"
+                )
         }
+
         assertEquals(emptyList<String>(), store.held())
         assertContentEquals(before, Files.readAllBytes(file))
         assertNull(store.current()[gemini])
@@ -180,10 +182,7 @@ class KeyStoreTest {
         val e = refusal { store.save(ProviderKey.GEMINI, KEY_TWO) }
         assertEquals(HttpStatusCode.InternalServerError, e.status)
         assertEquals("settings_not_saved", e.code)
-        assertEquals(
-            "The key could not be saved: Proofset's settings file could not be written. Nothing was changed.",
-            e.message
-        )
+        assertEquals("The key could not be saved: Proofset's settings file could not be written. Nothing was changed.", e.message)
         assertContentEquals(before, Files.readAllBytes(file))
         assertNull(store.current()[gemini])
         assertEquals(0, store.version(ProviderKey.GEMINI))

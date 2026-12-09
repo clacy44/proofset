@@ -32,9 +32,8 @@ private val fence = Regex("^```[A-Za-z]*[ \\t]*\\r?\\n(.*?)\\r?\\n?```$", RegexO
  * leading zero or too large for an Int are all refused, in a sentence that names the JSON path.
  */
 fun decodePlan(text: String): PlanResult<LayoutPlan> {
-    if (text.length > MAX_PLAN_TEXT) {
+    if (text.length > MAX_PLAN_TEXT)
         return PlanResult.Refused(listOf("The answer has ${text.length} characters; at most $MAX_PLAN_TEXT are read."))
-    }
 
     val body = text.trim().let { trimmed -> fence.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed }
     strictProblem(body)?.let { return PlanResult.Refused(listOf(it)) }

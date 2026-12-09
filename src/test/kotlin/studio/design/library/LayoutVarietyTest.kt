@@ -132,10 +132,7 @@ class LayoutVarietyTest {
             job.events.indexOf(enlarged) < job.events.indexOf(saved),
             "the correction is told before the layout is saved"
         )
-        assertEquals(
-            saved.data!!.getValue("layoutId").jsonPrimitive.content,
-            enlarged.data.getValue("layoutId").jsonPrimitive.content
-        )
+        assertEquals(saved.data!!.getValue("layoutId").jsonPrimitive.content, enlarged.data.getValue("layoutId").jsonPrimitive.content)
         // What is stored is the larger window, with zoom and focus fitted to it; the answer file says it was accepted
         // at its first call.
         val found = app.layouts.lookup(saved.data.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found
@@ -268,13 +265,17 @@ class LayoutVarietyTest {
         application { studioModule(app) }
         val rounds = (0..3).map { app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}")) }
         val families = rounds.map { job -> job.events("candidateStarted").sortedBy { it.number("index") }.map { it.data!!.getValue("family").jsonPrimitive.content } }
+
         for ((round, now) in families.drop(1).withIndex()) {
             assertEquals(3, now.toSet().size, "three different families in round ${round + 1}: $now")
-            for (slot in 0..2) assertTrue(
-                families[round][slot] != now[slot],
-                "candidate ${slot + 1} of round ${round + 1} repeats ${now[slot]}: $families"
-            )
+
+            for (slot in 0..2)
+                assertTrue(
+                    families[round][slot] != now[slot],
+                    "candidate ${slot + 1} of round ${round + 1} repeats ${now[slot]}: $families"
+                )
         }
+
         assertFalse(families.distinct().size < 4, "no round is the round before it: $families")
     }
 

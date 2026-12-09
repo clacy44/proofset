@@ -96,7 +96,8 @@ private fun TextStyleSpec.restyled(type: SlotType, factor: Double) = copy(
 
 /** [template] with every layout restyled as [typeSet] in its own shape; [template] itself for classic. */
 internal fun typedTemplate(template: Template, typeSet: TypeSet): Template {
-    if (typeSet == TypeSet.CLASSIC) return template
+    if (typeSet == TypeSet.CLASSIC)
+        return template
 
     val layouts = template.layouts.mapValues { (shape, layout) -> withTypeSet(layout, typeSet, shape) }
 

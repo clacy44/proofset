@@ -67,22 +67,27 @@ class BannerYieldTest {
 
     @Test
     fun `the slots of a device are the banner slots, and no other slot is`() {
-        for (slot in listOf("banner-1", "banner-12", "banner-3-m2", "banner-2-arc3", "banner-4-m10")) assertTrue(isBannerSlot(slot), slot)
-        for (slot in listOf(null, "", "banner", "banner-", "banner-x", "banner-1-x", "banner-1-m", "banner-1-m1-m2", "panel-1", "panel-1-m1", "logo-plate", "product", "xbanner-1")) assertFalse(isBannerSlot(slot), slot.toString())
+        for (slot in listOf("banner-1", "banner-12", "banner-3-m2", "banner-2-arc3", "banner-4-m10"))
+            assertTrue(isBannerSlot(slot), slot)
+
+        for (slot in listOf(null, "", "banner", "banner-", "banner-x", "banner-1-x", "banner-1-m", "banner-1-m1-m2", "panel-1", "panel-1-m1", "logo-plate", "product", "xbanner-1"))
+            assertFalse(isBannerSlot(slot), slot.toString())
     }
 
     @Test
     fun `a device across the whole banner is left out at every banner size, with split content and with one photograph, and nothing says so`() {
         val template = template(listOf(everywhere))
-        for (split in listOf(true, false)) for (size in bannerSizes.indices) {
-            val document = build(template, size, split)
-            assertEquals(emptyList(), document.layers.devices().map { it.slot }, "${bannerSizes[size].id} split=$split")
-            assertEquals(
-                emptyList(),
-                document.origin?.dropped.orEmpty().filter { it.slot.startsWith("banner") },
-                "${bannerSizes[size].id} split=$split: a device left out is not a note"
-            )
-        }
+
+        for (split in listOf(true, false))
+            for (size in bannerSizes.indices) {
+                val document = build(template, size, split)
+                assertEquals(emptyList(), document.layers.devices().map { it.slot }, "${bannerSizes[size].id} split=$split")
+                assertEquals(
+                    emptyList(),
+                    document.origin?.dropped.orEmpty().filter { it.slot.startsWith("banner") },
+                    "${bannerSizes[size].id} split=$split: a device left out is not a note"
+                )
+            }
     }
 
     @Test
@@ -101,6 +106,7 @@ class BannerYieldTest {
         val withBoth = with(listOf(everywhere))
         val example = splitExamples.first()
         var kept = 0
+
         for (format in bannerSizes) {
             fun slots(template: Template) = assertIs<BuildResult.Built>(
                 buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)
@@ -108,36 +114,38 @@ class BannerYieldTest {
             assertEquals(slots(alone), slots(withBoth), format.id)
             kept += slots(alone).size
         }
-        assertTrue(
-            kept >= bannerSizes.size,
-            "positive control: the clear devices survive ($kept in all, for ${bannerSizes.size} sizes)"
-        )
+
+        assertTrue(kept >= bannerSizes.size, "positive control: the clear devices survive ($kept in all, for ${bannerSizes.size} sizes)")
     }
 
     @Test
     fun `what is left of the devices never meets the button, the badge or the product, grown by nothing, at any banner size of either system plan with either kind of content`() {
         var checked = 0
+
         for (id in systemPlanIds) {
             val template = compiled(checkNotNull(systemPlan(id)), "system-$id")
-            for (example in splitExamples) for (format in bannerSizes) {
-                val document = assertIs<BuildResult.Built>(
-                    buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)
-                ).document
-                val boxes = document.layers.filter { it is Layer.Cta || (it is Layer.Image && it.slot == "product") || (it is Layer.Badge && it.rotation == 0.0) }
-                    .map { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
-                for (device in document.layers.devices()) {
-                    val area = OutlineArea(outline(device))
-                    for (box in boxes) {
-                        val shared = OutlineArea(area).apply { intersect(OutlineArea(box)) }
-                        assertTrue(
-                            shared.isEmpty,
-                            "$id ${example.brand.id}/${example.product.id} ${format.id}: ${device.slot} meets a box"
-                        )
+
+            for (example in splitExamples)
+                for (format in bannerSizes) {
+                    val document = assertIs<BuildResult.Built>(
+                        buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)
+                    ).document
+                    val boxes = document.layers.filter { it is Layer.Cta || (it is Layer.Image && it.slot == "product") || (it is Layer.Badge && it.rotation == 0.0) }
+                        .map { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
+
+                    for (device in document.layers.devices()) {
+                        val area = OutlineArea(outline(device))
+
+                        for (box in boxes) {
+                            val shared = OutlineArea(area).apply { intersect(OutlineArea(box)) }
+                            assertTrue(shared.isEmpty, "$id ${example.brand.id}/${example.product.id} ${format.id}: ${device.slot} meets a box")
+                        }
+
+                        checked++
                     }
-                    checked++
                 }
-            }
         }
+
         assertTrue(checked > 20, "positive control: $checked devices were measured")
     }
 

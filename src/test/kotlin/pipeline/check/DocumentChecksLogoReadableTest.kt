@@ -53,10 +53,7 @@ class DocumentChecksLogoReadableTest {
         val warning = readable(on(backdrop(PRIMARY_PANEL), logo())).single()
         assertEquals(Status.WARNING, warning.status)
         assertEquals("logo", warning.layerId)
-        assertTrue(
-            warning.message.startsWith("The logo is drawn in nearly the same color as what it sits on"),
-            warning.message
-        )
+        assertTrue(warning.message.startsWith("The logo is drawn in nearly the same color as what it sits on"), warning.message)
         assertEquals("27 percent of the logo shows", warning.measured)
         assertEquals("more than 50 percent", warning.limit)
     }

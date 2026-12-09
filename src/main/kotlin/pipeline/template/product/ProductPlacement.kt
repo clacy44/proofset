@@ -48,7 +48,9 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
 
     // no room at all: nothing to keep the product inside of
     val allowed = productRoom(window, mask, artboard) ?: return wanted
-    if (allowed.holds(wanted)) return wanted
+
+    if (allowed.holds(wanted))
+        return wanted
 
     val bounds = allowed.bounds2D
     val center = Point2D.Double(
@@ -85,7 +87,9 @@ internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
     val room = Area(outline).apply { intersect(Area(artboardBox)) }
 
     val frame = room.bounds2D
-    if (room.isEmpty || frame.width <= 0.0 || frame.height <= 0.0) return null
+
+    if (room.isEmpty || frame.width <= 0.0 || frame.height <= 0.0)
+        return null
 
     val toCenter = AffineTransform.getTranslateInstance(frame.centerX, frame.centerY).apply {
         scale(ROOM_SHARE, ROOM_SHARE)
@@ -109,13 +113,18 @@ private fun fitAbout(allowed: Area, wanted: Box, center: Point2D): Box? {
         height = wanted.height * share
     )
 
-    if (allowed.holds(at(1.0))) return at(1.0)
+    if (allowed.holds(at(1.0)))
+        return at(1.0)
 
     var low = 0.0
     var high = 1.0
     repeat(FIT_STEPS) {
         val middle = (low + high) / 2
-        if (allowed.holds(at(middle))) low = middle else high = middle
+
+        if (allowed.holds(at(middle)))
+            low = middle
+        else
+            high = middle
     }
 
     return if (low >= MIN_FIT_SCALE) at(low) else null

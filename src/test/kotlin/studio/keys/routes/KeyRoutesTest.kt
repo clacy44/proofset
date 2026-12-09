@@ -91,7 +91,11 @@ class KeyRoutesTest {
 
     /** Every check made on a request that must change nothing: the answer, the file and the keys the studio holds. */
     private fun assertUnchanged(studio: KeyedStudio, before: ByteArray?) {
-        if (before == null) assertFalse(Files.exists(settings), "no settings file was made") else assertContentEquals(before, bytes())
+        if (before == null)
+            assertFalse(Files.exists(settings), "no settings file was made")
+        else
+            assertContentEquals(before, bytes())
+
         assertEquals(emptyList<String>(), studio.store.held().filter { it !in studio.store.start.values })
     }
 
@@ -215,6 +219,7 @@ class KeyRoutesTest {
             "null",
             """["$KEY_ONE"]"""
         )
+
         for (sent in bodies) {
             val answer = client.putJson("/api/settings/keys/gemini", sent)
             val text = answer.bodyAsText()
@@ -225,6 +230,7 @@ class KeyRoutesTest {
             )
             assertNoPiece(text, "the refusal", KEY_ONE, KEY_TWO)
         }
+
         assertUnchanged(studio, before)
         assertNoPiece(logs.text, "the log", KEY_ONE, KEY_TWO)
     }
@@ -244,6 +250,7 @@ class KeyRoutesTest {
             "short-key-19-chars-" to "A key is 20 to 512 characters long, but this one has 19.",
             "k".repeat(513) to "A key is 20 to 512 characters long, but this one has 513."
         )
+
         for ((value, sentence) in values) {
             val answer = client.putJson("/api/settings/keys/gemini", body(value))
             val text = answer.bodyAsText()
@@ -251,6 +258,7 @@ class KeyRoutesTest {
             assertEquals(sentence, text.obj()["error"]!!.jsonObject.str("message"))
             assertNoPiece(text, "the refusal", KEY_ONE)
         }
+
         assertUnchanged(studio, before)
         assertNoPiece(logs.text, "the log", KEY_ONE, "k".repeat(8))
     }
@@ -266,13 +274,15 @@ class KeyRoutesTest {
         assertError(client.put(url) { setBody(body(KEY_ONE)) }, HttpStatusCode.UnsupportedMediaType, "unsupported_media")
         assertError(client.put(url) { contentType(ContentType.Application.FormUrlEncoded); setBody("key=$KEY_ONE") }, HttpStatusCode.UnsupportedMediaType, "unsupported_media")
         assertError(bare.putJson(url, body(KEY_ONE)), HttpStatusCode.Forbidden, "forbidden")
-        for (site in listOf("cross-site", "same-site", "none")) {
+
+        for (site in listOf("cross-site", "same-site", "none"))
             assertError(client.put(url) { contentType(ContentType.Application.Json); setBody(body(KEY_ONE)); header("Sec-Fetch-Site", site) }, HttpStatusCode.Forbidden, "forbidden")
-        }
+
         assertError(client.put(url) { contentType(ContentType.Application.Json); setBody(body(KEY_ONE)); header(HttpHeaders.Host, "evil.example") }, HttpStatusCode.Forbidden, "forbidden")
-        for (origin in listOf("http://evil.example", "https://localhost", "http://localhost:1", "null", "http://127.0.0.1")) {
+
+        for (origin in listOf("http://evil.example", "https://localhost", "http://localhost:1", "null", "http://127.0.0.1"))
             assertError(client.put(url) { contentType(ContentType.Application.Json); setBody(body(KEY_ONE)); header(HttpHeaders.Origin, origin) }, HttpStatusCode.Forbidden, "forbidden")
-        }
+
         assertError(
             client.delete(url) { header(HttpHeaders.Origin, "http://evil.example") },
             HttpStatusCode.Forbidden,
@@ -301,6 +311,7 @@ class KeyRoutesTest {
             client.patch("/api/settings/keys/gemini"),
             client.putJson("/api/settings/keys/gemini/$KEY_ONE", body(KEY_TWO))
         )
+
         for (answer in answers) {
             val text = answer.bodyAsText()
             assertEquals(HttpStatusCode.NotFound, answer.status, text)
@@ -308,6 +319,7 @@ class KeyRoutesTest {
             assertNoPiece(text, "the answer", KEY_ONE, KEY_TWO)
             assertEquals("no-store", answer.headers[HttpHeaders.CacheControl])
         }
+
         assertFalse(Files.exists(settings), "no settings file was made")
         assertEquals(emptyList<String>(), studio.store.held())
     }
@@ -321,11 +333,13 @@ class KeyRoutesTest {
             client.get("/api/settings/keys") { header(HttpHeaders.Origin, "https://evil.example") },
             client.putJson("/api/settings/keys/gemini", body(KEY_ONE))
         )
-        for (answer in answers) assertEquals(
-            emptyList(),
-            answer.headers.names().filter { it.startsWith("Access-Control-", ignoreCase = true) },
-            answer.status.toString()
-        )
+
+        for (answer in answers)
+            assertEquals(
+                emptyList(),
+                answer.headers.names().filter { it.startsWith("Access-Control-", ignoreCase = true) },
+                answer.status.toString()
+            )
     }
 
     @Test
@@ -336,10 +350,7 @@ class KeyRoutesTest {
         assertNoPiece(shown.toString(), "the state", KEY_ONE)
         val gemini = shown.keyOf("gemini")
         assertFalse(gemini["editable"]!!.jsonPrimitive.boolean)
-        assertEquals(
-            "This studio was started without a settings file, so its keys cannot be changed here.",
-            gemini.str("lockedReason")
-        )
+        assertEquals("This studio was started without a settings file, so its keys cannot be changed here.", gemini.str("lockedReason"))
         assertTrue(gemini["configured"]!!.jsonPrimitive.boolean)
         assertEquals(
             "keys_fixed",
@@ -536,10 +547,12 @@ class KeyRoutesTest {
         val studio = keyedStudio(dir)
         application { studioModule(studio.app) }
         client.putJson("/api/settings/keys/openai", body(KEY_ONE)).ok()
+
         for (url in listOf("/api/providers", "/api/storage", "/api/health", "/api/settings/keys", "/api/jobs", "/api/campaigns", "/api/formats", "/api/nothing-here")) {
             val text = client.get(url).bodyAsText()
             assertNoPiece(text, url, KEY_ONE)
         }
+
         assertNotNull(studio.store.current()["OPENAI_API_KEY"])
         assertTrue(examplesFolder.toString().isNotEmpty())
     }

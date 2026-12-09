@@ -60,9 +60,7 @@ private fun escape(text: String) = text
 
 private fun legalFlagText(flag: LegalFlag) = "${flag.locale}: \"${flag.word}\" in \"${flag.message}\""
 
-private fun layoutFailureText(failure: LayoutFailure) =
-    "${failure.productId} ${failure.formatId} ${failure.locale} (${failure.templateId}): " +
-        "${slotSentenceName(failure.slot)}: ${failure.reason}"
+private fun layoutFailureText(failure: LayoutFailure) = "${failure.productId} ${failure.formatId} ${failure.locale} (${failure.templateId}): ${slotSentenceName(failure.slot)}: ${failure.reason}"
 
 private fun header(report: RunReport): String {
     val blocking = report.count(Status.BLOCKING)
@@ -78,7 +76,8 @@ Images generated: ${report.imagesGenerated} | Images reused: ${report.imagesReus
 }
 
 private fun listSection(title: String, items: List<String>): String {
-    if (items.isEmpty()) return ""
+    if (items.isEmpty())
+        return ""
 
     val entries = items.joinToString("\n") { "<li>${escape(it)}</li>" }
 

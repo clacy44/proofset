@@ -118,10 +118,7 @@ class PlanSliverRuleTest {
     fun `the band of the live run that lies half off the artboard is refused in tall with the share that is on it, and no other shape of that plan is`() {
         val sentences = cutSentences(compiled(liveRunPlan(NEEDLE_PLAN)))
         println("MEASURED live run needle and cut band: $sentences")
-        assertEquals(
-            listOf("tall panel 1 (Half-page 300x600): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"),
-            sentences
-        )
+        assertEquals(listOf("tall panel 1 (Half-page 300x600): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"), sentences)
     }
 
     @Test
@@ -135,10 +132,12 @@ class PlanSliverRuleTest {
             exampleFonts,
             rulePictures()
         )
+
         for (shape in listOf(AspectClass.SKYSCRAPER, AspectClass.PORTRAIT, AspectClass.SQUARE, AspectClass.LANDSCAPE)) {
             val shares = measured.cuts.filter { it.shape == shape }.map { it.name to percent(it.share) }
             assertTrue(shares.isNotEmpty() && shares.all { it.second == 100 }, "$shape: $shares")
         }
+
         assertEquals(
             listOf("panel 1" to 50),
             measured.cuts
@@ -199,11 +198,7 @@ class PlanSliverRuleTest {
         val first = CutMeasure(AspectClass.TALL, "Vertical story 1080x1920", "panel 1", 0.752, 1, true)
         val second = CutMeasure(AspectClass.TALL, "Half-page 300x600", "panel 1", 0.748, 1, true)
         val sentences = cutFindings(listOf(first, second)).map { it.sentence }
-        assertEquals(
-            1,
-            sentences.size,
-            "0.752 and 0.748 both round to 75%, and only the second is under the limit: $sentences"
-        )
+        assertEquals(1, sentences.size, "0.752 and 0.748 both round to 75%, and only the second is under the limit: $sentences")
         assertTrue(second.where in sentences.single() && "only 74%" in sentences.single(), sentences.single())
         val crossing = CutMeasure(AspectClass.TALL, "Vertical story 1080x1920", "panel 2", 0.2, 2, true)
         val unseen = CutMeasure(AspectClass.TALL, "Vertical story 1080x1920", "panel 3", 0.0, 1, false)
@@ -216,9 +211,8 @@ class PlanSliverRuleTest {
 
     @Test
     fun `a circle, an ellipse and an arch half off the artboard are not refused, as round shapes cut by the edge are a device`() {
-        for (shape in listOf(PanelShape.CIRCLE, PanelShape.ELLIPSE, PanelShape.ARCH)) {
+        for (shape in listOf(PanelShape.CIRCLE, PanelShape.ELLIPSE, PanelShape.ARCH))
             assertEquals(emptyList(), cutSentences(square(listOf(panel(shape, Area(10, 0, 4, 4))))), shape.word)
-        }
     }
 
     @Test
@@ -287,11 +281,7 @@ class PlanSliverRuleTest {
             "a fill that is not opaque"
         )
         val apart = same.copy(id = "panel-2", y = 0.0, x = 150.0, width = 50.0, height = 50.0)
-        assertEquals(
-            1,
-            regions(ground, same, apart).size,
-            "two panels of the background's color and the background are one region"
-        )
+        assertEquals(1, regions(ground, same, apart).size, "two panels of the background's color and the background are one region")
     }
 
     @Test
@@ -426,12 +416,7 @@ class PlanSliverRuleTest {
             emptyList()
         )
         val found = regionMap(doc(200, 200, background(), photograph, over), window, tokens).single { it.what == "the photograph" }
-        assertEquals(
-            12.0,
-            found.length,
-            0.01,
-            "200 points of an artboard 200 points wide: the twelve cells of its width"
-        )
+        assertEquals(12.0, found.length, 0.01, "200 points of an artboard 200 points wide: the twelve cells of its width")
     }
 
     @Test
@@ -587,11 +572,8 @@ class PlanSliverRuleTest {
     @Test
     fun `the plan of the live run whose block lies above the photograph is refused in tall and portrait for the strip that its one-row slantUp leaves, and the sentence says which shape slants which edge`() {
         val plan = liveRunPlan(oneRowSlantPlan)
-        assertEquals(
-            emptyList(),
-            checkPlan(plan),
-            "the plan passes the plan rules: it is refused by the picture rules only"
-        )
+        assertEquals(emptyList(), checkPlan(plan), "the plan passes the plan rules: it is refused by the picture rules only")
+
         for (size in listOf(AspectClass.TALL, AspectClass.PORTRAIT)) {
             val layout = plan.layouts[size]!!
             assertEquals(
@@ -607,6 +589,7 @@ class PlanSliverRuleTest {
                 layout.panels.filter { it.shape == PanelShape.SLANT_UP }.all { it.area.h == 1 && it.overPicture }
             )
         }
+
         val sentences = pictureSentences(plan)
         println("MEASURED one-row slant: ${sentences.filter { it.startsWith("tall ") || it.startsWith("portrait ") }}")
         assertEquals(
@@ -647,6 +630,7 @@ class PlanSliverRuleTest {
             points = points
         )
         val plain = "square (test): a strip of the background 4 px thin shows between panel 1 and panel 2 in row 5, columns 0 to 11; close the gap or widen it to at least 9 px"
+
         for (word in listOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN)) {
             val measures = sliverMeasures(
                 doc(
@@ -675,6 +659,7 @@ class PlanSliverRuleTest {
                 "${word.word}: ${measures.map { it.what to it.onSlant }}"
             )
         }
+
         val corner = listOf(Point(0.0, 0.0), Point(1.0, 0.0), Point(1.0, 1.0), Point(0.0, 1.0))
         val control = sliverMeasures(
             doc(200, 200, ground, above(corner), below),
@@ -726,11 +711,7 @@ class PlanSliverRuleTest {
                 "test"
             )
         ).map { it.sentence }
-        assertEquals(
-            1,
-            byPanels.size,
-            "the control: panels that close a pocket of the ground leave a thin strip: $byPanels"
-        )
+        assertEquals(1, byPanels.size, "the control: panels that close a pocket of the ground leave a thin strip: $byPanels")
         assertTrue(
             byPanels.single().startsWith("square (test): a strip of the background 4 px thin shows between"),
             byPanels.single()
@@ -802,6 +783,7 @@ class PlanSliverRuleTest {
         val marked = readPlan("src/test/resources/layout-plans/marks-every-word.json")
         val taken = marked.copy(layouts = planShapes.fold(marked.layouts) { layouts, shape ->
             val change = { layout: ShapeLayout -> layout.copy(panels = layout.panels.filter { !it.shape.isMark }) }
+
             when (shape) {
                 AspectClass.SKYSCRAPER -> layouts.copy(skyscraper = change(layouts.skyscraper))
                 AspectClass.TALL -> layouts.copy(tall = change(layouts.tall))
@@ -815,6 +797,7 @@ class PlanSliverRuleTest {
             "the plan did draw many marks"
         )
         assertEquals(0, compiled(taken).layouts.values.sumOf { layout -> layout.shapes.count { isMarkSlot(it.slot) } })
+
         for (brand in exampleBrands) {
             val copy = proofCampaignOf(brand).copy.getValue("en")
             val withMarks = measurePictureRules(

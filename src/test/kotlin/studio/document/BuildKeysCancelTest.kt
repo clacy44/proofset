@@ -38,6 +38,7 @@ class BuildKeysCancelTest {
         val campaign = app.campaigns.require(GOLDEN)
         val spanish = campaign.copy.getValue("es-MX")
         app.campaigns.write(campaign.copy(copy = campaign.copy + ("es-MX" to spanish.copy(cta = "Compra hoy"))))
+
         try {
             store.armed = true
             coroutineScope {

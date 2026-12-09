@@ -95,6 +95,7 @@ internal class OpenAiClient(
     private val sdk: OpenAIClient,
     private val timeout: Duration
 ) {
+
     /** The first image of the reply to [request] as Base64 text, or null when the reply holds none. */
     suspend fun imageData(request: ImageGenerateParams): String? =
         within { sdk.images().generate(request) }.data().getOrNull()?.firstOrNull()?.b64Json()?.getOrNull()
@@ -112,7 +113,10 @@ internal class OpenAiClient(
         } catch (e: Exception) {
             // A call stopped by its job fails as an I/O error of its own; the time-out of the call is thrown then.
             currentCoroutineContext().ensureActive()
-            if (e.causes.any { it is SocketTimeoutException }) throw SocketTimeoutException()
+
+            if (e.causes.any { it is SocketTimeoutException })
+                throw SocketTimeoutException()
+
             e.tooLarge?.let { throw replyTooLarge(OPENAI, it.maxBytes) }
             throw failureOf(e) ?: e
         }
@@ -149,7 +153,6 @@ internal class OpenAiClient(
 
         override fun visitArray(values: List<JsonValue>): JsonElement = JsonArray(values.map { it.accept(this) })
 
-        override fun visitObject(values: Map<String, JsonValue>): JsonElement =
-            JsonObject(values.mapValues { it.value.accept(this) })
+        override fun visitObject(values: Map<String, JsonValue>): JsonElement = JsonObject(values.mapValues { it.value.accept(this) })
     }
 }

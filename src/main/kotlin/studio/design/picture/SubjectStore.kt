@@ -73,10 +73,14 @@ class SubjectStore(private val ws: Workspace) {
     fun read(photograph: ByteArray): SubjectLocation? {
         val stored = try {
             val path = file(photograph)
-            if (!Files.isRegularFile(path) || Files.size(path) > MAX_SUBJECT_FILE_BYTES) return null
+
+            if (!Files.isRegularFile(path) || Files.size(path) > MAX_SUBJECT_FILE_BYTES)
+                return null
 
             val bytes = Files.newInputStream(path).use { it.readNBytes(MAX_SUBJECT_FILE_BYTES + 1) }
-            if (bytes.size > MAX_SUBJECT_FILE_BYTES) return null
+
+            if (bytes.size > MAX_SUBJECT_FILE_BYTES)
+                return null
 
             studioJson.decodeFromString(StoredSubject.serializer(), String(bytes, Charsets.UTF_8))
         } catch (_: SerializationException) {
@@ -139,7 +143,8 @@ class SubjectStore(private val ws: Workspace) {
  * a located box.
  */
 private fun Frac.thousandths(): List<Int>? {
-    if (!listOf(x, y, w, h).all { it.isFinite() }) return null
+    if (!listOf(x, y, w, h).all { it.isFinite() })
+        return null
 
     fun at(fraction: Double) = (fraction * SUBJECT_BOX_SCALE).roundToInt()
     val (ymin, xmin, ymax, xmax) = listOf(at(y), at(x), at(y + h), at(x + w))

@@ -73,6 +73,7 @@ class SystemSheetTest {
      */
     private fun writeSheets(name: String, template: Template, brands: List<ExampleBrand>) {
         val reference = referenceFor(name)
+
         for (brand in brands) {
             val locale = exampleLocales.first()
             val photo = tilesOf(template, brand.content(brand.products.first(), locale), brand.context(locale))
@@ -97,6 +98,7 @@ class SystemSheetTest {
     fun `a sheet of every system plan for each example brand is written`() {
         assumeTrue(System.getProperty("proofset.sheets") != null, "set -Dproofset.sheets=1 to write the system sheets")
         Files.createDirectories(out)
+
         for (id in systemPlanIds) {
             val template = assertIs<PlanResult.Ok<AcceptedPlan>>(
                 acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id"),
@@ -112,24 +114,29 @@ class SystemSheetTest {
         assumeTrue(folder != null, "set -Dproofset.plans=<folder> to write a sheet of every plan file in it")
         val wanted = System.getProperty("proofset.plans.brand")
         val brands = if (wanted == null) exampleBrands else exampleBrands.filter { it.id.equals(wanted, ignoreCase = true) }
+
         if (brands.isEmpty()) {
             println("proofset.plans: no example brand has the id \"$wanted\"; the example brands are ${exampleBrands.joinToString { it.id }}")
             return
         }
+
         Files.createDirectories(out)
         val files = Files.list(Path.of(folder)).use { list -> list
             .filter { it.fileName.toString().endsWith(".json") }
             .sorted()
             .toList() }
         println("proofset.plans: ${files.size} plan file(s) in $folder")
+
         for (file in files) {
             val name = file.fileName.toString().removeSuffix(".json")
+
             val result = try {
                 acceptPlan(Files.readString(file), "plan-$name")
             } catch (e: Exception) {
                 println("proofset.plans: $name is skipped, it could not be read: ${e.message}")
                 continue
             }
+
             when (result) {
                 is PlanResult.Ok<AcceptedPlan> -> {
                     try {

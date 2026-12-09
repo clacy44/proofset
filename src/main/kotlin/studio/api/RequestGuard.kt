@@ -42,21 +42,24 @@ private fun forbidden(message: String) = ApiException(HttpStatusCode.Forbidden, 
 internal fun pathIsPlain(rawPath: String): Boolean {
     // A request target is a path that starts with a slash; one that does not (a browser never sends one) is not a path
     // of this server.
-    if (!rawPath.startsWith("/") || rawPath.contains("//")) return false
+    if (!rawPath.startsWith("/") || rawPath.contains("//"))
+        return false
 
     var i = 0
+
     while (i < rawPath.length) {
         if (rawPath[i] == '%' && i + 2 < rawPath.length) {
             val code = rawPath.substring(i + 1, i + 3).toIntOrNull(16)
             val needless = code != null && code < 128 && code.toChar().let {
                 it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "-._~"
             }
-            if (needless) return false
+
+            if (needless)
+                return false
 
             i += 3
-        } else {
+        } else
             i++
-        }
     }
 
     return true
@@ -93,21 +96,19 @@ val RequestGuard = createApplicationPlugin("RequestGuard") {
         call.response.header("X-Content-Type-Options", "nosniff")
 
         // First of all, because the rules below read the path as the client wrote it and routing reads it another way.
-        if (!pathIsPlain(call.request.path())) throw notFound("There is nothing at that address.")
+        if (!pathIsPlain(call.request.path()))
+            throw notFound("There is nothing at that address.")
 
         // Exactly one Host header, naming this machine. HTTP/1.1 requires one and every browser and curl sends it; a
         // request with none, or with two (so that two parts of a proxy chain could read different ones), is refused.
         val hosts = call.request.headers.getAll(HttpHeaders.Host).orEmpty()
         val host = if (hosts.size == 1) hostNameOf(hosts.single()) else null
-        if (host == null || host !in ownHostNames) {
+
+        if (host == null || host !in ownHostNames)
             throw forbidden("This studio answers only requests for 127.0.0.1, localhost or [::1].")
-        }
-        if (call.request.httpMethod !in safeMethods && call.request.headers[STUDIO_REQUEST_HEADER] != "1") {
-            throw forbidden(
-                "A request that changes something must carry the header $STUDIO_REQUEST_HEADER: 1, which only the " +
-                    "studio's own pages send."
-            )
-        }
+
+        if (call.request.httpMethod !in safeMethods && call.request.headers[STUDIO_REQUEST_HEADER] != "1")
+            throw forbidden("A request that changes something must carry the header $STUDIO_REQUEST_HEADER: 1, which only the studio's own pages send.")
 
         val path = call.request.path()
         val isApi = path.startsWith("/api/") || path == "/api"
@@ -119,12 +120,15 @@ val RequestGuard = createApplicationPlugin("RequestGuard") {
         // too old to send it) is let through; a development proxy forwards the browser's own header unchanged, so what
         // it forwards is judged by that header.
         val fetchSite = call.request.headers["Sec-Fetch-Site"]?.trim()?.lowercase()
-        if (isApi && fetchSite in setOf("cross-site", "same-site")) {
+
+        if (isApi && fetchSite in setOf("cross-site", "same-site"))
             throw forbidden("The studio's data is served only to its own pages.")
-        }
+
         if (!isApi) {
             val decoded = path.decodeURLPart()
-            if (decoded.any { it == ':' || it == '\\' || it == '\u0000' }) throw notFound("There is no such file.")
+
+            if (decoded.any { it == ':' || it == '\\' || it == '\u0000' })
+                throw notFound("There is no such file.")
         }
     }
 }

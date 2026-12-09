@@ -48,7 +48,9 @@ fun parseBrief(json: String): Brief {
     }
 
     val issues = briefIssues(brief)
-    if (issues.isNotEmpty()) throw invalidInput("brief", issues)
+
+    if (issues.isNotEmpty())
+        throw invalidInput("brief", issues)
 
     return brief
 }
@@ -92,8 +94,7 @@ fun briefIssues(brief: Brief): List<InputProblem> = buildList {
             val problem = InputProblem(
                 field = field,
                 kind = ProblemKind.RESERVED,
-                message = "$label \"$value\" is a name Windows reserves for a device, so it cannot be a folder name: " +
-                    "choose another",
+                message = "$label \"$value\" is a name Windows reserves for a device, so it cannot be a folder name: choose another",
                 index = index
             )
             add(problem)
@@ -116,8 +117,7 @@ fun briefIssues(brief: Brief): List<InputProblem> = buildList {
             val problem = InputProblem(
                 field = field,
                 kind = ProblemKind.RESERVED,
-                message = "$label \"$value\" is a name Windows reserves for a device, and the locale becomes " +
-                    "the file name \"$value.png\": choose another",
+                message = "$label \"$value\" is a name Windows reserves for a device, and the locale becomes the file name \"$value.png\": choose another",
                 key = key
             )
             add(problem)
@@ -127,7 +127,10 @@ fun briefIssues(brief: Brief): List<InputProblem> = buildList {
     reportIfBadId("campaignId", brief.campaignId, "campaignId")
     reportIfBlank("market.region", brief.market.region, "market.region")
     reportIfBlank("market.locale", brief.market.locale, "market.locale")
-    if (brief.market.locale.isNotBlank()) reportIfBadLocale("market.locale", brief.market.locale, "market.locale")
+
+    if (brief.market.locale.isNotBlank())
+        reportIfBadLocale("market.locale", brief.market.locale, "market.locale")
+
     reportIfBlank("audience", brief.audience, "audience")
     reportIfBlank("message", brief.message, "message")
     brief.translations.forEach { (locale, text) ->
@@ -145,6 +148,7 @@ fun briefIssues(brief: Brief): List<InputProblem> = buildList {
         )
         add(problem)
     }
+
     brief.products.forEachIndexed { index, product ->
         reportIfBadId(label = "product id", value = product.id, field = "products.id", index = index)
         reportIfBlank(

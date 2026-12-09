@@ -37,20 +37,14 @@ class ToneEngineTest {
 
     @Test
     fun `the backdrop takes the template's tone and the product beside it keeps its colors`() {
-        val document = build(
-            template(PictureTone.MONO),
-            content.copy(product = cut, backdrop = "backdrop/hot-cake-mix")
-        )
+        val document = build(template(PictureTone.MONO), content.copy(product = cut, backdrop = "backdrop/hot-cake-mix"))
         assertEquals(ImageTone(ToneMode.MONO), document.picture("backdrop").tone)
         assertEquals(ImageTone(), document.picture("product").tone)
     }
 
     @Test
     fun `a tinted tone reaches the backdrop with the brand's own color for the tint, and the product still has none`() {
-        val document = build(
-            template(PictureTone.TINTED),
-            content.copy(product = cut, backdrop = "backdrop/hot-cake-mix")
-        )
+        val document = build(template(PictureTone.TINTED), content.copy(product = cut, backdrop = "backdrop/hot-cake-mix"))
         assertEquals(ToneMode.TINTED, document.picture("backdrop").tone.mode)
         assertEquals(ImageTone(), document.picture("product").tone)
     }

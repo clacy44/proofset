@@ -96,6 +96,7 @@ class StaleBoxesTest {
     /** The pieces of copy of [document] that are too close together, by the rules a design is proved with. */
     private suspend fun StudioApp.problems(document: CreativeDocument, key: DocKey): List<String> {
         val c = campaigns.require(summer)
+
         return overlapProblems(
             document,
             renderContexts.forBrand(c.brandId).context(key.locale),
@@ -130,9 +131,11 @@ class StaleBoxesTest {
         val app = app()
         application { studioModule(app) }
         val keys = formats.map(::key)
+
         for (name in plans) {
             val id = client.acceptedPlan(name)
             client.builtUnder(app, id, keys)
+
             for (key in keys) {
                 assertEquals(emptyList(), app.problems(app.stored(key), key), "$name $key as built")
                 client.typeHeadline(key, longer)
@@ -151,6 +154,7 @@ class StaleBoxesTest {
         val keys = formats.map(::key)
         val designs = plans.map { client.acceptedPlan(it) }
         client.builtUnder(app, designs.first(), keys)
+
         for (key in keys) {
             // The words are written past the save, as a file kept before the save laid the column out again holds them.
             val built = app.stored(key)
@@ -158,6 +162,7 @@ class StaleBoxesTest {
             val written = built.copy(layers = built.layers.map { if (it.slot == "headline") headline.copy(text = longer, overrides = headline.overrides + "text") else it })
             app.documents.write(summer, key, written, built.revision)
             val c = app.campaigns.require(summer)
+
             for (design in designs) {
                 val previewed = app.documentBuilder.rebuiltDocument(
                     campaign = c,
@@ -167,12 +172,9 @@ class StaleBoxesTest {
                     allowCandidate = true
                 ) as BuildResult.Built
                 assertEquals(longer, previewed.document.layer("headline")!!.words(), "$design $key previewed")
-                assertEquals(
-                    emptyList(),
-                    app.problems(previewed.document, key),
-                    "$design $key previewed in another design"
-                )
+                assertEquals(emptyList(), app.problems(previewed.document, key), "$design $key previewed in another design")
             }
+
             val rebuilt = client.postJson("/api/campaigns/$summer/documents/$key/rebuild", "{}")
             assertEquals(HttpStatusCode.OK, rebuilt.status, rebuilt.bodyAsText())
             assertEquals(emptyList(), app.problems(app.stored(key), key), "$key rebuilt")

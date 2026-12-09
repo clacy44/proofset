@@ -68,6 +68,7 @@ class SchemaDroppedFailure(
     val original: Exception,
     val schemaRefusal: String? = null
 ) : ImageGenerationException(original.message.orEmpty()) {
+
     init {
         initCause(original)
     }

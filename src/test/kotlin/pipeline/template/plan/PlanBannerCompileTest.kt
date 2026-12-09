@@ -72,21 +72,23 @@ class PlanBannerCompileTest {
     fun `no banners, empty banners and no devices for a shape give the family's own layout object, and the same bytes, in every built-in plan`() {
         for (family in planFamilyIds) {
             val plain = compiled(planOf(family, null))
+
             for (banners in listOf(PlanBanners(), PlanBanners(strip = BannerDevices(listOf(panel(PanelShape.RULE)))))) {
                 val template = compiled(planOf(family, banners))
-                assertOwnWithPicture(
-                    own(family, AspectClass.WIDE),
-                    template.layouts.getValue(AspectClass.WIDE),
-                    "$family wide"
-                )
-                if (banners.strip == null) assertEquals(encodeTemplate(plain), encodeTemplate(template), family)
+                assertOwnWithPicture(own(family, AspectClass.WIDE), template.layouts.getValue(AspectClass.WIDE), "$family wide")
+
+                if (banners.strip == null)
+                    assertEquals(encodeTemplate(plain), encodeTemplate(template), family)
             }
+
             val landscape = checkNotNull(builtInPlan(family)).layouts.landscape
-            for (shape in shapes) assertSame(
-                own(family, shape),
-                bannerLayout(own(family, shape), landscape, null, shape),
-                "$family ${shape.word} with no devices"
-            )
+
+            for (shape in shapes)
+                assertSame(
+                    own(family, shape),
+                    bannerLayout(own(family, shape), landscape, null, shape),
+                    "$family ${shape.word} with no devices"
+                )
         }
     }
 
@@ -95,21 +97,12 @@ class PlanBannerCompileTest {
         for (family in planFamilyIds) {
             val plain = compiled(planOf(family, null))
             val withWide = compiled(planOf(family, PlanBanners(wide = BannerDevices(listOf(panel(PanelShape.RULE))))))
-            assertOwnWithPicture(
-                own(family, AspectClass.STRIP),
-                withWide.layouts.getValue(AspectClass.STRIP),
-                "$family strip"
-            )
-            for (shape in planShapes) assertEquals(
-                plain.layouts.getValue(shape),
-                withWide.layouts.getValue(shape),
-                "$family ${shape.word}"
-            )
-            assertNotEquals(
-                plain.layouts.getValue(AspectClass.WIDE),
-                withWide.layouts.getValue(AspectClass.WIDE),
-                "$family wide"
-            )
+            assertOwnWithPicture(own(family, AspectClass.STRIP), withWide.layouts.getValue(AspectClass.STRIP), "$family strip")
+
+            for (shape in planShapes)
+                assertEquals(plain.layouts.getValue(shape), withWide.layouts.getValue(shape), "$family ${shape.word}")
+
+            assertNotEquals(plain.layouts.getValue(AspectClass.WIDE), withWide.layouts.getValue(AspectClass.WIDE), "$family wide")
         }
     }
 
@@ -123,21 +116,23 @@ class PlanBannerCompileTest {
                 panel(PanelShape.RECT_OUTLINE, Area(5, 1, 2, 2))
             )
         )
-        for (family in planFamilyIds) for (shape in shapes) {
-            val before = own(family, shape)
-            val layout = bannerLayout(before, checkNotNull(builtInPlan(family)).layouts.landscape, devices, shape)
-            assertEquals(
-                before.shapes,
-                layout.shapes.take(before.shapes.size),
-                "$family ${shape.word}: the family's shapes come first, in order"
-            )
-            val added = layout.shapes.drop(before.shapes.size)
-            val slots = added.map { it.slot }
-            assertTrue(slots.all { isBannerSlotOf(it) }, slots.toString())
-            assertEquals(listOf("banner-1", "banner-2", "banner-2-arc2", "banner-2-arc3"), slots.take(4), "$family ${shape.word}")
-            assertTrue(slots.drop(4).dropLast(1).isNotEmpty() && slots.drop(4).dropLast(1).all { it.startsWith("banner-3-m") } && slots.last() == "banner-4", slots.toString())
-            assertTrue(layout.shapes.size <= MAX_LAYOUT_SHAPES, "$family ${shape.word}: ${layout.shapes.size} shapes")
-        }
+
+        for (family in planFamilyIds)
+            for (shape in shapes) {
+                val before = own(family, shape)
+                val layout = bannerLayout(before, checkNotNull(builtInPlan(family)).layouts.landscape, devices, shape)
+                assertEquals(
+                    before.shapes,
+                    layout.shapes.take(before.shapes.size),
+                    "$family ${shape.word}: the family's shapes come first, in order"
+                )
+                val added = layout.shapes.drop(before.shapes.size)
+                val slots = added.map { it.slot }
+                assertTrue(slots.all { isBannerSlotOf(it) }, slots.toString())
+                assertEquals(listOf("banner-1", "banner-2", "banner-2-arc2", "banner-2-arc3"), slots.take(4), "$family ${shape.word}")
+                assertTrue(slots.drop(4).dropLast(1).isNotEmpty() && slots.drop(4).dropLast(1).all { it.startsWith("banner-3-m") } && slots.last() == "banner-4", slots.toString())
+                assertTrue(layout.shapes.size <= MAX_LAYOUT_SHAPES, "$family ${shape.word}: ${layout.shapes.size} shapes")
+            }
     }
 
     private fun isBannerSlotOf(slot: String) = Regex("banner-\\d+(-m\\d+|-arc\\d+)?").matches(slot)
@@ -145,44 +140,49 @@ class PlanBannerCompileTest {
     @Test
     fun `four marks together stay inside the most shapes a layout may hold, whatever the family already draws`() {
         val marks = BannerDevices(List(4) { panel(PanelShape.DOTS, Area(it * 2, 8, 4, 4)) })
-        for (family in planFamilyIds) for (shape in shapes) {
-            val layout = bannerLayout(
-                own(family, shape),
-                checkNotNull(builtInPlan(family)).layouts.landscape,
-                marks,
-                shape
-            )
-            assertTrue(layout.shapes.size <= MAX_LAYOUT_SHAPES, "$family ${shape.word}: ${layout.shapes.size}")
-            assertTrue(
-                layout.shapes.any { it.slot.startsWith("banner-1-m") },
-                "$family ${shape.word}: the first mark has its shapes"
-            )
-        }
+
+        for (family in planFamilyIds)
+            for (shape in shapes) {
+                val layout = bannerLayout(
+                    own(family, shape),
+                    checkNotNull(builtInPlan(family)).layouts.landscape,
+                    marks,
+                    shape
+                )
+                assertTrue(layout.shapes.size <= MAX_LAYOUT_SHAPES, "$family ${shape.word}: ${layout.shapes.size}")
+                assertTrue(
+                    layout.shapes.any { it.slot.startsWith("banner-1-m") },
+                    "$family ${shape.word}: the first mark has its shapes"
+                )
+            }
     }
 
     @Test
     fun `familyDecor drop takes out the family's shapes that are not in the color of its ground, and keep takes out none`() {
         var removedSomewhere = false
-        for (family in planFamilyIds) for (shape in shapes) {
-            val before = own(family, shape)
-            val landscape = checkNotNull(builtInPlan(family)).layouts.landscape
-            val kept = bannerLayout(before, landscape, BannerDevices(emptyList(), FamilyDecor.KEEP), shape)
-            val dropped = bannerLayout(before, landscape, BannerDevices(emptyList(), FamilyDecor.DROP), shape)
-            assertEquals(before.shapes, kept.shapes, "$family ${shape.word} keep")
-            val ground = before.background
-            assertEquals(before.shapes.filter { (it.fill?.color ?: it.stroke?.color)?.let { color -> color != ground } != true }, dropped.shapes, "$family ${shape.word} drop")
-            if (dropped.shapes.size < before.shapes.size) removedSomewhere = true
-        }
-        assertTrue(
-            removedSomewhere,
-            "positive control: at least one family has a shape that is not in its ground's color"
-        )
+
+        for (family in planFamilyIds)
+            for (shape in shapes) {
+                val before = own(family, shape)
+                val landscape = checkNotNull(builtInPlan(family)).layouts.landscape
+                val kept = bannerLayout(before, landscape, BannerDevices(emptyList(), FamilyDecor.KEEP), shape)
+                val dropped = bannerLayout(before, landscape, BannerDevices(emptyList(), FamilyDecor.DROP), shape)
+                assertEquals(before.shapes, kept.shapes, "$family ${shape.word} keep")
+                val ground = before.background
+                assertEquals(before.shapes.filter { (it.fill?.color ?: it.stroke?.color)?.let { color -> color != ground } != true }, dropped.shapes, "$family ${shape.word} drop")
+
+                if (dropped.shapes.size < before.shapes.size)
+                    removedSomewhere = true
+            }
+
+        assertTrue(removedSomewhere, "positive control: at least one family has a shape that is not in its ground's color")
     }
 
     @Test
     fun `button plan gives the banner button the corners and the icon of the plan's button and keeps its color and padding, and button family leaves it alone`() {
         val family = "arch"
         val before = own(family, AspectClass.WIDE).stacks.flatMap { it.items }.mapNotNull { it.cta }.first()
+
         for ((buttonShape, radius) in listOf(ButtonShape.PILL to "pill", ButtonShape.ROUNDED to "0.012u", ButtonShape.SQUARE to "0px")) {
             for ((buttonIcon, icon) in listOf(ButtonIcon.ARROW to CtaIcon.ARROW, ButtonIcon.CHEVRON to CtaIcon.CHEVRON, ButtonIcon.NONE to CtaIcon.NONE)) {
                 val plan = checkNotNull(builtInPlan(family)).withShape(AspectClass.LANDSCAPE) { it.copy(button = it.button.copy(shape = buttonShape, icon = buttonIcon)) }
@@ -221,11 +221,7 @@ class PlanBannerCompileTest {
         assertEquals(0.0, pill.rotation)
         assertEquals("0.11h", pill.maxSize)
         assertEquals("0.745w - 0.9h", pill.box.x)
-        assertEquals(
-            own(withBadge, AspectClass.WIDE).badge?.fill,
-            pill.fill,
-            "the color of the family's badge is kept"
-        )
+        assertEquals(own(withBadge, AspectClass.WIDE).badge?.fill, pill.fill, "the color of the family's badge is kept")
     }
 
     @Test
@@ -240,6 +236,7 @@ class PlanBannerCompileTest {
             FamilyDecor.DROP,
             BannerButton.PLAN
         )
+
         for (family in planFamilyIds) {
             val plan = planOf(family, PlanBanners(devices, devices))
             assertEquals(emptyList(), checkPlan(plan), family)

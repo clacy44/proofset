@@ -128,7 +128,8 @@ private suspend fun ApplicationCall.fail(
 ) {
     // A refusal for size is sent after the rest of the body has been taken in, so the client has finished sending when
     // it reads it.
-    if (status == HttpStatusCode.PayloadTooLarge) drainRequestBody()
+    if (status == HttpStatusCode.PayloadTooLarge)
+        drainRequestBody()
 
     // Written as text, not through content negotiation: a request that asks for "Accept: image/png" must still get the
     // JSON envelope.
@@ -142,9 +143,7 @@ private suspend fun ApplicationCall.fail(
     )
 }
 
-private val goneMessage = Regex(
-    "(?i)broken pipe|connection reset|connection was aborted|forcibly closed|connection abort|stream closed"
-)
+private val goneMessage = Regex("(?i)broken pipe|connection reset|connection was aborted|forcibly closed|connection abort|stream closed")
 
 /**
  * True when [e] (or what caused it) says the client's side of the connection closed while the server was writing to it:
@@ -160,8 +159,11 @@ fun clientWentAway(e: Throwable): Boolean {
             cause is ClosedByteChannelException ||
                 cause is ChannelWriteException ||
                 cause is ClosedChannelException
-        ) return true
-        if (cause is IOException && cause.message?.let { goneMessage.containsMatchIn(it) } == true) return true
+        )
+            return true
+
+        if (cause is IOException && cause.message?.let { goneMessage.containsMatchIn(it) } == true)
+            return true
 
         cause = cause.cause?.takeIf { it !== cause }
     }
@@ -195,11 +197,7 @@ fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {
         call.fail(HttpStatusCode.BadRequest, "bad_request", "That name cannot be used in a path.")
     }
     exception<BadRequestException> { call, _ ->
-        call.fail(
-            HttpStatusCode.BadRequest,
-            "bad_request",
-            "The request is malformed or does not match what this endpoint expects."
-        )
+        call.fail(HttpStatusCode.BadRequest, "bad_request", "The request is malformed or does not match what this endpoint expects.")
     }
     exception<SerializationException> { call, _ ->
         call.fail(HttpStatusCode.BadRequest, "bad_request", "The request body is not valid for this endpoint.")
@@ -215,19 +213,12 @@ fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {
         // an error of the server: nothing can be sent to it, so nothing is answered and nothing is logged above debug
         // level. This is the one place that decides it.
         if (clientWentAway(e)) {
-            call.application.log.debug(
-                "The client went away during ${call.request.local.method.value} ${call.request.local.uri}: " +
-                    "${e.javaClass.simpleName}"
-            )
+            call.application.log.debug("The client went away during ${call.request.local.method.value} ${call.request.local.uri}: ${e.javaClass.simpleName}")
             return@exception
         }
 
         call.application.log.error("Unhandled error on ${call.request.local.method.value} ${call.request.local.uri}", e)
-        call.fail(
-            HttpStatusCode.InternalServerError,
-            "internal",
-            "Something went wrong on the server. The details are in the server log."
-        )
+        call.fail(HttpStatusCode.InternalServerError, "internal", "Something went wrong on the server. The details are in the server log.")
     }
 }
 
@@ -238,6 +229,5 @@ fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {
 fun missingBrandKit(brandId: String) =
     conflict(
         "brand_kit_missing",
-        "The brand kit \"$brandId\" of this campaign no longer exists, so this cannot be done. Make a new campaign " +
-            "with another brand kit, or create a kit with that id again."
+        "The brand kit \"$brandId\" of this campaign no longer exists, so this cannot be done. Make a new campaign with another brand kit, or create a kit with that id again."
     )

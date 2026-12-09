@@ -162,21 +162,20 @@ internal fun perforation(frame: MarkFrame): List<MarkPart> {
     return (0 until count).map { k ->
         val along = (k + 0.5) * pitch
 
-        if (frame.wide) {
+        if (frame.wide)
             dot(
                 frame = frame,
                 cx = along,
                 cy = frame.height / 2,
                 d = d
             )
-        } else {
+        else
             dot(
                 frame = frame,
                 cx = frame.width / 2,
                 cy = along,
                 d = d
             )
-        }
     }
 }
 
@@ -206,6 +205,7 @@ internal fun barcode(frame: MarkFrame): List<MarkPart> {
                 h = units * unit
             )
         }
+
         at += (units + 1) * unit
 
         part
@@ -220,12 +220,15 @@ private fun rayEnd(degrees: Double, width: Double, height: Double): Pair<Double,
     val dx = sin(Math.toRadians(degrees))
     val dy = -cos(Math.toRadians(degrees))
     var reach = Double.MAX_VALUE
-    if (dx > 1e-9) {
+
+    if (dx > 1e-9)
         reach = min(reach, (width / 2) / dx)
-    } else if (dx < -1e-9) {
+    else if (dx < -1e-9)
         reach = min(reach, (-width / 2) / dx)
-    }
-    if (dy < -1e-9) reach = min(reach, -height / dy)
+
+    if (dy < -1e-9)
+        reach = min(reach, -height / dy)
+
     val endX = width / 2 + dx * reach
     val endY = height + dy * reach
 
@@ -236,8 +239,7 @@ private fun rayEnd(degrees: Double, width: Double, height: Double): Pair<Double,
  * The angle, in degrees from straight up, at which the point [x], [y] of a [width] by [height] box is seen from the
  * middle of its bottom edge.
  */
-private fun angleOf(x: Double, y: Double, width: Double, height: Double): Double =
-    Math.toDegrees(atan2(x - width / 2, height - y))
+private fun angleOf(x: Double, y: Double, width: Double, height: Double): Double = Math.toDegrees(atan2(x - width / 2, height - y))
 
 /**
  * Eight narrow wedges that fan up from the middle of the bottom edge, 22.5 degrees apart, each as wide as 11 degrees;
@@ -270,7 +272,8 @@ internal fun rays(frame: MarkFrame): List<MarkPart> = buildList {
         val across = outline.maxOf { (x, _) -> x } - left
         val down = outline.maxOf { (_, y) -> y } - top
 
-        if (across < 1e-6 || down < 1e-6) return@mapNotNullTo null
+        if (across < 1e-6 || down < 1e-6)
+            return@mapNotNullTo null
 
         polygon(
             frame = frame,
@@ -394,7 +397,7 @@ internal fun chevrons(frame: MarkFrame): List<MarkPart> {
     return (0 until 3).map { k ->
         val center = (k + 0.5) * cell
 
-        if (frame.wide) {
+        if (frame.wide)
             polygon(
                 frame = frame,
                 x = center - depth / 2,
@@ -404,7 +407,7 @@ internal fun chevrons(frame: MarkFrame): List<MarkPart> {
                 points = chevronRight.map { (x, y) -> point(x, y) },
                 opacity = chevronOpacities[k]
             )
-        } else {
+        else {
             // Turned a quarter to the left, and counted from the bottom: the first chevron is the lowest and the
             // faintest, the last the highest and the most solid.
             polygon(

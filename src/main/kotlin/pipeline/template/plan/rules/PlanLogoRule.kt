@@ -100,8 +100,7 @@ private val logoRegions: Map<Triple<PlanType, AspectClass, PlanLogo>, Area> by l
  * both ends of it, rounded out to whole cells. The engine sets the logo inside that box whatever its own shape is. Null
  * when the family has no such shape.
  */
-internal fun logoCells(type: PlanType, shape: AspectClass, logo: PlanLogo): Area? =
-    logoRegions[Triple(type, shape, logo)]
+internal fun logoCells(type: PlanType, shape: AspectClass, logo: PlanLogo): Area? = logoRegions[Triple(type, shape, logo)]
 
 /**
  * The most columns and rows any family, corner and size [size] gives the logo in [shape]; what the instructions tell
@@ -144,11 +143,7 @@ internal fun logoProblems(
             val lastColumn = region.x + region.w - 1
             val lastRow = region.y + region.h - 1
             add(
-                "$where $what and logo: the logo reaches the last row of the area, " +
-                    "so the words would have no room under it; " +
-                    "the $corner logo at $logoSize size takes x ${region.x} to $lastColumn and y " +
-                    "${region.y} to $lastRow; move the area off those cells or down past them, " +
-                    "or move the logo"
+                "$where $what and logo: the logo reaches the last row of the area, so the words would have no room under it; the $corner logo at $logoSize size takes x ${region.x} to $lastColumn and y ${region.y} to $lastRow; move the area off those cells or down past them, or move the logo"
             )
         }
     }

@@ -45,7 +45,9 @@ private fun String.isNameOrIdea() = startsWith("name:") || startsWith("idea:")
  */
 internal fun rulesFaults(plan: LayoutPlan): List<Fault> {
     val whole = checkPlan(plan)
-    if (whole.isEmpty()) return emptyList()
+
+    if (whole.isEmpty())
+        return emptyList()
 
     val base = builtInPlan(planTypeWord(plan.type)) ?: return faultsOf(whole)
     val own = base.copy(name = plan.name, idea = plan.idea)
@@ -81,7 +83,9 @@ private fun PlanLayouts.replacing(shape: AspectClass, layout: ShapeLayout): Plan
  * (a wrong family means every shape was judged against the wrong one). Empty otherwise.
  */
 internal fun keptShapes(faults: List<Fault>, compiled: Boolean): Set<AspectClass> {
-    if (!compiled || faults.any { it.shape == null && !it.sentence.isNameOrIdea() }) return emptySet()
+    if (!compiled || faults.any { it.shape == null && !it.sentence.isNameOrIdea() })
+        return emptySet()
+
     return planShapes.filter { shape -> faults.none { it.shape == shape } }.toSet()
 }
 

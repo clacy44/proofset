@@ -57,7 +57,9 @@ class JobStore(private val ws: Workspace) {
     /** The files of the jobs folder: every file whose name ends in ".json". */
     private fun jobFiles(): List<Path> {
         val folder = ws.resolve("jobs")
-        if (!Files.isDirectory(folder)) return emptyList()
+
+        if (!Files.isDirectory(folder))
+            return emptyList()
 
         return Files.list(folder).use { files -> files.filter { it.fileName.toString().endsWith(".json") }.toList() }
     }

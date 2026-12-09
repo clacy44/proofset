@@ -107,11 +107,7 @@ class StoresTest {
     @Test
     fun `documents and the keys they sit under round trip, and keys sort and parse`() {
         val store = DocumentStore(ws())
-        val keys = listOf(
-            DocKey("beta", "story", "en"),
-            DocKey("alpha", "story", "es-MX"),
-            DocKey("alpha", "social-square", "en")
-        )
+        val keys = listOf(DocKey("beta", "story", "en"), DocKey("alpha", "story", "es-MX"), DocKey("alpha", "social-square", "en"))
         keys.forEach { store.write("c", it, documentReferencing("ast_aaaaaaaaaaaa")) }
         assertEquals(keys.sortedBy { it.toString() }, store.keys("c"))
         assertEquals(DocKey("alpha", "story", "es-MX"), DocKey.parse("alpha/story/es-MX"))

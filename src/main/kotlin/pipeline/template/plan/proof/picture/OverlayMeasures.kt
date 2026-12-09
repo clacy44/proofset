@@ -53,6 +53,7 @@ internal class BandMeasure(
     val to: Double,
     val length: Double
 ) {
+
     val share: Double = (to - from) / length
 }
 
@@ -90,8 +91,10 @@ internal fun bandMeasure(document: CreativeDocument, shape: AspectClass, where: 
             bestFrom = reach
             bestTo = from
         }
+
         reach = max(reach, to)
     }
+
     if (length - reach > bestTo - bestFrom) {
         bestFrom = reach
         bestTo = length
@@ -108,7 +111,8 @@ internal fun bandMeasure(document: CreativeDocument, shape: AspectClass, where: 
 }
 
 internal fun bandFinding(m: BandMeasure): Finding? {
-    if (m.share < PICTURE_MAX_EMPTY_BAND - 1e-9) return null
+    if (m.share < PICTURE_MAX_EMPTY_BAND - 1e-9)
+        return null
 
     val axis = if (m.byRows) "rows" else "columns"
     val extent = if (m.byRows) "height" else "width"
@@ -117,9 +121,7 @@ internal fun bandFinding(m: BandMeasure): Finding? {
         kind = Kind.BAND,
         shape = m.shape,
         label = null,
-        sentence = "${m.shape.word} layout (${m.where}): $axis ${cellsOf(m.from, m.to, m.length)} hold " +
-            "only color, ${percent(m.share)}% of the $extent; put the picture, " +
-            "the words or a shape in them, or make what is next to them larger"
+        sentence = "${m.shape.word} layout (${m.where}): $axis ${cellsOf(m.from, m.to, m.length)} hold only color, ${percent(m.share)}% of the $extent; put the picture, the words or a shape in them, or make what is next to them larger"
     )
 }
 
@@ -151,10 +153,12 @@ private fun groundUnder(
     tokens: BrandTokens
 ): Ground? {
     for (layer in before.asReversed()) {
-        if (!layer.visible) continue
+        if (!layer.visible)
+            continue
 
         if (layer is Layer.Image) {
-            if ((maskOutline(layer) ?: outlineOf(layer)).contains(point)) return null
+            if ((maskOutline(layer) ?: outlineOf(layer)).contains(point))
+                return null
 
             continue
         }
@@ -162,11 +166,14 @@ private fun groundUnder(
         if (!covers(layer) || !hides(layer, point)) {
             // A tint or a fade that does not hide what is below it still shows over it: the color under the point is
             // then a blend, and no one color is.
-            val blends = layer is Layer.Shape &&
+            val blends =
+                layer is Layer.Shape &&
                 layer.fill != null &&
                 outlineOf(layer).contains(point) &&
                 opacityAt(layer.fill, boxOf(layer), point) * layer.opacity > 0.0
-            if (blends) return null
+
+            if (blends)
+                return null
 
             continue
         }
@@ -195,10 +202,13 @@ internal fun buttonMeasures(
     tokens: BrandTokens
 ): List<ButtonMeasure> =
     document.layers.withIndex().mapNotNull { (index, layer) ->
-        if (layer !is Layer.Cta || !layer.visible || layer.opacity < 1.0) return@mapNotNull null
+        if (layer !is Layer.Cta || !layer.visible || layer.opacity < 1.0)
+            return@mapNotNull null
 
         val stroke = layer.stroke
-        if (stroke != null && stroke.width > 0.0 && resolveColor(stroke.color, tokens).alpha > 0) return@mapNotNull null
+
+        if (stroke != null && stroke.width > 0.0 && resolveColor(stroke.color, tokens).alpha > 0)
+            return@mapNotNull null
 
         val role = (layer.fill as? Fill.Solid)?.color?.removePrefix("brand:") ?: return@mapNotNull null
         val color = flatColor(layer.fill, tokens) ?: return@mapNotNull null
@@ -245,7 +255,9 @@ private fun groundSideOf(
     val onPicture = before.any {
         it is Layer.Image && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(center)
     }
-    if (!onPicture) return null
+
+    if (!onPicture)
+        return null
 
     val inset = min(button.width, button.height) / 5
     val sides = listOf(
@@ -259,15 +271,14 @@ private fun groundSideOf(
 }
 
 internal fun buttonFinding(m: ButtonMeasure): Finding? {
-    if (m.ratio >= PICTURE_MIN_BUTTON_CONTRAST) return null
+    if (m.ratio >= PICTURE_MIN_BUTTON_CONTRAST)
+        return null
 
     return Finding(
         kind = Kind.BUTTON,
         shape = m.shape,
         label = null,
-        sentence = "${m.shape.word} ${m.name} (${m.where}): the button is ${m.role}, " +
-            "which for this brand is the same color as ${m.under} under it; " +
-            "give the button another color or move it"
+        sentence = "${m.shape.word} ${m.name} (${m.where}): the button is ${m.role}, which for this brand is the same color as ${m.under} under it; give the button another color or move it"
     )
 }
 
@@ -322,6 +333,7 @@ private fun areaOf(area: ShapeArea): Double {
                 y = startY
             }
         }
+
         edges.next()
     }
 
@@ -367,19 +379,28 @@ internal fun wordsLineMeasures(
     val words = layers.filter {
         it is Layer.Text && it.visible && it.slot in wordSlots && it.width > 0.0 && it.height > 0.0
     }
-    if (words.isEmpty() || layers.none { it is Layer.Shape && it.visible && isLine(it) }) return emptyList()
+
+    if (words.isEmpty() || layers.none { it is Layer.Shape && it.visible && isLine(it) })
+        return emptyList()
 
     val artboard = artboardOf(document)
     val bounds = Rectangle2D.Double(artboard.x, artboard.y, artboard.width, artboard.height)
     val cell = min(artboard.width, artboard.height) / GRID
 
     return layers.withIndex().flatMap { (index, panel) ->
-        if (panel !is Layer.Shape || !panel.visible || panel.slot == "background") return@flatMap emptyList()
-        if (flatColor(panel.fill, tokens) == null || panel.opacity < 1.0) return@flatMap emptyList()
+        if (panel !is Layer.Shape || !panel.visible || panel.slot == "background")
+            return@flatMap emptyList()
+
+        if (flatColor(panel.fill, tokens) == null || panel.opacity < 1.0)
+            return@flatMap emptyList()
 
         val outline = outlineOf(panel)
-        if (outline.contains(bounds)) return@flatMap emptyList()
-        if (!words.all { outline.contains(it.x + it.width / 2, it.y + it.height / 2) }) return@flatMap emptyList()
+
+        if (outline.contains(bounds))
+            return@flatMap emptyList()
+
+        if (!words.all { outline.contains(it.x + it.width / 2, it.y + it.height / 2) })
+            return@flatMap emptyList()
 
         val lines = layers.asSequence()
             .drop(index + 1)
@@ -403,16 +424,14 @@ internal fun wordsLineMeasures(
 }
 
 internal fun wordsLineFinding(m: WordsLineMeasure): Finding? {
-    if (m.cells < PICTURE_MAX_WORDS_LINE) return null
+    if (m.cells < PICTURE_MAX_WORDS_LINE)
+        return null
 
     return Finding(
         kind = Kind.WORDS_LINE,
         shape = m.shape,
         label = null,
-        sentence = "${m.shape.word} ${m.line} (${m.where}): its line is drawn across " +
-            "${objectOf(m.panel)}, the panel the words sit on; move it off that panel, " +
-            "or give it that panel's overPicture and list it before the panel so that it passes " +
-            "behind"
+        sentence = "${m.shape.word} ${m.line} (${m.where}): its line is drawn across ${objectOf(m.panel)}, the panel the words sit on; move it off that panel, or give it that panel's overPicture and list it before the panel so that it passes behind"
     )
 }
 

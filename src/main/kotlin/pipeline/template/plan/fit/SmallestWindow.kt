@@ -25,6 +25,7 @@ import kotlin.math.min
 private enum class Frame(
     val phrase: String
 ) {
+
     NONE("no mask"),
     ARCH("an arch"),
     OVAL("an oval"),
@@ -64,6 +65,7 @@ private fun cellWindows(
         // A circle window is the largest square that fits in its area, in the middle of it, as the compiler lays it
         // (PlanCompiler.kt).
         val side = min(area.width, area.height)
+
         val window = if (frame == Frame.CIRCLE) {
             Box(
                 x = area.x + (area.width - side) / 2,
@@ -74,6 +76,7 @@ private fun cellWindows(
         } else {
             area
         }
+
         val kind = when (frame) {
             Frame.NONE -> null
             Frame.ARCH -> ShapeKind.ARCH
@@ -130,24 +133,28 @@ private fun smallestWindow(
  * a product that no window of the shape draws at the floor.
  */
 fun smallestWindowSentence(facts: PictureFacts, shape: AspectClass, formats: List<Format> = builtInFormats()): String? {
-    if (!facts.measured) return null
+    if (!facts.measured)
+        return null
 
     val found = Frame.entries.map { frame -> frame to smallestWindow(facts, shape, frame, formats) }
     val reached = found.mapNotNull { (frame, size) -> size?.let { frame to it } }
-    if (reached.isEmpty()) return null
+
+    if (reached.isEmpty())
+        return null
 
     val groups = reached.groupBy({ (_, size) -> size }, { (frame, _) -> frame.phrase })
+
     val parts = if (groups.size == 1 && reached.size == Frame.entries.size) {
         listOf("${groups.keys.single().columns} by ${groups.keys.single().rows} with or without a mask")
     } else {
         groups.map { (size, phrases) -> "${size.columns} by ${size.rows} with ${phrases.joinToString(" or ")}" }
     }
+
     val list = if (parts.size == 1) parts.single() else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
     val missing = found.filter { (_, size) -> size == null }.joinToString(" or ") { (frame, _) -> frame.phrase }
     val ending = if (missing.isEmpty()) "." else "; no window with $missing reaches it."
 
-    return "${shape.word}: the smallest window that draws the product at the least size of " +
-        "${percent(sizeFloor(shape))}% of the artboard is, in cells (width by height), $list" + ending
+    return "${shape.word}: the smallest window that draws the product at the least size of ${percent(sizeFloor(shape))}% of the artboard is, in cells (width by height), $list" + ending
 }
 
 /**

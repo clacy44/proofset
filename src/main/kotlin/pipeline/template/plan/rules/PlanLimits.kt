@@ -27,6 +27,7 @@ class Limits(
     val min: Int,
     val max: Int
 ) {
+
     operator fun contains(value: Int) = value in min..max
     override fun toString() = "$min to $max"
 }
@@ -76,6 +77,7 @@ class Cells(
     val cols: Int,
     val rows: Int
 ) {
+
     override fun toString() = "$cols by $rows"
 }
 

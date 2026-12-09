@@ -10,6 +10,7 @@ enum class AspectRatio(
     val width: Int,
     val height: Int
 ) {
+
     @SerialName("1:1")
     SQUARE("1:1", 1080, 1080),
 

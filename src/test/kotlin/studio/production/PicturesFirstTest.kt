@@ -53,6 +53,7 @@ private fun Produced.look(): Look {
     val picture = checkNotNull(
         ((app.layouts.lookup(block.str("templateId")) as LayoutLookup.Found).accepted.plan.layouts.portrait.picture)
     )
+
     return Look(
         job.events("layoutRefused").map { Triple(it.number("index"), it.data!!.str("stage"), it.problems()) }.sortedBy { it.first },
         scripted.inputs.groupingBy { candidateOf(it) }.eachCount().toSortedMap(),
@@ -188,11 +189,7 @@ class PicturesFirstTest {
         assertTrue(control.scripted.calls.get() > 0, "the model was asked in the control")
         assertTrue(controlLocate.calls.get() > 0, "the control's scenes were located")
         assertEquals(picturesSection(control.scripted.inputs.first()), picturesSection(test.scripted.inputs.first()))
-        assertEquals(
-            controlLocate.calls.get(),
-            testLocate.calls.get(),
-            "the generated scene is located once, as the uploaded one is"
-        )
+        assertEquals(controlLocate.calls.get(), testLocate.calls.get(), "the generated scene is located once, as the uploaded one is")
         assertEquals(1, generator.calls.get())
         assertEquals(
             "generatedNow",
@@ -239,7 +236,10 @@ class PicturesFirstTest {
         )
         assertEquals(JobStatus.SUCCEEDED, run.job.status, run.job.error)
         val after = assetFingerprints(run.app)
-        for ((id, was) in before) assertEquals(was, after[id], "asset $id")
+
+        for ((id, was) in before)
+            assertEquals(was, after[id], "asset $id")
+
         assertEquals(run.generatedAssets().map { it.id }, (after.keys - before.keys).toList())
     }
 
@@ -311,10 +311,7 @@ class PicturesFirstTest {
             removed = listOf(PACK_SHOT_PRODUCT)
         )
         assertEquals(JobStatus.SUCCEEDED, some.job.status, some.job.error)
-        assertTrue(
-            NO_PHOTOGRAPH_YET in some.scripted.inputs.first(),
-            "the request says the first product has no photograph"
-        )
+        assertTrue(NO_PHOTOGRAPH_YET in some.scripted.inputs.first(), "the request says the first product has no photograph")
         assertEquals(setOf("maple-style-syrup"), some.app.documents.keys(GOLDEN).map { it.productId }.toSet())
         assertEquals("1", some.job.result!!.getValue("failed").jsonPrimitive.content)
         val failed = some.job.indexOf("heroFailed", "resolveHeroes")

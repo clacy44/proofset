@@ -95,6 +95,7 @@ class PlanHeadlineCeilingTest {
         val results = mutableListOf<Pair2>()
         var builds = 0
         val problems = mutableListOf<String>()
+
         for (brand in exampleBrands) {
             val example = splitExamples.first { it.brand === brand }
             val meter = campaignMeter(
@@ -103,50 +104,63 @@ class PlanHeadlineCeilingTest {
                 brand.tokens,
                 exampleFonts
             )
+
             for ((name, plan) in plansOnFile) {
                 val model = modelFixtureNames.any { name.contains(it) }
                 val plain = AcceptedPlan(plan, compiled(plan))
                 val filled = fillPlan(plain, meter).accepted
+
                 for ((label, accepted) in listOf("plain" to plain, "filled" to filled)) {
                     val now = accepted.template
                     val old = now.oldCeiling()
-                    for (format in formats) for (locale in listOf("en", "es-MX")) {
-                        val content = example.content(locale)
-                        val before = buildDocument(old, format, content, brand.tokens, exampleFonts)
-                        val after = buildDocument(now, format, content, brand.tokens, exampleFonts)
-                        val where = "$name $label ${brand.id} ${format.id}/$locale"
-                        builds++
-                        if (before !is BuildResult.Built) continue
-                        if (after !is BuildResult.Built) { problems += "$where: built before, not now"; continue }
-                        val was = before.document.layers
-                            .filterIsInstance<Layer.Text>()
-                            .first { it.slot == "headline" }
-                            .fontSize
-                        val is_ = after.document.layers
-                            .filterIsInstance<Layer.Text>()
-                            .first { it.slot == "headline" }
-                            .fontSize
-                        val leftBefore = before.document.origin?.dropped?.map { "left out " + it.slot }.orEmpty() + before.document.origin?.squeezed?.map { "squeezed " + it.slot }.orEmpty()
-                        val leftNow = after.document.origin?.dropped?.map { "left out " + it.slot }.orEmpty() + after.document.origin?.squeezed?.map { "squeezed " + it.slot }.orEmpty()
-                        if (is_ < was - 0.01) problems += "$where: headline $was became $is_"
-                        if (!leftBefore.containsAll(leftNow)) problems += "$where: ${leftNow - leftBefore.toSet()} is new"
-                        results += Pair2(
-                            layoutClassOf(format),
-                            model && label == "filled",
-                            was,
-                            is_,
-                            minOf(format.width, format.height).toDouble()
-                        )
-                    }
+
+                    for (format in formats)
+                        for (locale in listOf("en", "es-MX")) {
+                            val content = example.content(locale)
+                            val before = buildDocument(old, format, content, brand.tokens, exampleFonts)
+                            val after = buildDocument(now, format, content, brand.tokens, exampleFonts)
+                            val where = "$name $label ${brand.id} ${format.id}/$locale"
+                            builds++
+
+                            if (before !is BuildResult.Built)
+                                continue
+
+                            if (after !is BuildResult.Built) { problems += "$where: built before, not now"; continue }
+
+                            val was = before.document.layers
+                                .filterIsInstance<Layer.Text>()
+                                .first { it.slot == "headline" }
+                                .fontSize
+                            val is_ = after.document.layers
+                                .filterIsInstance<Layer.Text>()
+                                .first { it.slot == "headline" }
+                                .fontSize
+                            val leftBefore = before.document.origin?.dropped?.map { "left out " + it.slot }.orEmpty() + before.document.origin?.squeezed?.map { "squeezed " + it.slot }.orEmpty()
+                            val leftNow = after.document.origin?.dropped?.map { "left out " + it.slot }.orEmpty() + after.document.origin?.squeezed?.map { "squeezed " + it.slot }.orEmpty()
+
+                            if (is_ < was - 0.01)
+                                problems += "$where: headline $was became $is_"
+
+                            if (!leftBefore.containsAll(leftNow))
+                                problems += "$where: ${leftNow - leftBefore.toSet()} is new"
+
+                            results += Pair2(
+                                layoutClassOf(format),
+                                model && label == "filled",
+                                was,
+                                is_,
+                                minOf(format.width, format.height).toDouble()
+                            )
+                        }
                 }
             }
         }
+
         fun median(values: List<Double>) = values.sorted().let { if (it.isEmpty()) 0.0 else if (it.size % 2 == 1) it[it.size / 2] else (it[it.size / 2 - 1] + it[it.size / 2]) / 2 }
         val out = StringBuilder("plans=${plansOnFile.size} (${plansOnFile.joinToString { it.first.substringAfterLast('/') }})\nbuilds compared=$builds, built before=${results.size}, problems=${problems.size}\n")
         val grown = results.filter { it.now > it.old + 0.01 }
-        out.appendLine(
-            "grew=${grown.size} same=${results.count { abs(it.now - it.old) <= 0.01 }} smaller=${results.count { it.now < it.old - 0.01 }}"
-        )
+        out.appendLine("grew=${grown.size} same=${results.count { abs(it.now - it.old) <= 0.01 }} smaller=${results.count { it.now < it.old - 0.01 }}")
+
         for (shape in planShapes) {
             val all = results.filter { it.shape == shape }
             val g = all.filter { it.now > it.old + 0.01 }
@@ -158,6 +172,7 @@ class PlanHeadlineCeilingTest {
                 median(m.map { it.now / it.short })
             ))
         }
+
         File("build/headline-ceiling.txt").writeText(out.toString() + problems.take(60).joinToString("\n"))
         assertEquals(emptyList(), problems.take(20), "builds that came out worse")
         assertTrue(grown.isNotEmpty(), "some headlines grew")
@@ -166,6 +181,7 @@ class PlanHeadlineCeilingTest {
     @Test
     fun `a size word's ceiling is the next word's old one, and the minimum is as it was`() {
         val plan = readPlan("src/test/resources/layout-fill-plans/live1-1-arch.json")
+
         fun style(size: HeadlineSize): Pair<Double, Double> {
             val layouts = plan.layouts.with(
                 AspectClass.SQUARE,
@@ -175,6 +191,7 @@ class PlanHeadlineCeilingTest {
             val item = template.layouts.getValue(AspectClass.SQUARE).stacks.flatMap { it.items }.first { it.slot == "headline" }
             return item.style.headroom to scaledRatio(item.style.maxSize, item.style.minSize)
         }
+
         assertEquals(1.0 / 0.85, style(HeadlineSize.SMALL).first, 1e-9)
         assertEquals(1.15, style(HeadlineSize.REGULAR).first, 1e-9)
         assertEquals(1.30 / 1.15, style(HeadlineSize.LARGE).first, 1e-9)

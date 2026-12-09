@@ -39,12 +39,7 @@ class LayoutBriefTest {
 
     @Test
     fun `the voice, the tone, the guidelines and the objective are in the request, each on a line of its own, in quotes`() {
-        val prompt = promptWith(
-            "warm and plain",
-            "friendly and short",
-            "Never show a competitor.",
-            "Sell the new pancake mix."
-        )
+        val prompt = promptWith("warm and plain", "friendly and short", "Never show a competitor.", "Sell the new pancake mix.")
         assertTrue("\nvoice: \"warm and plain; friendly and short\"\n" in prompt, prompt)
         assertTrue("\nguidelines: \"Never show a competitor.\"\n" in prompt, prompt)
         assertTrue("\nobjective: \"Sell the new pancake mix.\"\n" in prompt, prompt)

@@ -31,14 +31,20 @@ const val MAX_PLAN_PROBLEMS = 30
 private fun findProblems(plan: LayoutPlan): List<String> {
     val problems = mutableListOf<String>()
     problems += nameProblems(plan)
-    for (shape in planShapes) problems += boundsProblems(shape.word, shape, checkNotNull(plan.layouts[shape]))
+
+    for (shape in planShapes)
+        problems += boundsProblems(shape.word, shape, checkNotNull(plan.layouts[shape]))
+
     problems += bannerProblems(plan)
-    if (problems.isNotEmpty()) return problems
+
+    if (problems.isNotEmpty())
+        return problems
 
     val layouts = planShapes.map { it to checkNotNull(plan.layouts[it]) }
-    for (rule in shapeRules(plan)) {
-        for ((shape, layout) in layouts) problems += rule(shape, layout)
-    }
+
+    for (rule in shapeRules(plan))
+        for ((shape, layout) in layouts)
+            problems += rule(shape, layout)
 
     return problems
 }
@@ -63,32 +69,24 @@ private fun shapeRules(plan: LayoutPlan): List<(AspectClass, ShapeLayout) -> Lis
 )
 
 private fun nameProblems(plan: LayoutPlan): List<String> = buildList {
-    val allowed = "use $MIN_NAME_LENGTH to $MAX_NAME_LENGTH letters, digits, spaces, apostrophes, ampersands and " +
-        "hyphens, beginning with a letter or a digit"
+    val allowed = "use $MIN_NAME_LENGTH to $MAX_NAME_LENGTH letters, digits, spaces, apostrophes, ampersands and hyphens, beginning with a letter or a digit"
 
-    if (plan.name.length !in MIN_NAME_LENGTH..MAX_NAME_LENGTH) {
+    if (plan.name.length !in MIN_NAME_LENGTH..MAX_NAME_LENGTH)
         add("name: has ${plan.name.length} characters; $allowed")
-    } else if (!namePattern.matches(plan.name)) {
+    else if (!namePattern.matches(plan.name))
         add("name: has a character that is not allowed; $allowed")
-    }
 
-    if (plan.idea.length > MAX_IDEA_LENGTH) {
+    if (plan.idea.length > MAX_IDEA_LENGTH)
         add("idea: has ${plan.idea.length} characters; use at most $MAX_IDEA_LENGTH, on one line")
-    } else if (plan.idea.codePoints().anyMatch { it.breaksLine() }) {
+    else if (plan.idea.codePoints().anyMatch { it.breaksLine() })
         add("idea: has a line break or another control character; use plain text on one line")
-    } else if (plan.idea.codePoints().anyMatch { it.isHidden() }) {
-        add(
-            "idea: has a character that is invisible, sets the direction of the text or has no meaning on its own; " +
-                "use plain text on one line"
-        )
-    }
+    else if (plan.idea.codePoints().anyMatch { it.isHidden() })
+        add("idea: has a character that is invisible, sets the direction of the text or has no meaning on its own; use plain text on one line")
 }
 
 /** A control character, or the separator of a line or a paragraph. */
 private fun Int.breaksLine() = Character.getType(this).let {
-    it == Character.CONTROL.toInt() ||
-        it == Character.LINE_SEPARATOR.toInt() ||
-        it == Character.PARAGRAPH_SEPARATOR.toInt()
+    it == Character.CONTROL.toInt() || it == Character.LINE_SEPARATOR.toInt() || it == Character.PARAGRAPH_SEPARATOR.toInt()
 }
 
 /**
@@ -109,7 +107,8 @@ private fun MutableList<String>.number(
     limits: Limits,
     noun: String = "a whole number"
 ) {
-    if (value in limits) return
+    if (value in limits)
+        return
 
     val size = if (value < limits.min) "small" else "large"
     add("$where $field: $value is too $size; use $noun from ${limits.min} to ${limits.max}")
@@ -144,26 +143,24 @@ private fun MutableList<String>.areaBounds(where: String, what: String, area: Ar
     )
 
     // Only an area whose four numbers are in range has edges worth comparing.
-    if (area.x !in limits.x || area.y !in limits.y || area.w !in limits.w || area.h !in limits.h) return
+    if (area.x !in limits.x || area.y !in limits.y || area.w !in limits.w || area.h !in limits.h)
+        return
 
     if (limits === placedAreaLimits) {
         val right = area.x + area.w
         val bottom = area.y + area.h
-        if (right > GRID) {
+
+        if (right > GRID)
             add("$at: it runs past the right edge (x ${area.x} + w ${area.w} = $right); keep x + w at $GRID or less")
-        }
-        if (bottom > GRID) {
+
+        if (bottom > GRID)
             add("$at: it runs past the bottom edge (y ${area.y} + h ${area.h} = $bottom); keep y + h at $GRID or less")
-        }
     } else {
         val cols = visibleLength(area.x, area.w)
         val rows = visibleLength(area.y, area.h)
-        if (cols < limits.visibleCols || rows < limits.visibleRows) {
-            add(
-                "$at: only $cols by $rows cells of it are on the artboard; at least ${limits.visibleCols} by " +
-                    "${limits.visibleRows} must be"
-            )
-        }
+
+        if (cols < limits.visibleCols || rows < limits.visibleRows)
+            add("$at: only $cols by $rows cells of it are on the artboard; at least ${limits.visibleCols} by ${limits.visibleRows} must be")
     }
 }
 
@@ -171,7 +168,8 @@ private fun MutableList<String>.areaBounds(where: String, what: String, area: Ar
 private fun visibleLength(start: Int, length: Int) = (minOf(start + length, GRID) - maxOf(start, 0)).coerceAtLeast(0)
 
 private fun boundsProblems(where: String, shape: AspectClass, layout: ShapeLayout): List<String> = buildList {
-    if (layout.panels.size > MAX_PANELS) add("$where panels: has ${layout.panels.size}; use at most $MAX_PANELS")
+    if (layout.panels.size > MAX_PANELS)
+        add("$where panels: has ${layout.panels.size}; use at most $MAX_PANELS")
 
     // A list of thousands is refused above and not walked: its first MAX_PANELS entries say enough.
     layout.panels.take(MAX_PANELS).forEachIndexed { i, panel ->
@@ -227,9 +225,9 @@ private fun boundsProblems(where: String, shape: AspectClass, layout: ShapeLayou
     )
 
     layout.badge?.let {
-        if (shape == AspectClass.SKYSCRAPER) {
+        if (shape == AspectClass.SKYSCRAPER)
             add("$where badge: this shape has none; use null")
-        } else {
+        else {
             areaBounds(
                 where = where,
                 what = "badge area",
@@ -248,12 +246,8 @@ private fun boundsProblems(where: String, shape: AspectClass, layout: ShapeLayou
 
 private fun minimumProblems(where: String, shape: AspectClass, layout: ShapeLayout): List<String> = buildList {
     fun check(what: String, area: Area, minimum: Cells) {
-        if (area.w < minimum.cols || area.h < minimum.rows) {
-            add(
-                "$where $what: it is ${area.w} wide and ${area.h} high; " +
-                    "use at least ${minimum.cols} wide and ${minimum.rows} high"
-            )
-        }
+        if (area.w < minimum.cols || area.h < minimum.rows)
+            add("$where $what: it is ${area.w} wide and ${area.h} high; use at least ${minimum.cols} wide and ${minimum.rows} high")
     }
 
     check("text area", layout.text.area, checkNotNull(minimumTextArea[shape]))
@@ -261,8 +255,7 @@ private fun minimumProblems(where: String, shape: AspectClass, layout: ShapeLayo
     layout.button.area?.let { check("button area", it, checkNotNull(minimumButtonArea[shape])) }
 }
 
-internal fun Area.shares(other: Area) =
-    x < other.x + other.w && other.x < x + w && y < other.y + other.h && other.y < y + h
+internal fun Area.shares(other: Area) = x < other.x + other.w && other.x < x + w && y < other.y + other.h && other.y < y + h
 
 private fun separationProblems(where: String, layout: ShapeLayout): List<String> = buildList {
     val named = buildList {
@@ -275,9 +268,9 @@ private fun separationProblems(where: String, layout: ShapeLayout): List<String>
         for (j in i + 1 until named.size) {
             val (firstName, firstArea) = named[i]
             val (secondName, secondArea) = named[j]
-            if (firstArea.shares(secondArea)) {
+
+            if (firstArea.shares(secondArea))
                 add("$where $firstName and $secondName: they share cells; move one so that no cell is in both")
-            }
         }
     }
 

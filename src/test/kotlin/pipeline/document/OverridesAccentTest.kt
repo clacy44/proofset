@@ -64,12 +64,16 @@ class OverridesAccentTest {
         val rendered = renderDocument(merged, migasolContext())
         val text = rendered.metrics.getValue("headline").text!!
         assertTrue(text.lines >= 2, "lines: " + text.lines)
+
         fun redIn(line: Int): Int {
             var count = 0
             val top = (text.baselines[line] - 0.7 * text.fontSize).toInt()
+
             for (y in top..text.baselines[line].toInt()) for (x in 20 until 320) if (isRed(rendered.image.rgbAt(x, y))) count++
+
             return count
         }
+
         assertTrue(redIn(text.lines - 1) > 50, "red pixels in the last line of the new words")
         assertEquals(0, redIn(0), "red pixels in the first line")
     }

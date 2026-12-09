@@ -69,11 +69,11 @@ fun Application.studioModule(app: StudioApp) {
         installRoutes(app)
 
         val web = app.config.web
+
         when {
             web == null -> {}
             !Files.isDirectory(web) -> log.warn(
-                "The front end folder $web does not exist; serving the API only. " +
-                    "Build it with: cd studio-web && npm run build"
+                "The front end folder $web does not exist; serving the API only. Build it with: cd studio-web && npm run build"
             )
             else -> singlePageApplication {
                 filesPath = web.toString()

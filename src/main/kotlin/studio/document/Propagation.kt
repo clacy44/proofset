@@ -44,6 +44,7 @@ class Propagation(
     private val documentService: DocumentService,
     private val locks: CampaignLocks
 ) {
+
     private val log = LoggerFactory.getLogger(Propagation::class.java)
 
     /** Wires the two hooks of [StudioApp.hooks]. */
@@ -55,11 +56,14 @@ class Propagation(
     }
 
     suspend fun campaignSaved(before: Campaign?, after: Campaign) {
-        if (before == null) return
+        if (before == null)
+            return
 
         val content = contentChanged(before, after)
         val added = after.formatIds.filter { it !in before.formatIds }.toSet()
-        if (!content && added.isEmpty()) return
+
+        if (!content && added.isEmpty())
+            return
 
         guarded("campaign ${after.id}") {
             rebuildCampaign(after.id) { campaign, have ->
@@ -71,7 +75,9 @@ class Propagation(
 
     suspend fun brandSaved(before: BrandKitMeta?, after: BrandKitMeta) {
         renderContexts.invalidate(after.id)
-        if (before == null || before.logoAssets == after.logoAssets) return
+
+        if (before == null || before.logoAssets == after.logoAssets)
+            return
 
         guarded("brand ${after.id}") {
             withContext(Dispatchers.IO) { campaigns.all() }
@@ -134,14 +140,20 @@ class Propagation(
             locks.withCampaignLock(campaignId) {
                 val (campaign, have) = withContext(Dispatchers.IO) {
                     val latest = campaigns.read(campaignId) ?: return@withContext null
-                    if (briefProblems(latest).isNotEmpty()) return@withContext null
+
+                    if (briefProblems(latest).isNotEmpty())
+                        return@withContext null
 
                     latest to documents.keys(campaignId).toSet()
                 } ?: return@withCampaignLock
-                if (have.isEmpty()) return@withCampaignLock
+
+                if (have.isEmpty())
+                    return@withCampaignLock
 
                 val keys = pick(campaign, have)
-                if (keys.isNotEmpty()) documentService.rebuildKeys(campaign, keys)
+
+                if (keys.isNotEmpty())
+                    documentService.rebuildKeys(campaign, keys)
             }
         }
     }

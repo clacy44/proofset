@@ -50,6 +50,7 @@ internal fun readTranslation(text: String, request: TranslationRequest): AnswerR
 /** A refusal is the one key "refusal" with a sentence; anything else beside it is not the shape that was asked for. */
 private fun refusedBy(answer: JsonObject): AnswerReading {
     val sentence = answer.getValue(REFUSAL_KEY).stringOrNull()
+
     return when {
         answer.size > 1 -> AnswerReading.Unusable("The answer refused and also held words.")
         sentence == null -> AnswerReading.Unusable("The refusal was not a sentence.")
@@ -86,7 +87,8 @@ private sealed interface Lines {
  * lines are left out.
  */
 private fun linesOf(field: CopyField, element: JsonElement?): Lines {
-    if (element == null) return Lines.Bad("The answer had nothing for this field.")
+    if (element == null)
+        return Lines.Bad("The answer had nothing for this field.")
 
     val raw = when {
         field.lines == 1 -> listOf(element.stringOrNull() ?: return Lines.Bad("It was not text."))

@@ -71,6 +71,7 @@ private class FakeGenerator(
     private val failFor: String? = null,
     override val usesReference: Boolean = false
 ) : ImageGenerator {
+
     override val id = "fake"
     // the pipeline calls generate from several threads at once
     val requests = CopyOnWriteArrayList<Pair<String, ReferenceImage?>>()
@@ -80,7 +81,10 @@ private class FakeGenerator(
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
         requests += prompt to reference
         shapes += ratio
-        if (failFor != null && failFor in prompt) throw ImageGenerationException("the model refused")
+
+        if (failFor != null && failFor in prompt)
+            throw ImageGenerationException("the model refused")
+
         return png(2048)
     }
 }
@@ -115,6 +119,7 @@ class PipelineTest {
                 events = events
             )
         }
+
         runPipeline(brief, config)
     }
 
@@ -382,8 +387,7 @@ class PipelineTest {
         assertTrue(report.creatives.filter { it.product == CHOCOLATE }.all { c -> c.outcomes.single { it.check == "image_resolution" }.status == Status.PASS })
     }
 
-    private val referenceWarning =
-        "product $CITRUS: the reference photo was not used, as the fake generator cannot take one"
+    private val referenceWarning = "product $CITRUS: the reference photo was not used, as the fake generator cannot take one"
     private val referenceIntro = "The attached photograph shows the product."
 
     @Test
@@ -417,10 +421,7 @@ class PipelineTest {
             assertNotNull(chocolateReference).bytes
         )
         val (citrusPrompt, _) = generator.requests.single { "Citrus Sparkling Water" in it.first }
-        assertTrue(
-            citrusPrompt.startsWith(referenceIntro),
-            "the product with a photo keeps the photo prompt: $citrusPrompt"
-        )
+        assertTrue(citrusPrompt.startsWith(referenceIntro), "the product with a photo keeps the photo prompt: $citrusPrompt")
     }
 
     @Test

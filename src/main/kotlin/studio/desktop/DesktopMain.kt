@@ -28,6 +28,7 @@ private class Desktop(
     private val home: DesktopHome,
     private val lock: InstanceLock
 ) {
+
     private var phase = Phase.STARTING
     private var closing = false
     private var app: StudioApp? = null
@@ -36,6 +37,7 @@ private class Desktop(
 
     fun run() {
         val workspaceWillSeed = willSeed(Workspace(home.workspace))
+
         val message = if (workspaceWillSeed) {
             "Preparing the two example campaigns. This happens on the first start only."
         } else {
@@ -86,14 +88,18 @@ private class Desktop(
         app = opened
         server = started
 
-        if (closing) finish(exitCode = 0)
+        if (closing)
+            finish(exitCode = 0)
 
         phase = Phase.RUNNING
-        if (!window.showPage(started.port)) phase = Phase.FAILED
+
+        if (!window.showPage(started.port))
+            phase = Phase.FAILED
     }
 
     private fun onFailed(reason: String) {
-        if (closing) finish(EXIT_FAILED)
+        if (closing)
+            finish(EXIT_FAILED)
 
         phase = Phase.FAILED
         window.showError("Proofset could not start.\n\n$reason\n\nThe log is in ${home.logFile}.")
@@ -139,7 +145,10 @@ private class Desktop(
         }
 
         desktopLog.info("Proofset stops.")
-        if (disposeWindow) runCatching { window.dispose() }
+
+        if (disposeWindow)
+            runCatching { window.dispose() }
+
         runCatching { server?.stop() }.onFailure { desktopLog.warn("The server did not stop cleanly", it) }
 
         lock.close()
@@ -161,6 +170,7 @@ fun main(args: Array<String>) {
     } catch (e: DesktopUsageException) {
         refuse("${e.message}\n\n$DESKTOP_USAGE", EXIT_USAGE)
     }
+
     val home = try {
         DesktopHome(dataFolderFor(parsed, System.getenv()))
     } catch (e: DesktopHomeException) {
@@ -173,6 +183,7 @@ fun main(args: Array<String>) {
     } catch (e: IOException) {
         refuse("Proofset cannot use the data folder ${home.data}: ${e.message}", EXIT_FAILED)
     }
+
     val lock = taken ?: refuse(message = "Proofset is already running.", exitCode = 0)
 
     // Before anything makes a logger: the studio's own logback.xml writes to the console, which is now the log file.

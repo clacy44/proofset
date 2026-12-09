@@ -73,12 +73,7 @@ private val Box.centerX get() = x + width / 2
 private val Box.centerY get() = y + height / 2
 
 private fun assertBox(expected: Box, actual: Box, tolerance: Double = 1e-6, what: String = "box") {
-    val off = listOf(
-        expected.x - actual.x,
-        expected.y - actual.y,
-        expected.width - actual.width,
-        expected.height - actual.height
-    )
+    val off = listOf(expected.x - actual.x, expected.y - actual.y, expected.width - actual.width, expected.height - actual.height)
     assertTrue(off.all { abs(it) <= tolerance }, "$what: expected $expected, got $actual")
 }
 
@@ -92,12 +87,7 @@ private fun standingPlace(window: Box, crop: Crop, cut: ProductCut): Box {
     val shownHeight = window.height / ratio
     val left = (crop.focusX * cut.canvasWidth - shownWidth / 2).coerceIn(0.0, max(0.0, cut.canvasWidth - shownWidth))
     val top = (crop.focusY * cut.canvasHeight - shownHeight / 2).coerceIn(0.0, max(0.0, cut.canvasHeight - shownHeight))
-    return Box(
-        window.x + (cut.x - left) * ratio,
-        window.y + (cut.y - top) * ratio,
-        cut.width * ratio,
-        cut.height * ratio
-    )
+    return Box(window.x + (cut.x - left) * ratio, window.y + (cut.y - top) * ratio, cut.width * ratio, cut.height * ratio)
 }
 
 /** A picture of one flat color, or with a rectangle of another inside a transparent frame. */
@@ -158,16 +148,8 @@ class ProductSplitTest {
         // on the artboard, shrunk to 0.94), and no more than a tenth short of the largest the room holds at that shape.
         val room = productRoom(window, spec.mask, Box(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))!!
         val product = doc.layer("product") as Layer.Image
-        assertTrue(
-            room.contains(product.x, product.y, product.width, product.height),
-            "the carton is inside the room: ${product.box()}"
-        )
-        assertEquals(
-            squareCut.width.toDouble() / squareCut.height,
-            product.width / product.height,
-            1e-3,
-            "the carton keeps its shape"
-        )
+        assertTrue(room.contains(product.x, product.y, product.width, product.height), "the carton is inside the room: ${product.box()}")
+        assertEquals(squareCut.width.toDouble() / squareCut.height, product.width / product.height, 1e-3, "the carton keeps its shape")
         val grown = Box(
             product.box().centerX - product.width * 0.55,
             product.box().centerY - product.height * 0.55,
@@ -206,31 +188,42 @@ class ProductSplitTest {
         var checked = 0
         var shrunk = 0
         val outside = mutableListOf<String>()
-        for (template in builtInTemplates()) for (format in builtInFormats()) {
-            val layout = template.layouts.getValue(aspectClassOf(format.width, format.height))
-            val doc = (buildDocument(template, format, splitContent(oversized), migasol.tokens, exampleFonts) as? BuildResult.Built)?.document
-                ?: error("${template.id} ${format.id} did not build")
-            if (layout.hero == null) {
-                assertTrue(
-                    doc.layers.none { it.slot == "backdrop" || it.slot == "product" },
-                    "${template.id} ${format.id} has no window"
-                )
-                continue
+
+        for (template in builtInTemplates())
+            for (format in builtInFormats()) {
+                val layout = template.layouts.getValue(aspectClassOf(format.width, format.height))
+                val doc = (buildDocument(template, format, splitContent(oversized), migasol.tokens, exampleFonts) as? BuildResult.Built)?.document
+                    ?: error("${template.id} ${format.id} did not build")
+
+                if (layout.hero == null) {
+                    assertTrue(
+                        doc.layers.none { it.slot == "backdrop" || it.slot == "product" },
+                        "${template.id} ${format.id} has no window"
+                    )
+                    continue
+                }
+
+                val backdrop = doc.layer("backdrop") as Layer.Image
+                val product = doc.layer("product") as Layer.Image
+                val outline = backdrop.mask?.let { shapePath(it.shape, backdrop.box(), it.cornerRadius, it.points) }
+                    ?: Rectangle2D.Double(backdrop.x, backdrop.y, backdrop.width, backdrop.height)
+                val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))) }
+                // 0.5 px of tolerance: the box shrunk by that much on every side must be inside.
+                val inside = room.contains(product.x + 0.5, product.y + 0.5, product.width - 1.0, product.height - 1.0)
+
+                if (!inside || product.width < 1.0 || product.height < 1.0)
+                    outside += "${template.id} ${format.id}: ${product.box()}"
+
+                // The cut-out as it stood does not fit the room in most sizes; that the engine moved or shrank it is what
+                // the check is about.
+                val stood = standingPlace(backdrop.box(), backdrop.crop, oversized)
+
+                if (!room.contains(stood.x, stood.y, stood.width, stood.height))
+                    shrunk++
+
+                checked++
             }
-            val backdrop = doc.layer("backdrop") as Layer.Image
-            val product = doc.layer("product") as Layer.Image
-            val outline = backdrop.mask?.let { shapePath(it.shape, backdrop.box(), it.cornerRadius, it.points) }
-                ?: Rectangle2D.Double(backdrop.x, backdrop.y, backdrop.width, backdrop.height)
-            val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))) }
-            // 0.5 px of tolerance: the box shrunk by that much on every side must be inside.
-            val inside = room.contains(product.x + 0.5, product.y + 0.5, product.width - 1.0, product.height - 1.0)
-            if (!inside || product.width < 1.0 || product.height < 1.0) outside += "${template.id} ${format.id}: ${product.box()}"
-            // The cut-out as it stood does not fit the room in most sizes; that the engine moved or shrank it is what
-            // the check is about.
-            val stood = standingPlace(backdrop.box(), backdrop.crop, oversized)
-            if (!room.contains(stood.x, stood.y, stood.width, stood.height)) shrunk++
-            checked++
-        }
+
         val withWindow = builtInTemplates().sumOf { template -> builtInFormats().count { template.layouts.getValue(
             aspectClassOf(it.width, it.height)
         ).hero != null } }
@@ -416,6 +409,7 @@ class ProductSplitTest {
         assertEquals(listOf(Color.RED.rgb, Color.RED.rgb, Color.RED.rgb, Color.RED.rgb), listOf(atX(0.25), atX(0.75), atY(0.25), atY(0.75)), "the block is whole")
         assertTrue(listOf(atX(0.15), atX(0.85), atY(0.15), atY(0.85)).none { it == Color.RED.rgb }, "outside the block is transparent, not red")
     }
+
     @Test
     fun `the product has a soft shadow of the artboard's shorter side and the backdrop has none`() {
         for ((formatId, u) in listOf("social-square" to 1080.0, "story" to 1080.0, "leaderboard" to 90.0)) {
@@ -426,6 +420,7 @@ class ProductSplitTest {
             assertNull((doc.layer("backdrop") as Layer.Image).shadow, "the backdrop of $formatId has none")
             assertEquals(emptyList(), validateDocument(doc))
         }
+
         // The one-photograph build has no shadow anywhere, and writes no shadow field.
         assertTrue(
             build("arch", "social-square", content).layers.filterIsInstance<Layer.Image>().none { it.shadow != null }

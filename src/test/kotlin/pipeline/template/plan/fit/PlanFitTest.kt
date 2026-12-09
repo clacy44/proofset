@@ -126,11 +126,12 @@ class PlanFitTest {
 
     @Test
     fun `the crop the fit tries for a focus word and a zoom is the crop the compiler writes into the hero of the template`() {
-        for (focus in PictureFocus.entries) for (zoom in listOf(MIN_ZOOM, 105, 145, MAX_ZOOM)) {
-            val template = squareWith(Picture(plainWindow, PictureMask.NONE, focus, zoom)).template
-            val hero = assertNotNull(template.layouts.getValue(AspectClass.SQUARE).hero)
-            assertEquals(Crop(hero.focusX, hero.focusY, hero.zoom), cropOf(focus, zoom), "$focus $zoom")
-        }
+        for (focus in PictureFocus.entries)
+            for (zoom in listOf(MIN_ZOOM, 105, 145, MAX_ZOOM)) {
+                val template = squareWith(Picture(plainWindow, PictureMask.NONE, focus, zoom)).template
+                val hero = assertNotNull(template.layouts.getValue(AspectClass.SQUARE).hero)
+                assertEquals(Crop(hero.focusX, hero.focusY, hero.zoom), cropOf(focus, zoom), "$focus $zoom")
+            }
     }
 
     // ---- the fit, worked out on paper for a plain window ----
@@ -166,10 +167,13 @@ class PlanFitTest {
                     (top - window.y) / window.height,
                     (window.y + window.height - bottom) / window.height
                 )
+
                 if (gaps.min() < PICTURE_FIT_MARGIN - 1e-9) null else max((right - left) / w, (bottom - top) / h)
             }
+
             if (sizes.any { it == null }) null else Triple(focus, zoom, sizes.filterNotNull().min())
         }
+
         return trials
             .sortedWith(
                 compareBy(
@@ -261,7 +265,10 @@ class PlanFitTest {
         val w = built.width.toDouble()
         val h = built.height.toDouble()
         val box = Box(area.x / 12.0 * w, shift + area.y / 12.0 * h, area.w / 12.0 * w, area.h / 12.0 * h)
-        if (mask != PictureMask.CIRCLE) return box
+
+        if (mask != PictureMask.CIRCLE)
+            return box
+
         val side = min(box.width, box.height)
         return Box(box.x + (box.width - side) / 2, box.y + (box.height - side) / 2, side, side)
     }
@@ -296,8 +303,10 @@ class PlanFitTest {
                     d.x + d.width + dx to d.y + d.height + dy
                 ).all { outline.contains(it.first, it.second) }
             }
+
             if (whole && clear) Triple(focus, zoom, heroes.minOf { it.size }) else null
         }
+
         return trials
             .sortedWith(
                 compareBy(
@@ -317,7 +326,10 @@ class PlanFitTest {
      */
     private fun expectedFit(area: Area, mask: PictureMask, own: Pair<PictureFocus, Int>): Pair<PictureFocus, Int>? {
         val clear = measured(area, mask, own, PICTURE_FIT_MARGIN, grown = true)
-        if (clear != null && clear.second >= PICTURE_MIN_SIZE - 1e-9) return clear.first
+
+        if (clear != null && clear.second >= PICTURE_MIN_SIZE - 1e-9)
+            return clear.first
+
         return (measured(area, mask, own, PICTURE_MIN_MARGIN, grown = false) ?: clear)?.first
     }
 
@@ -397,10 +409,11 @@ class PlanFitTest {
         val kept = fit(covered)
         assertEquals(emptyList(), kept.shapes.filter { it == AspectClass.SQUARE })
         assertEquals(own, pictureOf(kept.accepted))
+
         // The same strip drawn under the picture covers nothing, and the control with no strip at all: both are fitted.
-        for (clear in listOf(planWith(strip.copy(overPicture = false)), squareWith(own))) {
+        for (clear in listOf(planWith(strip.copy(overPicture = false)), squareWith(own)))
             assertEquals(PictureFocus.BOTTOM to 115, pictureOf(fit(clear).accepted).let { it.focus to it.zoom })
-        }
+
         // And what the fit would have done to the covered one is what it did to the control: the strip is the only
         // reason it stayed.
         val fittedWithStrip = measurePictureRules(compiled(basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = it.panels.take(1) + strip, picture = own.copy(focus = PictureFocus.BOTTOM, zoom = 115)) }), squares, copy, migasol.tokens, exampleFonts, packShot).heroes
@@ -435,9 +448,11 @@ class PlanFitTest {
     ): List<Measured> {
         val padded = pictures.map { p ->
             val box = p.facts.subject!!
+
             if (!p.facts.located) p else LabeledFacts(p.label, p.asset, p.facts.locatedAt(Frac(maxOf(0.0, box.x - 0.03 * box.w), maxOf(0.0, box.y - 0.03 * box.h),
                 minOf(1.0, box.x + box.w * 1.03) - maxOf(0.0, box.x - 0.03 * box.w), minOf(1.0, box.y + box.h * 1.03) - maxOf(0.0, box.y - 0.03 * box.h))))
         }
+
         return PictureFocus.entries.flatMap { focus -> (MIN_ZOOM..MAX_ZOOM step 5).map { focus to it } }.plus(own).distinct().map { (focus, zoom) ->
             val template = accept(basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = it.panels.take(1) + panels, picture = Picture(area, PictureMask.NONE, focus, zoom)) }).template
             val heroes = measurePictureRules(template, squares, copy, migasol.tokens, exampleFonts, pictures).heroes
@@ -481,10 +496,7 @@ class PlanFitTest {
         assertEquals(PictureFocus.BOTTOM to 130, today.pair)
         assertTrue(!today.clear, "the pair the fit took before covers the product")
         val expected = assertNotNull(choiceOf(measured) { it.clear })
-        assertTrue(
-            expected.size >= PICTURE_MIN_SIZE - 1e-9,
-            "a clear pair at the floor exists: ${expected.pair} at ${expected.size}"
-        )
+        assertTrue(expected.size >= PICTURE_MIN_SIZE - 1e-9, "a clear pair at the floor exists: ${expected.pair} at ${expected.size}")
         assertNotEquals(today.pair, expected.pair)
         val fitted = fit(plan)
         assertTrue(AspectClass.SQUARE in fitted.shapes)
@@ -558,10 +570,7 @@ class PlanFitTest {
         assertTrue(atAlone.filter { !it.scene }.all { it.cut <= PICTURE_MAX_CUT })
         val measured = measuredPairs(plainWindow, emptyList(), own, both)
         val expected = assertNotNull(choiceOf(measured) { it.clear && it.sceneShown })
-        assertTrue(
-            expected.size >= PICTURE_MIN_SIZE - 1e-9,
-            "a pair at the floor shows both: ${expected.pair} at ${expected.size}"
-        )
+        assertTrue(expected.size >= PICTURE_MIN_SIZE - 1e-9, "a pair at the floor shows both: ${expected.pair} at ${expected.size}")
         val fitted = fit(plan, both)
         val picture = pictureOf(fitted.accepted)
         assertEquals(expected.pair, picture.focus to picture.zoom)
@@ -581,11 +590,7 @@ class PlanFitTest {
         val own = PictureFocus.CENTER to MIN_ZOOM
         val plan = squareWith(Picture(plainWindow, PictureMask.NONE, own.first, own.second))
         // A scene with no located product is not asked about.
-        val unlocated = LabeledFacts(
-            "product 2",
-            "hero/second",
-            PictureFacts(photo.width, photo.height, PictureKind.SCENE, null, null)
-        )
+        val unlocated = LabeledFacts("product 2", "hero/second", PictureFacts(photo.width, photo.height, PictureKind.SCENE, null, null))
         assertEquals(
             PictureFocus.BOTTOM to 130,
             pictureOf(fit(plan, packShot + unlocated).accepted).let { it.focus to it.zoom }
@@ -630,11 +635,7 @@ class PlanFitTest {
         // The story, a tall size, drew the product at 18.3% and kept the tall window refused; the half-page, the tall
         // shape alone, draws it above the floor once zoom and focus are fitted.
         assertEquals(emptyList(), problems(fitted.accepted))
-        assertEquals(
-            Area(4, 0, 4, 3),
-            pictureOf(fitted.accepted, AspectClass.TALL).area,
-            "the window is the answer's own"
-        )
+        assertEquals(Area(4, 0, 4, 3), pictureOf(fitted.accepted, AspectClass.TALL).area, "the window is the answer's own")
     }
 
     @Test
@@ -726,10 +727,7 @@ class PlanFitTest {
         assertEquals(emptyList(), windowGuides(scene))
         assertNull(smallestWindowSentence(scene, AspectClass.TALL))
         assertNull(fitSentence(scene))
-        assertEquals(
-            "The studio sets zoom and focus itself so the whole product shows as large as the window allows: choose the window; a window smaller than this is refused.",
-            fitSentence(photo)
-        )
+        assertEquals("The studio sets zoom and focus itself so the whole product shows as large as the window allows: choose the window; a window smaller than this is refused.", fitSentence(photo))
     }
 
     private val outlineWords = listOf(
@@ -743,9 +741,7 @@ class PlanFitTest {
     private fun windowNamed(sentence: String, outline: PictureMask): Pair<Int, Int> {
         Regex("(\\d+) by (\\d+) with or without a mask").find(sentence)?.let { return it.groupValues[1].toInt() to it.groupValues[2].toInt() }
         val word = outlineWords.first { it.first == outline }.second
-        val parts = Regex(
-            "(\\d+) by (\\d+) with ((?:no mask|an arch|an oval|a circle)(?: or (?:no mask|an arch|an oval|a circle))*)"
-        ).findAll(sentence)
+        val parts = Regex("(\\d+) by (\\d+) with ((?:no mask|an arch|an oval|a circle)(?: or (?:no mask|an arch|an oval|a circle))*)").findAll(sentence)
         val part = assertNotNull(parts.firstOrNull { word in it.groupValues[3].split(" or ") }, "$word in $sentence")
         return part.groupValues[1].toInt() to part.groupValues[2].toInt()
     }
@@ -758,6 +754,7 @@ class PlanFitTest {
         // its top: see windowOnly.
         for (shape in planShapes) {
             val sentence = assertNotNull(smallestWindowSentence(photo, shape), shape.word)
+
             for ((outline, word) in outlineWords) {
                 val (cols, rows) = windowNamed(sentence, outline)
                 val accepted = windowOnly(
@@ -774,6 +771,7 @@ class PlanFitTest {
                     packShot
                 ).heroes.filter { it.shape == shape }
                 assertTrue(heroes.size >= 1, "${shape.word} $word")
+
                 for (hero in heroes) {
                     assertTrue(hero.cut <= 1e-9, "${shape.word} $word $cols by $rows: cut in ${hero.where}")
                     assertTrue(

@@ -43,10 +43,7 @@ class HeroWordingTest {
     }
 
     private suspend fun HttpClient.chooseHero(assetId: String) {
-        val answer = postJson(
-            "/api/assets/$assetId/accept",
-            "{\"useAsHeroFor\":\"$product\",\"campaignId\":\"$summer\"}"
-        )
+        val answer = postJson("/api/assets/$assetId/accept", "{\"useAsHeroFor\":\"$product\",\"campaignId\":\"$summer\"}")
         assertEquals(HttpStatusCode.OK, answer.status, answer.bodyAsText())
     }
 
@@ -82,6 +79,8 @@ class HeroWordingTest {
         client.chooseHero(made.events.single { it.type == "candidateSaved" }.field("assetId")!!)
         val generated = client.heroMessage(app)
         assertTrue("generated earlier" in generated, generated)
-        for (text in listOf(starting, mine, generated)) assertTrue("supplied by you" !in text, text)
+
+        for (text in listOf(starting, mine, generated))
+            assertTrue("supplied by you" !in text, text)
     }
 }

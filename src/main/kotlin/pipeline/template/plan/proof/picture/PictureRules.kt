@@ -180,10 +180,12 @@ internal fun <T> firstOfEachShape(items: List<T>, shapeOf: (T) -> AspectClass, m
     val byShape = items.withIndex().groupBy { shapeOf(it.value) }.values
     val picked = mutableSetOf<Int>()
     var round = 0
+
     while (picked.size < max && byShape.any { it.size > round }) {
-        for (group in byShape) {
-            if (picked.size < max) group.getOrNull(round)?.let { picked += it.index }
-        }
+        for (group in byShape)
+            if (picked.size < max)
+                group.getOrNull(round)?.let { picked += it.index }
+
         round++
     }
 

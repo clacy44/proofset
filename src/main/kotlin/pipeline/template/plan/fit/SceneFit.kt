@@ -42,6 +42,7 @@ internal fun paddedScenes(scenes: List<LabeledFacts>): List<LabeledFacts> =
  */
 private fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
     val at = cropOf(own, MIN_ZOOM)
+
     fun distance(focus: PictureFocus): Double {
         val crop = cropOf(focus, MIN_ZOOM)
         return hypot(crop.focusX - at.focusX, crop.focusY - at.focusY)
@@ -101,7 +102,8 @@ internal fun sceneFit(
     scenes: List<LabeledFacts>,
     own: FocusZoom
 ): FocusZoom? {
-    if (windows.isEmpty() || scenes.isEmpty()) return null
+    if (windows.isEmpty() || scenes.isEmpty())
+        return null
 
     val padded = paddedScenes(scenes)
     val stepDown = if (own.zoom % FIT_ZOOM_STEP == 0) FIT_ZOOM_STEP else own.zoom % FIT_ZOOM_STEP

@@ -56,12 +56,14 @@ fun Route.exportRoutes(app: StudioApp) {
                 val exportId = requireExportId(call.parameters["exportId"])
                 val record = app.exports.get(campaignId, exportId) ?: throw notFound("There is no such export.")
                 val name = record.zip
-                if (name.isEmpty() || name != Path.of(name).fileName.toString()) throw notFound(
-                    "There is no ZIP for this export."
-                )
+
+                if (name.isEmpty() || name != Path.of(name).fileName.toString())
+                    throw notFound("There is no ZIP for this export.")
 
                 val zip = app.workspace.exportDir(campaignId, exportId).resolve(name)
-                if (!Files.isRegularFile(zip)) throw notFound("The ZIP of this export is no longer there.")
+
+                if (!Files.isRegularFile(zip))
+                    throw notFound("The ZIP of this export is no longer there.")
 
                 call.attachment(name)
                 call.respond(LocalFileContent(zip.toFile(), ContentType.Application.Zip))

@@ -98,8 +98,7 @@ class LayoutFillTest {
         assertTrue(airy.all { sentence -> AspectClass.entries.any { sentence.startsWith(it.word + ": ") } && sentence.endsWith("give them to the picture or the words.") }, airy.toString())
     }
 
-    private val smallSentence = "square: the headline is set at 6.8% of the short side at the story size, and this copy can be set at 10.0%; make the words area at least 7 columns wide and 6 rows high, " +
-        "by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column."
+    private val smallSentence = "square: the headline is set at 6.8% of the short side at the story size, and this copy can be set at 10.0%; make the words area at least 7 columns wide and 6 rows high, by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column."
 
     @Test
     fun `a small headline is a picture fault, refused with its sentence, and the repair carries the sentence`() = testApplication {

@@ -73,10 +73,7 @@ class CatalogRoutesTest {
         val created = client.postJson("/api/formats", """{"name":"Tiny banner","width":600,"height":300}""")
         assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
         val format = studioJson.decodeFromString<Format>(created.bodyAsText())
-        assertEquals(
-            Format("custom-600x300", "Tiny banner", FormatGroup.CUSTOM, 600, 300, inDefaultSet = false),
-            format
-        )
+        assertEquals(Format("custom-600x300", "Tiny banner", FormatGroup.CUSTOM, 600, 300, inDefaultSet = false), format)
         val after = studioJson.decodeFromString<List<Format>>(client.getText("/api/formats"))
         assertEquals(18, after.size)
         assertEquals("custom-600x300", after.last().id)
@@ -86,20 +83,9 @@ class CatalogRoutesTest {
     @Test
     fun `a custom format needs a name and a size of 16 to 4096, and the same size twice is a conflict`() = testApplication {
         application { studioModule(testApp(dir)) }
-        assertEquals(
-            HttpStatusCode.Created,
-            client.postJson("/api/formats", """{"name":"A","width":600,"height":300}""").status
-        )
-        assertError(
-            client.postJson("/api/formats", """{"name":"B","width":600,"height":300}"""),
-            HttpStatusCode.Conflict,
-            "conflict"
-        )
-        assertError(
-            client.postJson("/api/formats", """{"name":" ","width":600,"height":301}"""),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertEquals(HttpStatusCode.Created, client.postJson("/api/formats", """{"name":"A","width":600,"height":300}""").status)
+        assertError(client.postJson("/api/formats", """{"name":"B","width":600,"height":300}"""), HttpStatusCode.Conflict, "conflict")
+        assertError(client.postJson("/api/formats", """{"name":" ","width":600,"height":301}"""), HttpStatusCode.BadRequest, "bad_request")
         assertError(
             client.postJson("/api/formats", """{"name":"Small","width":15,"height":300}"""),
             HttpStatusCode.BadRequest,
@@ -216,26 +202,29 @@ class CatalogRoutesTest {
         val families = bundledFonts().families().filter { it.source == "bundled" }
         assertTrue(families.size >= 4, families.toString())
         var served = 0
-        for (info in families) for (weight in info.weights) {
-            val path = "/api/fonts/${info.family.replace(" ", "%20")}/$weight"
-            val answer = client.get(path)
-            assertEquals(HttpStatusCode.OK, answer.status, path)
-            val bytes = answer.bodyAsBytes()
-            assertEquals(listOf<Byte>(0, 1, 0, 0), bytes.take(4), "$path is a TrueType file")
-            assertTrue(
-                bytes.contentEquals(bundledFontFile(info.family, weight)!!),
-                "$path is the file the renderer draws with"
-            )
-            assertEquals("font/ttf", answer.headers[HttpHeaders.ContentType], path)
-            assertEquals("public, max-age=86400", answer.headers[HttpHeaders.CacheControl], path)
-            val etag = answer.headers[HttpHeaders.ETag]!!
-            assertTrue(Regex("\"[0-9a-f]{16}\"").matches(etag), etag)
-            val again = client.get(path) { header(HttpHeaders.IfNoneMatch, etag) }
-            assertEquals(HttpStatusCode.NotModified, again.status, path)
-            assertEquals(0, again.bodyAsBytes().size)
-            assertEquals(etag, again.headers[HttpHeaders.ETag])
-            served++
-        }
+
+        for (info in families)
+            for (weight in info.weights) {
+                val path = "/api/fonts/${info.family.replace(" ", "%20")}/$weight"
+                val answer = client.get(path)
+                assertEquals(HttpStatusCode.OK, answer.status, path)
+                val bytes = answer.bodyAsBytes()
+                assertEquals(listOf<Byte>(0, 1, 0, 0), bytes.take(4), "$path is a TrueType file")
+                assertTrue(
+                    bytes.contentEquals(bundledFontFile(info.family, weight)!!),
+                    "$path is the file the renderer draws with"
+                )
+                assertEquals("font/ttf", answer.headers[HttpHeaders.ContentType], path)
+                assertEquals("public, max-age=86400", answer.headers[HttpHeaders.CacheControl], path)
+                val etag = answer.headers[HttpHeaders.ETag]!!
+                assertTrue(Regex("\"[0-9a-f]{16}\"").matches(etag), etag)
+                val again = client.get(path) { header(HttpHeaders.IfNoneMatch, etag) }
+                assertEquals(HttpStatusCode.NotModified, again.status, path)
+                assertEquals(0, again.bodyAsBytes().size)
+                assertEquals(etag, again.headers[HttpHeaders.ETag])
+                served++
+            }
+
         assertEquals(families.sumOf { it.weights.size }, served)
         // Another validator is a full answer again; the family is matched without regard to case.
         val other = client.get("/api/fonts/Outfit/700") { header(HttpHeaders.IfNoneMatch, "\"0000000000000000\"") }
@@ -250,6 +239,7 @@ class CatalogRoutesTest {
         val manifest = CatalogRoutesTest::class.java.getResourceAsStream("/fonts/fonts.json")!!.use { Json.parseToJsonElement(it.readBytes().decodeToString()) }
         val faces = manifest.jsonObject.getValue("fonts").jsonArray.map { it.jsonObject }.filter { it["italic"]?.jsonPrimitive?.boolean != true }
         assertTrue(faces.size >= 4, faces.toString())
+
         for (face in faces) {
             val family = face.getValue("family").jsonPrimitive.content
             val weight = face.getValue("weight").jsonPrimitive.int
@@ -266,11 +256,10 @@ class CatalogRoutesTest {
         assertError(client.get("/api/fonts/Playfair%20Display/500"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/fonts/Nope/400"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/fonts/brand/600"), HttpStatusCode.NotFound, "not_found")
-        for (weight in listOf("abc", "0", "1001", "00000", "-400", "4.5", "1e3")) assertError(
-            client.get("/api/fonts/Inter/$weight"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+
+        for (weight in listOf("abc", "0", "1001", "00000", "-400", "4.5", "1e3"))
+            assertError(client.get("/api/fonts/Inter/$weight"), HttpStatusCode.BadRequest, "bad_request")
+
         assertError(client.get("/api/fonts/${"x".repeat(65)}/400"), HttpStatusCode.BadRequest, "bad_request")
         // The list of faces is still the list.
         assertEquals(

@@ -99,14 +99,10 @@ class StandInFlagTest {
                 "$name: blocking in review"
             )
             val revision = app.documents.revision(summer, key)!!
-            assertError(
-                client.postJson("$path/approval", "{\"revision\":$revision}"),
-                HttpStatusCode.Conflict,
-                "blocking_issues"
-            )
+            assertError(client.postJson("$path/approval", "{\"revision\":$revision}"), HttpStatusCode.Conflict, "blocking_issues")
         }
-        for ((name, asset) in listOf("an ordinary upload" to ordinary, "a duplicate of an ordinary picture" to ordinaryCopy)) {
+
+        for ((name, asset) in listOf("an ordinary upload" to ordinary, "a duplicate of an ordinary picture" to ordinaryCopy))
             assertFalse(app.assets.get(asset.id)!!.provenance.placeholder, "$name is not flagged")
-        }
     }
 }

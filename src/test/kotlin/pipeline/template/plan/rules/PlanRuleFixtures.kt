@@ -122,14 +122,17 @@ internal fun designsOnFile(): List<DesignOnFile> {
     builtInTemplateIds.forEach { designs += DesignOnFile("built-in template $it", checkNotNull(builtInTemplate(it))) }
     planFamilyIds.forEach { id -> checkNotNull(builtInPlan(id)).let { designs += DesignOnFile("built-in plan $id", compiled(it), it) } }
     goodPlanFiles.forEach { file -> readPlan(file).let { designs += DesignOnFile(file, compiled(it), it) } }
+
     for (file in jsonFilesIn("src/test/resources/layout-plans") + jsonFilesIn("src/test/resources/layout-live-batch")) {
         val plan = (decodePlan(Files.readString(file)) as? PlanResult.Ok)?.value ?: continue
         (compilePlan(plan, "made-test") as? PlanResult.Ok)?.let { designs += DesignOnFile(file.toString().replace('\\', '/'), it.value, plan) }
     }
+
     for (file in jsonFilesIn("src/test/resources/layout-answers")) {
         val plan = answerPlanOf(file) ?: continue
         (compilePlan(plan, "made-test") as? PlanResult.Ok)?.let { designs += DesignOnFile(file.toString().replace('\\', '/'), it.value, plan) }
     }
+
     assertTrue(designs.size >= 30, "the designs on file are not found: ${designs.size}")
     return designs
 }
@@ -155,7 +158,10 @@ internal fun fittedFor(
     locale: String = "en"
 ): Template {
     val plan = design.plan
-    if (plan == null || pictures.isEmpty()) return design.template
+
+    if (plan == null || pictures.isEmpty())
+        return design.template
+
     val copy = proofCampaignOf(brand).copy.getValue(locale)
     return fitPlan(AcceptedPlan(plan, design.template), builtInFormats(), copy, brand.tokens, exampleFonts, pictures).accepted.template
 }

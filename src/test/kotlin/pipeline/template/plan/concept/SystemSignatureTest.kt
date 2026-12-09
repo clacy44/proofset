@@ -66,7 +66,8 @@ class SystemSignatureTest {
 
     @Test
     fun `each system passes its own check`() {
-        for (spec in systemSpecs) assertEquals(emptyList(), spec.problems(spec.plan), spec.id)
+        for (spec in systemSpecs)
+            assertEquals(emptyList(), spec.problems(spec.plan), spec.id)
     }
 
     @Test
@@ -118,8 +119,7 @@ class SystemSignatureTest {
         assertEquals(1, red.problems(oneShape).size, "the tone of one shape lacking is enough")
         assertEquals(
             listOf(
-                "system red-geometric: this candidate is the \"red-geometric\" system and the answer is missing the type set, the photograph tone and its devices; " +
-                    "write \"typeSet\": \"caps\", give the picture \"tone\": \"$tone\" in square, portrait and landscape, and use $need of $devices there, as in the system's plan."
+                "system red-geometric: this candidate is the \"red-geometric\" system and the answer is missing the type set, the photograph tone and its devices; write \"typeSet\": \"caps\", give the picture \"tone\": \"$tone\" in square, portrait and landscape, and use $need of $devices there, as in the system's plan."
             ),
             red.problems(red.plan.copy(typeSet = TypeSet.POSTER).toned(PictureTone.NONE).without(red.devices))
         )
@@ -213,18 +213,21 @@ class SystemSignatureTest {
             val (mended, mends) = mendPlan(crossing)
             assertTrue(mends.isNotEmpty(), "positive control: ${spec.id} was corrected")
             assertEquals(spec.typeSet, mended.typeSet, spec.id)
-            for (shape in planShapes) assertEquals(
-                checkNotNull(crossing.layouts[shape]).picture?.tone,
-                checkNotNull(mended.layouts[shape]).picture?.tone,
-                "${spec.id} ${shape.word}"
-            )
-            for (shape in planShapes) {
+
+            for (shape in planShapes)
+                assertEquals(
+                    checkNotNull(crossing.layouts[shape]).picture?.tone,
+                    checkNotNull(mended.layouts[shape]).picture?.tone,
+                    "${spec.id} ${shape.word}"
+                )
+
+            for (shape in planShapes)
                 assertEquals(
                     checkNotNull(crossing.layouts[shape]).panels.map { it.shape }.sortedBy { it.ordinal },
                     checkNotNull(mended.layouts[shape]).panels.map { it.shape }.sortedBy { it.ordinal },
                     "${spec.id} ${shape.word}: no panel was deleted"
                 )
-            }
+
             assertEquals(spec.devices, systemSpec(spec.id, mended).devices, spec.id)
             assertEquals(emptyList(), spec.problems(mended), spec.id)
         }
@@ -242,6 +245,7 @@ class SystemSignatureTest {
         val copy = proofCampaignOf(migasol).copy.getValue("en")
         val formats = builtInFormats()
         var mendedAny = false
+
         for (spec in systemSpecs) {
             val compiled = assertIs<PlanResult.Ok<Template>>(compilePlan(spec.plan, "system-${spec.id}"), spec.id)
             val accepted = fitPlan(
@@ -256,18 +260,24 @@ class SystemSignatureTest {
             val after = made?.accepted?.plan ?: accepted.plan
             mendedAny = mendedAny || made != null
             assertEquals(spec.typeSet, after.typeSet, spec.id)
-            for (shape in planShapes) assertEquals(
-                checkNotNull(spec.plan.layouts[shape]).picture?.tone,
-                checkNotNull(after.layouts[shape]).picture?.tone,
-                "${spec.id} ${shape.word}"
-            )
-            for (shape in planShapes) assertEquals(
-                checkNotNull(spec.plan.layouts[shape]).panels.map { it.shape },
-                checkNotNull(after.layouts[shape]).panels.map { it.shape },
-                "${spec.id} ${shape.word}: no panel deleted or re-ordered"
-            )
+
+            for (shape in planShapes)
+                assertEquals(
+                    checkNotNull(spec.plan.layouts[shape]).picture?.tone,
+                    checkNotNull(after.layouts[shape]).picture?.tone,
+                    "${spec.id} ${shape.word}"
+                )
+
+            for (shape in planShapes)
+                assertEquals(
+                    checkNotNull(spec.plan.layouts[shape]).panels.map { it.shape },
+                    checkNotNull(after.layouts[shape]).panels.map { it.shape },
+                    "${spec.id} ${shape.word}: no panel deleted or re-ordered"
+                )
+
             assertEquals(emptyList(), spec.problems(after), spec.id)
         }
+
         println("SYSTEM-MEND-PICTURES any system's pictures were mended: $mendedAny")
     }
 }

@@ -34,9 +34,12 @@ fun Route.renderRoutes(app: StudioApp) {
 
             val campaign = app.campaigns.require(campaignId)
             val request = asked.copy(locale = app.docKeys.canonicalLocale(campaign, asked.locale))
-            if (request.scale !in renderScales) throw badRequest("The \"scale\" must be one of 0.25, 0.5, 1 or 2.")
+
+            if (request.scale !in renderScales)
+                throw badRequest("The \"scale\" must be one of 0.25, 0.5, 1 or 2.")
 
             val sprite = renders.sprite(campaignId, request)
+
             if (sprite == null) {
                 call.respond(HttpStatusCode.NoContent)
                 return@post

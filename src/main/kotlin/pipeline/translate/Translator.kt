@@ -13,6 +13,7 @@ enum class CopyField(
     val limit: Int,
     val lines: Int = 1
 ) {
+
     HEADLINE("headline", 40),
     EYEBROW("eyebrow", 26),
     SUBHEADLINE("subheadline", 80),

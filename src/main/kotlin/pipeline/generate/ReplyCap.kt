@@ -44,6 +44,7 @@ class ReplyCap(
     private val maxBytes: Long,
     private val provider: String
 ) : Interceptor {
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
         val body = response.body ?: return response
@@ -56,6 +57,7 @@ private class CappedBody(
     private val maxBytes: Long,
     private val provider: String
 ) : ResponseBody() {
+
     override fun contentType(): MediaType? = inner.contentType()
 
     override fun contentLength(): Long = inner.contentLength()
@@ -74,14 +76,22 @@ private class CappedSource(
     private val maxBytes: Long,
     private val provider: String
 ) : ForwardingSource(source) {
+
     private var taken = 0L
 
     override fun read(sink: Buffer, byteCount: Long): Long {
-        if (declared > maxBytes) throw ReplyTooLarge(provider, maxBytes)
+        if (declared > maxBytes)
+            throw ReplyTooLarge(provider, maxBytes)
+
         val room = maxBytes + 1 - taken
         val read = super.read(sink, minOf(byteCount, room))
-        if (read > 0) taken += read
-        if (taken > maxBytes) throw ReplyTooLarge(provider, maxBytes)
+
+        if (read > 0)
+            taken += read
+
+        if (taken > maxBytes)
+            throw ReplyTooLarge(provider, maxBytes)
+
         return read
     }
 }

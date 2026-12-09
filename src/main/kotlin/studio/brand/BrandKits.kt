@@ -76,6 +76,7 @@ class BrandKits(
     private val campaigns: CampaignStore,
     private val campaignViews: CampaignViews
 ) {
+
     /**
      * The one check of a brand kit save, for the save and for the question "what would this save do": the studio's own
      * rules (assets, template, formats), then the pipeline's own loader on the text of the candidate brand.json, so the
@@ -86,6 +87,7 @@ class BrandKits(
     internal fun checkedBrand(id: String, input: BrandInput, meta: BrandKitMeta, write: Boolean): Brand {
         val issues = mutableListOf<InputProblem>()
         val brand = buildBrand(input, meta, issues)
+
         if (brand != null) {
             try {
                 selectFormats(flag = null, brand = brand, all = formats.all())
@@ -97,17 +99,21 @@ class BrandKits(
                 }
             }
         }
-        if (brand == null || issues.isNotEmpty()) throw invalid(NOT_VALID, issues)
+
+        if (brand == null || issues.isNotEmpty())
+            throw invalid(NOT_VALID, issues)
 
         val ownFont = Files.isRegularFile(brands.fontFile(id))
+
         if (write) {
             if (!ownFont) {
-                if (!Files.isRegularFile(defaultFontFile())) throw missingDefaultFont()
+                if (!Files.isRegularFile(defaultFontFile()))
+                    throw missingDefaultFont()
+
                 brands.installFont(id, defaultFontFile())
             }
-        } else if (!ownFont && !Files.isRegularFile(defaultFontFile())) {
+        } else if (!ownFont && !Files.isRegularFile(defaultFontFile()))
             throw missingDefaultFont()
-        }
 
         try {
             loadBrandKit(brands.brandText(brand), brands.dir(id))
@@ -115,12 +121,15 @@ class BrandKits(
             // The loader refused the kit: when its issues do not line up with its problems the issues cannot be trusted
             // to be the whole story, so the refusal goes out with the problems rather than letting the save through on
             // an empty or short list.
-            if (e.issues.size != e.problems.size) throw invalid(NOT_VALID, e.problems)
+            if (e.issues.size != e.problems.size)
+                throw invalid(NOT_VALID, e.problems)
 
             // A check that writes nothing has no font of the kit's own to load when the save would have given it the
             // default one: only that one problem (the loader's "font") is left out then.
             val found = e.issues.filter { write || ownFont || it.field != "font" }
-            if (found.isNotEmpty()) throw invalid(NOT_VALID, studioIssuesOf(found))
+
+            if (found.isNotEmpty())
+                throw invalid(NOT_VALID, studioIssuesOf(found))
         }
 
         return brand
@@ -147,6 +156,7 @@ class BrandKits(
                     e.addSuppressed(cleanup)
                 }
             }
+
             throw e
         }
     }
@@ -162,7 +172,9 @@ class BrandKits(
         current: BrandKitMeta
     ): Boolean {
         val stored = brands.readBrand(id)?.toInput() ?: return false
-        if (stored != input) return false
+
+        if (stored != input)
+            return false
 
         val synced = meta.copy(
             revision = current.revision,
@@ -180,11 +192,12 @@ class BrandKits(
      */
     internal fun planSave(id: String, request: UpdateBrandRequest): PlannedSave {
         val current = brands.readMeta(id) ?: throw notFound("There is no brand kit $id.")
-        if (request.baseRevision != current.revision) throw revisionConflictOf("brand kit", current.revision)
+
+        if (request.baseRevision != current.revision)
+            throw revisionConflictOf("brand kit", current.revision)
 
         val stored = brands.readBrand(id)?.toInput()
-        val resets = stored == null ||
-            sealedPart(request.brand, request.meta.logoAssets) != sealedPart(stored, current.logoAssets)
+        val resets = stored == null || sealedPart(request.brand, request.meta.logoAssets) != sealedPart(stored, current.logoAssets)
         val meta = request.meta.copy(
             id = id,
             name = request.meta.name.ifBlank { request.brand.name },
@@ -207,16 +220,16 @@ class BrandKits(
             .filter { it.brandId == brandId }
             .mapNotNull { campaign ->
                 val counts = campaignViews.counts(campaign)
-                if (counts.reviewed + counts.approved > 0) {
+
+                if (counts.reviewed + counts.approved > 0)
                     BrandSaveImpact(
                         campaignId = campaign.id,
                         campaignName = campaign.name,
                         reviewed = counts.reviewed,
                         approved = counts.approved
                     )
-                } else {
+                else
                     null
-                }
             }
 
     /**
@@ -231,6 +244,7 @@ class BrandKits(
         val logoPaths = LogoVariant.entries.mapNotNull { variant ->
             val assetId = meta.logoAssets[variant] ?: return@mapNotNull null
             val asset = assets.get(assetId)
+
             if (asset == null) {
                 issues += InputProblem(
                     field = "logoAssets",
@@ -245,19 +259,15 @@ class BrandKits(
         }.toMap()
         val primary = logoPaths[LogoVariant.PRIMARY]
 
-        if (meta.logoAssets[LogoVariant.PRIMARY] == null) {
+        if (meta.logoAssets[LogoVariant.PRIMARY] == null)
             issues += InputProblem(
                 field = "logoAssets",
                 kind = ProblemKind.BLANK,
                 message = "the brand kit needs a primary logo",
                 key = LogoVariant.PRIMARY.key()
             )
-        }
 
-        val references = listOf(
-            "packagingReferences" to meta.packagingReferences,
-            "referenceImagery" to meta.referenceImagery
-        )
+        val references = listOf("packagingReferences" to meta.packagingReferences, "referenceImagery" to meta.referenceImagery)
         references.forEach { (field, assetIds) ->
             val missing = assetIds.filter { assets.get(it) == null }
             missing.forEach { assetId ->
@@ -271,15 +281,16 @@ class BrandKits(
         }
 
         val templates = catalog.templates().map { it.id }
-        if (templates.isNotEmpty() && input.template !in templates) {
+
+        if (templates.isNotEmpty() && input.template !in templates)
             issues += InputProblem(
                 "template",
                 ProblemKind.UNKNOWN,
                 "template \"${input.template}\" is not one of: ${templates.joinToString()}"
             )
-        }
 
-        if (primary == null) return null
+        if (primary == null)
+            return null
 
         return Brand(
             name = input.name,
@@ -327,8 +338,7 @@ private fun missingDefaultFont() = invalid(
         InputProblem(
             field = "",
             kind = ProblemKind.UNKNOWN,
-            message = "the default brand font $DEFAULT_FONT is missing from the studio's examples folder (fonts), so " +
-                "a kit with no font of its own cannot be made"
+            message = "the default brand font $DEFAULT_FONT is missing from the studio's examples folder (fonts), so a kit with no font of its own cannot be made"
         )
     )
 )

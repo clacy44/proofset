@@ -94,7 +94,8 @@ internal fun planCta(layer: Layer.Cta, renderContext: RenderContext): LayerPlan 
     // A fixed box shrinks the label, down to 0.6 of the size, until label and icon fit between the paddings.
     var size = layer.fontSize
     val room = box.width - 2 * layer.paddingX
-    if (!layer.hug) {
+
+    if (!layer.hug)
         repeat(3) {
             val needed = contentWidth(
                 label = label,
@@ -103,9 +104,10 @@ internal fun planCta(layer: Layer.Cta, renderContext: RenderContext): LayerPlan 
                 size = size
             )
             val shrinkable = needed > room && size > layer.fontSize * SHRINK_FLOOR
-            if (shrinkable) size = max(layer.fontSize * SHRINK_FLOOR, size * room / needed)
+
+            if (shrinkable)
+                size = max(layer.fontSize * SHRINK_FLOOR, size * room / needed)
         }
-    }
 
     val line = oneLine(
         text = label,
@@ -168,11 +170,13 @@ internal fun planCta(layer: Layer.Cta, renderContext: RenderContext): LayerPlan 
 
 /** The vector glyph after the label: an arrow or a chevron, 0.6 em wide, centered on [cy]. */
 private fun drawIcon(g: Graphics2D, icon: CtaIcon, x: Double, cy: Double, size: Double) {
-    if (icon == CtaIcon.NONE) return
+    if (icon == CtaIcon.NONE)
+        return
 
     val width = ICON_WIDTH * size
     g.stroke = BasicStroke(max(1.0, 0.1 * size).toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
     val path = Path2D.Double()
+
     when (icon) {
         CtaIcon.ARROW -> {
             path.moveTo(x, cy)

@@ -198,12 +198,15 @@ class PlanPromptTest {
         val all = wordsOf<PlanType>() + wordsOf<Role>() + wordsOf<PanelShape>() + wordsOf<TypeSet>() + wordsOf<PictureMask>() + wordsOf<PictureFocus>() + wordsOf<TextAlign>() +
             wordsOf<TextValign>() + wordsOf<HeadlineSize>() + wordsOf<EyebrowCase>() + wordsOf<FillRole>() + wordsOf<ButtonShape>() + wordsOf<ButtonIcon>() +
             wordsOf<LogoCorner>() + wordsOf<LogoSize>() + wordsOf<BadgeStyle>()
-        for (word in all.distinct()) assertTrue("\"$word\"" in text, word)
+
+        for (word in all.distinct())
+            assertTrue("\"$word\"" in text, word)
     }
 
     @Test
     fun `the standing instructions state the limits the checks use`() {
         val text = planSystemPrompt()
+
         for (fact in listOf(
             "$MIN_NAME_LENGTH to $MAX_NAME_LENGTH characters",
             "0 to $ASKED_IDEA_LENGTH characters",
@@ -222,7 +225,9 @@ class PlanPromptTest {
             "square 4 by 1",
             "skyscraper 8 by 1",
             "landscape 3 by 1"
-        )) assertTrue(fact in text, fact)
+        ))
+            assertTrue(fact in text, fact)
+
         assertTrue("\"skyscraper\", \"tall\", \"portrait\", \"square\", \"landscape\"" in text)
         assertFalse("wide\"" in text, "the standing instructions must not offer the wide or strip shape as a key")
     }
@@ -264,12 +269,13 @@ class PlanPromptTest {
     @Test
     fun `the standing instructions explain every decoration word in the words the contract gives, the one angle and the tint`() {
         val text = planSystemPrompt()
-        for (word in PanelShape.entries.filter { it.isDecor }) assertTrue(word.word in text.substringAfter("What the newer words mean:").substringBefore("  picture:"), word.word)
+
+        for (word in PanelShape.entries.filter { it.isDecor })
+            assertTrue(word.word in text.substringAfter("What the newer words mean:").substringBefore("  picture:"), word.word)
+
         assertTrue("bandUp: A parallelogram band across the area whose top and bottom edges rise from left to right at the design's one angle; it may run off a corner of the artboard; off one edge alone, keep three quarters of it on the artboard." in text)
         assertTrue("bandDown: The same band, falling from left to right." in text)
-        assertTrue(
-            "A right triangle filling the named corner of the area, its long edge at the design's one angle." in text
-        )
+        assertTrue("A right triangle filling the named corner of the area, its long edge at the design's one angle." in text)
         assertTrue("A triangle with its point at the top middle of the area and its base along the bottom." in text)
         assertTrue("A rectangle of the color that is solid at the named edge, stays solid to the middle of the area and fades to nothing at the opposite edge; words may sit on its solid half over the picture." in text)
         assertTrue("framed (a picture mask): The photograph in its rectangle with a thick border, in the surface color (ink when the shape's background is surface), like a print laid on the ground; put a panel behind it offset by one cell for a shadow." in text)
@@ -294,11 +300,14 @@ class PlanPromptTest {
             listOf(slantPoints(PanelShape.SLANT_DOWN)[0].y, slantPoints(PanelShape.SLANT_DOWN)[1].y),
             "slantDown falls by 0.18 of its height, from left to right"
         )
-        for (word in listOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN)) assertEquals(
-            listOf(1.0, 1.0),
-            slantPoints(word).drop(2).map { it.y },
-            "the bottom edge of ${word.word} is straight"
-        )
+
+        for (word in listOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN))
+            assertEquals(
+                listOf(1.0, 1.0),
+                slantPoints(word).drop(2).map { it.y },
+                "the bottom edge of ${word.word} is straight"
+            )
+
         assertTrue("To tint the picture, lay a rect panel over it at opacity 20 to 79" in text)
     }
 
@@ -308,6 +317,7 @@ class PlanPromptTest {
             val text = planUserPrompt(brief(concept = concept))
             val all = text.substringAfter("YOUR CONCEPT\n").substringBefore("\n\n").lines()
             val refusal = "The studio refuses an answer that does not have this ground in square, portrait and landscape."
+
             // The sentence of the refusal is the last line when the studio checks the ground, and is not in the request
             // when the ground is told and not checked.
             val lines = if (groundIsChecked(concept)) {
@@ -317,16 +327,14 @@ class PlanPromptTest {
                 assertFalse(refusal in all, "${concept.id}: its ground is told and not checked")
                 all
             }
+
             assertEquals("motif: ${motifSentence(concept.motif!!)}", lines[lines.size - 2], concept.id)
             assertEquals("ground: ${groundSentence(concept.ground!!)}", lines[lines.size - 1], concept.id)
             assertTrue(lines[0].startsWith("family: "), concept.id)
-            assertEquals(
-                "typeSet: write \"typeSet\": \"${wordsOf<TypeSet>()[concept.typeSet.ordinal]}\"",
-                lines[1],
-                concept.id
-            )
+            assertEquals("typeSet: write \"typeSet\": \"${wordsOf<TypeSet>()[concept.typeSet.ordinal]}\"", lines[1], concept.id)
             assertTrue(lines[3].startsWith("button: "), concept.id)
         }
+
         assertEquals(
             setOf(true, false),
             concepts.map { groundIsChecked(it) }.toSet(),
@@ -360,6 +368,7 @@ class PlanPromptTest {
     @Test
     fun `the campaign text lists the message, button, eyebrow, legal need, products, audience, region and languages, each value quoted`() {
         val text = planUserPrompt(brief())
+
         for (line in listOf(
             "message: \"Make mornings golden\"",
             "button label: \"Find a store\"",
@@ -369,7 +378,8 @@ class PlanPromptTest {
             "audience: \"Families\"",
             "region: \"Mexico\"",
             "languages: \"en\", \"es-MX\""
-        )) assertTrue(line in text.lines(), line)
+        ))
+            assertTrue(line in text.lines(), line)
     }
 
     @Test
@@ -425,15 +435,9 @@ class PlanPromptTest {
     fun `formats are grouped by shape and the banner shapes are marked as not the model's to compose`() {
         val text = planUserPrompt(brief())
         assertTrue("skyscraper: 160x600, 120x600" in text.lines(), text)
-        assertTrue(
-            "tall: 300x600" in text.lines(),
-            "the half-page is the tall shape alone: the story is laid out as a square-class size (StoryFrame.kt)"
-        )
+        assertTrue("tall: 300x600" in text.lines(), "the half-page is the tall shape alone: the story is laid out as a square-class size (StoryFrame.kt)")
         assertTrue("portrait: 1080x1350" in text.lines())
-        assertTrue(
-            "square: 1080x1080, 1080x1920, 300x250, 336x280" in text.lines(),
-            "the story is listed with the square sizes"
-        )
+        assertTrue("square: 1080x1080, 1080x1920, 300x250, 336x280" in text.lines(), "the story is listed with the square sizes")
         assertTrue("landscape: 1200x628, 1920x1080" in text.lines())
         assertTrue(text.lines().any { it.startsWith("wide (not yours to compose; the family sets it): 970x250") })
         assertTrue(text.lines().any { it.startsWith("strip (not yours to compose; the family sets it): 728x90") })
@@ -491,6 +495,7 @@ class PlanPromptTest {
             assertTrue(example in text, concept.id)
             assertTrue(exampleHeader(concept.family, workedExampleFor(concept)!!.kind) in text.lines(), concept.id)
             assertEquals(6, example.lines().size, "the first line, and one line for each of the five shapes")
+
             for (other in PlanType.entries.filter { it != concept.family }) {
                 val otherConcept = concept.copy(family = other)
                 assertFalse(
@@ -502,6 +507,7 @@ class PlanPromptTest {
                     "${concept.id} must not hold the built-in design of ${planTypeWord(other)}"
                 )
             }
+
             assertFalse(examplePlanText.trim() in text)
         }
     }
@@ -527,18 +533,21 @@ class PlanPromptTest {
     @Test
     fun `a brief in each of the three states of its example prints its own header, and the family states say that it was not made for this campaign`() {
         val notMade = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the color under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
-        for (concept in concepts) for (kind in ExampleKind.entries - ExampleKind.SYSTEM_DESIGN) {
-            val example = compactPlanText(if (kind == ExampleKind.FORMAT_ONLY) examplePlan else workedPlanFor(concept)!!)
-            val lines = planUserPrompt(brief(concept = concept, example = example, exampleKind = kind)).lines()
-            val at = lines.indexOf("WORKED EXAMPLE")
-            assertEquals(exampleHeader(concept.family, kind), lines[at + 1], "${concept.id} $kind")
-            for (other in ExampleKind.entries.filter { it != kind && it != ExampleKind.SYSTEM_DESIGN }) assertFalse(
-                exampleHeader(concept.family, other) in lines,
-                "${concept.id} $kind must not print the header of $other"
-            )
-            assertEquals(kind != ExampleKind.FORMAT_ONLY, notMade in lines, "${concept.id} $kind")
-            assertEquals(example.lines().first(), lines[at + if (kind == ExampleKind.FORMAT_ONLY) 2 else 3], "${concept.id} $kind: the plan follows its header")
-        }
+
+        for (concept in concepts)
+            for (kind in ExampleKind.entries - ExampleKind.SYSTEM_DESIGN) {
+                val example = compactPlanText(if (kind == ExampleKind.FORMAT_ONLY) examplePlan else workedPlanFor(concept)!!)
+                val lines = planUserPrompt(brief(concept = concept, example = example, exampleKind = kind)).lines()
+                val at = lines.indexOf("WORKED EXAMPLE")
+                assertEquals(exampleHeader(concept.family, kind), lines[at + 1], "${concept.id} $kind")
+
+                for (other in ExampleKind.entries.filter { it != kind && it != ExampleKind.SYSTEM_DESIGN })
+                    assertFalse(exampleHeader(concept.family, other) in lines, "${concept.id} $kind must not print the header of $other")
+
+                assertEquals(kind != ExampleKind.FORMAT_ONLY, notMade in lines, "${concept.id} $kind")
+                assertEquals(example.lines().first(), lines[at + if (kind == ExampleKind.FORMAT_ONLY) 2 else 3], "${concept.id} $kind: the plan follows its header")
+            }
+
         assertEquals(1, planUserPrompt(brief(exampleKind = ExampleKind.BUILT_IN_DESIGN)).lines().count { it.startsWith("The studio's own ") })
         assertFalse(planUserPrompt(brief(exampleKind = ExampleKind.BUILT_IN_DESIGN)).lines().any { it.startsWith("A finished ") })
     }
@@ -574,10 +583,7 @@ class PlanPromptTest {
             assertEquals(planShapes.map { it.name.lowercase() }, lines.drop(1).map { it.substringAfter("\"").substringBefore("\"") })
             assertTrue(lines.drop(1).dropLast(1).all { it.endsWith("},") } && lines.last().endsWith("}}}"), text)
             assertEquals(plan, (decodePlan(text) as PlanResult.Ok).value)
-            assertTrue(
-                text.length < encodePlan(plan).length + 40,
-                "compact text is no longer than the plan as the studio writes it"
-            )
+            assertTrue(text.length < encodePlan(plan).length + 40, "compact text is no longer than the plan as the studio writes it")
         }
     }
 
@@ -587,10 +593,13 @@ class PlanPromptTest {
         assertTrue("badge words: \"2 for 1\", \"This week\"" in words.lines(), words)
         val lines = words.lines()
         assertEquals("badge words: \"2 for 1\", \"This week\"", lines[lines.indexOf("eyebrow: \"New in Mexico\"") + 1])
-        for (blank in listOf(emptyList(), listOf(""), listOf("  ", "\t"))) assertTrue(
-            "badge words: none" in planUserPrompt(brief(badge = blank)).lines(),
-            blank.toString()
-        )
+
+        for (blank in listOf(emptyList(), listOf(""), listOf("  ", "\t")))
+            assertTrue(
+                "badge words: none" in planUserPrompt(brief(badge = blank)).lines(),
+                blank.toString()
+            )
+
         assertTrue(
             "badge words: \"a\", \"b\", \"c\"" in planUserPrompt(brief(badge = listOf("a", "b", "c", "d"))).lines()
         )
@@ -627,7 +636,10 @@ class PlanPromptTest {
         val facts = listOf("It is a pack shot.", "tall: a window keeps all of the product in view when its width in cells divided by its height in cells is between 0.60 and 1.20.", "square: a window keeps all of the product in view when its width in cells divided by its height in cells is between 0.70 and 1.40.")
         val alone = planUserPrompt(brief(pictures = listOf(PlanPictureNote(1, 1, 1254, 1254, facts)))).lines()
         val at = alone.indexOf("PICTURES")
-        for (i in facts.indices) assertEquals("  " + facts[i], alone[at + 2 + i])
+
+        for (i in facts.indices)
+            assertEquals("  " + facts[i], alone[at + 2 + i])
+
         assertEquals("", alone[at + 2 + facts.size], "the section ends after the facts of the one picture")
         val followed = planUserPrompt(
             brief(
@@ -718,10 +730,13 @@ class PlanPromptTest {
     @Test
     fun `the four families are described and the text asks for one JSON object`() {
         val text = planUserPrompt(brief())
-        for (family in listOf("diagonal:", "orbit:", "arch:", "fullbleed:")) assertTrue(
-            text.lines().any { it.startsWith(family) },
-            family
-        )
+
+        for (family in listOf("diagonal:", "orbit:", "arch:", "fullbleed:"))
+            assertTrue(
+                text.lines().any { it.startsWith(family) },
+                family
+            )
+
         assertTrue(text.trimEnd().endsWith("Answer with the layout plan as one JSON object."))
     }
 
@@ -729,7 +744,10 @@ class PlanPromptTest {
     fun `the standing instructions name the six type sets once, say what each does and that capitals need room, and the plan may leave the key out`() {
         val line = planSystemPrompt().lines().single { it.startsWith("typeSet: ") }
         assertTrue(line.startsWith("typeSet: optional, one of \"classic\", \"poster\", \"editorial\", \"kicker\", \"caps\", \"script\"; left out it is \"classic\"."), line)
-        for (set in listOf("classic: ", "poster: ", "editorial: ", "kicker: ", "caps: ", "script: ")) assertEquals(1, Regex(Regex.escape(set)).findAll(line).count(), set)
+
+        for (set in listOf("classic: ", "poster: ", "editorial: ", "kicker: ", "caps: ", "script: "))
+            assertEquals(1, Regex(Regex.escape(set)).findAll(line).count(), set)
+
         assertTrue("the banners included" in line && "hairline lines" in line && "give the text area room" in line, line)
         assertEquals(listOf("classic", "poster", "editorial", "kicker", "caps", "script"), wordsOf<TypeSet>())
         // The key stands in THE PLAN, after the type and before the layouts.
@@ -741,7 +759,10 @@ class PlanPromptTest {
     @Test
     fun `the marks paragraph names the leans and the eight marks, says that a mark never makes a plan refused and that it goes with any motif, and the panel line asks for one or two marks`() {
         val block = planSystemPrompt().substringAfter("What the newer words mean:").substringBefore("  picture:")
-        for (word in listOf("leanRight", "leanLeft", "dots", "hatch", "perforation", "barcode", "rays", "rule", "cornerMarks", "chevrons")) assertTrue(word in block, word)
+
+        for (word in listOf("leanRight", "leanLeft", "dots", "hatch", "perforation", "barcode", "rays", "rule", "cornerMarks", "chevrons"))
+            assertTrue(word in block, word)
+
         assertTrue("a mark never makes a plan refused" in block, block)
         assertTrue("go with any motif" in block, block)
         assertTrue("keep off the text, legal, button and badge areas, the logo's corner and, with overPicture true, the photograph" in block, block)
@@ -757,15 +778,16 @@ class PlanPromptTest {
             val own = wordsOf<TypeSet>()[concept.typeSet.ordinal]
             assertEquals("typeSet: write \"typeSet\": \"$own\"", lines[at + 2], concept.id)
             val others = lines[lines.indexOfFirst { it.startsWith("The other candidates of this request are ") }]
-            for (other in concepts.filter { it != concept }) assertTrue(
-                "in the \"${wordsOf<TypeSet>()[other.typeSet.ordinal]}\" type set" in others,
-                "${concept.id}: ${other.id} in $others"
-            )
-            assertFalse(
-                "in the \"$own\" type set" in others,
-                "${concept.id} is not told that another candidate has its own set: $others"
-            )
+
+            for (other in concepts.filter { it != concept })
+                assertTrue(
+                    "in the \"${wordsOf<TypeSet>()[other.typeSet.ordinal]}\" type set" in others,
+                    "${concept.id}: ${other.id} in $others"
+                )
+
+            assertFalse("in the \"$own\" type set" in others, "${concept.id} is not told that another candidate has its own set: $others")
         }
+
         assertEquals(
             3,
             concepts.map { it.typeSet }.toSet().size,
@@ -788,9 +810,11 @@ class PlanPromptTest {
         val sets = PlanType.entries.map { family -> workedPlanFor(concepts[0].copy(family = family))!!.typeSet }
         assertTrue(TypeSet.CLASSIC !in sets, sets.toString())
         assertEquals(4, sets.toSet().size, sets.toString())
-        for (family in PlanType.entries) assertTrue(
-            "\"typeSet\":\"" in workedExample(concepts[0].copy(family = family)),
-            planTypeWord(family)
-        )
+
+        for (family in PlanType.entries)
+            assertTrue(
+                "\"typeSet\":\"" in workedExample(concepts[0].copy(family = family)),
+                planTypeWord(family)
+            )
     }
 }

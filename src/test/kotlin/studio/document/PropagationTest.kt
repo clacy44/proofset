@@ -279,6 +279,7 @@ class PropagationTest {
             val body = JsonObject(mapOf("baseRevision" to view.getValue("meta").jsonObject.getValue("revision"), "brand" to view.getValue("brand"), "meta" to meta)).toString()
             return client.putJson("/api/brands/migasol", body).also { assertEquals(HttpStatusCode.OK, it.status, it.bodyAsText()) }.status
         }
+
         // A save that leaves the logo alone changes no creative, though the render context is dropped.
         saveBrand { it.set(listOf("voice"), JsonPrimitive("Warm")) }
         assertEquals(1L, client.doc(SQUARE_ES).document().long("revision"))
@@ -308,11 +309,7 @@ class PropagationTest {
         assertTrue(built.origin.dropped.all { it.kind != null }, "a build writes the kind of every drop")
         // Control: a rebuild of a document written with kinds changes nothing.
         app.documentService.rebuildKeys(app.campaigns.require(GOLDEN), listOf(key))
-        assertEquals(
-            built.revision,
-            app.documents.read(GOLDEN, key)!!.revision,
-            "control: a document with kinds is kept"
-        )
+        assertEquals(built.revision, app.documents.read(GOLDEN, key)!!.revision, "control: a document with kinds is kept")
 
         // The same creative as an older studio stored it: every drop without a kind.
         app.documents.write(

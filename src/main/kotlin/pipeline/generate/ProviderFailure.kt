@@ -108,6 +108,7 @@ internal fun errorMessageIn(body: String): String? {
     } catch (_: SerializationException) {
         return null
     }
+
     val errorReply = if (root is JsonArray) root.firstOrNull() else root
     val error = (errorReply as? JsonObject)?.get("error") as? JsonObject
     return error?.get("message").stringOrNull()

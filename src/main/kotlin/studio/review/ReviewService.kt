@@ -68,6 +68,7 @@ class ReviewService(
     private val renderContexts: StudioRenderContexts,
     private val assets: AssetStore
 ) {
+
     /**
      * POST D/review: reviews the current saved revision of the creative and stores the result. 404 when the creative
      * does not exist.
@@ -77,8 +78,7 @@ class ReviewService(
             // One read gives the document and the hash of its bytes, so the result is sealed to exactly what was drawn.
             campaigns.require(campaignId) to documentService.readStamped(campaignId, key)
         }
-        val (document, stamp) = read
-            ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
+        val (document, stamp) = read ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
         val result = reviewOf(campaign, key, document, stamp.sha256)
         beforeStoring(key)
 
@@ -98,7 +98,9 @@ class ReviewService(
                     (!existing.countsFor(now) && existing.revision <= result.revision &&
                         (existing.brandInstance != result.brandInstance ||
                         (existing.brandRevision ?: -1) <= (result.brandRevision ?: -1)))
-                if (replaces) reviews.writeReview(campaignId, key, result)
+
+                if (replaces)
+                    reviews.writeReview(campaignId, key, result)
 
                 // The answer is the review the caller asked for, said as it stands now, written or not.
                 present(result, now, reviews.approvals(campaignId)[key.toString()])
@@ -157,13 +159,11 @@ class ReviewService(
 
         // Reading a stored record needs the creative to exist, not its brand kit: a creative whose kit is gone is shown
         // as stale (kit changed).
-        if (documents.stamp(campaignId, key) == null) throw notFound(
-            "There is no creative $key in campaign $campaignId."
-        )
+        if (documents.stamp(campaignId, key) == null)
+            throw notFound("There is no creative $key in campaign $campaignId.")
 
         val now = stateOf(campaign, key)
-        val stored = reviews.readReview(campaignId, key)
-            ?: throw notFound("The creative $key has not been reviewed yet.")
+        val stored = reviews.readReview(campaignId, key) ?: throw notFound("The creative $key has not been reviewed yet.")
 
         return present(stored, now, reviews.approvals(campaignId)[key.toString()])
     }
@@ -195,7 +195,9 @@ class ReviewService(
                             try {
                                 review(campaignId, key)
                             } catch (e: ApiException) {
-                                if (onFailure == null) throw e
+                                if (onFailure == null)
+                                    throw e
+
                                 onFailure(key, e)
                                 null
                             }
@@ -223,7 +225,9 @@ class ReviewService(
                 val campaign = campaigns.require(campaignId)
                 val (document, stamp) = documentService.readStamped(campaignId, key)
                     ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
-                if (request.revision != document.revision) throw revisionConflict(document.revision)
+
+                if (request.revision != document.revision)
+                    throw revisionConflict(document.revision)
 
                 val brand = brandStampOf(brands, campaign.brandId) ?: throw missingBrandKit(campaign.brandId)
                 val now = CreativeState(document.revision, stamp.sha256, brand)
@@ -232,20 +236,18 @@ class ReviewService(
                     ?: throw conflict(
                         "not_reviewed",
                         if (stored?.staleReason(now) == StaleReason.BRAND_KIT_CHANGED) {
-                            "This creative was reviewed before its brand kit changed. " +
-                                "Review it again, then approve it."
+                            "This creative was reviewed before its brand kit changed. Review it again, then approve it."
                         } else {
-                            "This creative has not been reviewed at revision ${document.revision}. " +
-                                "Review it, then approve it."
+                            "This creative has not been reviewed at revision ${document.revision}. Review it, then approve it."
                         }
                     )
                 val blocking = review.outcomes.filter { it.status == Status.BLOCKING }
+
                 if (blocking.isNotEmpty()) {
                     val things = if (blocking.size == 1) "thing" else "things"
                     throw conflict(
                         "blocking_issues",
-                        "This creative has ${blocking.size} $things" +
-                            " to fix and cannot be approved yet: ${blocking.first().message}",
+                        "This creative has ${blocking.size} $things to fix and cannot be approved yet: ${blocking.first().message}",
                         buildJsonObject {
                             put(
                                 "outcomes",
@@ -288,10 +290,9 @@ class ReviewService(
         documentHash: String
     ): ReviewResult {
         val problems = validateDocument(document)
-        if (problems.isNotEmpty()) throw invalid(
-            "The saved creative $key has problems and cannot be reviewed.",
-            problems
-        )
+
+        if (problems.isNotEmpty())
+            throw invalid("The saved creative $key has problems and cannot be reviewed.", problems)
 
         val brand = renderContexts.forBrand(campaign.brandId)
         val renderContext = brand.context(key.locale)

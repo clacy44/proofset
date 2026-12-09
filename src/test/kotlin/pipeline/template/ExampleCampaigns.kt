@@ -43,6 +43,7 @@ internal fun localesOf(brand: ExampleBrand): List<String> = localizedMessages(br
 private fun studioContent(brand: ExampleBrand, product: Product, locale: String, message: String): CreativeContent {
     val spanish = locale != "en"
     val adCopy = checkNotNull(brand.kit.brand.adCopy[locale])
+
     return if (brand.id == "larkwell") {
         CreativeContent(
             productId = product.id, locale = locale, headline = message,
@@ -71,10 +72,12 @@ internal fun campaignContent(
     locale: String
 ): CreativeContent {
     val message = localizedMessages(briefOf(brand)).getValue(locale)
+
     val content = when (variant) {
         CopyVariant.BRIEF -> defaultContentSource(brand.kit.brand).content(product, locale, message)
         CopyVariant.STUDIO -> studioContent(brand, product, locale, message.text)
     }
+
     return content.copy(hero = "hero/${product.id}")
 }
 
@@ -113,6 +116,7 @@ internal fun reviewedCreative(
     val rendered = renderDocument(doc, ctx, 1.0)
     val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
     val background = renderDocument(doc, ctx, 1.0, copy)
+
     return ReviewedCreative(
         doc,
         ctx,

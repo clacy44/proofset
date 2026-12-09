@@ -62,11 +62,13 @@ private fun planTail(plan: LayoutPlan): String {
     } else {
         ",\"headlineAccent\":" + json.encodeToString(HeadlineAccent.serializer(), plan.headlineAccent)
     }
+
     val typeSet = if (plan.typeSet == TypeSet.CLASSIC) {
         ""
     } else {
         ",\"typeSet\":" + json.encodeToString(TypeSet.serializer(), plan.typeSet)
     }
+
     val banners = plan.banners?.let { ",\"banners\":" + json.encodeToString(PlanBanners.serializer(), it) } ?: ""
 
     return accent + typeSet + banners

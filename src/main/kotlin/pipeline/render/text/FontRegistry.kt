@@ -36,6 +36,7 @@ class FontRegistry {
             "brand:text" -> tokens.text
             else -> ref
         }
+
         val italic = ref.italic || named.italic
 
         pick(named.family, ref.weight, italic)?.let { return ResolvedFont(font = it, fallback = false) }
@@ -72,7 +73,7 @@ class FontRegistry {
      * Registers the kit's own font file as family "brand" (weight 600) when its brand.json names no typography (D.3).
      */
     fun registerBrandFont(kit: BrandKit) {
-        if (kit.brand.typography == null) {
+        if (kit.brand.typography == null)
             register(
                 family = BRAND_FAMILY,
                 weight = 600,
@@ -80,7 +81,6 @@ class FontRegistry {
                 font = kit.font,
                 source = "brand"
             )
-        }
     }
 
     private fun findFamily(family: String): MutableList<Entry>? =

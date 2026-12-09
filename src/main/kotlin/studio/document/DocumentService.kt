@@ -69,16 +69,15 @@ class DocumentService(
     private val computeGate: ComputeGate,
     private val locks: CampaignLocks
 ) {
+
     /**
      * The stored document, or null; a file that cannot be read is a 422 (it was damaged outside the studio), not a
      * crash.
      */
-    fun readDocument(campaignId: String, key: DocKey): CreativeDocument? =
-        readable(key) { documents.read(campaignId, key) }
+    fun readDocument(campaignId: String, key: DocKey): CreativeDocument? = readable(key) { documents.read(campaignId, key) }
 
     /** The stored document with its stamp (revision and hash of its bytes), from one read; null when there is none. */
-    fun readStamped(campaignId: String, key: DocKey): StampedDocument? =
-        readable(key) { documents.readStamped(campaignId, key) }
+    fun readStamped(campaignId: String, key: DocKey): StampedDocument? = readable(key) { documents.readStamped(campaignId, key) }
 
     private fun <T> readable(key: DocKey, read: () -> T): T = try {
         read()
@@ -112,7 +111,9 @@ class DocumentService(
         restored: List<RestoreOutcome>? = null
     ): DocumentView {
         val problems = validateDocument(document)
-        if (problems.isNotEmpty()) throw invalid("The saved creative $key has problems.", problems)
+
+        if (problems.isNotEmpty())
+            throw invalid("The saved creative $key has problems.", problems)
 
         val brand = renderContexts.forBrand(campaign.brandId)
         val renderContext = brand.context(key.locale)
@@ -175,6 +176,7 @@ class DocumentService(
             } catch (_: UnsafePathException) {
                 null
             }
+
             val revision = try {
                 documents.revision(campaign.id, key)
             } catch (_: UnsafePathException) {
@@ -186,6 +188,7 @@ class DocumentService(
             } else {
                 reviews.readReview(campaign.id, key)?.takeIf { it.countsFor(now) }
             }
+
             val approval = approvals[text]
 
             MatrixCell(
@@ -221,15 +224,13 @@ class DocumentService(
     suspend fun build(campaignId: String, requested: List<String>?, mode: BuildMode): BuildDocumentsResponse {
         val campaign = withContext(Dispatchers.IO) { campaigns.require(campaignId) }
         val issues = briefIssues(campaign)
-        if (issues.isNotEmpty()) throw invalid(
-            "The creative brief is not complete, so nothing can be built yet.",
-            issues
-        )
+
+        if (issues.isNotEmpty())
+            throw invalid("The creative brief is not complete, so nothing can be built yet.", issues)
 
         val expected = campaignViews.expectedKeys(campaign)
         val keys = requested?.map { text ->
-            val asked = DocKey.parse(text)
-                ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
+            val asked = DocKey.parse(text) ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
             val key = docKeys.canonicalKey(campaign, asked)
 
             expected.firstOrNull { it == key } ?: throw badRequest("The creative $key is not part of this campaign.")
@@ -254,6 +255,7 @@ class DocumentService(
         withContext(NonCancellable) {
             for (key in keys) {
                 val current = withContext(Dispatchers.IO) { readDocument(campaign.id, key) }
+
                 val result: BuildResult = when {
                     current == null -> withContext(Dispatchers.Default) { documentBuilder.newDocument(campaign, key) }
                     !rebuild || current.origin == null -> continue
@@ -275,9 +277,9 @@ class DocumentService(
                                 current = current,
                                 next = result.document
                             )
-                            if (key.toString() in known) {
+
+                            if (key.toString() in known)
                                 documents.setFailure(campaignId = campaign.id, key = key, failure = null)
-                            }
                         }
                         built += key.toString()
                     }
@@ -292,8 +294,7 @@ class DocumentService(
      * Rebuilds the keys that already have a document (a campaign change reached them); used by Propagation and by the
      * import of a finished run.
      */
-    suspend fun rebuildKeys(campaign: Campaign, keys: List<DocKey>): BuildDocumentsResponse =
-        buildKeys(campaign, keys, rebuild = true)
+    suspend fun rebuildKeys(campaign: Campaign, keys: List<DocKey>): BuildDocumentsResponse = buildKeys(campaign, keys, rebuild = true)
 
     /**
      * Saves [next] unless it equals what is stored (a rebuild that changed nothing must not stale an approval). A
@@ -308,7 +309,9 @@ class DocumentService(
     ): CreativeDocument {
         if (current != null) {
             val same = next.copy(revision = current.revision)
-            if (same == current || same == current.withLegacyDropKinds()) return current
+
+            if (same == current || same == current.withLegacyDropKinds())
+                return current
         }
 
         return documents.write(
@@ -334,22 +337,25 @@ class DocumentService(
             val (campaign, current) = withContext(Dispatchers.IO) {
                 campaigns.require(campaignId) to requireDocument(campaignId, key)
             }
-            if (request.baseRevision != current.revision) throw revisionConflict(current.revision)
+
+            if (request.baseRevision != current.revision)
+                throw revisionConflict(current.revision)
 
             val problems = validateDocument(request.document) + slotProblems(request.document)
-            if (problems.isNotEmpty()) throw invalid(
-                "This creative has problems that must be fixed before it can be saved.",
-                problems
-            )
+
+            if (problems.isNotEmpty())
+                throw invalid("This creative has problems that must be fixed before it can be saved.", problems)
 
             val brand = renderContexts.forBrand(campaign.brandId)
             val sent = request.document.sentOver(current)
             val tracked = clearOverrides(trackOverrides(current, sent), request.reset).withUndeletedSlots()
+
             val returned = if (request.reset.isNotEmpty() && tracked.origin != null) {
                 returnToTemplate(campaign, key, tracked)
             } else {
                 tracked
             }
+
             val restacked = restackedIfReworded(campaign, key, returned, current)
             val next = normalize(restacked, brand.context(key.locale))
 
@@ -379,9 +385,9 @@ class DocumentService(
             val (campaign, current) = withContext(Dispatchers.IO) {
                 campaigns.require(campaignId) to requireDocument(campaignId, key)
             }
-            if (current.origin == null) throw badRequest(
-                "This creative was not built from a template, so it cannot be laid out again."
-            )
+
+            if (current.origin == null)
+                throw badRequest("This creative was not built from a template, so it cannot be laid out again.")
 
             // A made layout is looked up and the creative written under the layouts lock too, so it cannot be rejected
             // between the two.
@@ -406,9 +412,9 @@ class DocumentService(
                 when (result) {
                     is BuildResult.Failed -> throw layoutFailure(result.failure)
                     is BuildResult.Built -> withContext(Dispatchers.IO) {
-                        if (key.toString() in documents.failures(campaignId)) {
+                        if (key.toString() in documents.failures(campaignId))
                             documents.setFailure(campaignId = campaignId, key = key, failure = null)
-                        }
+
                         store(
                             campaignId = campaignId,
                             key = key,
@@ -464,7 +470,8 @@ class DocumentService(
         next: CreativeDocument,
         current: CreativeDocument
     ): CreativeDocument {
-        if (next.origin == null || wordsOf(next) == wordsOf(current)) return next
+        if (next.origin == null || wordsOf(next) == wordsOf(current))
+            return next
 
         return documentBuilder.restackedDocument(campaign, key, next)
     }
@@ -513,7 +520,9 @@ private fun CreativeDocument.sentOver(current: CreativeDocument): CreativeDocume
  */
 private fun CreativeDocument.withUndeletedSlots(): CreativeDocument {
     val present = layers.mapNotNull { it.slot }.toSet()
-    if (removedSlots.none { it in present }) return this
+
+    if (removedSlots.none { it in present })
+        return this
 
     return copy(removedSlots = removedSlots - present)
 }

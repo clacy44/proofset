@@ -94,6 +94,7 @@ class PicturesFirstCancelTest {
             folder = "nokey",
             body = "{\"provider\":\"placeholder\",\"formatIds\":[\"social-portrait\"]}"
         )
+
         for ((name, run) in listOf("keep" to kept, "standard" to standard, "no key" to noKey)) {
             assertEquals(JobStatus.SUCCEEDED, run.job.status, "$name: ${run.job.error}")
             assertEquals(
@@ -105,6 +106,7 @@ class PicturesFirstCancelTest {
             assertEquals(0, run.scripted.calls.get(), name)
             assertEquals(0, run.built.get(), "$name: no writer is built")
         }
+
         assertEquals(0, locate.calls.get(), "no locator is asked")
         assertEquals(1, generator.calls.get())
         assertEquals(

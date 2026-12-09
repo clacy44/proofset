@@ -60,6 +60,7 @@ class PillTypeTest {
         val context = brand.context("en")
         val badge = checkNotNull(built.document.layers.filterIsInstance<Layer.Badge>().singleOrNull()) { "no badge at $width x $height: ${built.document.origin?.dropped}" }
         val cta = checkNotNull(built.document.layers.filterIsInstance<Layer.Cta>().singleOrNull()) { "no button at $width x $height" }
+
         return Pair(
             checkNotNull(measureLayer(badge, context).text).fontSize,
             checkNotNull(measureLayer(cta, context).text).fontSize

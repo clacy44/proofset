@@ -58,8 +58,7 @@ fun isMadeLayoutId(id: String): Boolean = idPattern.matches(id)
  * imported again. It does not stop someone who computes the digest on purpose from forging a file; the files are the
  * owner's own.
  */
-fun templateDigest(template: Template): String =
-    sha256Hex(Json.encodeToString(Template.serializer(), template).toByteArray(Charsets.UTF_8))
+fun templateDigest(template: Template): String = sha256Hex(Json.encodeToString(Template.serializer(), template).toByteArray(Charsets.UTF_8))
 
 /**
  * [text] cut to [limit] characters, with control characters removed: for what is told of a file that cannot be used.
@@ -71,9 +70,7 @@ fun shortText(text: String, limit: Int): String = text.filterNot { it.isISOContr
  * [problem] is the first thing that is wrong now. It ends with no full stop, as every problem here, so that a caller
  * may put one after it.
  */
-fun staleLayoutProblem(problem: String): String =
-    "the design was made by an earlier version of the studio and no longer passes its checks: " +
-        "${problem.trimEnd().trimEnd('.')}. Make it again"
+fun staleLayoutProblem(problem: String): String = "the design was made by an earlier version of the studio and no longer passes its checks: ${problem.trimEnd().trimEnd('.')}. Make it again"
 
 /** What proving a stored layout again, because its record no longer fits the compiler, came to. */
 sealed interface Reproof {
@@ -159,7 +156,9 @@ class LayoutStore(private val ws: Workspace) {
     /** The ids of the layout files, sorted; a file or folder of any other name is not one. */
     fun ids(): List<String> {
         val folder = ws.resolve("layouts")
-        if (!Files.isDirectory(folder)) return emptyList()
+
+        if (!Files.isDirectory(folder))
+            return emptyList()
 
         return Files.list(folder).use { children ->
             children
@@ -177,7 +176,9 @@ class LayoutStore(private val ws: Workspace) {
     fun newId(): String {
         while (true) {
             val id = "made-" + CharArray(8) { ID_ALPHABET[random.nextInt(ID_ALPHABET.length)] }.concatToString()
-            if (!Files.exists(file(id))) return id
+
+            if (!Files.exists(file(id)))
+                return id
         }
     }
 
@@ -197,17 +198,24 @@ class LayoutStore(private val ws: Workspace) {
      * again.
      */
     fun peek(id: String): MadeLayout? {
-        if (!isMadeLayoutId(id)) return null
+        if (!isMadeLayoutId(id))
+            return null
 
         val path = file(id)
+
         return try {
-            if (!Files.isRegularFile(path) || Files.size(path) > MAX_LAYOUT_FILE_BYTES) return null
+            if (!Files.isRegularFile(path) || Files.size(path) > MAX_LAYOUT_FILE_BYTES)
+                return null
 
             val bytes = Files.newInputStream(path).use { it.readNBytes(MAX_LAYOUT_FILE_BYTES + 1) }
-            if (bytes.size > MAX_LAYOUT_FILE_BYTES) return null
+
+            if (bytes.size > MAX_LAYOUT_FILE_BYTES)
+                return null
 
             val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
-            if (jsonNestingExceeds(text, MAX_FILE_NESTING)) return null
+
+            if (jsonNestingExceeds(text, MAX_FILE_NESTING))
+                return null
 
             studioJson.decodeFromString(MadeLayout.serializer(), text).takeIf { it.id == id }
         } catch (_: IOException) {
@@ -224,7 +232,8 @@ class LayoutStore(private val ws: Workspace) {
      * delete in the workspace is.
      */
     fun delete(id: String) {
-        if (!isMadeLayoutId(id)) return
+        if (!isMadeLayoutId(id))
+            return
 
         synchronized(writes) { ws.delete(file(id)) }
         cache.remove(id)
@@ -239,21 +248,25 @@ class LayoutStore(private val ws: Workspace) {
      * changed).
      */
     fun lookup(id: String): LayoutLookup {
-        if (!isMadeLayoutId(id)) return LayoutLookup.Missing
+        if (!isMadeLayoutId(id))
+            return LayoutLookup.Missing
 
         val path = file(id)
         val modified: Long
         val size: Long
+
         try {
             if (!Files.isRegularFile(path)) {
                 cache.remove(id)
                 return LayoutLookup.Missing
             }
+
             modified = Files.getLastModifiedTime(path).toMillis()
             size = Files.size(path)
         } catch (_: IOException) {
             return LayoutLookup.Missing
         }
+
         cache[id]?.takeIf { it.modified == modified && it.size == size }?.let { return it.lookup }
 
         return synchronized(gates.computeIfAbsent(id) { Any() }) {
@@ -261,14 +274,14 @@ class LayoutStore(private val ws: Workspace) {
             cache[id]?.takeIf { it.modified == modified && it.size == size }?.let { return@synchronized it.lookup }
 
             val found = read(id, path, size, modified)
+
             if (!found.transient) {
                 try {
                     // A file written again on the way has the modification time and size of that write.
-                    if (found.rewritten) {
+                    if (found.rewritten)
                         cache[id] = Cached(Files.getLastModifiedTime(path).toMillis(), Files.size(path), found.lookup)
-                    } else {
+                    else
                         cache[id] = Cached(modified, size, found.lookup)
-                    }
                 } catch (_: IOException) {
                     cache.remove(id)
                 }
@@ -292,11 +305,15 @@ class LayoutStore(private val ws: Workspace) {
                 layout = null
             )
         )
-        if (size > MAX_LAYOUT_FILE_BYTES) return tooLarge
+
+        if (size > MAX_LAYOUT_FILE_BYTES)
+            return tooLarge
 
         val text = try {
             val bytes = Files.newInputStream(path).use { it.readNBytes(MAX_LAYOUT_FILE_BYTES + 1) }
-            if (bytes.size > MAX_LAYOUT_FILE_BYTES) return tooLarge
+
+            if (bytes.size > MAX_LAYOUT_FILE_BYTES)
+                return tooLarge
 
             Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
         } catch (_: IOException) {
@@ -308,7 +325,9 @@ class LayoutStore(private val ws: Workspace) {
         val notLayout = Read(
             LayoutLookup.Unreadable(id = id, name = null, problem = "the file is not a layout file", layout = null)
         )
-        if (jsonNestingExceeds(text, MAX_FILE_NESTING)) return notLayout
+
+        if (jsonNestingExceeds(text, MAX_FILE_NESTING))
+            return notLayout
 
         val layout = try {
             studioJson.decodeFromString(MadeLayout.serializer(), text)
@@ -319,7 +338,8 @@ class LayoutStore(private val ws: Workspace) {
         }
 
         val name = shortText(layout.name, MAX_UNREADABLE_NAME)
-        if (layout.id != id) {
+
+        if (layout.id != id)
             return Read(
                 LayoutLookup.Unreadable(
                     id = id,
@@ -328,7 +348,6 @@ class LayoutStore(private val ws: Workspace) {
                     layout = layout
                 )
             )
-        }
 
         val accepted = when (val gated = acceptPlan(layout.plan.toString(), id)) {
             is PlanResult.Refused -> return Read(
@@ -341,8 +360,11 @@ class LayoutStore(private val ws: Workspace) {
             )
             is PlanResult.Ok -> gated.value
         }
+
         val digest = templateDigest(accepted.template)
-        if (layout.proof.templateDigest == digest) return Read(LayoutLookup.Found(layout, accepted))
+
+        if (layout.proof.templateDigest == digest)
+            return Read(LayoutLookup.Found(layout, accepted))
 
         val notChecked = Read(
             LayoutLookup.Unreadable(
@@ -357,13 +379,13 @@ class LayoutStore(private val ws: Workspace) {
         // nothing can be; and a file with no recorded digest was never proved by the studio (every design it saves
         // carries one), so it is not proved and stamped on a lookup either.
         val prove = reprover
+
         if (
             prove == null ||
             layout.status == LayoutStatus.REJECTED ||
             layout.proof.templateDigest == null
-        ) {
+        )
             return notChecked
-        }
 
         return when (val reproof = prove(layout, accepted)) {
             is Reproof.Failed -> Read(
@@ -394,9 +416,9 @@ class LayoutStore(private val ws: Workspace) {
         modified: Long
     ): Read = synchronized(writes) {
         try {
-            if (Files.getLastModifiedTime(path).toMillis() != modified || Files.size(path) != size) {
+            if (Files.getLastModifiedTime(path).toMillis() != modified || Files.size(path) != size)
                 return Read(lookup = LayoutLookup.Found(proved, accepted), transient = true)
-            }
+
             ws.writeJsonAtomic(path, proved)
 
             Read(lookup = LayoutLookup.Found(proved, accepted), rewritten = true)

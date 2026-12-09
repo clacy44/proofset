@@ -42,6 +42,7 @@ class GalleryContactSheetTest {
         val formats = builtInFormats().filter { it.inDefaultSet }
         val written = mutableListOf<Path>()
         val failed = mutableListOf<String>()
+
         for (template in builtInTemplates().filter { onlyTemplates == null || it.id in onlyTemplates }) {
             for (brand in galleryBrands.filter { onlyBrands == null || it.id in onlyBrands }) {
                 val locale = brand.locales.first()
@@ -61,6 +62,7 @@ class GalleryContactSheetTest {
                 written.add(path)
             }
         }
+
         Files.writeString(out.resolve("failures.txt"), failed.joinToString("\n") + "\n")
         assertTrue(written.isNotEmpty() && written.all { Files.size(it) > 10_000 }, "every contact sheet has content")
     }

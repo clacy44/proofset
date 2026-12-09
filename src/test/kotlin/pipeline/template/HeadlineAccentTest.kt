@@ -78,6 +78,7 @@ class HeadlineAccentTest {
     fun `a headline on the primary color takes the brand's accent color, in three sizes, and nothing else in the document changes`() {
         val plain = builtInTemplate("diagonal")!!
         val accented = plain.withAccent(AccentLine.LAST)
+
         for (format in sizes) {
             val without = build(plain, format)
             val with = build(accented, format)
@@ -91,14 +92,16 @@ class HeadlineAccentTest {
     fun `a headline on the surface color, where the accent does not stand out, takes the secondary color in every size, and no geometry moves`() {
         val plain = builtInTemplate("arch")!!
         val accented = plain.withAccent(AccentLine.FIRST)
-        for (brand in listOf(migasol, larkwell)) for (format in builtInFormats()) {
-            val without = build(plain, format, brand)
-            val with = build(accented, format, brand)
-            val headline = headlineOf(with)
-            assertEquals("brand:ink", headline.color, brand.id + " " + format.id)
-            assertEquals(TextAccent(AccentLine.FIRST, "brand:secondary"), headline.accent, brand.id + " " + format.id)
-            assertEquals(without, withoutAccent(with), brand.id + " " + format.id)
-        }
+
+        for (brand in listOf(migasol, larkwell))
+            for (format in builtInFormats()) {
+                val without = build(plain, format, brand)
+                val with = build(accented, format, brand)
+                val headline = headlineOf(with)
+                assertEquals("brand:ink", headline.color, brand.id + " " + format.id)
+                assertEquals(TextAccent(AccentLine.FIRST, "brand:secondary"), headline.accent, brand.id + " " + format.id)
+                assertEquals(without, withoutAccent(with), brand.id + " " + format.id)
+            }
     }
 
     @Test
@@ -107,6 +110,7 @@ class HeadlineAccentTest {
         // The words are claimed to sit on the accent color itself: no color of the brand stands out against that,
         // whatever the template really draws.
         val accented = plain.withAccent(AccentLine.LAST, ground = "brand:accent")
+
         for (format in builtInFormats()) {
             val with = build(accented, format)
             assertNull(headlineOf(with).accent, format.id)
@@ -173,20 +177,26 @@ class HeadlineAccentTest {
         )
         val target = Color(0xEE, 0xA3, 0x2E)
         fun near(c: Color) = abs(c.red - target.red) <= 40 && abs(c.green - target.green) <= 40 && abs(c.blue - target.blue) <= 40
+
         for (format in sizes) {
             val document = build(accented, format)
             val headline = headlineOf(document)
             val rendered = renderDocument(document, ctx)
             val text = assertNotNull(rendered.metrics.getValue("headline").text)
             assertTrue(text.lines >= 2, format.id + ": lines " + text.lines)
+
             fun inBand(index: Int): Int {
                 val top = (text.baselines[index] - 0.7 * text.fontSize).toInt().coerceAtLeast(0)
                 var count = 0
-                for (y in top..text.baselines[index].toInt()) for (x in headline.x.toInt() until (headline.x + headline.width).toInt()) {
-                    if (near(Color(rendered.image.argb(x, y)))) count++
-                }
+
+                for (y in top..text.baselines[index].toInt())
+                    for (x in headline.x.toInt() until (headline.x + headline.width).toInt())
+                        if (near(Color(rendered.image.argb(x, y))))
+                            count++
+
                 return count
             }
+
             assertTrue(inBand(text.lines - 1) > 20, format.id + ": accent pixels in the last line")
             assertEquals(0, inBand(0), format.id + ": accent pixels in the first line")
         }

@@ -31,14 +31,10 @@ fun Route.reviewRoutes(app: StudioApp) {
             val request = call.receiveBodyOr { ReviewCampaignRequest() }
             val campaign = app.campaigns.require(campaignId)
             val keys = request.keys?.map { asked ->
-                val spelled = app.docKeys.askedKey(
-                    campaign,
-                    asked,
-                    "\"${asked.take(80)}\" is not a creative key (product/format/locale)."
-                )
-                if (!app.documents.exists(campaignId, spelled)) throw notFound(
-                    "There is no creative $spelled in this campaign; create it first."
-                )
+                val spelled = app.docKeys.askedKey(campaign, asked, "\"${asked.take(80)}\" is not a creative key (product/format/locale).")
+
+                if (!app.documents.exists(campaignId, spelled))
+                    throw notFound("There is no creative $spelled in this campaign; create it first.")
 
                 spelled
             } ?: app.documents.keys(campaignId)

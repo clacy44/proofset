@@ -57,6 +57,7 @@ internal object GeminiRequest {
             .mimeType(TextResponseFormatMimeType.APPLICATION_JSON)
             .schema(schema?.mapValues { it.value.toPlain() })
             .build()
+
         return CreateModelInteraction.builder()
             .model(model)
             .systemInstruction(system)

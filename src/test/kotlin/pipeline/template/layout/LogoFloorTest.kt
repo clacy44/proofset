@@ -37,10 +37,12 @@ private fun tokensWithLogo(aspect: Double, mark: Boolean = false): BrandTokens {
     val base = migasol.tokens
     val logos = mutableMapOf(LogoVariant.PRIMARY to "logo/primary")
     val aspects = mutableMapOf(LogoVariant.PRIMARY to aspect)
+
     if (mark) {
         logos[LogoVariant.MARK] = "logo/mark"
         aspects[LogoVariant.MARK] = 1.0
     }
+
     return BrandTokens(base.colors, base.display, base.text, logos, aspects, base.revision)
 }
 
@@ -76,7 +78,9 @@ class LogoFloorTest {
 
     @Test
     fun `the example brands are laid out as before, to the thousandth of a pixel, on every design and size`() {
-        if (System.getenv("LOGO_FLOOR_WRITE_GOLDEN") == "1") return
+        if (System.getenv("LOGO_FLOOR_WRITE_GOLDEN") == "1")
+            return
+
         val before = readLogoFloorGolden()
         val after = exampleBoxSnapshot()
         assertEquals(before.size, after.size)
@@ -92,15 +96,23 @@ class LogoFloorTest {
     fun `a logo that fits is placed exactly where it was, whatever its shape`() {
         val moved = mutableListOf<String>()
         var fitted = 0
-        for (aspect in listOf(1.0, 1.5, 2.0, 3.0, 4.0, 6.0)) for (template in builtInTemplates()) for (format in defaultFormats) {
-            val old = templateBox(template, format, aspect)
-            if (old.height < FLOOR) continue
-            fitted++
-            when (val result = build(template, format, tokensWithLogo(aspect))) {
-                is BuildResult.Built -> if (result.logo().box() != old || result.logo().variant != LogoVariant.PRIMARY) moved += "${template.id} ${format.id} $aspect"
-                is BuildResult.Failed -> if (result.failure.slot == "logo") moved += "${template.id} ${format.id} $aspect refused: ${result.failure.reason}"
-            }
-        }
+
+        for (aspect in listOf(1.0, 1.5, 2.0, 3.0, 4.0, 6.0))
+            for (template in builtInTemplates())
+                for (format in defaultFormats) {
+                    val old = templateBox(template, format, aspect)
+
+                    if (old.height < FLOOR)
+                        continue
+
+                    fitted++
+
+                    when (val result = build(template, format, tokensWithLogo(aspect))) {
+                        is BuildResult.Built -> if (result.logo().box() != old || result.logo().variant != LogoVariant.PRIMARY) moved += "${template.id} ${format.id} $aspect"
+                        is BuildResult.Failed -> if (result.failure.slot == "logo") moved += "${template.id} ${format.id} $aspect refused: ${result.failure.reason}"
+                    }
+                }
+
         assertTrue(fitted > 200, "the property is tried on many sizes, not a few: $fitted")
         assertEquals(emptyList<String>(), moved)
     }
@@ -108,23 +120,31 @@ class LogoFloorTest {
     @Test
     fun `a wide logo that was under the floor is widened to 16 px and stays in the safe area`() {
         var widened = 0
-        for (template in builtInTemplates()) for (format in defaultFormats) {
-            val old = templateBox(template, format, 6.0)
-            if (old.height >= FLOOR) continue
-            val result = build(template, format, tokensWithLogo(6.0))
-            if (result is BuildResult.Failed) {
-                assertNotEquals("logo", result.failure.slot, "${template.id} ${format.id}: ${result.failure.reason}")
-                continue
+
+        for (template in builtInTemplates())
+            for (format in defaultFormats) {
+                val old = templateBox(template, format, 6.0)
+
+                if (old.height >= FLOOR)
+                    continue
+
+                val result = build(template, format, tokensWithLogo(6.0))
+
+                if (result is BuildResult.Failed) {
+                    assertNotEquals("logo", result.failure.slot, "${template.id} ${format.id}: ${result.failure.reason}")
+                    continue
+                }
+
+                widened++
+                val logo = assertIs<BuildResult.Built>(result).logo()
+                assertEquals(FLOOR, logo.height, 1e-6, "${template.id} ${format.id}")
+                assertEquals(LogoVariant.PRIMARY, logo.variant)
+                assertEquals(6.0, logo.width / logo.height, 1e-6, "the logo keeps its shape")
+                val safe = frameOf(format).safe
+                assertTrue(logo.x >= safe.x - 1e-6 && logo.y >= safe.y - 1e-6, "${template.id} ${format.id}: inside at the start")
+                assertTrue(logo.x + logo.width <= safe.x + safe.width + 1e-6 && logo.y + logo.height <= safe.y + safe.height + 1e-6, "${template.id} ${format.id}: inside at the end")
             }
-            widened++
-            val logo = assertIs<BuildResult.Built>(result).logo()
-            assertEquals(FLOOR, logo.height, 1e-6, "${template.id} ${format.id}")
-            assertEquals(LogoVariant.PRIMARY, logo.variant)
-            assertEquals(6.0, logo.width / logo.height, 1e-6, "the logo keeps its shape")
-            val safe = frameOf(format).safe
-            assertTrue(logo.x >= safe.x - 1e-6 && logo.y >= safe.y - 1e-6, "${template.id} ${format.id}: inside at the start")
-            assertTrue(logo.x + logo.width <= safe.x + safe.width + 1e-6 && logo.y + logo.height <= safe.y + safe.height + 1e-6, "${template.id} ${format.id}: inside at the end")
-        }
+
         assertTrue(widened >= 10, "sizes widened: $widened")
     }
 
@@ -137,6 +157,7 @@ class LogoFloorTest {
         val ctx = migasol.context("en")
         val copy = built.document.layers.filter { it is Layer.Text || it is Layer.Cta }
         assertTrue(copy.isNotEmpty())
+
         for (layer in copy) {
             val drawn = measureLayer(layer, ctx).bounds
             assertTrue(!drawn.overlaps(logo), "${layer.id} lies on the logo")
@@ -147,9 +168,14 @@ class LogoFloorTest {
     fun `the mark variant is used when the kit has one and the primary logo would be under the floor`() {
         val template = builtInTemplates().first()
         for (format in defaultFormats) {
-            if (templateBox(template, format, 6.0).height >= FLOOR) continue
+            if (templateBox(template, format, 6.0).height >= FLOOR)
+                continue
+
             val result = build(template, format, tokensWithLogo(6.0, mark = true))
-            if (result is BuildResult.Failed) continue
+
+            if (result is BuildResult.Failed)
+                continue
+
             assertEquals(LogoVariant.MARK, assertIs<BuildResult.Built>(result).logo().variant, format.id)
         }
         val fits = build(template, defaultFormats.single { it.id == "social-square" }, tokensWithLogo(6.0, mark = true))
@@ -163,10 +189,7 @@ class LogoFloorTest {
         val old = templateBox(template, format, 200.0)
         val failed = assertIs<BuildResult.Failed>(build(template, format, tokensWithLogo(200.0)))
         assertEquals("logo", failed.failure.slot)
-        assertEquals(
-            "the logo would be ${old.height.roundToInt()} px tall; the minimum is 16 px",
-            failed.failure.reason
-        )
+        assertEquals("the logo would be ${old.height.roundToInt()} px tall; the minimum is 16 px", failed.failure.reason)
         assertEquals(FLOOR, failed.failure.neededPx)
         assertEquals(old.height, failed.failure.availablePx!!, 1e-9)
     }
@@ -235,16 +258,12 @@ class LogoFloorTest {
         val wide = assertIs<BuildResult.Built>(
             buildDocument(builtInTemplate("diagonal")!!, leaderboard, content, brand.tokens, exampleFonts)
         )
-        assertTrue(
-            wide.text("headline").fontSize >= 10.0,
-            "a strip 90 px tall keeps the 10 px minimum: ${wide.text("headline").fontSize}"
-        )
+        assertTrue(wide.text("headline").fontSize >= 10.0, "a strip 90 px tall keeps the 10 px minimum: ${wide.text("headline").fontSize}")
         val wideClass = customFormat(150, 50)
         assertEquals(AspectClass.WIDE, aspectClassOf(wideClass))
         val narrow = buildDocument(builtInTemplate("diagonal")!!, wideClass, content, brand.tokens, exampleFonts)
-        if (narrow is BuildResult.Built) assertTrue(
-            narrow.text("headline").fontSize >= 10.0,
-            "a wide class format under 60 px tall keeps the 10 px minimum: ${narrow.text("headline").fontSize}"
-        )
+
+        if (narrow is BuildResult.Built)
+            assertTrue(narrow.text("headline").fontSize >= 10.0, "a wide class format under 60 px tall keeps the 10 px minimum: ${narrow.text("headline").fontSize}")
     }
 }

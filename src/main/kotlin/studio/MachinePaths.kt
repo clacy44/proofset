@@ -26,6 +26,7 @@ class MachinePaths(
     folders: List<Pair<Path, String>>,
     private val awsErrors: Boolean = false
 ) {
+
     private val known: List<Pair<Regex, String>> = folders
         .map { (folder, label) -> folder.toAbsolutePath().normalize().toString() to label }
         .filter { (absolute, _) -> absolute.length >= 4 }
@@ -39,7 +40,9 @@ class MachinePaths(
     /** [text] without the folders of this machine and, with [awsErrors], without the names in an AWS error. */
     fun hide(text: String): String {
         var hidden = if (awsErrors) redactAws(text) else text
-        for ((form, label) in known) hidden = form.replace(hidden) { label }
+
+        for ((form, label) in known)
+            hidden = form.replace(hidden) { label }
 
         hidden = drivePath.replace(hidden, "[path]")
         hidden = uncPath.replace(hidden, "[path]")

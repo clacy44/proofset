@@ -73,7 +73,10 @@ class HeroStageTest {
         events: (PipelineEvent) -> Unit = {}
     ): HeroResults {
         val assets = LocalStorage(dir)
-        if (withPhoto) assets.write("citrus/reference.png", photo)
+
+        if (withPhoto)
+            assets.write("citrus/reference.png", photo)
+
         return runBlocking { resolveHeroes(brief, brand, HeroMode.SINGLE, assets, generator, events, logo = logo) }
     }
 
@@ -106,10 +109,7 @@ class HeroStageTest {
         val results = resolve(generator, logo, withPhoto = true)
         assertEquals(listOf(expected(PromptReference.PHOTO)), generator.prompts.toList())
         assertContentEquals(photo, generator.references.single()!!.bytes)
-        assertEquals(
-            heroPrompt(product, brief, brand, AspectRatio.SQUARE, withReference = true),
-            generator.prompts.single()
-        )
+        assertEquals(heroPrompt(product, brief, brand, AspectRatio.SQUARE, withReference = true), generator.prompts.single())
         assertTrue(results.heroes.getValue("citrus" to AspectRatio.SQUARE).fromReference)
     }
 

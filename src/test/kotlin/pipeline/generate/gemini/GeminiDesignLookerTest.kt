@@ -68,10 +68,7 @@ class GeminiDesignLookerTest {
         shown: List<PromptPicture> = pictures,
         named: List<String> = sizes
     ): LookResult = runBlocking {
-        GeminiDesignLooker("some-model", timeout = timeout, client = FakeProvider.of { script.send(it) }.textClient()).look(
-            shown,
-            named
-        )
+        GeminiDesignLooker("some-model", timeout = timeout, client = FakeProvider.of { script.send(it) }.textClient()).look(shown, named)
     }
 
     private fun answer(text: String): LookResult = look(Script(reply(text)))
@@ -92,10 +89,7 @@ class GeminiDesignLookerTest {
         val script = Script(reply("""{"faults":[]}"""))
         look(script)
         val body = Json.parseToJsonElement(script.bodies.single()).jsonObject
-        assertEquals(
-            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
-            body.keys
-        )
+        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
         assertEquals("some-model", body.getValue("model").jsonPrimitive.content)
         assertEquals(
             "You check finished advertising creatives for four visible faults. Answer only JSON.",
@@ -109,6 +103,7 @@ class GeminiDesignLookerTest {
             Files.readString(Path.of("src/test/resources/look-prompts/look-user-three-sizes.txt")),
             input[0].getValue("text").jsonPrimitive.content
         )
+
         for ((i, picture) in pictures.withIndex()) {
             assertEquals("image", input[i + 1].getValue("type").jsonPrimitive.content)
             assertEquals("image/png", input[i + 1].getValue("mime_type").jsonPrimitive.content)
@@ -117,6 +112,7 @@ class GeminiDesignLookerTest {
                 Base64.getDecoder().decode(input[i + 1].getValue("data").jsonPrimitive.content)
             )
         }
+
         val generation = body.getValue("generation_config").jsonObject
         assertEquals(setOf("thinking_level", "max_output_tokens"), generation.keys)
         assertEquals("low", generation.getValue("thinking_level").jsonPrimitive.content)
@@ -243,9 +239,9 @@ class GeminiDesignLookerTest {
             """{"fault":[]}""",
             """{"Faults":[]}""",
             """{"faults":[""" + List(9) { """{"picture":1,"fault":"sliver"}""" }.joinToString(",") + "]}"
-        )) {
+        ))
             unusable(text, notExpected)
-        }
+
         // Eight entries are the most.
         assertIs<LookFound>(
             answer("""{"faults":[""" + List(8) { """{"picture":1,"fault":"sliver"}""" }.joinToString(",") + "]}")
@@ -280,9 +276,9 @@ class GeminiDesignLookerTest {
             """{"picture":1,"fault":null}""",
             """{"picture":1,"fault":["sliver"]}""",
             """{"picture":1,"fault":1}"""
-        )) {
+        ))
             unusable("""{"faults":[{"picture":2,"fault":"emptyEnd"},$entry]}""", notOnTheList)
-        }
+
         // With two pictures only, picture 3 is not one.
         val two = look(
             Script(reply("""{"faults":[{"picture":3,"fault":"sliver"}]}""")),
@@ -355,6 +351,7 @@ class GeminiDesignLookerTest {
             emptyList<PromptPicture>() to emptyList<String>(), pictures to sizes.take(2), pictures.take(2) to sizes,
             (pictures + pictures.take(1)) to (sizes + sizes.take(1))
         )
+
         for ((shown, named) in cases) {
             val script = Script(reply("""{"faults":[]}"""))
             assertEquals(
@@ -390,9 +387,13 @@ class GeminiDesignLookerTest {
             look(Script(reply(encoded[1], status = "incomplete"))),
             look(Script(reply(encoded[2], status = encoded[1])))
         )
+
         for (result in results) {
             val shown = result.toString() + (result as? LookUnusable)?.sentence + (result as? LookFailed)?.sentence + result.facts
-            for (text in encoded) assertFalse(text.take(24) in shown, shown.take(80))
+
+            for (text in encoded)
+                assertFalse(text.take(24) in shown, shown.take(80))
+
             assertFalse(pictures[0].bytes.joinToString(",").take(30) in shown)
             assertFalse("secret label" in shown)
         }

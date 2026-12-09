@@ -92,29 +92,27 @@ class PlanDecodeSentencesTest {
     @Test
     fun `a whole number with an exponent, a fraction, a leading zero or a plus sign is refused, and one past the range of an int is refused`() {
         val digits = "write a whole number in digits only, with no fraction, exponent, plus sign or leading zero"
-        for (value in listOf("1e2", "1E2", "5.0", "0100", "+100", "-0100", "1.5")) {
+
+        for (value in listOf("1e2", "1E2", "5.0", "0100", "+100", "-0100", "1.5"))
             assertEquals(
                 notLayout("$.layouts.skyscraper.picture.zoom is \"$value\"; $digits"),
                 sentence("\"zoom\":100", "\"zoom\":$value"),
                 value
             )
-        }
-        for (value in listOf("2147483648", "-2147483649", "9".repeat(400))) {
+
+        for (value in listOf("2147483648", "-2147483649", "9".repeat(400)))
             assertEquals(
                 notLayout("$.layouts.skyscraper.picture.zoom is outside the range of a whole number"),
                 sentence("\"zoom\":100", "\"zoom\":$value"),
                 value.take(12)
             )
-        }
+
         assertIs<PlanResult.Ok<*>>(decodePlan(compact.replaceFirst("\"zoom\":100", "\"zoom\":-0")))
     }
 
     @Test
     fun `a number or a name where text goes is refused`() {
-        assertEquals(
-            notLayout("$.name must be text, not a number"),
-            sentence("\"name\":\"Split Window\"", "\"name\":5")
-        )
+        assertEquals(notLayout("$.name must be text, not a number"), sentence("\"name\":\"Split Window\"", "\"name\":5"))
         assertEquals(notLayout("$.name must be text, not null"), sentence("\"name\":\"Split Window\"", "\"name\":null"))
         assertEquals(notLayout("$.idea must be text, not a list"), sentence("\"idea\":\"A picture window on one side, a color panel with the words on the other, an accent edge between.\"", "\"idea\":[]"))
     }
@@ -190,16 +188,24 @@ class PlanDecodeSentencesTest {
     @Test
     fun `no sentence names a type of the program, and an answer cut anywhere never makes the reader throw`() {
         val cases = mutableListOf<String>()
-        for (cut in 0 until compact.length step 11) cases += compact.take(cut)
+
+        for (cut in 0 until compact.length step 11)
+            cases += compact.take(cut)
+
         cases += listOf("\"zoom\":\"100\"", "\"zoom\":1e2").map { compact.replaceFirst("\"zoom\":100", it) }
         cases += compact.replaceFirst("\"type\":\"diagonal\"", "\"type\":\"Diagonal\"")
+
         for (text in cases) {
             val result = decodePlan(text)
-            if (result is PlanResult.Refused) for (problem in result.problems) {
-                assertTrue(problem.startsWith("Not valid layout data: "), problem)
-                assertTrue(problem.length < 400 && '\n' !in problem, problem)
-                for (internal in listOf("io.github", "kotlinx", "PlanType", "LayoutPlan", "Exception", "serial", "element with name", "at path")) assertTrue(internal !in problem, problem)
-            }
+
+            if (result is PlanResult.Refused)
+                for (problem in result.problems) {
+                    assertTrue(problem.startsWith("Not valid layout data: "), problem)
+                    assertTrue(problem.length < 400 && '\n' !in problem, problem)
+
+                    for (internal in listOf("io.github", "kotlinx", "PlanType", "LayoutPlan", "Exception", "serial", "element with name", "at path"))
+                        assertTrue(internal !in problem, problem)
+                }
         }
     }
 }

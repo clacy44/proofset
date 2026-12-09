@@ -294,10 +294,7 @@ class SwitchRebuildTest {
         )
         assertValid(current)
         val switched = mergeRebuild(over(), current)
-        assertEquals(
-            listOf("background", "panel-1", "hero", "grp", "a", "b", "panel-2", "headline", "badge"),
-            switched.ids()
-        )
+        assertEquals(listOf("background", "panel-1", "hero", "grp", "a", "b", "panel-2", "headline", "badge"), switched.ids())
         assertValid(switched)
     }
 
@@ -392,10 +389,7 @@ class SwitchRebuildTest {
         val switched = mergeRebuild(over(), current)
         assertTrue("g1" !in switched.ids())
         assertTrue("old-sun" !in switched.ids(), "the new design has no old-sun")
-        assertEquals(
-            listOf("background", "panel-1", "g2", "keeper", "hero", "panel-2", "headline", "badge"),
-            switched.ids()
-        )
+        assertEquals(listOf("background", "panel-1", "g2", "keeper", "hero", "panel-2", "headline", "badge"), switched.ids())
         assertEquals("g2", switched.layer("keeper").groupId)
         assertValid(switched)
     }

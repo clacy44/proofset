@@ -69,7 +69,9 @@ class JobRoutesTest {
     private val request: JsonObject = buildJsonObject { put("fake", true) }
 
     private suspend fun StudioApp.until(jobId: String, status: JobStatus): Job = withTimeout(10.seconds) {
-        while (jobRunner.find(jobId)?.status != status) delay(10.milliseconds)
+        while (jobRunner.find(jobId)?.status != status)
+            delay(10.milliseconds)
+
         jobRunner.find(jobId)!!
     }
 
@@ -86,6 +88,7 @@ class JobRoutesTest {
         .filter { it.isNotBlank() }
         .map { block ->
             val lines = block.lines()
+
             if (lines.all { it.startsWith(":") }) Triple(null, "comment", lines.first())
             else Triple(
                 lines.firstOrNull { it.startsWith("id: ") }?.removePrefix("id: "),
@@ -204,7 +207,9 @@ class JobRoutesTest {
         // the workspace retries a move three times before it gives up
         val failures = AtomicInteger(4)
         val ws = Workspace(dir.resolve("failing")) { from, to ->
-            if (failures.getAndDecrement() > 0) throw IOException("the disk is full")
+            if (failures.getAndDecrement() > 0)
+                throw IOException("the disk is full")
+
             Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
         }
         val runner = JobRunner(JobStore(ws))
@@ -221,7 +226,8 @@ class JobRoutesTest {
         gate.complete(Unit)
         // The jobs write their files as they end; the test ends only when they have, so the folder can be removed.
         withTimeout(30.seconds) {
-            while (admitted.any { runner.find(it.id)?.status?.isActive != false }) delay(20.milliseconds)
+            while (admitted.any { runner.find(it.id)?.status?.isActive != false })
+                delay(20.milliseconds)
         }
     }
 
@@ -246,10 +252,7 @@ class JobRoutesTest {
         )
         assertEquals("end", full.last().second)
         assertEquals("succeeded", full.last().third.obj().str("status"))
-        assertEquals(
-            6,
-            studioJson.decodeFromString<JobEvent>(full[5].third).seq
-        )
+        assertEquals(6, studioJson.decodeFromString<JobEvent>(full[5].third).seq)
 
         val resumed = frames(client.get("/api/jobs/${job.id}/events") { header("Last-Event-ID", "5") }.bodyAsText()).filter { it.second != "comment" && it.third.isNotEmpty() }
         assertEquals(listOf("6", "7", "8", null), resumed.map { it.first })

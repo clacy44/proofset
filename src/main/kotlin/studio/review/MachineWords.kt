@@ -19,7 +19,9 @@ fun machineTranslatedLayers(campaign: Campaign, document: CreativeDocument): Set
         ?.machineTranslated
         ?.toSet()
         .orEmpty()
-    if (marked.isEmpty()) return emptySet()
+
+    if (marked.isEmpty())
+        return emptySet()
 
     return document.layers
         .filter { it.slot in marked && it.overrides.none { name -> name in contentOverrides } }

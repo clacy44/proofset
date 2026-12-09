@@ -75,10 +75,7 @@ private fun typeSetsOfRound(
             .ifEmpty { offered.ifEmpty { listOf(TypeSet.CLASSIC) } }
         val free = list.filter { it !in taken }
         val last = before.getOrNull(i)
-        val chosen = free.firstOrNull { it != last }
-            ?: free.firstOrNull()
-            ?: list.firstOrNull { it != last }
-            ?: list.first()
+        val chosen = free.firstOrNull { it != last } ?: free.firstOrNull() ?: list.firstOrNull { it != last } ?: list.first()
 
         taken + chosen
     }
@@ -128,7 +125,9 @@ internal fun motifsOfRound(order: List<PlanType>, count: Int, round: Int): List<
     }
     val taken = mutableListOf<PlanMotif>()
     val motifs = lists.map { firstFree(it, taken).also { motif -> taken += motif } }
-    if (count < TEXTURE_ROUND || motifs.any { it in textureMotifs }) return motifs
+
+    if (count < TEXTURE_ROUND || motifs.any { it in textureMotifs })
+        return motifs
 
     val texture = lists.last().firstOrNull { it in textureMotifs && it !in taken } ?: return motifs
 
@@ -137,7 +136,8 @@ internal fun motifsOfRound(order: List<PlanType>, count: Int, round: Int): List<
 
 /** [this] with its first [places] items moved to the end (a list that has gone round once is as it was). */
 internal fun <T> List<T>.rotatedLeft(places: Int): List<T> {
-    if (isEmpty()) return this
+    if (isEmpty())
+        return this
 
     val shift = places % size
 
@@ -156,7 +156,8 @@ internal fun wordsOnPreferenceOf(running: Int, order: List<PlanType>): List<Role
  * in [taken] and not the color of an earlier one of them.
  */
 private fun canColorAll(later: List<List<Role>>, tokens: BrandTokens, taken: List<Color>): Boolean {
-    if (later.isEmpty()) return true
+    if (later.isEmpty())
+        return true
 
     return later.first().any { role ->
         hexOf(role, tokens)?.let { it !in taken && canColorAll(later.drop(1), tokens, taken + it) } ?: false
@@ -202,7 +203,8 @@ internal fun groundsOfRound(lists: List<List<PlanGround>>): List<PlanGround> {
  * lists be served; null when there is no such choice.
  */
 private fun distinctGrounds(lists: List<List<PlanGround>>, taken: List<PlanGround>): List<PlanGround>? {
-    if (lists.isEmpty()) return emptyList()
+    if (lists.isEmpty())
+        return emptyList()
 
     return lists.first().firstNotNullOfOrNull { ground ->
         if (ground in taken) null else distinctGrounds(lists.drop(1), taken + ground)?.let { listOf(ground) + it }

@@ -27,9 +27,7 @@ class StudioDocTest {
 
     private fun textOf(document: String): String = Files.readString(root.resolve(document))
 
-    private val pathPattern = Regex(
-        """`((?:src|studio-web|docs|examples|\.github)/[A-Za-z0-9_./-]+|build\.gradle\.kts|settings\.gradle\.kts)`"""
-    )
+    private val pathPattern = Regex("""`((?:src|studio-web|docs|examples|\.github)/[A-Za-z0-9_./-]+|build\.gradle\.kts|settings\.gradle\.kts)`""")
     private val oldFolderPattern = Regex("""`(?:pipeline|studio)/[A-Za-z0-9_./-]*`""")
     private val pairPattern = Regex("""`([^`]+)` : ((?:`[^`]+`(?:, |, and |$|\.|\)| and )?)+)""")
     private val namePattern = Regex("""`([^`]+)`""")
@@ -44,6 +42,7 @@ class StudioDocTest {
      */
     private fun defines(source: String, path: String, name: String): Boolean {
         val word = Regex.escape(name)
+
         return when (path.substringAfterLast('.')) {
             "kt", "kts" -> {
                 val declared = Regex("""\b(?:fun|val|var|class|object|interface|typealias)\s+(?:<[^>]*>\s+)?(?:[\w.]+(?:<[^>]*>)?\??\.)?$word\b""")
@@ -62,45 +61,52 @@ class StudioDocTest {
             val missing = paths.filter { !Files.exists(root.resolve(it)) }
             assertEquals(emptyList(), missing, "paths named in $document that do not exist")
         }
+
         val named = pathPattern.findAll(textOf(architecture)).map { it.groupValues[1] }.toSet()
-        assertTrue(
-            named.size > 40,
-            "$architecture should name many paths; found only ${named.size}, so the pattern may be wrong"
-        )
+        assertTrue(named.size > 40, "$architecture should name many paths; found only ${named.size}, so the pattern may be wrong")
     }
 
     @Test
     fun `no path in the documents names the old pipeline or studio folder`() {
-        for (document in documents) {
+        for (document in documents)
             assertEquals(
                 emptyList(),
                 oldFolderPattern.findAll(textOf(document)).map { it.value }.toList(),
                 "paths in $document under folders that no longer exist"
             )
-        }
     }
 
     @Test
     fun `every function named next to a file is found in that file`() {
         for (document in documents) {
             val pairs = pairPattern.findAll(textOf(document)).toList()
-            if (document == architecture) assertTrue(
-                pairs.size >= 25,
-                "the trace map should have many path : name pairs; found ${pairs.size}"
-            )
+
+            if (document == architecture)
+                assertTrue(pairs.size >= 25, "the trace map should have many path : name pairs; found ${pairs.size}")
+
             val missing = mutableListOf<String>()
+
             for (pair in pairs) {
                 val path = pair.groupValues[1]
-                if (!pathPattern.matches("`$path`")) continue
+
+                if (!pathPattern.matches("`$path`"))
+                    continue
+
                 val file = root.resolve(path)
+
                 if (!Files.isRegularFile(file)) { missing += "$path (no such file)"; continue }
+
                 val source = Files.readString(file)
+
                 for (name in namePattern.findAll(pair.groupValues[2]).map { it.groupValues[1] }) {
                     // A name that is itself a path starts the next pair; it is checked by the other test.
-                    if (name.contains('/')) continue
+                    if (name.contains('/'))
+                        continue
+
                     for (part in name.split('.')) if (!defines(source, path, part)) missing += "$part in $path (not defined there)"
                 }
             }
+
             assertEquals(emptyList(), missing, "names in $document not found in the file they are listed with")
         }
     }
@@ -139,14 +145,18 @@ class StudioDocTest {
     fun `every Mermaid diagram has balanced brackets and quotes`() {
         val fence = "```"
         var diagrams = 0
+
         for (document in documents) {
             val lines = textOf(document).lines()
             var i = 0
+
             while (i < lines.size) {
                 if (lines[i].trim() == fence + "mermaid") {
                     val body = StringBuilder()
                     i++
+
                     while (i < lines.size && lines[i].trim() != fence) { body.appendLine(lines[i]); i++ }
+
                     assertTrue(i < lines.size, "a Mermaid block in $document is not closed")
                     val text = body.toString()
                     diagrams++
@@ -160,17 +170,19 @@ class StudioDocTest {
                         text.count { it == '"' } % 2,
                         "an odd number of quotes in a Mermaid block of $document"
                     )
-                    for ((open, close) in listOf('[' to ']', '(' to ')', '{' to '}')) {
+
+                    for ((open, close) in listOf('[' to ']', '(' to ')', '{' to '}'))
                         assertEquals(
                             text.count { it == open },
                             text.count { it == close },
                             "unbalanced $open$close in a Mermaid block of $document"
                         )
-                    }
                 }
+
                 i++
             }
         }
+
         assertTrue(diagrams >= 4, "the documents should hold at least four diagrams; found $diagrams")
     }
 
@@ -191,6 +203,7 @@ class StudioDocTest {
             "How application state is persisted",
             "How the frontend talks to the backend"
         )
+
         for (q in questions) {
             val row = text.lines().firstOrNull { it.startsWith("| $q |") }
             assertTrue(row != null && pathPattern.containsMatchIn(row), "no row with a path for: $q")

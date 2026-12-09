@@ -61,8 +61,7 @@ class LayoutReplyLimitTest {
 
     private val key = "a-key-of-this-test-only"
 
-    private fun writerFor(url: String) =
-        geminiLayoutWriter(key, "some-model", baseUrl = url.trimEnd('/'))
+    private fun writerFor(url: String) = geminiLayoutWriter(key, "some-model", baseUrl = url.trimEnd('/'))
 
     private fun failureOf(e: Throwable): ProviderFailure = assertNotNull(e.providerFailure)
 
@@ -145,10 +144,7 @@ class LayoutReplyLimitTest {
         )
         assertEquals(emptyList(), sent.headers.keys.filter { key in it }, "nor in the name of a header")
         assertFalse(key in sent.body, "nor in the body")
-        assertTrue(
-            sent.body.contains("\"input\":\"the request\""),
-            "the control: the body that was read is the request"
-        )
+        assertTrue(sent.body.contains("\"input\":\"the request\""), "the control: the body that was read is the request")
     }
 
     @Test

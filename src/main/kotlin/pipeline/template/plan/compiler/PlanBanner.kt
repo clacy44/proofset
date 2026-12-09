@@ -76,7 +76,9 @@ private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout
         .flatMap { it.items }
         .firstNotNullOfOrNull { it.cta }
     val baseButton = baseCta?.let { roleOf(it.fill) } ?: return base
-    if (ground == baseGround && button == baseButton) return base
+
+    if (ground == baseGround && button == baseButton)
+        return base
 
     val onGround = textOn(ground) ?: return base
     val onButton = textOn(button) ?: return base
@@ -118,6 +120,7 @@ private fun withDevices(
     line: String
 ): ClassLayout {
     val groundColor = base.background
+
     val kept = if (devices.familyDecor == FamilyDecor.DROP) {
         val dropped = base.shapes
             .withIndex()
@@ -141,6 +144,7 @@ private fun withDevices(
             marks = if (panel.shape.isMark) shares.next() else 0
         )
     }
+
     val stacks = if (devices.button == BannerButton.PLAN) {
         drawn.stacks.map { stack -> stack.copy(items = stack.items.map { it.withButtonOf(landscape.button) }) }
     } else {

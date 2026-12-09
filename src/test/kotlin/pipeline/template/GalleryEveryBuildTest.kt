@@ -32,16 +32,23 @@ class GalleryEveryBuildTest {
     private fun problems(copyOf: (CreativeContent) -> CreativeContent): Pair<Int, List<String>> {
         val found = mutableListOf<String>()
         var built = 0
-        for (brand in galleryBrands) for (template in builtInTemplates()) for (format in everyDefaultFormat) for (locale in brand.locales) for (product in brand.productIds) {
-            val where = "${brand.id} ${template.id} ${format.id} $locale $product"
-            when (val result = buildDocument(template, format, copyOf(brand.content(product, locale)), brand.tokens, exampleFonts)) {
-                is BuildResult.Built -> {
-                    built++
-                    overlapProblems(result.document, brand.context(locale), format).forEach { found += "$where: copy too close: $it" }
-                }
-                is BuildResult.Failed -> found += "$where: refused: ${result.failure.slot}: ${result.failure.reason}"
-            }
-        }
+
+        for (brand in galleryBrands)
+            for (template in builtInTemplates())
+                for (format in everyDefaultFormat)
+                    for (locale in brand.locales)
+                        for (product in brand.productIds) {
+                            val where = "${brand.id} ${template.id} ${format.id} $locale $product"
+
+                            when (val result = buildDocument(template, format, copyOf(brand.content(product, locale)), brand.tokens, exampleFonts)) {
+                                is BuildResult.Built -> {
+                                    built++
+                                    overlapProblems(result.document, brand.context(locale), format).forEach { found += "$where: copy too close: $it" }
+                                }
+                                is BuildResult.Failed -> found += "$where: refused: ${result.failure.slot}: ${result.failure.reason}"
+                            }
+                        }
+
         return built to found
     }
 

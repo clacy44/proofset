@@ -10,7 +10,9 @@ import java.nio.file.Path
  * settings.
  */
 fun readEnvFile(file: Path): Map<String, String> {
-    if (!Files.isRegularFile(file)) return emptyMap()
+    if (!Files.isRegularFile(file))
+        return emptyMap()
+
     return readInputFile("settings file", file)
         .lines()
         .map { it.trim() }
@@ -25,7 +27,8 @@ fun readEnvFile(file: Path): Map<String, String> {
 
 /** Removes one pair of surrounding double or single quotes from a value, so KEY="abc" is read as abc. */
 private fun unquote(value: String): String {
-    if (value.length < 2) return value
+    if (value.length < 2)
+        return value
 
     val quote = value.first()
     val quoted = (quote == '"' || quote == '\'') && value.last() == quote

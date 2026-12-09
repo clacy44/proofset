@@ -40,8 +40,11 @@ private const val MITER_REACH = 1.42
 internal fun shapePath(kind: ShapeKind, box: Box, cornerRadius: Double, points: List<Point>): Shape = when (kind) {
     ShapeKind.RECT -> {
         val radius = min(cornerRadius, min(box.width, box.height) / 2)
-        if (radius <= 0.0) Rectangle2D.Double(box.x, box.y, box.width, box.height)
-        else RoundRectangle2D.Double(box.x, box.y, box.width, box.height, 2 * radius, 2 * radius)
+
+        if (radius <= 0.0)
+            Rectangle2D.Double(box.x, box.y, box.width, box.height)
+        else
+            RoundRectangle2D.Double(box.x, box.y, box.width, box.height, 2 * radius, 2 * radius)
     }
     ShapeKind.ELLIPSE -> Ellipse2D.Double(box.x, box.y, box.width, box.height)
     ShapeKind.POLYGON -> polygon(points.map { Point2D.Double(box.x + it.x * box.width, box.y + it.y * box.height) })
@@ -110,9 +113,10 @@ private fun increasing(offsets: List<Double>): FloatArray {
     }
 
     val top = out.last()
-    if (top > 1f) {
-        for (i in out.indices) out[i] = out[i] / top
-    }
+
+    if (top > 1f)
+        for (i in out.indices)
+            out[i] = out[i] / top
 
     return out
 }
@@ -126,7 +130,8 @@ internal fun strokeOf(stroke: Stroke) = BasicStroke(
 
 /** Strokes [path] with [stroke] (centered on the edge). */
 internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, renderContext: RenderContext) {
-    if (stroke.width <= 0.0) return
+    if (stroke.width <= 0.0)
+        return
 
     g.color = resolveColor(stroke.color, renderContext.tokens)
     g.stroke = strokeOf(stroke)

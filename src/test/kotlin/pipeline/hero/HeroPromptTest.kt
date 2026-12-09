@@ -57,8 +57,7 @@ class HeroPromptTest {
     }
 
     @Test
-    fun `differs between the three shapes`() =
-        assertEquals(3, AspectRatio.entries.map(::prompt).toSet().size)
+    fun `differs between the three shapes`() = assertEquals(3, AspectRatio.entries.map(::prompt).toSet().size)
 
     @Test
     fun `asks for clear space where the message will go`() {
@@ -69,16 +68,11 @@ class HeroPromptTest {
 
     private val noText = "No text, lettering, logos or watermarks anywhere in the image."
     private val squareComposition =
-        "The product is small in the frame, filling no more than a third of its height. " +
-            "Composition: product centered with clear space on every side, as this image may also be cropped tall or wide."
+        "The product is small in the frame, filling no more than a third of its height. Composition: product centered with clear space on every side, as this image may also be cropped tall or wide."
 
     @Test
     fun `the default template gives the original prompt word for word`() {
-        val citrus = Product(
-            "citrus-water",
-            "Citrus Sparkling Water",
-            "Lightly sparkling water with lemon and lime, in a slim can"
-        )
+        val citrus = Product("citrus-water", "Citrus Sparkling Water", "Lightly sparkling water with lemon and lime, in a slim can")
         val citrusBrief = brief.copy(
             audience = "Active adults aged 25 to 40 who buy on-the-go drinks and snacks",
             products = listOf(citrus)
@@ -111,8 +105,7 @@ class HeroPromptTest {
         )
         assertTrue(
             heroPrompt(product, brief, custom, AspectRatio.SQUARE).startsWith(
-                "Moody shot of Citrus Sparkling Water (Lightly sparkling water in a slim can), bright natural light, " +
-                    "aimed at Active adults aged 25 to 40, Mexico. "
+                "Moody shot of Citrus Sparkling Water (Lightly sparkling water in a slim can), bright natural light, aimed at Active adults aged 25 to 40, Mexico. "
             )
         )
     }
@@ -120,10 +113,7 @@ class HeroPromptTest {
     @Test
     fun `whatever the template says the prompt ends with the composition and no-text sentences`() {
         val custom = brand.copy(promptTemplate = "Just a mug.")
-        assertEquals(
-            "Just a mug. $squareComposition $noText",
-            heroPrompt(product, brief, custom, AspectRatio.SQUARE)
-        )
+        assertEquals("Just a mug. $squareComposition $noText", heroPrompt(product, brief, custom, AspectRatio.SQUARE))
     }
 
     @Test
@@ -140,8 +130,7 @@ class HeroPromptTest {
         assertTrue('{' !in text && '}' !in text, text)
     }
 
-    private val referenceIntro = "The attached photograph shows the product. " +
-        "Keep the product exactly as it is in that photograph: the same shape, packaging, colors and lettering."
+    private val referenceIntro = "The attached photograph shows the product. Keep the product exactly as it is in that photograph: the same shape, packaging, colors and lettering."
     private val referenceNoText = "Add no text, lettering, logos or watermarks beyond what is already on the product."
 
     @Test
@@ -166,14 +155,8 @@ class HeroPromptTest {
     @Test
     fun `with a reference every shape keeps its own composition sentence`() {
         val portrait = heroPrompt(product, brief, brand, AspectRatio.PORTRAIT, withReference = true)
-        assertContains(
-            portrait,
-            "Composition: tall vertical frame, product in the upper two thirds, lower third uncluttered."
-        )
-        assertContains(
-            heroPrompt(product, brief, brand, AspectRatio.SQUARE, withReference = true),
-            "no more than a third"
-        )
+        assertContains(portrait, "Composition: tall vertical frame, product in the upper two thirds, lower third uncluttered.")
+        assertContains(heroPrompt(product, brief, brand, AspectRatio.SQUARE, withReference = true), "no more than a third")
     }
 
     @Test
@@ -211,8 +194,7 @@ class HeroPromptTest {
         }
     }
 
-    private val backdropComposition = "Composition: an empty backdrop with no product, no people and no single focal object; " +
-        "even detail so words can sit on any part of it."
+    private val backdropComposition = "Composition: an empty backdrop with no product, no people and no single focal object; even detail so words can sit on any part of it."
 
     @Test
     fun `a backdrop prompt is the creative part, then the empty-backdrop sentence, then the no-text sentence, for every shape`() {
@@ -230,10 +212,7 @@ class HeroPromptTest {
 
     @Test
     fun `the default backdrop creative part names the image style, the product and the audience`() {
-        assertEquals(
-            "Bright natural light. A backdrop for an advertisement of Citrus Sparkling Water for Active adults aged 25 to 40.",
-            backdropCreative(product, brief, brand)
-        )
+        assertEquals("Bright natural light. A backdrop for an advertisement of Citrus Sparkling Water for Active adults aged 25 to 40.", backdropCreative(product, brief, brand))
     }
 
     @Test
@@ -283,12 +262,11 @@ class HeroPromptTest {
         assertTrue(backdropComposition !in prompt(AspectRatio.SQUARE))
     }
 
-    private val logoIntro = "The attached image is the brand's logo. " +
-        "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions."
+    private val logoIntro = "The attached image is the brand's logo. Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions."
     private val logoNoText = "Add no other text, lettering or watermarks."
-    private val aloneComposition = "Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, " +
-        "on a flat background of one pure color, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
-        "no shadow, no reflection, no props and no other object. Use that color nowhere on the product."
+    private val aloneComposition =
+        "Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, on a flat background of one pure color, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. " +
+            "Use that color nowhere on the product."
 
     @Test
     fun `with the logo as the reference the square prompt is the logo sentence, the creative part, the composition and the closing sentence`() {
@@ -329,27 +307,15 @@ class HeroPromptTest {
     fun `the none and photo references give exactly the text the boolean forms always gave`() {
         val custom = brand.copy(promptTemplate = "Just a mug.")
         AspectRatio.entries.forEach { shape ->
-            assertEquals(
-                heroPrompt(product, brief, custom, shape),
-                heroPrompt(product, brief, custom, shape, PromptReference.NONE)
-            )
+            assertEquals(heroPrompt(product, brief, custom, shape), heroPrompt(product, brief, custom, shape, PromptReference.NONE))
             assertEquals(
                 heroPrompt(product, brief, custom, shape, withReference = true),
                 heroPrompt(product, brief, custom, shape, PromptReference.PHOTO)
             )
-            assertEquals(
-                heroPromptFrom("Just a mug.", shape, false),
-                heroPromptFrom("Just a mug.", shape, PromptReference.NONE)
-            )
-            assertEquals(
-                heroPromptFrom("Just a mug.", shape, true),
-                heroPromptFrom("Just a mug.", shape, PromptReference.PHOTO)
-            )
+            assertEquals(heroPromptFrom("Just a mug.", shape, false), heroPromptFrom("Just a mug.", shape, PromptReference.NONE))
+            assertEquals(heroPromptFrom("Just a mug.", shape, true), heroPromptFrom("Just a mug.", shape, PromptReference.PHOTO))
         }
-        assertEquals(
-            "Just a mug. $squareComposition $noText",
-            heroPrompt(product, brief, custom, AspectRatio.SQUARE, PromptReference.NONE)
-        )
+        assertEquals("Just a mug. $squareComposition $noText", heroPrompt(product, brief, custom, AspectRatio.SQUARE, PromptReference.NONE))
         assertEquals(
             "$referenceIntro Just a mug. $squareComposition $referenceNoText",
             heroPrompt(product, brief, custom, AspectRatio.SQUARE, PromptReference.PHOTO)

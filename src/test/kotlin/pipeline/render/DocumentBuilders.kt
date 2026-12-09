@@ -227,5 +227,4 @@ internal fun groupLayer(
     height: Double,
     opacity: Double = 1.0,
     visible: Boolean = true
-) =
-    Layer.Group(id = id, name = id, x = x, y = y, width = width, height = height, opacity = opacity, visible = visible)
+) = Layer.Group(id = id, name = id, x = x, y = y, width = width, height = height, opacity = opacity, visible = visible)

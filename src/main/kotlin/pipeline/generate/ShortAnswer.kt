@@ -18,17 +18,20 @@ internal object ShortAnswer {
      * twice, and hands it to [read]; otherwise the result is [unusable] with the sentence that says why not. Total.
      */
     fun <T> read(text: String, unusable: (sentence: String) -> T, read: (root: JsonElement) -> T): T {
-        if (text.isBlank()) return unusable("The answer was empty.")
+        if (text.isBlank())
+            return unusable("The answer was empty.")
+
         // A key given twice in one object: the JSON reader keeps the last, so the answer would be read differently from
         // how it was written.
-        if (text.length > MAX_LENGTH || jsonNestingExceeds(text, MAX_NESTING) || scanProblem(text) != null) {
+        if (text.length > MAX_LENGTH || jsonNestingExceeds(text, MAX_NESTING) || scanProblem(text) != null)
             return unusable(NOT_EXPECTED_FORM)
-        }
+
         val root = try {
             Json.parseToJsonElement(text.trim())
         } catch (_: Exception) {
             return unusable("The answer was not JSON.")
         }
+
         return read(root)
     }
 }

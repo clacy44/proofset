@@ -84,10 +84,7 @@ class GeminiSubjectLocatorTest {
         val script = Script(reply("""{"found":false}"""))
         locate(script)
         val body = Json.parseToJsonElement(script.bodies.single()).jsonObject
-        assertEquals(
-            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
-            body.keys
-        )
+        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
         assertEquals("some-model", body.getValue("model").jsonPrimitive.content)
         assertEquals(
             "You locate one product in one photograph for a layout program. Answer only JSON.",
@@ -98,8 +95,10 @@ class GeminiSubjectLocatorTest {
         assertEquals(2, input.size)
         assertEquals("text", input[0].getValue("type").jsonPrimitive.content)
         assertEquals(
-            "The photograph may show this product: Citrus Sparkling Water. A 330 ml can of sparkling water. Find the product itself (the pack, bottle, can, jar or object that is sold), " +
-                "not the props, hands, table or scenery around it, and not its shadow or reflection. If several units of it are shown together, box the group that reads as the subject. " +
+            "The photograph may show this product: Citrus Sparkling Water. " +
+                "A 330 ml can of sparkling water. " +
+                "Find the product itself (the pack, bottle, can, jar or object that is sold), not the props, hands, table or scenery around it, and not its shadow or reflection. " +
+                "If several units of it are shown together, box the group that reads as the subject. " +
                 "Answer {\"found\": true, \"box_2d\": [ymin, xmin, ymax, xmax]} with the tightest box around it, each number an integer from 0 to 1000, in thousandths of the photograph's height (y) and width (x). " +
                 "Answer {\"found\": false} when the product is not clearly in the photograph.",
             input[0].getValue("text").jsonPrimitive.content
@@ -227,9 +226,8 @@ class GeminiSubjectLocatorTest {
             "[".repeat(5000),
             """{"found":true,"x":""" + "[".repeat(40) + "]".repeat(40) + "}",
             "{\"found\":true," + "a".repeat(5000) + "}"
-        )) {
+        ))
             assertIs<SubjectUnusable>(answer(text), text.take(60))
-        }
     }
 
     @Test
@@ -248,9 +246,9 @@ class GeminiSubjectLocatorTest {
             "[0,0,1000,901]",
             "[0,0,901,1000]",
             "[0,0,1000,1000]"
-        )) {
+        ))
             assertIs<SubjectUnusable>(answer("""{"found":true,"box_2d":$box}"""), box)
-        }
+
         // The limits themselves are inside: exactly 2 percent and exactly 90 percent of the area.
         assertIs<SubjectFound>(answer("""{"found":true,"box_2d":[0,0,100,200]}"""))
         assertIs<SubjectFound>(answer("""{"found":true,"box_2d":[0,0,1000,900]}"""))
@@ -299,10 +297,7 @@ class GeminiSubjectLocatorTest {
         assertIs<SubjectRateLimited>(locate(limited))
         assertEquals(1, limited.bodies.size, "a 429 is not sent again and reports the limit")
         val later = Script(HttpReply(429, "{}"), reply("""{"found":true,"box_2d":[100,100,500,500]}"""))
-        assertIs<SubjectRateLimited>(
-            locate(later),
-            "a 429 is not sent again, so the answer that would follow it is never asked for"
-        )
+        assertIs<SubjectRateLimited>(locate(later), "a 429 is not sent again, so the answer that would follow it is never asked for")
         assertEquals(1, later.bodies.size)
     }
 
@@ -333,15 +328,8 @@ class GeminiSubjectLocatorTest {
         val silent = Script(HttpReply(0, "x"))
         assertEquals("Gemini did not reply", assertIs<SubjectFailed>(locate(silent)).sentence)
         assertEquals(3, silent.bodies.size, "no reply is tried three times")
-        val broken = Script(
-            HttpReply(500, "{}"),
-            HttpReply(0, "x"),
-            reply("""{"found":true,"box_2d":[100,100,500,500]}""")
-        )
-        assertIs<SubjectFound>(
-            locate(broken),
-            "a server error and then no reply are sent again, and the third reply is the answer"
-        )
+        val broken = Script(HttpReply(500, "{}"), HttpReply(0, "x"), reply("""{"found":true,"box_2d":[100,100,500,500]}"""))
+        assertIs<SubjectFound>(locate(broken), "a server error and then no reply are sent again, and the third reply is the answer")
         assertEquals(3, broken.bodies.size)
         val busy = Script(HttpReply(503, "{}"), reply("""{"found":false}"""))
         assertIs<SubjectNotFound>(locate(busy))
@@ -361,9 +349,8 @@ class GeminiSubjectLocatorTest {
             """{"found":true,"box_2d":[100,100,500,500],"found":false}""",
             """{"found":false,"found":true,"box_2d":[100,100,500,500]}""",
             """{"found":true,"box_2d":[0,0,10,10],"box_2d":[100,100,500,500]}"""
-        )) {
+        ))
             assertIs<SubjectUnusable>(answer(text), text)
-        }
     }
 
     @Test
@@ -385,6 +372,7 @@ class GeminiSubjectLocatorTest {
     @Test
     fun `a name or description that looks like a key, and no photograph, send nothing`() {
         val key = "AIzaSyFAKE0123456789abcdefghijklmnop"
+
         for ((name, description) in listOf(key to "A can.", "Can" to key, "Can" to "sk-proj-abc123def456", "Can" to "a".repeat(20) + "1".repeat(20))) {
             val script = Script(reply("""{"found":false}"""))
             val failed = assertIs<SubjectFailed>(locate(script, name, description))
@@ -392,6 +380,7 @@ class GeminiSubjectLocatorTest {
             assertFalse(key in failed.sentence)
             assertFalse("sk-proj" in failed.sentence)
         }
+
         val none = Script(reply("""{"found":false}"""))
         assertIs<SubjectFailed>(
             runBlocking { GeminiSubjectLocator("m", { false }, client = FakeProvider.of { none.send(it) }.textClient()).locate(ByteArray(0), "Can", "A can.") }
@@ -412,6 +401,7 @@ class GeminiSubjectLocatorTest {
             locate(Script(reply(photographText))), 
             locate(Script(reply(photographText, status = "incomplete")))
         )
+
         for (result in results) {
             val shown = result.toString() + (result as? SubjectUnusable)?.sentence + (result as? SubjectFailed)?.sentence
             assertFalse(photographText.take(24) in shown, shown.take(80))
@@ -486,12 +476,10 @@ class GeminiSubjectLocatorTest {
     fun `a key that lies past the cut of the name or the description still refuses the call, and nothing is sent`() {
         val key = "ledger-Q7x9-notashape"
         val plain = "Citrus water in a can. ".repeat(20)
+
         for ((name, description) in listOf((plain + key) to "A can.", "Can" to (plain + key))) {
             assertTrue(name.length > MAX_PROMPT_VALUE || description.length > MAX_PROMPT_VALUE)
-            assertFalse(
-                key in layoutRequestFor(name, description),
-                "the layout request does not hold the key, which lies past its cut"
-            )
+            assertFalse(key in layoutRequestFor(name, description), "the layout request does not hold the key, which lies past its cut")
             val script = Script(reply("""{"found":false}"""))
             val failed = runBlocking { GeminiSubjectLocator("m", { holdsKey(it, listOf(key)) }, client = FakeProvider.of { script.send(it) }.textClient()).locate(photograph, name, description) }
             assertIs<SubjectFailed>(failed)

@@ -46,13 +46,15 @@ class StaleConnectionTest {
         private fun answer(connection: Socket) {
             val input = connection.getInputStream()
             val seen = StringBuilder()
-            while (!seen.endsWith("\r\n\r\n")) seen.append(input.read().takeIf { b -> b >= 0 }?.toChar() ?: return)
+
+            while (!seen.endsWith("\r\n\r\n"))
+                seen.append(input.read().takeIf { b -> b >= 0 }?.toChar() ?: return)
+
             requests.incrementAndGet()
             val body = """{"object":"list","data":[]}"""
             // A keep-alive reply, and then the close that a server makes of an idle connection.
             connection.getOutputStream().write(
-                ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.length}\r\n" +
-                    "Connection: keep-alive\r\n\r\n" + body).toByteArray()
+                ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.length}\r\nConnection: keep-alive\r\n\r\n" + body).toByteArray()
             )
             connection.getOutputStream().flush()
         }

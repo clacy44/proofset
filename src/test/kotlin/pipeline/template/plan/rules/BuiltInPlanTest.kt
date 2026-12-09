@@ -67,6 +67,7 @@ class BuiltInPlanTest {
                 "$id idea has ${plan.idea.length} characters"
             )
         }
+
         assertEquals(4, planFamilyIds.size)
         assertNull(builtInPlan("square"))
         assertNull(builtInPlan("made-aaaaaaaa"))
@@ -74,62 +75,64 @@ class BuiltInPlanTest {
 
     @Test
     fun `at the first preset of each shape the hero is within one and a half cells of the built-in's and the text column within one cell at its left, top and right`() {
-        for (id in planFamilyIds) for (shape in planShapes) {
-            val format = builtInFormats().first { aspectClassOf(it) == shape }
-            val frame = frameOf(format)
-            val own = shapeOf(shape, family(id))
-            val made = shapeOf(shape, made(id))
-            val where = "$id ${shape.word} ${format.id}"
-            val ownHero = edges(frame.box(checkNotNull(own.hero).box), frame.width, frame.height)
-            val madeHero = edges(frame.box(checkNotNull(made.hero).box), frame.width, frame.height)
-            listOf("left", "top", "right", "bottom").forEachIndexed { i, edge ->
-                assertTrue(
-                    abs(madeHero[i] - ownHero[i]) <= HERO_TOLERANCE,
-                    "$where hero $edge: plan ${madeHero[i]} cells, built-in ${ownHero[i]} cells"
-                )
+        for (id in planFamilyIds)
+            for (shape in planShapes) {
+                val format = builtInFormats().first { aspectClassOf(it) == shape }
+                val frame = frameOf(format)
+                val own = shapeOf(shape, family(id))
+                val made = shapeOf(shape, made(id))
+                val where = "$id ${shape.word} ${format.id}"
+                val ownHero = edges(frame.box(checkNotNull(own.hero).box), frame.width, frame.height)
+                val madeHero = edges(frame.box(checkNotNull(made.hero).box), frame.width, frame.height)
+                listOf("left", "top", "right", "bottom").forEachIndexed { i, edge ->
+                    assertTrue(
+                        abs(madeHero[i] - ownHero[i]) <= HERO_TOLERANCE,
+                        "$where hero $edge: plan ${madeHero[i]} cells, built-in ${ownHero[i]} cells"
+                    )
+                }
+                val ownMain = edges(frame.box(own.stacks.first { it.id == "main" }.box), frame.width, frame.height)
+                val madeMain = edges(frame.box(made.stacks.first { it.id == "main" }.box), frame.width, frame.height)
+                // The bottom edge is not held: the legal line leaves the column in a plan.
+                listOf("left" to 0, "top" to 1, "right" to 2).forEach { (edge, i) ->
+                    assertTrue(
+                        abs(madeMain[i] - ownMain[i]) <= COLUMN_TOLERANCE,
+                        "$where main $edge: plan ${madeMain[i]} cells, built-in ${ownMain[i]} cells"
+                    )
+                }
             }
-            val ownMain = edges(frame.box(own.stacks.first { it.id == "main" }.box), frame.width, frame.height)
-            val madeMain = edges(frame.box(made.stacks.first { it.id == "main" }.box), frame.width, frame.height)
-            // The bottom edge is not held: the legal line leaves the column in a plan.
-            listOf("left" to 0, "top" to 1, "right" to 2).forEach { (edge, i) ->
-                assertTrue(
-                    abs(madeMain[i] - ownMain[i]) <= COLUMN_TOLERANCE,
-                    "$where main $edge: plan ${madeMain[i]} cells, built-in ${ownMain[i]} cells"
-                )
-            }
-        }
     }
 
     @Test
     fun `the compiled layout keeps the built-in's background, picture mask, button color and radius and badge, and its text alignment, logo corner and separate button`() {
-        for (id in planFamilyIds) for (shape in planShapes) {
-            val own = shapeOf(shape, family(id))
-            val made = shapeOf(shape, made(id))
-            val where = "$id ${shape.word}"
-            assertEquals(own.background, made.background, where)
-            assertEquals(own.hero?.mask?.shape, made.hero?.mask?.shape, where)
-            assertEquals(slot(own, "cta").cta!!.fill, slot(made, "cta").cta!!.fill, where)
-            assertEquals(slot(own, "cta").cta!!.radius, slot(made, "cta").cta!!.radius, where)
-            assertEquals(own.badge != null, made.badge != null, where)
-            assertEquals(own.badge?.fill, made.badge?.fill, where)
-            assertEquals(own.badge?.shape, made.badge?.shape, where)
-            assertEquals(own.badge?.rotation, made.badge?.rotation, where)
-            val ownMain = own.stacks.first { it.id == "main" }
-            val madeMain = made.stacks.first { it.id == "main" }
-            assertEquals(ownMain.align, madeMain.align, where)
-            assertEquals(ownMain.valign, madeMain.valign, where)
-            assertEquals(own.logo.anchor, made.logo.anchor, where)
-            assertEquals(
-                own.stacks.any { it.id == "cta" },
-                made.stacks.any { it.id == "cta" },
-                "$where separate button"
-            )
-            assertEquals(
-                plan(id).layouts[shape]!!.button.area == null,
-                own.stacks.none { it.id == "cta" },
-                "$where button area"
-            )
-        }
+        for (id in planFamilyIds)
+            for (shape in planShapes) {
+                val own = shapeOf(shape, family(id))
+                val made = shapeOf(shape, made(id))
+                val where = "$id ${shape.word}"
+                assertEquals(own.background, made.background, where)
+                assertEquals(own.hero?.mask?.shape, made.hero?.mask?.shape, where)
+                assertEquals(slot(own, "cta").cta!!.fill, slot(made, "cta").cta!!.fill, where)
+                assertEquals(slot(own, "cta").cta!!.radius, slot(made, "cta").cta!!.radius, where)
+                assertEquals(own.badge != null, made.badge != null, where)
+                assertEquals(own.badge?.fill, made.badge?.fill, where)
+                assertEquals(own.badge?.shape, made.badge?.shape, where)
+                assertEquals(own.badge?.rotation, made.badge?.rotation, where)
+                val ownMain = own.stacks.first { it.id == "main" }
+                val madeMain = made.stacks.first { it.id == "main" }
+                assertEquals(ownMain.align, madeMain.align, where)
+                assertEquals(ownMain.valign, madeMain.valign, where)
+                assertEquals(own.logo.anchor, made.logo.anchor, where)
+                assertEquals(
+                    own.stacks.any { it.id == "cta" },
+                    made.stacks.any { it.id == "cta" },
+                    "$where separate button"
+                )
+                assertEquals(
+                    plan(id).layouts[shape]!!.button.area == null,
+                    own.stacks.none { it.id == "cta" },
+                    "$where button area"
+                )
+            }
     }
 
     @Test
@@ -150,27 +153,17 @@ class BuiltInPlanTest {
             val own = shapeOf(shape, family("arch")).shapes
             val made = shapeOf(shape, made("arch")).shapes
             assertEquals(2, made.size, "planned arch ${shape.word}")
-            for (circle in made) assertEquals(
-                1.0,
-                circle.box.aspect,
-                "planned arch ${shape.word} ${circle.slot} is a true circle"
-            )
+
+            for (circle in made)
+                assertEquals(1.0, circle.box.aspect, "planned arch ${shape.word} ${circle.slot} is a true circle")
+
             val ownEdges = own.map { edges(frame.box(it.box), frame.width, frame.height) }
             val madeEdges = made.map { edges(frame.box(it.box), frame.width, frame.height) }
             val (halo, sun) = madeEdges
-            assertEquals(
-                (halo[0] + halo[2]) / 2,
-                (sun[0] + sun[2]) / 2,
-                1e-3,
-                "planned arch ${shape.word} centers, across"
-            )
-            assertEquals(
-                (halo[1] + halo[3]) / 2,
-                (sun[1] + sun[3]) / 2,
-                1e-3,
-                "planned arch ${shape.word} centers, down"
-            )
+            assertEquals((halo[0] + halo[2]) / 2, (sun[0] + sun[2]) / 2, 1e-3, "planned arch ${shape.word} centers, across")
+            assertEquals((halo[1] + halo[3]) / 2, (sun[1] + sun[3]) / 2, 1e-3, "planned arch ${shape.word} centers, down")
             assertTrue(halo[2] - halo[0] > sun[2] - sun[0], "planned arch ${shape.word} halo is the larger")
+
             // The same center as the built-in's, to within a cell and a half either way.
             for (i in 0..1) {
                 val ownCenter = ((ownEdges[i][0] + ownEdges[i][2]) / 2) to ((ownEdges[i][1] + ownEdges[i][3]) / 2)
@@ -209,6 +202,7 @@ class BuiltInPlanTest {
             val own = shapeOf(shape, family("orbit")).shapes.firstOrNull { it.slot == "orbit-disc" }
             val made = shapeOf(shape, made("orbit")).shapes.firstOrNull { it.stroke == null }
             assertEquals(own == null, made == null, "orbit ${shape.word} disc")
+
             if (made != null) {
                 assertEquals(1.0, made.box.aspect, "planned orbit ${shape.word} disc is a true circle")
                 assertEquals(own!!.fill, made.fill, "planned orbit ${shape.word} disc color")
@@ -246,21 +240,22 @@ class BuiltInPlanTest {
 
     @Test
     fun `every plan loses the eyebrow color of its family in every shape, because a plan sets the words' color from what they sit on`() {
-        for (id in planFamilyIds) for (shape in planShapes) {
-            val own = slot(shapeOf(shape, family(id)), "eyebrow").style.color
-            val made = slot(shapeOf(shape, made(id)), "eyebrow").style.color
-            assertNotEquals(made, own, "$id ${shape.word} eyebrow is $made, as in the built-in")
-        }
+        for (id in planFamilyIds)
+            for (shape in planShapes) {
+                val own = slot(shapeOf(shape, family(id)), "eyebrow").style.color
+                val made = slot(shapeOf(shape, made(id)), "eyebrow").style.color
+                assertNotEquals(made, own, "$id ${shape.word} eyebrow is $made, as in the built-in")
+            }
     }
 
     @Test
     fun `the wide and strip layouts of each plan are the family's own`() {
-        for (id in planFamilyIds) for (shape in listOf(AspectClass.WIDE, AspectClass.STRIP)) {
-            assertOwnWithPicture(
-                family(id).layouts.getValue(shape),
-                made(id).layouts.getValue(shape),
-                "$id ${shape.word}"
-            )
-        }
+        for (id in planFamilyIds)
+            for (shape in listOf(AspectClass.WIDE, AspectClass.STRIP))
+                assertOwnWithPicture(
+                    family(id).layouts.getValue(shape),
+                    made(id).layouts.getValue(shape),
+                    "$id ${shape.word}"
+                )
     }
 }

@@ -127,7 +127,9 @@ val PICTURE_WINDOW_SLOTS = setOf("hero", "backdrop")
  */
 fun CreativeDocument.withLegacyDropKinds(): CreativeDocument {
     val dropped = origin?.dropped ?: return this
-    if (dropped.none { it.kind == null }) return this
+
+    if (dropped.none { it.kind == null })
+        return this
 
     val withKinds = dropped.map { it.copy(kind = it.kind ?: legacyDropKind(it.reason)) }
 

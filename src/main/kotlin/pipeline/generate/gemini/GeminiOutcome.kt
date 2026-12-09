@@ -68,6 +68,7 @@ internal sealed interface GeminiOutcome {
         val error: ImageGenerationException,
         val facts: LayoutCallFacts = LayoutCallFacts()
     ) : GeminiOutcome {
+
         val summary: String = error.providerFailure?.summary ?: COULD_NOT_BE_ASKED
         val reason: String? = error.providerFailure?.reason
     }
@@ -96,9 +97,12 @@ internal sealed interface GeminiOutcome {
          * raw response are never kept: they hold the request.
          */
         fun failure(e: Exception): GeminiOutcome? {
-            if (e.tooLarge != null) return TooLarge
+            if (e.tooLarge != null)
+                return TooLarge
+
             val api = e.causes.filterIsInstance<ApiException>().firstOrNull()
                 ?: return if (e.noReply) Failed(0, statusFailure(GEMINI, 0)) else null
+
             return when (val code = api.code()) {
                 200 -> Failed(200, unreadableReply(GEMINI))
                 429 -> RateLimited(statusFailure(GEMINI, 429, api.body()))
@@ -139,6 +143,7 @@ private val Interaction.facts: LayoutCallFacts
     get() {
         val counts = usage().getOrNull()
         fun count(of: Optional<Int>?) = of?.getOrNull()?.takeIf { it >= 0 }?.toLong()
+
         return LayoutCallFacts(
             status = wordOf(statusWord),
             inputTokens = count(counts?.totalInputTokens()),

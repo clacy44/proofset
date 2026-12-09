@@ -104,11 +104,11 @@ fun Route.documentRoutes(app: StudioApp) {
                 call.pictureHeaders(picture.etag)
 
                 val png = picture.png
-                if (png == null) {
+
+                if (png == null)
                     call.respond(HttpStatusCode.NotModified)
-                } else {
+                else
                     call.respondBytes(png, ContentType.Image.PNG)
-                }
             }
 
             get("/download") {

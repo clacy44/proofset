@@ -70,6 +70,7 @@ val photographExamples: Path by lazy {
     Files.walk(examplesFolder).use { paths ->
         paths.filter { Files.isDirectory(it) || it.fileName.toString() !in studioPictureFiles }.forEach { source ->
             val copy = target.resolve(examplesFolder.relativize(source).toString())
+
             if (Files.isDirectory(source)) Files.createDirectories(copy) else Files.copy(source, copy)
         }
     }
@@ -102,6 +103,7 @@ fun stubTokens(kit: BrandKit, revision: Long): BrandTokens {
         "onAccent" to color(c?.onAccent, Color.BLACK)
     )
     val typography = kit.brand.typography
+
     return BrandTokens(
         colors, typography?.display ?: FontRef("brand", 600), typography?.text ?: FontRef("brand", 600),
         mapOf(LogoVariant.PRIMARY to "logo/primary"), mapOf(LogoVariant.PRIMARY to 1.0), revision
@@ -262,6 +264,7 @@ fun StudioApp.reviewOf(
 ): ReviewResult {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
     val brandStamp = brandStampOf(brands, campaigns.require(campaignId).brandId)!!
+
     return ReviewResult(
         key.toString(),
         revision ?: stamp.revision,
@@ -286,6 +289,7 @@ fun StudioApp.approvalOf(
 ): Approval {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
     val brandStamp = brandStampOf(brands, campaigns.require(campaignId).brandId)!!
+
     return Approval(
         key.toString(),
         revision ?: stamp.revision,

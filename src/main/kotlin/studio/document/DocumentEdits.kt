@@ -10,7 +10,8 @@ import io.github.clacy44.creative.studio.document.model.ResetOverride
  * is a 400.
  */
 fun clearOverrides(document: CreativeDocument, reset: List<ResetOverride>): CreativeDocument {
-    if (reset.isEmpty()) return document
+    if (reset.isEmpty())
+        return document
 
     val ids = document.layers.map { it.id }.toSet()
     reset.firstOrNull { it.layerId !in ids }?.let {
@@ -21,11 +22,11 @@ fun clearOverrides(document: CreativeDocument, reset: List<ResetOverride>): Crea
     return document.copy(
         layers = document.layers.map { layer ->
             val drop = names[layer.id]
-            if (drop == null || layer.overrides.none { it in drop }) {
+
+            if (drop == null || layer.overrides.none { it in drop })
                 layer
-            } else {
+            else
                 layer.withOverrides(layer.overrides - drop)
-            }
         }
     )
 }

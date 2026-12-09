@@ -63,6 +63,7 @@ class DesignPicture(
     val prompt: PromptPicture?,
     val formats: List<Format> = builtInFormats()
 ) {
+
     val kind: PictureKind get() = facts.kind
 
     /**
@@ -89,6 +90,7 @@ class DesignLook(
     val pictures: List<DesignPicture>,
     val notes: List<PlanPictureNote>
 ) {
+
     /** The photographs as the picture rules take them. */
     val labeled: List<LabeledFacts> get() = pictures.map { it.labeled }
 
@@ -175,6 +177,7 @@ class DesignPictures(
     private val assets: AssetStore,
     private val subjects: SubjectStore
 ) {
+
     /**
      * The photographs of [context]'s campaign for the designer: for each of the first [MAX_PROMPT_PICTURES] products
      * that has a chosen photograph that is not a stand-in, or else the one the production generated or found for it
@@ -214,6 +217,7 @@ class DesignPictures(
                 ?.let(assets::get)
                 ?.takeIf { !it.provenance.placeholder }
             val assetId = split?.product?.asset ?: asset?.id
+
             val image = when {
                 assetId == null || pictures.size >= MAX_PROMPT_PICTURES -> null
                 split != null -> splitCanvas(brand.images, split.product, split.backdropId)
@@ -233,6 +237,7 @@ class DesignPictures(
             }
 
             val attached = if (send) pictures.size + 1 else null
+
             val prompt = if (send) {
                 PromptPicture(
                     encodePng(scaledForPrompt(image)),
@@ -242,6 +247,7 @@ class DesignPictures(
             } else {
                 null
             }
+
             val measured = measurePicture(image)
 
             // The product alone is known, so the model is never asked where it is.
@@ -256,6 +262,7 @@ class DesignPictures(
             } else {
                 null
             }
+
             val facts = when {
                 split != null && measured.kind == PictureKind.PACK_SHOT ->
                     measured.copy(subject = subjectOf(split.product))
@@ -340,7 +347,9 @@ class DesignPictures(
         asked: MutableMap<String, Frac?>
     ): Frac? {
         val digest = photographDigest(bytes)
-        if (digest in asked) return asked[digest]
+
+        if (digest in asked)
+            return asked[digest]
 
         // Two jobs that hold the same photograph take turns: the second finds the first one's answer in the store
         // instead of asking again.
@@ -392,7 +401,9 @@ class DesignPictures(
  */
 internal fun scaledForPrompt(image: BufferedImage): BufferedImage {
     val longest = maxOf(image.width, image.height)
-    if (longest <= MAX_PROMPT_PICTURE_SIDE) return image
+
+    if (longest <= MAX_PROMPT_PICTURE_SIDE)
+        return image
 
     val factor = MAX_PROMPT_PICTURE_SIDE.toDouble() / longest
     val width = maxOf(1, (image.width * factor).roundToInt())

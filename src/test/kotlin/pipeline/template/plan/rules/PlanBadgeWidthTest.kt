@@ -54,28 +54,34 @@ class PlanBadgeWidthTest {
     private fun fullWidthBadge(shape: AspectClass, columns: Int): LayoutPlan {
         for (row in 0 until GRID) {
             val plan = basePlan.withShape(shape) { it.copy(badge = Badge(Area(0, row, columns, 1), BadgeStyle.PILL, FillRole.PRIMARY, 0)) }
-            if (checkPlan(plan).isEmpty()) return plan
+
+            if (checkPlan(plan).isEmpty())
+                return plan
         }
+
         error("no row of the ${shape.name.lowercase()} shape is free for a badge")
     }
 
     @Test
     fun `a badge across the whole width passes every check and builds at every preset and at sizes that round, in every shape that has a badge`() {
         val brand = exampleBrands.first()
-        for (shape in planShapes - AspectClass.SKYSCRAPER) for (columns in listOf(11, GRID)) {
-            val plan = fullWidthBadge(shape, columns)
-            val template = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(encodePlan(plan), "made-wide-badge")).value.template
-            for (format in builtInFormats() + oddSizes) {
-                val result = buildDocument(
-                    template,
-                    format,
-                    brand.content(brand.products.first(), "en"),
-                    brand.tokens,
-                    exampleFonts
-                )
-                assertIs<BuildResult.Built>(result, "${shape.name.lowercase()} $columns columns, ${format.id}: $result")
+
+        for (shape in planShapes - AspectClass.SKYSCRAPER)
+            for (columns in listOf(11, GRID)) {
+                val plan = fullWidthBadge(shape, columns)
+                val template = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(encodePlan(plan), "made-wide-badge")).value.template
+
+                for (format in builtInFormats() + oddSizes) {
+                    val result = buildDocument(
+                        template,
+                        format,
+                        brand.content(brand.products.first(), "en"),
+                        brand.tokens,
+                        exampleFonts
+                    )
+                    assertIs<BuildResult.Built>(result, "${shape.name.lowercase()} $columns columns, ${format.id}: $result")
+                }
             }
-        }
     }
 
     @Test

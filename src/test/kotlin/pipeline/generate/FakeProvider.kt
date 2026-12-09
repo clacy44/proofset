@@ -27,6 +27,7 @@ data class HttpReply(
     val headers: Map<String, String> = emptyMap(),
     val unsized: Boolean = false
 ) {
+
     val noReply: Boolean get() = status == 0
 }
 
@@ -47,6 +48,7 @@ class Received(
     val headers: Map<String, List<String>>,
     val body: String
 ) {
+
     /** The values of the header [name], whatever case the server library gives it. */
     fun header(name: String): List<String> = headers.filterKeys { it.equals(name, ignoreCase = true) }.values.flatten()
 
@@ -80,7 +82,9 @@ class FakeProvider private constructor(private val script: Send) {
         // client): an older one is forgotten, with its script and what it was sent, and so can be collected.
         synchronized(recent) {
             recent.addLast(this)
-            if (recent.size > MAX_RECENT) server.removeContext(recent.removeFirst().path)
+
+            if (recent.size > MAX_RECENT)
+                server.removeContext(recent.removeFirst().path)
         }
         server.createContext(path) { exchange ->
             try {
@@ -104,6 +108,7 @@ class FakeProvider private constructor(private val script: Send) {
             exchange.requestHeaders.toMap(),
             body.take(MAX_KEPT_BODY)
         )
+
         val reply = try {
             runBlocking { script(body) }
         } catch (_: IOException) {
@@ -112,17 +117,23 @@ class FakeProvider private constructor(private val script: Send) {
         } catch (e: RuntimeException) {
             HttpReply(500, e.javaClass.simpleName)
         }
-        if (reply.noReply) return
+
+        if (reply.noReply)
+            return
+
         val bytes = reply.body.toByteArray(Charsets.UTF_8)
         exchange.responseHeaders.add("Content-Type", "application/json")
-        if (reply.status != 200 && reply.headers.keys.none { it.equals("Retry-After-Ms", ignoreCase = true) }) {
+
+        if (reply.status != 200 && reply.headers.keys.none { it.equals("Retry-After-Ms", ignoreCase = true) })
             exchange.responseHeaders.add("Retry-After-Ms", "0")
-        }
+
         reply.headers.forEach { (name, value) -> exchange.responseHeaders.add(name, value) }
         // A length of 0 makes the server send the body in chunks, with no declared length.
         val length = if (reply.unsized) 0L else bytes.size.toLong().takeIf { it > 0 } ?: -1L
         exchange.sendResponseHeaders(reply.status, length)
-        if (bytes.isNotEmpty()) exchange.responseBody.write(bytes)
+
+        if (bytes.isNotEmpty())
+            exchange.responseBody.write(bytes)
     }
 
     /** A Gemini client of the text callers on this provider, with no wait between tries. */

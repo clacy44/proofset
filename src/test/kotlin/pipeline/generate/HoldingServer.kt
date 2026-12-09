@@ -52,16 +52,19 @@ class HoldingServer(private val reply: (OutputStream) -> Unit = {}) : AutoClosea
             val input = it.getInputStream()
             val buffer = ByteArray(8192)
             var first = true
+
             while (input.read(buffer) >= 0) {
                 if (first) {
                     arrived.incrementAndGet()
                     thread(isDaemon = true, name = "holding-reply") { answer(it) }
                 }
+
                 first = false
             }
         } catch (_: IOException) {
             // A reset ends the connection as a close does.
         }
+
         letGo.release()
     }
 
@@ -76,28 +79,29 @@ class HoldingServer(private val reply: (OutputStream) -> Unit = {}) : AutoClosea
     /** True when [count] requests have arrived within [within]. */
     fun awaitRequests(count: Int, within: Duration): Boolean {
         val end = TimeSource.Monotonic.markNow() + within
+
         while (arrived.get() < count) {
-            if (end.hasPassedNow()) return false
+            if (end.hasPassedNow())
+                return false
+
             Thread.sleep(10)
         }
+
         return true
     }
 
     /** True when the client let go of [count] connections within [within]. */
-    fun awaitLetGo(count: Int, within: Duration): Boolean =
-        letGo.tryAcquire(count, within.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+    fun awaitLetGo(count: Int, within: Duration): Boolean = letGo.tryAcquire(count, within.inWholeMilliseconds, TimeUnit.MILLISECONDS)
 
     /** A Gemini client of the text callers on this server. */
-    internal fun textClient(): GeminiClient =
-        geminiClient(TEST_KEY, baseUrl, textRetry(Duration.ZERO), MAX_LAYOUT_REPLY_BYTES.toLong())
+    internal fun textClient(): GeminiClient = geminiClient(TEST_KEY, baseUrl, textRetry(Duration.ZERO), MAX_LAYOUT_REPLY_BYTES.toLong())
 
     override fun close() = socket.close()
 
     companion object {
         private const val TRICKLE_BYTES = 600
 
-        private fun head(length: Long) =
-            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: $length\r\n\r\n".toByteArray()
+        private fun head(length: Long) = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: $length\r\n\r\n".toByteArray()
 
         /** A server that answers with the head of a reply of [length] bytes, and sends nothing of its body. */
         fun declaring(length: Long) = HoldingServer { out ->

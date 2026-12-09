@@ -57,6 +57,7 @@ class PlanBannersCodecTest {
             assertEquals(plan, read(encodePlan(plan)))
             assertEquals(plan, read(compactPlanText(plan)))
         }
+
         val text = encodePlan(basePlan.copy(banners = PlanBanners(wide = plain))).replace(Regex("\\s"), "")
         assertTrue("\"banners\":{\"wide\":{\"panels\":[{" in text, text)
         assertFalse(
@@ -99,13 +100,11 @@ class PlanBannersCodecTest {
     @Test
     fun `the schema lists banners as a property of the plan that is not required, with its two shapes, their words and at most four panels for each`() {
         val properties = planSchema.getValue("properties").jsonObject
-        assertEquals(
-            listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"),
-            properties.keys.toList()
-        )
+        assertEquals(listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"), properties.keys.toList())
         assertFalse(planSchema.getValue("required").jsonArray.any { it.jsonPrimitive.content == "banners" })
         val banners = properties.getValue("banners").jsonObject
         assertEquals(listOf("wide", "strip"), banners.getValue("properties").jsonObject.keys.toList())
+
         for (shape in listOf("wide", "strip")) {
             val devices = banners.getValue("properties").jsonObject.getValue(shape).jsonObject
             assertEquals(
@@ -142,6 +141,7 @@ class PlanBannersCodecTest {
             assertEquals(listOf("family", "plan"), words("button"))
             assertEquals(listOf("family", "none", "pill"), words("badge"))
         }
+
         assertTrue("banners" in geminiPlanSchema().getValue("properties").jsonObject)
         assertFalse(geminiPlanSchema().getValue("required").jsonArray.any { it.jsonPrimitive.content == "banners" })
         // The panels of a shape of the plan still hold six at most.

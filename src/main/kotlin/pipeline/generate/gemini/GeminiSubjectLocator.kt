@@ -44,17 +44,17 @@ const val LOCATE_SYSTEM = "You locate one product in one photograph for a layout
  */
 fun locatePrompt(name: String, description: String): String {
     val product = listOf(name, description).map { cutPromptValue(it).onOneLine() }.filter { it.isNotEmpty() }
+
     val named = when (product.size) {
         2 -> product[0] + ". " + product[1]
         else -> product.firstOrNull()?.let { "$it." }.orEmpty()
     }
+
     return "The photograph may show this product: " + named +
-        " Find the product itself (the pack, bottle, can, jar or object that is sold), " +
-        "not the props, hands, table or scenery around it, and not its shadow or reflection. If several units of it " +
-        "are shown together, box the group that reads as the subject. " +
-        "Answer {\"found\": true, \"box_2d\": [ymin, xmin, ymax, xmax]} with the tightest box around it, " +
-        "each number an integer from 0 to 1000, in thousandths of the photograph's height (y) and width (x). " +
-        "Answer {\"found\": false} when the product is not clearly in the photograph."
+        " Find the product itself (the pack, bottle, can, jar or object that is sold), not the props, hands, table or scenery around it, and not its shadow or reflection. " +
+            "If several units of it are shown together, box the group that reads as the subject. " +
+            "Answer {\"found\": true, \"box_2d\": [ymin, xmin, ymax, xmax]} with the tightest box around it, each number an integer from 0 to 1000, in thousandths of the photograph's height (y) and width (x). " +
+            "Answer {\"found\": false} when the product is not clearly in the photograph."
 }
 
 /**
@@ -71,18 +71,20 @@ class GeminiSubjectLocator internal constructor(
     private val timeout: Duration = LOCATE_CALL_TIMEOUT,
     private val client: GeminiClient
 ) : SubjectLocator {
+
     override val id = "gemini"
 
     override val thinkingLevel: String get() = LOCATE_THINKING
 
     override suspend fun locate(photograph: ByteArray, name: String, description: String): SubjectLocation {
-        if (photograph.isEmpty()) return SubjectFailed("There is no photograph to look at.")
-        if (holdsKey(name) || holdsKey(description)) {
-            return SubjectFailed(
-                "The product's name or description holds something that looks like a secret key, so nothing was sent."
-            )
-        }
+        if (photograph.isEmpty())
+            return SubjectFailed("There is no photograph to look at.")
+
+        if (holdsKey(name) || holdsKey(description))
+            return SubjectFailed("The product's name or description holds something that looks like a secret key, so nothing was sent.")
+
         val request = geminiLocateRequest(model, locatePrompt(name, description), photograph)
+
         return when (val outcome = client.askText(request, timeout)) {
             is GeminiOutcome.Answer -> readLocation(outcome.text, outcome.facts)
             is GeminiOutcome.CutOff -> SubjectUnusable(CUT_OFF_SENTENCE, outcome.facts)
@@ -128,17 +130,25 @@ internal fun readLocation(text: String, facts: LayoutCallFacts): SubjectLocation
 private fun locationIn(root: JsonElement, facts: LayoutCallFacts): SubjectLocation {
     val answer = root as? JsonObject
     val flag = (answer?.get("found") as? JsonPrimitive)?.takeIf { !it.isString }?.content
+
     val found = when (flag) {
         "true" -> true
         "false" -> false
         else -> null
     } ?: return SubjectUnusable("The answer did not say whether the product was found.", facts)
-    if (!found) return SubjectNotFound(facts)
+
+    if (!found)
+        return SubjectNotFound(facts)
+
     val numbers = (answer?.get("box_2d") as? JsonArray)?.takeIf { it.size == 4 }?.map { wholeNumber(it) }
         ?: return SubjectUnusable("The answer had no box of four numbers.", facts)
-    if (numbers.any { it == null }) return SubjectUnusable("The box held a number that was not a whole number.", facts)
+
+    if (numbers.any { it == null })
+        return SubjectUnusable("The box held a number that was not a whole number.", facts)
+
     val (ymin, xmin, ymax, xmax) = numbers.filterNotNull()
     val box = subjectBoxOf(ymin, xmin, ymax, xmax)
+
     return when (box) {
         null -> SubjectUnusable("The box was outside the photograph or not a plausible size for a product.", facts)
         else -> SubjectFound(box, facts)

@@ -104,17 +104,11 @@ class DesignRoutesTest {
         val plain = client.campaignOf("plain-one")
         assertEquals("standard", plain.str("designMode"), "the mode is always sent")
         assertFalse(plain.containsKey("designDirection"))
-        assertEquals(
-            HttpStatusCode.Created,
-            client.create("model-one", ",'designMode':'ai','designDirection':'  warm and calm  '").status
-        )
+        assertEquals(HttpStatusCode.Created, client.create("model-one", ",'designMode':'ai','designDirection':'  warm and calm  '").status)
         val model = client.campaignOf("model-one")
         assertEquals("ai", model.str("designMode"))
         assertEquals("warm and calm", model.str("designDirection"))
-        assertEquals(
-            HttpStatusCode.Created,
-            client.create("blank-one", ",'designMode':'ai','designDirection':'   '").status
-        )
+        assertEquals(HttpStatusCode.Created, client.create("blank-one", ",'designMode':'ai','designDirection':'   '").status)
         assertFalse(client.campaignOf("blank-one").containsKey("designDirection"), "a blank direction is none")
         assertEquals(
             "ai",
@@ -157,11 +151,7 @@ class DesignRoutesTest {
         assertEquals("200", issue.getValue("limit").jsonPrimitive.content)
         assertEquals("201", issue.getValue("actual").jsonPrimitive.content)
         assertEquals("The design direction must be at most 200 characters, but has 201.", tooLong.str("message"))
-        val lines = assertError(
-            client.create("lines-one", ",'designDirection':'one\\ntwo'"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        val lines = assertError(client.create("lines-one", ",'designDirection':'one\\ntwo'"), HttpStatusCode.BadRequest, "bad_request")
         assertEquals("The design direction must be one line of plain text.", lines.str("message"))
         assertEquals(
             "invalid",
@@ -246,10 +236,7 @@ class DesignRoutesTest {
         val app = app()
         application { studioModule(app) }
         val view = client.design()
-        assertEquals(
-            setOf("campaignId", "mode", "writerAvailable", "writerModel", "legalRequired", "next", "current"),
-            view.keys
-        )
+        assertEquals(setOf("campaignId", "mode", "writerAvailable", "writerModel", "legalRequired", "next", "current"), view.keys)
         assertEquals("standard", view.str("mode"))
         assertEquals("standard", view.str("next"))
         assertEquals("true", view.getValue("writerAvailable").toString())
@@ -305,10 +292,7 @@ class DesignRoutesTest {
         assertEquals("fallback", note.str("next"))
         assertEquals("unavailable", note.str("nextReason"))
         assertEquals("false", note.getValue("writerAvailable").toString())
-        assertEquals(
-            "Not available: set GEMINI_API_KEY in the .env file and restart the studio.",
-            note.str("unavailableNote")
-        )
+        assertEquals("Not available: set GEMINI_API_KEY in the .env file and restart the studio.", note.str("unavailableNote"))
         assertFalse(note.containsKey("writerModel"))
     }
 
@@ -355,12 +339,12 @@ class DesignRoutesTest {
         assertEquals(family, entry.str("family"))
         assertEquals(builtInTemplate(family)!!.name, entry.str("familyName"))
         assertTrue(entry.containsKey("model"))
-        for (standard in templates.filter { it.str("id") != made }) {
+
+        for (standard in templates.filter { it.str("id") != made })
             assertTrue(
                 standard.keys.none { it in setOf("provider", "model", "family", "familyName") },
                 standard.toString()
             )
-        }
     }
 
     @Test
@@ -409,20 +393,13 @@ class DesignRoutesTest {
         assertEquals("candidate", own.str("status"))
         assertEquals("file", own.str("source"))
         assertFalse(own.containsKey("provider"))
-        assertEquals(
-            setOf("templateId", "source", "name", "idea", "status", "createdAt", "family", "familyName"),
-            own.keys
-        )
+        assertEquals(setOf("templateId", "source", "name", "idea", "status", "createdAt", "family", "familyName"), own.keys)
         val standard = client.getJson("/api/campaigns/$GOLDEN/designs/orbit")
         assertEquals("standard", standard.str("source"))
         assertEquals(builtInTemplate("orbit")!!.name, standard.str("name"))
         assertEquals(setOf("templateId", "source", "name", "idea"), standard.keys)
         // The other brand's campaign does not see it, and says what it says of a design that does not exist.
-        val elsewhere = assertError(
-            client.get("/api/campaigns/summer-refresh/designs/$imported"),
-            HttpStatusCode.NotFound,
-            "not_found"
-        )
+        val elsewhere = assertError(client.get("/api/campaigns/summer-refresh/designs/$imported"), HttpStatusCode.NotFound, "not_found")
         assertEquals("There is no such design.", elsewhere.str("message"))
         assertEquals(
             elsewhere.str("message"),

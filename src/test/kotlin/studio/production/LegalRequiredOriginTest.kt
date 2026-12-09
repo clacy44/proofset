@@ -31,10 +31,12 @@ class LegalRequiredOriginTest {
     fun `the origin mark follows the brief on a first build, a rebuild, another layout and a production run`() = testApplication {
         val app = providerApp(dir, keys = false) { error("never") }
         application { studioModule(app) }
+
         fun mark(value: Boolean) {
             val c = app.campaigns.require(summer)
             app.campaigns.write(c.copy(copy = c.copy.mapValues { (_, words) -> words.copy(legalRequired = value) }))
         }
+
         fun marked(): Boolean = app.documents.read(summer, key)!!.origin!!.legalRequired
 
         mark(true)

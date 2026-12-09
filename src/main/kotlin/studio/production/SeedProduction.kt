@@ -22,16 +22,17 @@ suspend fun seedProduction(app: StudioApp, campaigns: List<Campaign>) {
     for (campaign in campaigns) {
         // A product shown as a product and a backdrop has its pictures, and the run asks the provider for none of them.
         val pictured = campaign.brief.products.map { product ->
-            if (app.assets.splitPictures(campaign, product.id) != null) return@map true
+            if (app.assets.splitPictures(campaign, product.id) != null)
+                return@map true
 
             val hero = campaign.media[product.id]?.heroAssetId?.let(app.assets::get)
             hero != null && !hero.provenance.placeholder
         }
+
         val note = if (pictured.all { it }) {
             "Seed production: no images generated."
         } else {
-            "Seed production with the placeholder generator: stand-in pictures are drawn for products without a hero " +
-                "image."
+            "Seed production with the placeholder generator: stand-in pictures are drawn for products without a hero image."
         }
 
         val started = app.pipelineRunner.start(campaign.id, ProduceRequest(provider = "placeholder"), note)
@@ -47,8 +48,7 @@ suspend fun seedProduction(app: StudioApp, campaigns: List<Campaign>) {
         if (job.status != JobStatus.SUCCEEDED) {
             val reason = job.error ?: job.status.name.lowercase()
 
-            val message =
-                "Seed production of the campaign ${campaign.name} did not finish (the job is ${job.id}): $reason"
+            val message = "Seed production of the campaign ${campaign.name} did not finish (the job is ${job.id}): $reason"
 
             throw SeedException(message)
         }

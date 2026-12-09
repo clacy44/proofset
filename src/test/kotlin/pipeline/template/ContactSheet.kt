@@ -55,26 +55,32 @@ internal fun contactSheet(sections: List<SheetSection>): BufferedImage {
     val placed = mutableListOf<Placed>()
     val headings = mutableListOf<Pair<String, Int>>()
     var y = GAP
+
     for (section in sections) {
         headings += section.title to y
         y += HEADING
         var x = GAP
         var rowHeight = 0
+
         for (tile in section.tiles.sortedByDescending { tile -> tile.format.height * scaleFor(tile.format) }) {
             val s = scaleFor(tile.format)
             val w = (tile.format.width * s).toInt()
             val h = (tile.format.height * s).toInt()
+
             if (x + w + GAP > SHEET_WIDTH && x > GAP) {
                 x = GAP
                 y += rowHeight + LABEL + GAP
                 rowHeight = 0
             }
+
             placed += Placed(tile, x, y, w, h)
             x += w + GAP
             rowHeight = max(rowHeight, h)
         }
+
         y += rowHeight + LABEL + GAP * 2
     }
+
     val image = BufferedImage(SHEET_WIDTH, y, BufferedImage.TYPE_INT_RGB)
     val g = image.createGraphics()
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
@@ -86,6 +92,7 @@ internal fun contactSheet(sections: List<SheetSection>): BufferedImage {
     g.font = Font(Font.SANS_SERIF, Font.BOLD, 22)
     headings.forEach { (text, top) -> g.drawString(text, GAP, top + 28) }
     g.font = Font(Font.SANS_SERIF, Font.PLAIN, 13)
+
     for (p in placed) {
         if (p.tile.image != null) {
             g.drawImage(downscale(p.tile.image, p.w, p.h), p.x, p.y, null)
@@ -95,13 +102,16 @@ internal fun contactSheet(sections: List<SheetSection>): BufferedImage {
             g.color = Color(0xC0, 0x30, 0x30)
             g.fillRect(p.x, p.y, p.w, p.h)
         }
+
         g.color = Color(0x22, 0x22, 0x22)
         g.drawString("${p.tile.format.id}  ${p.tile.format.width} x ${p.tile.format.height}", p.x, p.y + p.h + 15)
+
         if (p.tile.note.isNotEmpty()) {
             g.color = Color(0xA0, 0x30, 0x20)
             g.drawString(p.tile.note.take((p.w / 7).coerceAtLeast(20)), p.x, p.y + p.h + 30)
         }
     }
+
     g.dispose()
     return image
 }
@@ -118,7 +128,9 @@ internal fun withReference(
     reference: BufferedImage?,
     label: String = "reference"
 ): BufferedImage {
-    if (reference == null) return sheet
+    if (reference == null)
+        return sheet
+
     val height = (reference.height * REFERENCE_WIDTH.toDouble() / reference.width).toInt()
     val image = BufferedImage(
         GAP + REFERENCE_WIDTH + sheet.width,
@@ -142,13 +154,14 @@ internal fun withReference(
 
 /** Area-averaging in halving steps, then a final bicubic step: the sheets are previews, so they should not alias. */
 private fun downscale(source: BufferedImage, w: Int, h: Int): BufferedImage {
-    if (source.width == w && source.height == h) return source
+    if (source.width == w && source.height == h)
+        return source
+
     var current = source
-    while (current.width / 2 >= w && current.height / 2 >= h) current = resize(
-        current,
-        current.width / 2,
-        current.height / 2
-    )
+
+    while (current.width / 2 >= w && current.height / 2 >= h)
+        current = resize(current, current.width / 2, current.height / 2)
+
     return resize(current, w, h)
 }
 

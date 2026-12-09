@@ -31,8 +31,7 @@ class UploadBatchTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun file(workspace: Workspace, number: Int): Path =
-        workspace.root.resolve("campaigns/a/exports/e1/f$number.png")
+    private fun file(workspace: Workspace, number: Int): Path = workspace.root.resolve("campaigns/a/exports/e1/f$number.png")
 
     @Test
     fun `a write that waits for room holds no thread, and cancelling the caller ends the wait`() = runBlocking {
@@ -43,6 +42,7 @@ class UploadBatchTest {
         val single = Dispatchers.Default.limitedParallelism(1)
         store.armed = true
         val caller = launch(single) { repeat(3) { batch.write(file(workspace, it), byteArrayOf(it.toByte())) } }
+
         try {
             assertTrue(withContext(Dispatchers.IO) { store.entered.await(60, TimeUnit.SECONDS) }, "no write began")
             // Room is for two queued writes, and the first is held, so the caller waits in its third write.
@@ -54,6 +54,7 @@ class UploadBatchTest {
             store.release.countDown()
             caller.cancel()
         }
+
         batch.abandon()
     }
 
@@ -65,6 +66,7 @@ class UploadBatchTest {
         store.armed = true
         batch.write(file(workspace, 0), byteArrayOf(0))
         val outcome = CompletableDeferred<Boolean>()
+
         try {
             assertTrue(withContext(Dispatchers.IO) { store.entered.await(60, TimeUnit.SECONDS) }, "no write began")
             val owner = launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
@@ -81,6 +83,7 @@ class UploadBatchTest {
                     } catch (_: Throwable) {
                         false
                     }
+
                     outcome.complete(returned && store.release.count == 0L)
                 }
             }

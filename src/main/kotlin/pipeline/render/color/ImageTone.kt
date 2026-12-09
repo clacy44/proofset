@@ -58,7 +58,8 @@ private val tonedCopies = WeakHashMap<BufferedImage, MutableMap<ResolvedTone, Bu
  * a null tone gives [image] itself.
  */
 internal fun toned(image: BufferedImage, tone: ResolvedTone?): BufferedImage {
-    if (tone == null) return image
+    if (tone == null)
+        return image
 
     synchronized(tonedCopies) {
         return tonedCopies.getOrPut(image) { mutableMapOf() }.getOrPut(tone) { tonedCopy(image, tone) }
@@ -75,18 +76,20 @@ private fun tonedCopy(image: BufferedImage, tone: ResolvedTone): BufferedImage {
     fun toward(gray: Int, tint: Int): Int = (gray * (100 - share) + tint * share + 50) / 100
 
     val row = IntArray(image.width)
+
     for (y in 0 until image.height) {
         image.getRGB(0, y, image.width, 1, row, 0, image.width)
+
         for (x in row.indices) {
             val argb = row[x]
-            val luminance =
-                ((argb shr 16 and 0xFF) * 299 + (argb shr 8 and 0xFF) * 587 + (argb and 0xFF) * 114 + 500) / 1000
+            val luminance = ((argb shr 16 and 0xFF) * 299 + (argb shr 8 and 0xFF) * 587 + (argb and 0xFF) * 114 + 500) / 1000
             val gray = if (deep) deepLevels[luminance] else luminance
             row[x] = (argb ushr 24 shl 24) or
                 (toward(gray, tintRed) shl 16) or
                 (toward(gray, tintGreen) shl 8) or
                 toward(gray, tintBlue)
         }
+
         out.setRGB(0, y, image.width, 1, row, 0, image.width)
     }
 

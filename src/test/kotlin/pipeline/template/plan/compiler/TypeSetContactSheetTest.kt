@@ -53,35 +53,38 @@ class TypeSetContactSheetTest {
         Files.createDirectories(out.resolve("full"))
         val failed = mutableListOf<String>()
         val written = mutableListOf<Path>()
-        for (typeSet in TypeSet.entries) for (locale in exampleLocales) {
-            val template = compiled(plan.copy(typeSet = typeSet), "made-typeset-${typeSet.name.lowercase()}")
-            val name = "arch-larkwell-${typeSet.name.lowercase()}-$locale"
-            val context = RenderContext(larkwell.tokens, exampleFonts, larkwell.images, Locale.forLanguageTag(locale))
-            val sections = larkwell.products.map { product ->
-                val tiles = formats.map { format ->
-                    when (val result = buildDocument(template, format, larkwell.content(product, locale), larkwell.tokens, exampleFonts)) {
-                        is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}").also { failed += "$name ${product.id} ${format.id}: ${result.failure.reason}" }
-                        is BuildResult.Built -> {
-                            val origin = checkNotNull(result.document.origin)
-                            val note = listOfNotNull(
-                                origin.dropped.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "left out: $it" },
-                                origin.squeezed.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "squeezed: $it" }
-                            ).joinToString("; ")
-                            val image = renderDocument(result.document, context, 1.0).image
-                            if (product == larkwell.products.first() && format.id in fullSizeFormats) writeFlat(
-                                out.resolve("full/$name-${format.id}.png"),
-                                image
-                            )
-                            SheetTile(format, image, note)
+
+        for (typeSet in TypeSet.entries)
+            for (locale in exampleLocales) {
+                val template = compiled(plan.copy(typeSet = typeSet), "made-typeset-${typeSet.name.lowercase()}")
+                val name = "arch-larkwell-${typeSet.name.lowercase()}-$locale"
+                val context = RenderContext(larkwell.tokens, exampleFonts, larkwell.images, Locale.forLanguageTag(locale))
+                val sections = larkwell.products.map { product ->
+                    val tiles = formats.map { format ->
+                        when (val result = buildDocument(template, format, larkwell.content(product, locale), larkwell.tokens, exampleFonts)) {
+                            is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}").also { failed += "$name ${product.id} ${format.id}: ${result.failure.reason}" }
+                            is BuildResult.Built -> {
+                                val origin = checkNotNull(result.document.origin)
+                                val note = listOfNotNull(
+                                    origin.dropped.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "left out: $it" },
+                                    origin.squeezed.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "squeezed: $it" }
+                                ).joinToString("; ")
+                                val image = renderDocument(result.document, context, 1.0).image
+
+                                if (product == larkwell.products.first() && format.id in fullSizeFormats)
+                                    writeFlat(out.resolve("full/$name-${format.id}.png"), image)
+
+                                SheetTile(format, image, note)
+                            }
                         }
                     }
+                    SheetSection(product.name, tiles)
                 }
-                SheetSection(product.name, tiles)
+                val path = out.resolve("$name.png")
+                writeFlat(path, contactSheet(sections))
+                written.add(path)
             }
-            val path = out.resolve("$name.png")
-            writeFlat(path, contactSheet(sections))
-            written.add(path)
-        }
+
         Files.writeString(out.resolve("failures.txt"), failed.joinToString("\n") + "\n")
         assertTrue(failed.isEmpty(), "formats that could not be laid out:\n" + failed.joinToString("\n"))
         assertTrue(written.all { Files.size(it) > 10_000 }, "every contact sheet has content")

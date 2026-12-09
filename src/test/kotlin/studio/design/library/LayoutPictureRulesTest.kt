@@ -163,10 +163,13 @@ class LayoutPictureRulesTest {
                     refusals.map { it.data!!.getValue("stage").jsonPrimitive.content },
                     file
                 )
-                for (sentence in sentences) assertTrue(
-                    sentence in refusals.first().problems(),
-                    "$file: $sentence in " + refusals.first().problems()
-                )
+
+                for (sentence in sentences)
+                    assertTrue(
+                        sentence in refusals.first().problems(),
+                        "$file: $sentence in " + refusals.first().problems()
+                    )
+
                 assertTrue(refusals.first().problems().size <= 16, file)
                 assertEquals(
                     4,
@@ -417,21 +420,19 @@ class LayoutPictureRulesTest {
         // repaired; the tall shape is the half-page alone now that the story is laid out as a square (StoryFrame.kt),
         // and once the fit has set zoom and focus the half-page draws the same window above the floor, so the arch
         // answer is saved at its first request.
-        assertEquals(
-            1 + 4 + 1,
-            scripted.calls.get(),
-            "one call for the arch and one for the orbit, which are saved; four for the diagonal, which is refused"
-        )
+        assertEquals(1 + 4 + 1, scripted.calls.get(), "one call for the arch and one for the orbit, which are saved; four for the diagonal, which is refused")
         val savedEvents = job.events("layoutSaved")
         assertEquals(setOf(1, 3), savedEvents.map { it.number("index") }.toSet())
         assertTrue(savedEvents.all { it.number("attempts") == 1 })
         val saved = savedEvents.first { it.number("index") == 3 }
         val refusals = job.events("layoutRefused").groupBy { it.number("index") }
         assertEquals(setOf(2), refusals.keys)
-        for (list in refusals.values) assertEquals(
-            List(4) { "picture" },
-            list.map { it.data!!.getValue("stage").jsonPrimitive.content }
-        )
+
+        for (list in refusals.values)
+            assertEquals(
+                List(4) { "picture" },
+                list.map { it.data!!.getValue("stage").jsonPrimitive.content }
+            )
 
         // The diagonal answer has five panels that lie over the product at every pair at the size floor (four of them
         // in the four shapes the fit changes, and the landscape panel, which the fit clears). Since the studio corrects
@@ -481,10 +482,15 @@ class LayoutPictureRulesTest {
             "the first request says nothing of a fit that has not happened"
         )
         val diagonalRepair = inputs.first { candidateOf(it) == 2 && isRepair(it) }
+
         // The repair of the diagonal answer names the two shapes with a strip, and no other: the four panels over the
         // product were corrected and the landscape panel cleared by the fit. It tells the corrections.
-        for (shape in listOf("tall", "portrait")) assertTrue("$shape: the smallest window that draws the product" in diagonalRepair.substringAfter("The smallest window of each shape named above"), shape)
-        for (shape in listOf("skyscraper", "square", "landscape")) assertFalse("$shape: the smallest window" in diagonalRepair.substringAfter("The smallest window of each shape named above"), "$shape was not refused")
+        for (shape in listOf("tall", "portrait"))
+            assertTrue("$shape: the smallest window that draws the product" in diagonalRepair.substringAfter("The smallest window of each shape named above"), shape)
+
+        for (shape in listOf("skyscraper", "square", "landscape"))
+            assertFalse("$shape: the smallest window" in diagonalRepair.substringAfter("The smallest window of each shape named above"), "$shape was not refused")
+
         assertTrue("now lies behind the picture" in diagonalRepair, "the repair tells the corrections the studio made")
         assertFalse(isRepair(inputs.first { candidateOf(it) == 3 }), "the orbit answer needed no repair")
 

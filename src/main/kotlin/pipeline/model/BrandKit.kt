@@ -55,6 +55,7 @@ internal fun loadLogoVariants(brand: Brand, folder: Path): LoadedLogos {
 
     brand.logos.forEach { (name, file) ->
         val variant = extraLogoNames[name]
+
         if (variant == null) {
             val known = extraLogoNames.keys.joinToString(", ")
             problems += InputProblem(
@@ -74,17 +75,15 @@ internal fun loadLogoVariants(brand: Brand, folder: Path): LoadedLogos {
             null
         }
 
-        if (image == null) {
+        if (image == null)
             problems += InputProblem(
                 field = "logos",
                 kind = ProblemKind.INVALID,
-                message = "logos[\"$name\"] \"$file\" is missing or not a readable image " +
-                    "(paths are relative to $folder)",
+                message = "logos[\"$name\"] \"$file\" is missing or not a readable image (paths are relative to $folder)",
                 key = name
             )
-        } else {
+        else
             logos[variant] = image
-        }
     }
 
     return LoadedLogos(logos, problems)

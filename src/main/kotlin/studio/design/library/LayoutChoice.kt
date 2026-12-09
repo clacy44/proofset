@@ -20,9 +20,12 @@ import io.ktor.http.HttpStatusCode
  * (LayoutRoom.kt): the new design is refused only then, and these are the reasons a design is kept.
  */
 internal const val LAYOUT_LIMIT_SENTENCE =
-    "$MAX_MADE_LAYOUTS made layouts are stored, and none can be removed to make room: " +
-        "every one of them is used by a campaign, belongs to a job that is still running, " +
-        "or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish."
+    "$MAX_MADE_LAYOUTS made layouts are stored, " +
+        "and none can be removed to make room: " +
+        "every one of them is used by a campaign, " +
+        "belongs to a job that is still running, or cannot be read. " +
+        "Choose other layouts for those campaigns, " +
+        "or wait for those jobs to finish."
 
 /**
  * The sentence for taking a design when the one design that could be removed to make room is the design being taken.
@@ -38,7 +41,8 @@ private fun noTemplate(id: String) = badRequest("There is no template \"$id\".")
  */
 const val LAYOUT_LEGAL_REQUIRED_SENTENCE =
     "This layout cannot be used while the legal line is marked required. " +
-        "Choose one of the standard designs that come with the studio, or mark the legal line as not required."
+        "Choose one of the standard designs that come with the studio, " +
+        "or mark the legal line as not required."
 
 /** 422 legal_required with [LAYOUT_LEGAL_REQUIRED_SENTENCE]. */
 private fun legalRequiredLayout() = ApiException(
@@ -61,6 +65,7 @@ class LayoutChoice(
     private val layouts: LayoutStore,
     private val campaignViews: CampaignViews
 ) {
+
     /**
      * The template for [id] for a campaign of [brandId]: one of the standard designs that ship, or a made layout of
      * that brand. A made layout of another brand is no template at all, the same 400 as an id that names nothing, so
@@ -101,7 +106,9 @@ class LayoutChoice(
      */
     fun templateChosenFor(campaign: Campaign, id: String, allowCandidate: Boolean = false): Template {
         val template = templateFor(id, campaign.brandId, allowCandidate)
-        if (isMadeLayoutId(id) && campaignViews.marksLegalRequired(campaign)) throw legalRequiredLayout()
+
+        if (isMadeLayoutId(id) && campaignViews.marksLegalRequired(campaign))
+            throw legalRequiredLayout()
 
         return template
     }

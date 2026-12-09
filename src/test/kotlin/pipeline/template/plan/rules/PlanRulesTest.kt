@@ -34,12 +34,12 @@ class PlanRulesTest {
 
     @Test
     fun `every good plan passes every check`() {
-        for (file in goodPlanFiles) assertEquals(emptyList(), checkPlan(readPlan(file)), file)
+        for (file in goodPlanFiles)
+            assertEquals(emptyList(), checkPlan(readPlan(file)), file)
     }
 
     @Test
-    fun `a name that is too short is refused`() =
-        assertOne("name: has 2 characters; $nameAllowed", problems(basePlan.copy(name = "Ab")))
+    fun `a name that is too short is refused`() = assertOne("name: has 2 characters; $nameAllowed", problems(basePlan.copy(name = "Ab")))
 
     @Test
     fun `a name that is too long is refused`() =
@@ -47,9 +47,8 @@ class PlanRulesTest {
 
     @Test
     fun `a name with a path, markup or an opening space is refused`() {
-        for (name in listOf("../../x", "<script>", " Split", "Split/Window", "Split\\Window", "Spl\u0000it")) {
+        for (name in listOf("../../x", "<script>", " Split", "Split/Window", "Split\\Window", "Spl\u0000it"))
             assertOne("name: has a character that is not allowed; $nameAllowed", problems(basePlan.copy(name = name)))
-        }
     }
 
     @Test
@@ -282,9 +281,11 @@ class PlanRulesTest {
     @Test
     fun `a circle window is counted against the window it draws and not against its whole area`() {
         val middle = Panel(PanelShape.RECT, Area(0, 3, 12, 6), Role.PRIMARY, 100, true)
+
         fun coverSentences(mask: PictureMask) = problems(AspectClass.TALL) {
             it.copy(panels = listOf(middle), picture = it.picture!!.copy(area = Area(0, 0, 12, 12), mask = mask))
         }.filter { " picture: " in it }
+
         assertEquals(emptyList(), coverSentences(PictureMask.NONE))
         assertEquals(emptyList(), coverSentences(PictureMask.ARCH_OUTLINED))
         val expected = "tall picture: opaque panels over it cover 88 percent of it; keep that to 50 or less"
@@ -343,12 +344,13 @@ class PlanRulesTest {
 
     @Test
     fun `a mark is never what the words sit on, whatever its opacity or color, and does not change what they sit on`() {
-        for (word in markWords) for ((opacity, color) in listOf(100 to Role.PRIMARY, 30 to Role.ACCENT, 100 to Role.SECONDARY)) {
-            val layout = checkNotNull(basePlan.layouts[AspectClass.SQUARE])
-            val marked = layout.copy(panels = layout.panels + Panel(word, layout.text.area, color, opacity, false))
-            val under = underArea("square", "text area", marked, marked.text.area)
-            assertEquals(Role.PRIMARY, assertIs<Under.Color>(under, "${word.word} $opacity $color").role)
-        }
+        for (word in markWords)
+            for ((opacity, color) in listOf(100 to Role.PRIMARY, 30 to Role.ACCENT, 100 to Role.SECONDARY)) {
+                val layout = checkNotNull(basePlan.layouts[AspectClass.SQUARE])
+                val marked = layout.copy(panels = layout.panels + Panel(word, layout.text.area, color, opacity, false))
+                val under = underArea("square", "text area", marked, marked.text.area)
+                assertEquals(Role.PRIMARY, assertIs<Under.Color>(under, "${word.word} $opacity $color").role)
+            }
     }
 
     @Test

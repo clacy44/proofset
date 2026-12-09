@@ -84,13 +84,13 @@ internal class Refusal(val sentence: String) : Exception(sentence)
  */
 fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
     val family = plan.type.name.lowercase()
-    val base = builtInTemplate(family)
-        ?: return PlanResult.Refused(listOf("compile: there is no built-in family \"$family\" to build on"))
+    val base = builtInTemplate(family) ?: return PlanResult.Refused(listOf("compile: there is no built-in family \"$family\" to build on"))
 
     val template = try {
         val layouts = AspectClass.entries.associateWith { shape ->
             val layout = plan.layouts[shape]
             val baseLayout = base.layouts.getValue(shape)
+
             val designed = if (layout == null) {
                 val share = if (shape == AspectClass.STRIP) STRIP_PICTURE_SHARE else WIDE_PICTURE_SHARE
                 val drawn = bannerLayout(
@@ -135,6 +135,7 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
             listOf("compile: the plan could not be turned into a template (${e.message ?: e::class.simpleName})")
         )
     }
+
     val problems = templateProblems(template)
 
     return if (problems.isEmpty()) PlanResult.Ok(template) else PlanResult.Refused(problems.map { "compile: $it" })
@@ -162,6 +163,7 @@ private fun compileShape(
     )
 
     val buttonArea = layout.button.area
+
     val buttonOn = if (buttonArea == null) {
         textOn
     } else {
@@ -174,6 +176,7 @@ private fun compileShape(
             area = buttonArea
         )
     }
+
     if (buttonOn.name == layout.button.color.name) {
         val colorName = layout.button.color.name.lowercase()
         throw Refusal("$where button: its color, $colorName, is the color it sits on; use the other color")
@@ -207,6 +210,7 @@ private fun compileShape(
     )
     val stacks = buildList {
         add(main)
+
         if (buttonArea != null) {
             val buttonStack = StackSpec(
                 id = "cta",
@@ -217,6 +221,7 @@ private fun compileShape(
             )
             add(buttonStack)
         }
+
         val legalStack = StackSpec(
             id = "legal",
             box = paddedBox(layout.legal.area, areaInsets(layout, layout.legal.area)),
@@ -237,7 +242,7 @@ private fun compileShape(
     return ClassLayout(
         background = brand(layout.background),
         shapes = layout.panels.flatMapIndexed { i, panel ->
-            if (panel.shape.isDecor) {
+            if (panel.shape.isDecor)
                 decorShapes(
                     number = i + 1,
                     panel = panel,
@@ -246,9 +251,8 @@ private fun compileShape(
                     type = type,
                     line = lineWidth(typeSet)
                 )
-            } else {
+            else
                 listOf(panelShape(i + 1, panel, lineWidth(typeSet)))
-            }
         },
         hero = layout.picture?.let { heroSpec(it, layout.background, outlineWidth(typeSet)) },
         logo = logoBox(base, layout.logo),
@@ -310,6 +314,7 @@ internal fun box(area: Area, aspect: Double? = null) = BoxSpec(
 
 internal fun lengthOf(terms: List<LengthTerm>): String = terms.withIndex().joinToString("") { (i, term) ->
     val unit = term.unit.name.lowercase()
+
     when {
         i == 0 -> "${number(term.value)}$unit"
         term.value < 0 -> " - ${number(-term.value)}$unit"
@@ -319,7 +324,8 @@ internal fun lengthOf(terms: List<LengthTerm>): String = terms.withIndex().joinT
 
 /** [length] with every term multiplied by [factor]; a factor of 1 gives the text back unchanged. */
 internal fun scaled(length: String, factor: Double): String {
-    if (factor == 1.0) return length
+    if (factor == 1.0)
+        return length
 
     val terms = parseLength(length).terms.map { LengthTerm(it.value * factor, it.unit) }
 
@@ -393,7 +399,9 @@ internal fun toneOf(tone: PictureTone, background: Role): ImageTone = when (tone
 private fun ClassLayout.inToneOf(landscape: ShapeLayout): ClassLayout {
     val picture = landscape.picture ?: return this
     val hero = hero ?: return this
-    if (picture.tone == PictureTone.NONE) return this
+
+    if (picture.tone == PictureTone.NONE)
+        return this
 
     return copy(hero = hero.copy(tone = toneOf(picture.tone, landscape.background)))
 }

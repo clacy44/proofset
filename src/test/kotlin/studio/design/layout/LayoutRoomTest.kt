@@ -118,8 +118,7 @@ class LayoutRoomTest {
         used: Set<String> = emptySet(),
         running: Set<String> = emptySet(),
         keep: Set<String> = emptySet()
-    ): String? =
-        chooseForRemoval(layouts, { it.id in used }, { it.id in running }, keep)?.id
+    ): String? = chooseForRemoval(layouts, { it.id in used }, { it.id in running }, keep)?.id
 
     // The limit.
 
@@ -245,10 +244,7 @@ class LayoutRoomTest {
     fun `a design that a creative was switched to by hand is never removed`() = testApplication {
         val app = app()
         application { studioModule(app) }
-        val imported = client.postJson(
-            "/api/campaigns/$GOLDEN/layouts",
-            "{\"plan\":" + recordedText("good-split-window") + "}"
-        )
+        val imported = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
         assertEquals(HttpStatusCode.Created, imported.status, imported.bodyAsText())
         val id = imported.bodyAsText().obj().str("id")
         assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$id/accept", "").status)
@@ -336,24 +332,15 @@ class LayoutRoomTest {
         application { studioModule(app) }
         app.storeUsedDesigns(MAX_MADE_LAYOUTS - 1)
         val oldest = app.storeDesign("Oldest Unused", LayoutStatus.REJECTED, designTime(0))
-        val response = client.postJson(
-            "/api/campaigns/$GOLDEN/layouts",
-            "{\"plan\":" + recordedText("good-split-window") + "}"
-        )
+        val response = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val notes = response.bodyAsText().obj().getValue("proof").jsonObject.getValue("notes").jsonArray.map { it.jsonPrimitive.content }
-        assertTrue(
-            "The oldest unused made design, Oldest Unused, was removed to make room for a new one." in notes,
-            notes.toString()
-        )
+        assertTrue("The oldest unused made design, Oldest Unused, was removed to make room for a new one." in notes, notes.toString())
         assertFalse(oldest in app.layouts.ids())
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         // A reply that made no room says nothing of the kind.
         app.layouts.delete(app.layouts.ids().first { app.layouts.peek(it)?.status == LayoutStatus.CANDIDATE })
-        val second = client.postJson(
-            "/api/campaigns/$GOLDEN/layouts",
-            "{\"plan\":" + recordedText("good-split-window") + "}"
-        )
+        val second = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
         assertEquals(HttpStatusCode.Created, second.status, second.bodyAsText())
         assertTrue(second.bodyAsText().obj().getValue("proof").jsonObject.getValue("notes").jsonArray.none { "was removed to make room" in it.jsonPrimitive.content })
     }
@@ -367,10 +354,7 @@ class LayoutRoomTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val warning = job.events("warning").single()
-        assertEquals(
-            "The oldest unused made design, Oldest Unused, was removed to make room for a new one.",
-            warning.message
-        )
+        assertEquals("The oldest unused made design, Oldest Unused, was removed to make room for a new one.", warning.message)
         assertEquals(oldest, warning.data!!.getValue("removedLayoutId").jsonPrimitive.content)
         assertTrue(
             job.events.indexOf(warning) < job.events.indexOf(job.events("layoutSaved").single()),
@@ -391,10 +375,7 @@ class LayoutRoomTest {
         val job = app.awaitJob(client.startedProduction(GOLDEN))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val sentences = job.events("warning").map { it.message }
-        assertTrue(
-            "The oldest unused made design, Oldest Unused, was removed to make room for a new one." in sentences,
-            sentences.toString()
-        )
+        assertTrue("The oldest unused made design, Oldest Unused, was removed to make room for a new one." in sentences, sentences.toString())
         assertEquals("made", job.designBlock().str("outcome"))
         assertFalse(oldest in app.layouts.ids())
         assertTrue(app.layouts.ids().size <= MAX_MADE_LAYOUTS)

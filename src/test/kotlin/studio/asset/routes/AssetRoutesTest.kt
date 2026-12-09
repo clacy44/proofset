@@ -216,17 +216,9 @@ class AssetRoutesTest {
     fun `an upload needs a meta field with a valid kind and a brand id, and is multipart`() = testApplication {
         application { studioModule(testApp(dir)) }
         val png = pngBytes(10, 10)
-        assertError(
-            client.upload(png, "a.png", """{"brandId":"larkwell","kind":"selfie"}"""),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.upload(png, "a.png", """{"brandId":"larkwell","kind":"selfie"}"""), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.upload(png, "a.png", """{"kind":"hero"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(
-            client.upload(png, "a.png", """{"brandId":"Larkwell","kind":"hero"}"""),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.upload(png, "a.png", """{"brandId":"Larkwell","kind":"hero"}"""), HttpStatusCode.BadRequest, "bad_request")
         assertError(
             client.upload(png, "a.png", """{"brandId":"larkwell","kind":"hero","surprise":1}"""),
             HttpStatusCode.BadRequest,
@@ -294,6 +286,7 @@ class AssetRoutesTest {
     @Test
     fun `ids that break the rules of G3 are 400 on every asset route, and unknown ones are 404`() = testApplication {
         application { studioModule(testApp(dir)) }
+
         for (bad in listOf("ast_SHORT", "x", "ast_ABCDEFGHIJKL", "ast_k2m9q4x1c8p7z", "job_k2m9q4x1c8p7", "con")) {
             assertError(client.get("/api/assets/$bad"), HttpStatusCode.BadRequest, "bad_request")
             assertError(client.get("/api/assets/$bad/thumbnail"), HttpStatusCode.BadRequest, "bad_request")
@@ -301,15 +294,12 @@ class AssetRoutesTest {
             assertError(client.delete("/api/assets/$bad"), HttpStatusCode.BadRequest, "bad_request")
             assertError(client.get("/api/assets/$bad/usage"), HttpStatusCode.BadRequest, "bad_request")
         }
+
         assertError(client.get("/api/assets/ast_k2m9q4x1c8p7"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/assets?brandId=Bad_Brand"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets?brandId=nul"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets"), HttpStatusCode.BadRequest, "bad_request")
-        assertError(
-            client.get("/api/assets?brandId=larkwell&campaignId=..%2Fx"),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.get("/api/assets?brandId=larkwell&campaignId=..%2Fx"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets?brandId=larkwell&productId=A"), HttpStatusCode.BadRequest, "bad_request")
     }
 
@@ -321,21 +311,9 @@ class AssetRoutesTest {
             "b.png",
             uploadMeta(kind = "hero", extra = ",'name':'Banana','tags':['fruit'],'productId':'alpha'")
         )
-        val b = client.uploadOk(
-            pngBytes(10, 10),
-            "a.png",
-            uploadMeta(kind = "logo", extra = ",'name':'Apple','description':'red fruit'")
-        )
-        val c = client.uploadOk(
-            pngBytes(10, 10),
-            "c.png",
-            uploadMeta(kind = "hero", extra = ",'name':'Cherry','campaignId':'spring'")
-        )
-        client.uploadOk(
-            pngBytes(10, 10),
-            "d.png",
-            uploadMeta(brandId = "other", kind = "hero", extra = ",'name':'Date'")
-        )
+        val b = client.uploadOk(pngBytes(10, 10), "a.png", uploadMeta(kind = "logo", extra = ",'name':'Apple','description':'red fruit'"))
+        val c = client.uploadOk(pngBytes(10, 10), "c.png", uploadMeta(kind = "hero", extra = ",'name':'Cherry','campaignId':'spring'"))
+        client.uploadOk(pngBytes(10, 10), "d.png", uploadMeta(brandId = "other", kind = "hero", extra = ",'name':'Date'"))
         suspend fun names(query: String): List<String> = studioJson.decodeFromString<AssetPage>(
             client.getText("/api/assets?brandId=larkwell$query")
         ).items.map { it.name }
@@ -409,9 +387,7 @@ class AssetRoutesTest {
         )
         val patched = studioJson.decodeFromString<Asset>(client.patch("/api/assets/${asset.id}") {
             contentType(ContentType.Application.Json)
-            setBody(
-                """{"name":"  New name ","kind":"packshot","tags":["b","a","b"],"description":"d","productId":""}"""
-            )
+            setBody("""{"name":"  New name ","kind":"packshot","tags":["b","a","b"],"description":"d","productId":""}""")
         }.bodyAsText())
         assertEquals("New name", patched.name)
         assertEquals(AssetKind.PACKSHOT, patched.kind)

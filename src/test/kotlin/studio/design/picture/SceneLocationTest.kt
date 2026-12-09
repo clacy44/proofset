@@ -126,6 +126,7 @@ class SceneLocationTest {
             "/api/campaigns/$campaign/layouts",
             "{\"plan\":" + recordedText("good-split-window") + "}"
         ).bodyAsText().obj().str("id")
+
         return app.awaitJob(
             startLayouts(campaign, "{\"count\":1,\"fromLayoutId\":\"$source\",\"direction\":\"another composition\"}")
         )
@@ -197,12 +198,9 @@ class SceneLocationTest {
         assertEquals(1, scripted.calls.get())
         val pictures = scripted.inputs.single().substringAfter("PICTURES\n").substringBefore("\n\nFORMATS, by shape")
         assertEquals(
-            "picture 1, attached as image 1: product 1's photograph, 2048x2048.\n" +
-                "  It is a scene; the product spans 41 to 59 percent of the width and 32 to 76 percent of the height of the photograph. Keep all of it in view, and put no panel, " +
-                "gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.\n" +
-                "picture 2, attached as image 2: product 2's photograph, 2048x2048.\n" +
-                "  It is a scene; the product spans 37 to 62 percent of the width and 34 to 67 percent of the height of the photograph. Keep all of it in view, and put no panel, " +
-                "gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.",
+            "picture 1, attached as image 1: product 1's photograph, 2048x2048.\n  It is a scene; the product spans 41 to 59 percent of the width and 32 to 76 percent of the height of the photograph. " +
+                "Keep all of it in view, and put no panel, gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.\npicture 2, attached as image 2: product 2's photograph, 2048x2048.\n  It is a scene; the product spans 37 to 62 percent of the width and 34 to 67 percent of the height of the photograph. " +
+                "Keep all of it in view, and put no panel, gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.",
             pictures
         )
         assertFalse("smallest window" in scripted.inputs.single() && "scene" in pictures && "pack shot" in pictures)
@@ -225,11 +223,7 @@ class SceneLocationTest {
         assertEquals(text.trim(), file.str("answer").trim(), "the answer is kept as it was written")
         val stored = (app.layouts.lookup(job.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found).accepted.plan
         val picture = checkNotNull(stored.layouts.portrait.picture)
-        assertEquals(
-            PictureFocus.CENTER to 130,
-            picture.focus to picture.zoom,
-            "the same zoom, the focus that keeps the can in the window"
-        )
+        assertEquals(PictureFocus.CENTER to 130, picture.focus to picture.zoom, "the same zoom, the focus that keeps the can in the window")
         assertEquals(cutting.layouts.tall, stored.layouts.tall, "a shape that was whole is left as it was")
 
         // With no locator the answer's own focus is stored as it is: a scene's zoom and focus are the model's.
@@ -287,11 +281,7 @@ class SceneLocationTest {
         assertEquals(2, locate.calls.get(), "no second request for the same photographs, found or not found")
         assertEquals(emptyList(), second.locateCalls())
         fun pictures(request: String) = request.substringAfter("PICTURES\n").substringBefore("\n\nFORMATS, by shape")
-        assertEquals(
-            pictures(scripted.inputs[0]),
-            pictures(scripted.inputs[1]),
-            "the request says the same from the store"
-        )
+        assertEquals(pictures(scripted.inputs[0]), pictures(scripted.inputs[1]), "the request says the same from the store")
         assertTrue("the product spans 41 to 59 percent" in pictures(scripted.inputs[1]))
     }
 
@@ -369,6 +359,7 @@ class SceneLocationTest {
             "failed-status" to ScriptedGemini { _, _, _ -> modelReply("", status = "failed") },
             "server-error" to ScriptedGemini { _, _, _ -> HttpReply(500, "{}") }
         )
+
         for ((name, locate) in cases) {
             val scripted = writing(answer)
             val app = locateApp(dir.resolve(name), scripted, locate)
@@ -404,6 +395,7 @@ class SceneLocationTest {
             "first photograph" to (ScriptedGemini { _, _, _ -> HttpReply(429, "{}") } to 1),
             "second photograph" to (ScriptedGemini { _, input, _ -> if (CAN in input) seededCanBox() else HttpReply(429, "{}") } to 2)
         )
+
         for ((name, scriptedLocate) in cases) {
             val (locate, requests) = scriptedLocate
             val scripted = writing(answerText("real-2026-12-06-color-frame"))
@@ -412,11 +404,7 @@ class SceneLocationTest {
             assertEquals(JobStatus.FAILED, job.status, name)
             assertEquals("Gemini returned HTTP 429, so the studio sent no more requests.", job.error, name)
             assertEquals(0, scripted.calls.get(), "$name: no layout is asked for")
-            assertEquals(
-                requests,
-                locate.calls.get(),
-                "$name: the request that was limited is sent once, and no request after it"
-            )
+            assertEquals(requests, locate.calls.get(), "$name: the request that was limited is sent once, and no request after it")
             assertEquals(
                 "Gemini returned HTTP 429",
                 job.locateCalls().last().data!!.getValue("error").jsonPrimitive.content,
@@ -478,16 +466,8 @@ class SceneLocationTest {
         assertEquals("low", locator.thinkingLevel)
 
         application { studioModule(noKey) }
-        assertError(
-            client.postJson("/api/campaigns/$LARKWELL/layouts/generate", "{}"),
-            HttpStatusCode.Conflict,
-            "provider_unavailable"
-        )
-        assertEquals(
-            1,
-            built.get(),
-            "a request for layouts with no key builds no locator: the one build is the keyed studio's"
-        )
+        assertError(client.postJson("/api/campaigns/$LARKWELL/layouts/generate", "{}"), HttpStatusCode.Conflict, "provider_unavailable")
+        assertEquals(1, built.get(), "a request for layouts with no key builds no locator: the one build is the keyed studio's")
     }
 
     @Test
@@ -540,11 +520,13 @@ class SceneLocationTest {
         val locators = AtomicInteger()
         val app = productionApp(scripted, locate, writers, locators)
         application { studioModule(app) }
+
         for (design in listOf(null, "keep", "auto")) {
             val body = if (design == null) placeholderBody() else placeholderBody("\"design\":\"$design\"")
             val job = app.awaitJob(client.startedProduction(GOLDEN, body))
             assertEquals(JobStatus.SUCCEEDED, job.status, "$design: ${job.error}")
         }
+
         assertEquals(0, writers.get())
         assertEquals(0, locators.get(), "a standard design, a kept one and the default build no locator")
         assertEquals(0, locate.calls.get())
@@ -565,6 +547,7 @@ class SceneLocationTest {
             assertEquals(JobStatus.SUCCEEDED, kept.status, "$design: ${kept.error}")
             assertEquals(emptyList(), kept.locateCalls(), design)
         }
+
         assertEquals(1, writers.get(), "a kept design builds no writer")
         assertEquals(1, locators.get(), "a kept design builds no locator")
         assertEquals(1, locate.calls.get(), "a kept design sends no request")
@@ -632,7 +615,10 @@ class SceneLocationTest {
         val keptFiles = listOf("jobs", "layouts").flatMap { folder ->
             val root = app.workspace.root.resolve(folder)
             withContext(Dispatchers.IO) {
-                if (Files.isDirectory(root)) Files.walk(root).use { walk -> walk.filter { Files.isRegularFile(it) }.toList() } else emptyList()
+                if (Files.isDirectory(root))
+                    Files.walk(root).use { walk -> walk.filter { Files.isRegularFile(it) }.toList() }
+                else
+                    emptyList()
             }
         }
         assertTrue(keptFiles.size >= 5, keptFiles.toString())
@@ -649,7 +635,11 @@ class SceneLocationTest {
             add(examplesFolder.toString().replace('\\', '/'))
             add("iVBORw0KGgo")
         }
-        for ((name, text) in kept) for (piece in forbidden) assertFalse(piece in text.replace('\\', '/'), "$name holds ${piece.take(40)}")
+
+        for ((name, text) in kept)
+            for (piece in forbidden)
+                assertFalse(piece in text.replace('\\', '/'), "$name holds ${piece.take(40)}")
+
         // The call is told by the same fields as a layout's call, and by the product's number.
         val call = job.locateCalls().last().data!!
         assertEquals(

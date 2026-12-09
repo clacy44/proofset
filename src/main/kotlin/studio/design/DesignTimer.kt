@@ -27,7 +27,9 @@ internal suspend fun dueByClock(
 ) {
     val started = clock.markNow()
     val firstSaved = withTimeoutOrNull(budget) { due.firstSaved.await() }
-    if (firstSaved != null) delay(minOf(grace, budget - started.elapsedNow()))
+
+    if (firstSaved != null)
+        delay(minOf(grace, budget - started.elapsedNow()))
 
     due.stopAsking.complete(Unit)
     delay(budget - started.elapsedNow())

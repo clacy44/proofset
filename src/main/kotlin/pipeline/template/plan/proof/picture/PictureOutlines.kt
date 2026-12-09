@@ -31,6 +31,7 @@ internal class Edges(
     val drawn: Box,
     val cuts: List<Double>
 ) {
+
     val cutHigh: Double = min(1.0, cuts[2] + cuts[3])
     val cutWide: Double = min(1.0, cuts[0] + cuts[1])
 
@@ -51,12 +52,15 @@ internal fun edgesOf(facts: PictureFacts, subject: Frac, window: Box, view: Box?
         )
     )
     val left = if (view == null) 1.0 else ((view.x - drawn.x) / drawn.width).coerceIn(0.0, 1.0)
+
     val right = if (view == null) {
         0.0
     } else {
         ((drawn.x + drawn.width - (view.x + view.width)) / drawn.width).coerceIn(0.0, 1.0)
     }
+
     val top = if (view == null) 1.0 else ((view.y - drawn.y) / drawn.height).coerceIn(0.0, 1.0)
+
     val bottom = if (view == null) {
         0.0
     } else {
@@ -109,16 +113,12 @@ internal fun intersection(a: Box, b: Box): Box? {
     }
 }
 
-internal fun Box.contains(point: Point2D): Boolean =
-    point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height
+internal fun Box.contains(point: Point2D): Boolean = point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height
 
 internal fun samplePoints(rect: Box): List<Point2D> =
     (0 until PICTURE_SAMPLES).flatMap { i ->
         (0 until PICTURE_SAMPLES).map { j ->
-            Point2D.Double(
-                rect.x + (i + 0.5) / PICTURE_SAMPLES * rect.width,
-                rect.y + (j + 0.5) / PICTURE_SAMPLES * rect.height
-            )
+            Point2D.Double(rect.x + (i + 0.5) / PICTURE_SAMPLES * rect.width, rect.y + (j + 0.5) / PICTURE_SAMPLES * rect.height)
         }
     }
 
@@ -131,6 +131,7 @@ internal fun covers(layer: Layer): Boolean = when (layer) {
 /** The outline of what a layer draws, turned about its center as the renderer turns it. */
 internal fun outlineOf(layer: Layer): Shape {
     val box = boxOf(layer)
+
     val shape: Shape = when (layer) {
         is Layer.Shape -> shapePath(
             kind = layer.shape,
@@ -143,11 +144,11 @@ internal fun outlineOf(layer: Layer): Shape {
             val side = min(box.width, box.height)
             Ellipse2D.Double(box.x + (box.width - side) / 2, box.y + (box.height - side) / 2, side, side)
         }
-
         else -> Rectangle2D.Double(box.x, box.y, box.width, box.height)
     }
 
-    if (layer.rotation == 0.0) return shape
+    if (layer.rotation == 0.0)
+        return shape
 
     return AffineTransform
         .getRotateInstance(Math.toRadians(layer.rotation), box.x + box.width / 2, box.y + box.height / 2)
@@ -169,15 +170,17 @@ internal fun opacityAt(fill: Fill, box: Box, point: Point2D): Double = when (fil
         val position = if (length == 0.0) 0.0 else (along / length + 0.5).coerceIn(0.0, 1.0)
         val stops = fill.stops
         val after = stops.indexOfFirst { it.offset >= position }
+
         when {
             after == 0 -> stops.first().opacity
             after < 0 -> stops.last().opacity
             else -> {
                 val lower = stops[after - 1]
                 val upper = stops[after]
-                if (upper.offset <= lower.offset) {
+
+                if (upper.offset <= lower.offset)
                     upper.opacity
-                } else {
+                else {
                     val rise = upper.opacity - lower.opacity
                     val run = upper.offset - lower.offset
                     lower.opacity + rise * (position - lower.offset) / run
@@ -188,7 +191,8 @@ internal fun opacityAt(fill: Fill, box: Box, point: Point2D): Double = when (fil
 }
 
 internal fun hides(layer: Layer, point: Point2D): Boolean {
-    if (!outlineOf(layer).contains(point)) return false
+    if (!outlineOf(layer).contains(point))
+        return false
 
     val fill = (layer as? Layer.Shape)?.fill ?: return true
 

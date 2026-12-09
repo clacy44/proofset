@@ -89,6 +89,7 @@ class GeminiLayoutWriter internal constructor(
     private val thinking: String = DEFAULT_LAYOUT_THINKING,
     private val client: GeminiClient
 ) : LayoutWriter {
+
     override val id = "gemini"
 
     override val thinkingLevel: String get() = thinking
@@ -108,6 +109,7 @@ class GeminiLayoutWriter internal constructor(
     ): LayoutReply {
         thinking?.let(::requireThinkingLevel)
         val call = Call(system, prompt, pictures, level = thinking ?: this.thinking)
+
         try {
             return call.ask()
         } catch (e: CancellationException) {
@@ -124,6 +126,7 @@ class GeminiLayoutWriter internal constructor(
         val pictures: List<PromptPicture>,
         val level: String
     ) {
+
         var schemaDropped = false
         var schemaRefusal: String? = null
 
@@ -137,6 +140,7 @@ class GeminiLayoutWriter internal constructor(
                 schemaRefused.set(true)
                 schemaRefusal = refused.asQuotedLine()
             }
+
             schemaDropped = true
             return layoutReply(askOnce(withSchema = false))
         }
@@ -153,11 +157,11 @@ class GeminiLayoutWriter internal constructor(
         private fun layoutReply(outcome: GeminiOutcome): LayoutReply = when (outcome) {
             is GeminiOutcome.Answer -> {
                 val told = outcome.facts.copy(schemaRefusal = schemaRefusal)
-                if (outcome.text.isBlank()) {
+
+                if (outcome.text.isBlank())
                     LayoutNone(schemaDropped, told)
-                } else {
+                else
                     LayoutText(outcome.text, schemaDropped, told)
-                }
             }
             is GeminiOutcome.CutOff -> LayoutCutOff(
                 outcome.text,
@@ -183,6 +187,7 @@ class GeminiLayoutWriter internal constructor(
 class RateLimitedFailure(
     val original: ImageGenerationException
 ) : ImageGenerationException(original.message.orEmpty()) {
+
     init {
         initCause(original)
     }

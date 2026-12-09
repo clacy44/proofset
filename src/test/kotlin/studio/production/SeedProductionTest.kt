@@ -36,6 +36,7 @@ class SeedProductionTest {
         assertTrue(Files.isRegularFile(app.workspace.workspaceFile))
 
         assertEquals(listOf("migasol-golden-mornings", "summer-refresh"), app.campaigns.ids())
+
         for (c in app.campaigns.all()) {
             val expected = app.campaignViews.expectedKeys(c)
             assertEquals(
@@ -46,11 +47,7 @@ class SeedProductionTest {
             assertTrue(app.documents.failures(c.id).isEmpty(), "none of the example creatives fails its layout")
             expected.forEach { key ->
                 val doc = app.documents.read(c.id, key)!!
-                assertEquals(
-                    doc.revision,
-                    app.reviews.readReview(c.id, key)?.revision,
-                    "$key is reviewed at its saved revision"
-                )
+                assertEquals(doc.revision, app.reviews.readReview(c.id, key)?.revision, "$key is reviewed at its saved revision")
             }
             val jobs = app.jobs.forCampaign(c.id)
             val job = jobs.single { it.kind == JobKind.PRODUCE }
@@ -61,6 +58,7 @@ class SeedProductionTest {
             println("SEED ${c.id}: $counts")
             assertEquals(expected.size, counts.documents)
         }
+
         assertTrue(
             app.assets.all().none { it.provenance.placeholder },
             "no stand-in picture was made: every product already has a hero"

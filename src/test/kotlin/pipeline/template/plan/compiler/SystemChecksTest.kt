@@ -100,41 +100,62 @@ class SystemChecksTest {
     @Test
     fun `every system plan passes the rules, the concept check of its own system, the airy check and the small-headline check for both example brands in every language`() {
         val problems = mutableListOf<String>()
+
         for (spec in systemSpecs) {
             val plan = accepted(spec.id)
             problems += checkPlan(plan.plan).map { "${spec.id} rules: $it" }
             val concepts = conceptsOf(spec.id)
             assertTrue(concepts.isNotEmpty(), "positive control: ${spec.id} is offered for some picture")
-            for (concept in concepts) problems += (conceptProblems(plan.plan, concept) + directionProblems(plan.plan, concept) + systemProblems(plan.plan, concept)).map { "${spec.id} concept ${concept.id}: $it" }
+
+            for (concept in concepts)
+                problems += (conceptProblems(plan.plan, concept) + directionProblems(plan.plan, concept) + systemProblems(plan.plan, concept)).map { "${spec.id} concept ${concept.id}: $it" }
+
             problems += airyProblems(plan.plan).map { "${spec.id} airy: $it" }
-            for (example in examples) problems += smallHeadlineProblems(plan, meterOf(example)).map { "${spec.id} ${example.brand.id}: $it" }
+
+            for (example in examples)
+                problems += smallHeadlineProblems(plan, meterOf(example)).map { "${spec.id} ${example.brand.id}: $it" }
         }
+
         assertEquals(emptyList(), problems, problems.joinToString("\n"))
     }
 
     @Test
     fun `the fill rail leaves every system plan as it is, or changes no area by more than one row or column`() {
         val big = mutableListOf<String>()
+
         for (spec in systemSpecs) {
             val plan = accepted(spec.id)
-            for (example in examples) for (meter in fillMetersOf(spec.id, example)) {
-                val filled = fillPlan(plan, meter)
-                for (mend in filled.mends) println("SYSTEM-FILL ${spec.id} ${example.brand.id}: ${mend.sentence}")
-                for (shape in planShapes) {
-                    val before = plan.plan.layouts[shape] ?: continue
-                    val after = filled.accepted.plan.layouts[shape] ?: continue
-                    for ((what, a) in areasOf(before)) {
-                        val b = areasOf(after).first { it.first == what }.second
-                        if (a == null || b == null) {
-                            if (a != b) big += "${spec.id} ${example.brand.id} ${shape.word} $what: $a -> $b"
-                            continue
+
+            for (example in examples)
+                for (meter in fillMetersOf(spec.id, example)) {
+                    val filled = fillPlan(plan, meter)
+
+                    for (mend in filled.mends)
+                        println("SYSTEM-FILL ${spec.id} ${example.brand.id}: ${mend.sentence}")
+
+                    for (shape in planShapes) {
+                        val before = plan.plan.layouts[shape] ?: continue
+                        val after = filled.accepted.plan.layouts[shape] ?: continue
+
+                        for ((what, a) in areasOf(before)) {
+                            val b = areasOf(after).first { it.first == what }.second
+
+                            if (a == null || b == null) {
+                                if (a != b)
+                                    big += "${spec.id} ${example.brand.id} ${shape.word} $what: $a -> $b"
+
+                                continue
+                            }
+
+                            val move = maxOf(abs(a.x - b.x), abs(a.y - b.y), abs(a.w - b.w), abs(a.h - b.h))
+
+                            if (move > 1)
+                                big += "${spec.id} ${example.brand.id} ${shape.word} $what: $a -> $b"
                         }
-                        val move = maxOf(abs(a.x - b.x), abs(a.y - b.y), abs(a.w - b.w), abs(a.h - b.h))
-                        if (move > 1) big += "${spec.id} ${example.brand.id} ${shape.word} $what: $a -> $b"
                     }
                 }
-            }
         }
+
         assertEquals(emptyList(), big, big.joinToString("\n"))
     }
 }

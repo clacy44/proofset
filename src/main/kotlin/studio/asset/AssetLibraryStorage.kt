@@ -50,6 +50,7 @@ class AssetLibraryStorage(
     private val generator: ImageGenerator,
     private val promptFor: (productId: String, shape: String) -> String?
 ) : Storage {
+
     override fun exists(key: String): Boolean = assetFor(key) != null
 
     override fun read(key: String): ByteArray {
@@ -69,10 +70,7 @@ class AssetLibraryStorage(
             inspectImage(bytes)
         } catch (e: Exception) {
             serverLog.warn("A picture from {} could not be stored: {}", generator.id, e.toString())
-            throw JobFailure(
-                "The picture from ${generator.id} cannot be stored: it is not an image the studio can read.",
-                e
-            )
+            throw JobFailure("The picture from ${generator.id} cannot be stored: it is not an image the studio can read.", e)
         }
 
         // The same rule as the hero stage: a reference photo went to the provider only when the generator can use one.
@@ -144,8 +142,7 @@ class AssetLibraryStorage(
         return store.create(draft, image, provenance).id
     }
 
-    private fun productName(productId: String) =
-        campaign.brief.products.firstOrNull { it.id == productId }?.name ?: productId
+    private fun productName(productId: String) = campaign.brief.products.firstOrNull { it.id == productId }?.name ?: productId
 
     /**
      * The chosen hero when it is a real picture. A product shown as a product and a backdrop needs no photograph, so
@@ -170,11 +167,10 @@ class AssetLibraryStorage(
             return asset.takeIf { extensionOf(it.file.mediaType) == extension }
         }
 
-        if (generatedName.matches(key)) {
+        if (generatedName.matches(key))
             return store.all().firstOrNull {
                 it.brandId == campaign.brandId && it.status == AssetStatus.ACTIVE && it.provenance.pipelineKey == key
             }
-        }
 
         return null
     }

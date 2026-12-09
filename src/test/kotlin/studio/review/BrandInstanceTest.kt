@@ -81,11 +81,7 @@ class BrandInstanceTest {
     private suspend fun HttpClient.assertCounts(app: StudioApp, counts: Boolean) {
         val cell = getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.map { it.jsonObject }.first { it.str("key") == SQUARE_ES }
         assertEquals(counts, cell.getValue("approved").jsonPrimitive.boolean, "the matrix")
-        assertEquals(
-            !counts,
-            cell.getValue("approvalStale").jsonPrimitive.boolean,
-            "the matrix says the approval is stale"
-        )
+        assertEquals(!counts, cell.getValue("approvalStale").jsonPrimitive.boolean, "the matrix says the approval is stale")
         val view = getJson("/api/campaigns/$GOLDEN")
         assertEquals(if (counts) 1 else 0, view.getValue("counts").jsonObject.getValue("approved").jsonPrimitive.int, "the campaign's counts")
         val review = getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES/review")
@@ -95,10 +91,13 @@ class BrandInstanceTest {
             review["approval"] != null && review["approval"] !is JsonNull,
             "the review carries the approval only while it counts"
         )
-        if (!counts) assertEquals("brandKitChanged", review.str("staleReason"))
-        if (counts) {
+
+        if (!counts)
+            assertEquals("brandKitChanged", review.str("staleReason"))
+
+        if (counts)
             assertEquals("true", exportItem(this, app, "approved").getValue("approved").toString())
-        } else {
+        else {
             assertError(postJson(exports, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
             val all = exportItem(this, app, "all")
             assertEquals(
@@ -138,11 +137,7 @@ class BrandInstanceTest {
         val app = realApp(dir)
         application { studioModule(app) }
         client.approvedCreative(app)
-        assertEquals(
-            app.brands.readMeta("migasol")!!.revision,
-            app.brands.readMeta("larkwell")!!.revision,
-            "both kits are at revision 0"
-        )
+        assertEquals(app.brands.readMeta("migasol")!!.revision, app.brands.readMeta("larkwell")!!.revision, "both kits are at revision 0")
         // The campaign update route no longer allows this, so the campaign file is written directly.
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(brandId = "larkwell"))
         client.assertCounts(app, counts = false)

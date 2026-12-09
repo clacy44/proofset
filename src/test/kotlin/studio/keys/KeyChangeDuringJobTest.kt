@@ -60,6 +60,7 @@ class KeyChangeDuringJobTest {
             gate.await()
             goodAnswerFor(input)
         }
+
         return keyedStudio(
             dir, settingsFile = settingsFileWith(dir.resolve("settings/.env"), "GEMINI_API_KEY=$KEY_ONE\n"), renderer = true, examples = photographExamples,
             generator = { name, _ -> picture(name); if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else FakeGenerator(id = name.flag) },
@@ -81,11 +82,7 @@ class KeyChangeDuringJobTest {
         // All four were built when the job was accepted, with the key of that moment (the job is still waiting for its
         // writer's first answer).
         assertEquals(listOf(KEY_ONE), recorder.writers)
-        assertEquals(
-            listOf(KEY_ONE),
-            recorder.locators,
-            "the locator is built at acceptance, not inside the running job"
-        )
+        assertEquals(listOf(KEY_ONE), recorder.locators, "the locator is built at acceptance, not inside the running job")
         assertEquals(listOf(KEY_ONE), recorder.lookers, "so is the looker")
         assertEquals(listOf<String?>(KEY_ONE), recorder.generators)
         assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key()).status)
@@ -153,12 +150,14 @@ class KeyChangeDuringJobTest {
             { app.providerService.layoutWriterFor() },
             { app.providerService.translatorFor() }
         )
+
         for (build in builds) {
             val refusal = assertFailsWith<ApiException> { build() }
             assertEquals(HttpStatusCode.Conflict, refusal.status)
             assertEquals("provider_unavailable", refusal.code)
             assertEquals(note, refusal.message)
         }
+
         assertEquals(
             "Not available: add an OpenAI key in Settings.",
             assertFailsWith<ApiException> { app.providerService.generatorFor(GeneratorName.OPENAI) }.message
@@ -193,6 +192,7 @@ class KeyChangeDuringJobTest {
                             { app.providerService.subjectLocatorFor() },
                             { app.providerService.designLookerFor() }
                         )
+
                         for (build in builds) {
                             try {
                                 build()

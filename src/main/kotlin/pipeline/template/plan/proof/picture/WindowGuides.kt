@@ -41,33 +41,25 @@ fun pictureFactSentence(facts: PictureFacts): String {
     if (facts.located && subject != null) {
         val span = subject.span()
 
-        return "It is a scene; the product spans ${span.left} to ${span.right} percent of the width and " +
-            "${span.top} to ${span.bottom} percent of the height of the photograph. " +
-            "Keep all of it in view, and put no panel, gradient or words over it; " +
-            "the studio moves the photograph inside your window to help, but cannot move your panels."
+        return "It is a scene; the product spans ${span.left} to ${span.right} percent of the width and ${span.top} to ${span.bottom} percent of the height of the photograph. " +
+            "Keep all of it in view, and put no panel, gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels."
     }
 
     if (facts.kind == PictureKind.PRODUCT && subject != null) {
         val span = subject.span()
 
-        return "It is a product on its own backdrop, which rule 9 treats as a pack shot: the product spans " +
-            "${span.left}% to ${span.right}% of the photograph's width and " +
-            "${span.top}% to ${span.bottom}% of its height. " +
-            "The window may cut the backdrop around it, never the product; " +
-            "draw no panel, fade or line over the product, and keep the badge, the logo and the words off it."
+        return "It is a product on its own backdrop, which rule 9 treats as a pack shot: the product spans ${span.left}% to ${span.right}% of the photograph's width and ${span.top}% to ${span.bottom}% of its height. " +
+            "The window may cut the backdrop around it, never the product; draw no panel, fade or line over the product, and keep the badge, the logo and the words off it."
     }
 
-    if (facts.kind != PictureKind.PACK_SHOT || subject == null || ground == null) {
+    if (facts.kind != PictureKind.PACK_SHOT || subject == null || ground == null)
         return "It is a scene; the studio found no single product in it."
-    }
 
     val tone = if (luminance(ground) > 0.4) "light" else "dark"
     val hex = "#%02X%02X%02X".format(ground.red, ground.green, ground.blue)
     val span = subject.span()
 
-    return "It is a pack shot: the product stands on a plain $tone ground ($hex) and spans " +
-        "${span.left}% to ${span.right}% of the photograph's width and " +
-        "${span.top}% to ${span.bottom}% of its height."
+    return "It is a pack shot: the product stands on a plain $tone ground ($hex) and spans ${span.left}% to ${span.right}% of the photograph's width and ${span.top}% to ${span.bottom}% of its height."
 }
 
 /** The artboard a shape is guided on: the width over the height of the first preset of that shape. */
@@ -89,7 +81,8 @@ fun windowGuide(
     shape: AspectClass,
     formats: List<Format> = builtInFormats()
 ): ClosedFloatingPointRange<Double>? {
-    if (!facts.measured) return null
+    if (!facts.measured)
+        return null
 
     val subject = facts.subject ?: return null
     val aspects = formats
@@ -121,7 +114,9 @@ fun windowGuide(
             }
         }
         .map { (w, h) -> w.toDouble() / h }
-    if (keeps.isEmpty()) return null
+
+    if (keeps.isEmpty())
+        return null
 
     val low = ceil(keeps.min() * 100) / 100
     val high = floor(keeps.max() * 100) / 100
@@ -143,8 +138,7 @@ private fun rangeSentence(shape: AspectClass, range: ClosedFloatingPointRange<Do
     val low = "%.2f".format(Locale.ROOT, range.start)
     val high = "%.2f".format(Locale.ROOT, range.endInclusive)
 
-    return "${shape.word}: a window keeps all of the product in view when its width in cells divided by " +
-        "its height in cells is between $low and $high."
+    return "${shape.word}: a window keeps all of the product in view when its width in cells divided by its height in cells is between $low and $high."
 }
 
 /**

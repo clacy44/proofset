@@ -46,8 +46,7 @@ class PlanInsetsTest {
         shape: PanelShape = PanelShape.RECT,
         opacity: Int = 100,
         overPicture: Boolean = false
-    ) =
-        Panel(shape, area, color, opacity, overPicture)
+    ) = Panel(shape, area, color, opacity, overPicture)
 
     /**
      * The square layout of the example plan with the given panels, picture and areas; the button is accent so that it
@@ -62,6 +61,7 @@ class PlanInsetsTest {
         background: Role = Role.SURFACE
     ): ShapeLayout {
         val own = basePlan.layouts.square
+
         return own.copy(
             background = background, panels = panels, picture = picture, text = own.text.copy(area = text),
             button = own.button.copy(area = button, color = FillRole.ACCENT), legal = LegalBlock(legal), badge = null
@@ -285,6 +285,7 @@ class PlanInsetsTest {
         assertEquals(none, areaInsets(layout(emptyList(), text, legalInside), text))
         assertEquals(none, areaInsets(layout(listOf(panel(Area(1, 1, 10, 10))), text, legalInside), text))
     }
+
     // Words that touch other words.
 
     @Test
@@ -300,7 +301,9 @@ class PlanInsetsTest {
             text
         )
         assertEquals(Insets(TEXT_PADDING_CELLS, 0.0, 0.0, 0.0), insets(PanelShape.RECT))
-        for (mark in MARK_WORDS) assertEquals(none, insets(mark), mark.name)
+
+        for (mark in MARK_WORDS)
+            assertEquals(none, insets(mark), mark.name)
     }
 
     @Test
@@ -321,11 +324,7 @@ class PlanInsetsTest {
         val button = Area(2, 6, 4, 1)
         val legal = Area(2, 7, 6, 1)
         val layout = layout(emptyList(), text, legal, button = button)
-        assertEquals(
-            Insets(0.0, 0.0, 0.0, TEXT_PADDING_CELLS),
-            areaInsets(layout, text),
-            "the text column ends where the button begins"
-        )
+        assertEquals(Insets(0.0, 0.0, 0.0, TEXT_PADDING_CELLS), areaInsets(layout, text), "the text column ends where the button begins")
         assertEquals(
             Insets(0.0, TEXT_PADDING_CELLS, 0.0, TEXT_PADDING_CELLS),
             areaInsets(layout, button),
@@ -368,6 +367,7 @@ class PlanInsetsTest {
     @Test
     fun `the recorded plans refused for copy too close pass that rule now`() = runBlocking {
         val cases = mapOf("mend-copy-too-close-larkwell" to larkwell, "mend-copy-too-close-migasol" to migasol)
+
         for ((name, brand) in cases) {
             val plan = answerPlan(name)
             assertEquals(emptyList(), checkPlan(plan), name)

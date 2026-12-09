@@ -78,10 +78,12 @@ class AssetStore(private val ws: Workspace) {
     private val ledger get() = ws.resolve("assets", "standins.json")
 
     private fun ensureLoaded() {
-        if (loaded) return
+        if (loaded)
+            return
 
         synchronized(this) {
-            if (loaded) return
+            if (loaded)
+                return
 
             childFolders(ws.resolve("assets")).forEach { dir ->
                 // One damaged asset.json must not hide the rest of the library; it is reported and skipped.
@@ -95,14 +97,17 @@ class AssetStore(private val ws: Workspace) {
                     )
                     null
                 }
-                if (asset != null) index[asset.id] = asset
+
+                if (asset != null)
+                    index[asset.id] = asset
             }
             ws.readJson<StandInLedger>(ledger)?.let { standIns += it.sha256 }
 
             val judged = bringToStandInRule()
-            if (judged > 0) {
+
+            if (judged > 0)
                 log.info("Marked {} picture(s) as stand-ins: the same bytes as, or made from, a stand-in.", judged)
-            }
+
             loaded = true
         }
     }
@@ -121,14 +126,19 @@ class AssetStore(private val ws: Workspace) {
 
         var flagged = 0
         var again = true
+
         while (again) {
             again = false
+
             for (asset in index.values.toList()) {
-                if (asset.provenance.placeholder) continue
+                if (asset.provenance.placeholder)
+                    continue
 
                 val madeFrom = asset.provenance.derivedFrom.any { index[it]?.provenance?.placeholder == true }
                 val sameBytes = asset.file.sha256 in standIns
-                if (!madeFrom && !sameBytes) continue
+
+                if (!madeFrom && !sameBytes)
+                    continue
 
                 val marked = asset.copy(provenance = standInProvenance(asset.provenance, madeFrom))
                 ws.writeJsonAtomic(ws.assetDir(asset.id).resolve("asset.json"), marked)
@@ -138,7 +148,9 @@ class AssetStore(private val ws: Workspace) {
                 again = true
             }
         }
-        if (standIns.size != before) saveLedger()
+
+        if (standIns.size != before)
+            saveLedger()
 
         return flagged
     }
@@ -152,6 +164,7 @@ class AssetStore(private val ws: Workspace) {
         } else {
             "It is the same picture as a stand-in, so it is a stand-in too."
         }
+
         return given.copy(placeholder = true, note = listOfNotNull(given.note, why).joinToString(" "))
     }
 
@@ -194,11 +207,13 @@ class AssetStore(private val ws: Workspace) {
         readIfThere(path)?.let { return it }
 
         val turn = makingThumbnail.computeIfAbsent(asset.id) { Any() }
+
         try {
             synchronized(turn) {
                 readIfThere(path)?.let { return it } // another request made it while this one waited
 
                 val made = inspectImage(readOriginal(asset)).thumbnail
+
                 try {
                     ws.writeBytes(path, made)
                 } catch (e: ObjectStoreException) {
@@ -216,14 +231,16 @@ class AssetStore(private val ws: Workspace) {
 
     private fun readIfThere(path: Path): ByteArray? =
         try {
-            if (Files.isRegularFile(path)) Files.readAllBytes(path) else null
+            if (Files.isRegularFile(path))
+                Files.readAllBytes(path)
+            else
+                null
         } catch (_: NoSuchFileException) {
             null
         }
 
     /** The path brand.json uses for an asset's file, relative to brands/<brandId>/. */
-    fun brandRelativePath(asset: Asset): String =
-        "../../assets/${asset.id}/original.${extensionOf(asset.file.mediaType)}"
+    fun brandRelativePath(asset: Asset): String = "../../assets/${asset.id}/original.${extensionOf(asset.file.mediaType)}"
 
     /**
      * The stand-in flag travels (a picture drawn by the placeholder generator is blocked in review until a real one
@@ -233,10 +250,15 @@ class AssetStore(private val ws: Workspace) {
      * ordinary picture.
      */
     private fun standInFlagged(image: InspectedImage, given: Provenance): Provenance {
-        if (given.placeholder) return given
+        if (given.placeholder)
+            return given
+
         val madeFrom = given.derivedFrom.any { index[it]?.provenance?.placeholder == true }
         val sameBytes = image.sha256 in standIns
-        if (!madeFrom && !sameBytes) return given
+
+        if (!madeFrom && !sameBytes)
+            return given
+
         return standInProvenance(given, madeFrom)
     }
 
@@ -250,6 +272,7 @@ class AssetStore(private val ws: Workspace) {
         val provenance = standInFlagged(image, given)
         val now = nowIso()
         var id: String
+
         do {
             id = newId("ast")
         } while (index.containsKey(id) || Files.exists(ws.assetDir(id)))
@@ -281,6 +304,7 @@ class AssetStore(private val ws: Workspace) {
         )
 
         val dir = ws.assetDir(id)
+
         try {
             ws.createBytes(originalPath(asset), image.bytes)
             ws.createBytes(thumbnailPath(asset), image.thumbnail)
@@ -293,9 +317,13 @@ class AssetStore(private val ws: Workspace) {
             } catch (cleanup: Exception) {
                 e.addSuppressed(cleanup)
             }
+
             throw e
         }
-        if (provenance.placeholder && standIns.add(image.sha256)) saveLedger()
+
+        if (provenance.placeholder && standIns.add(image.sha256))
+            saveLedger()
+
         index[id] = asset
 
         return asset
@@ -337,6 +365,7 @@ class AssetStore(private val ws: Workspace) {
             .filter { query.status == null || it.status == query.status }
             .filter { needle == null || matchesText(it, needle) }
             .toList()
+
         val sorted = when (query.sort) {
             AssetSort.NEWEST -> matches.sortedWith(compareByDescending<Asset> { it.createdAt }.thenBy { it.id })
             AssetSort.NAME -> matches.sortedWith(compareBy<Asset> { it.name.lowercase() }.thenBy { it.id })
@@ -360,13 +389,15 @@ class AssetStore(private val ws: Workspace) {
         .encodeToString("o:$offset".toByteArray())
 
     private fun decodeCursor(cursor: String?): Int {
-        if (cursor.isNullOrEmpty()) return 0
+        if (cursor.isNullOrEmpty())
+            return 0
 
         val text = try {
             String(Base64.getUrlDecoder().decode(cursor))
         } catch (_: IllegalArgumentException) {
             throw badRequest("The \"cursor\" parameter is not valid.")
         }
+
         val offset = text
             .removePrefix("o:")
             .takeIf { text.startsWith("o:") }

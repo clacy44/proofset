@@ -64,6 +64,7 @@ class LayoutRealAnswersTest {
     fun `each real answer passes the strict decode and the written rules`() {
         for ((file, name) in recorded) {
             val text = answerText(file)
+
             when (val accepted = acceptPlan(text, "real-answer")) {
                 is PlanResult.Ok -> assertEquals(name, accepted.value.plan.name, file)
                 is PlanResult.Refused -> error("$file was refused: " + accepted.problems)
@@ -157,7 +158,7 @@ class LayoutRealAnswersTest {
 
     @Test
     fun `a real answer that leaves the family or the ground its candidate was asked for is refused at the concept stage, with a sentence that says which, and is asked for again until the attempts run out`() {
-        for ((file, _) in recorded) {
+        for ((file, _) in recorded)
             testApplication {
                 val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(answerText(file))) }
                 val app = layoutApp(dir.resolve("concept-$file"), scripted)
@@ -171,6 +172,5 @@ class LayoutRealAnswersTest {
                 assertTrue(refusals.first().problems().any { it.startsWith("type: is ") || " text area: the words sit on " in it }, "$file: " + refusals.first().problems())
                 assertTrue(job.events("layoutSaved").isEmpty(), file)
             }
-        }
     }
 }

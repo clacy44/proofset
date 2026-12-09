@@ -130,11 +130,10 @@ class PlanAxesTest {
 
     @Test
     fun `no ground sentence holds an unfilled placeholder, and the tinted and faded ones give the picture size and the tint opacities`() {
-        for (ground in PlanGround.entries) assertFalse('$' in groundSentence(ground), groundSentence(ground))
-        assertTrue(
-            "100 or more of the 144 cells" in groundSentence(PlanGround.TINTED),
-            groundSentence(PlanGround.TINTED)
-        )
+        for (ground in PlanGround.entries)
+            assertFalse('$' in groundSentence(ground), groundSentence(ground))
+
+        assertTrue("100 or more of the 144 cells" in groundSentence(PlanGround.TINTED), groundSentence(PlanGround.TINTED))
         assertTrue("opacity 20 to 79" in groundSentence(PlanGround.TINTED), groundSentence(PlanGround.TINTED))
         assertTrue("100 or more of the 144 cells" in groundSentence(PlanGround.FADED), groundSentence(PlanGround.FADED))
     }
@@ -142,7 +141,9 @@ class PlanAxesTest {
     @Test
     fun `the quiet sentence names every decoration word the check refuses under it`() {
         val quiet = motifSentence(PlanMotif.QUIET)
-        for (word in listOf("circle", "ring", "slantUp", "arcs")) assertTrue(word in quiet, "$word in $quiet")
+
+        for (word in listOf("circle", "ring", "slantUp", "arcs"))
+            assertTrue(word in quiet, "$word in $quiet")
     }
 
     // ---- the motif ----
@@ -230,10 +231,12 @@ class PlanAxesTest {
     fun `the windowed ground wants a window mask and the words on the background`() {
         val refused = problems(basePlan, null, PlanGround.WINDOWED)
         assertEquals(roomy.map { "${it.word} ground: this candidate's ground is windowed; the photograph needs a window with a mask of arch, archOutlined, circle, circleOutlined, ellipse, framed" } , refused.filter { "needs a window" in it })
+
         for (mask in listOf(PictureMask.ARCH, PictureMask.ARCH_OUTLINED, PictureMask.CIRCLE, PictureMask.CIRCLE_OUTLINED, PictureMask.ELLIPSE, PictureMask.FRAMED)) {
             val windowed = onRoomy { it.copy(panels = emptyList(), picture = picture(Area(2, 2, 4, 4), mask), text = it.text.copy(area = Area(0, 7, 12, 4))) }
             assertEquals(emptyList(), problems(windowed, null, PlanGround.WINDOWED), mask.name)
         }
+
         val onPanel = onRoomy { it.copy(picture = picture(Area(2, 2, 4, 4), PictureMask.ARCH)) }
         assertEquals(roomy.map { "${it.word} ground: this candidate's ground is windowed; the words must sit on the background" }, problems(onPanel, null, PlanGround.WINDOWED))
     }
@@ -308,11 +311,13 @@ class PlanAxesTest {
 
     @Test
     fun `a concept with no ground asks nothing of a plan, whatever the plan is`() {
-        for (family in PlanType.entries) assertEquals(
-            emptyList(),
-            directionProblems(worked(planTypeWord(family)), conceptOfFamily(family, null)),
-            family.name
-        )
+        for (family in PlanType.entries)
+            assertEquals(
+                emptyList(),
+                directionProblems(worked(planTypeWord(family)), conceptOfFamily(family, null)),
+                family.name
+            )
+
         assertEquals(
             emptyList(),
             directionProblems(basePlan, conceptOf(PlanMotif.BANDS, null)),
@@ -322,10 +327,12 @@ class PlanAxesTest {
 
     @Test
     fun `the studio checks a ground only for the family whose worked plan meets it, and the set is exactly what the worked plans meet in square, portrait and landscape`() {
-        for (family in PlanType.entries) for (ground in groundsOfFamily.getValue(family)) {
-            val meets = groundDirectionProblems(worked(planTypeWord(family)), ground).isEmpty()
-            assertEquals(ground in checkedGroundsOfFamily.getValue(family), meets, "the worked ${planTypeWord(family)} plan on the ${ground.word} ground: a worked plan that is redrawn needs checkedGroundsOfFamily to follow")
-        }
+        for (family in PlanType.entries)
+            for (ground in groundsOfFamily.getValue(family)) {
+                val meets = groundDirectionProblems(worked(planTypeWord(family)), ground).isEmpty()
+                assertEquals(ground in checkedGroundsOfFamily.getValue(family), meets, "the worked ${planTypeWord(family)} plan on the ${ground.word} ground: a worked plan that is redrawn needs checkedGroundsOfFamily to follow")
+            }
+
         assertEquals(setOf(PlanGround.WINDOWED, PlanGround.FLAT), checkedGroundsOfFamily.getValue(PlanType.ARCH))
         assertEquals(setOf(PlanGround.WINDOWED, PlanGround.FLAT), checkedGroundsOfFamily.getValue(PlanType.ORBIT))
         assertEquals(setOf(PlanGround.FLAT), checkedGroundsOfFamily.getValue(PlanType.DIAGONAL))
@@ -343,18 +350,21 @@ class PlanAxesTest {
 
     @Test
     fun `the studio's worked plans are never refused under the concept of their own family, for any ground that family can be given`() {
-        for (family in PlanType.entries) for (ground in groundsOfFamily.getValue(family)) {
+        for (family in PlanType.entries)
+            for (ground in groundsOfFamily.getValue(family))
+                assertEquals(
+                    emptyList(),
+                    directionProblems(worked(planTypeWord(family)), conceptOfFamily(family, ground)),
+                    "${planTypeWord(family)} on the ${ground.word} ground"
+                )
+
+        for (ground in listOf(PlanGround.FADED, PlanGround.TINTED, PlanGround.SPLIT))
             assertEquals(
                 emptyList(),
-                directionProblems(worked(planTypeWord(family)), conceptOfFamily(family, ground)),
-                "${planTypeWord(family)} on the ${ground.word} ground"
+                directionProblems(worked("fullbleed"), conceptOfFamily(PlanType.FULLBLEED, ground)),
+                "fullbleed on the ${ground.word} ground"
             )
-        }
-        for (ground in listOf(PlanGround.FADED, PlanGround.TINTED, PlanGround.SPLIT)) assertEquals(
-            emptyList(),
-            directionProblems(worked("fullbleed"), conceptOfFamily(PlanType.FULLBLEED, ground)),
-            "fullbleed on the ${ground.word} ground"
-        )
+
         assertEquals(
             emptyList(),
             directionProblems(worked("diagonal"), conceptOfFamily(PlanType.DIAGONAL, PlanGround.SPLIT))
@@ -365,11 +375,13 @@ class PlanAxesTest {
     fun `the recorded real full-bleed answer is not refused under a full-bleed concept with the faded, tinted or split ground`() {
         val plan = answerPlan()
         assertEquals(PlanType.FULLBLEED, plan.type)
-        for (ground in listOf(PlanGround.FADED, PlanGround.TINTED, PlanGround.SPLIT)) assertEquals(
-            emptyList(),
-            directionProblems(plan, conceptOfFamily(PlanType.FULLBLEED, ground)),
-            ground.word
-        )
+
+        for (ground in listOf(PlanGround.FADED, PlanGround.TINTED, PlanGround.SPLIT))
+            assertEquals(
+                emptyList(),
+                directionProblems(plan, conceptOfFamily(PlanType.FULLBLEED, ground)),
+                ground.word
+            )
     }
 
     @Test
@@ -429,12 +441,13 @@ class PlanAxesTest {
 
     @Test
     fun `a refusal of the direction is the studio's own sentence and holds no placeholder, so a repair can say it as it stands`() {
-        for (family in listOf("arch", "orbit", "diagonal", "fullbleed")) for (ground in PlanGround.entries) {
-            for (sentence in direction(worked(family), ground)) {
-                assertTrue(sentence.startsWith("square ground: ") || sentence.startsWith("portrait ground: ") || sentence.startsWith("landscape ground: "), sentence)
-                assertFalse('$' in sentence || '{' in sentence, sentence)
+        for (family in listOf("arch", "orbit", "diagonal", "fullbleed"))
+            for (ground in PlanGround.entries) {
+                for (sentence in direction(worked(family), ground)) {
+                    assertTrue(sentence.startsWith("square ground: ") || sentence.startsWith("portrait ground: ") || sentence.startsWith("landscape ground: "), sentence)
+                    assertFalse('$' in sentence || '{' in sentence, sentence)
+                }
             }
-        }
     }
 
     // ---- the motifs of texture marks ----
@@ -447,11 +460,13 @@ class PlanAxesTest {
         assertEquals(setOf("rule", "cornerMarks"), wordsOfMotif(PlanMotif.PRINT).toSet())
         assertTrue(listOf("leanRight", "leanLeft", "chevrons").all { it in wordsOfMotif(PlanMotif.BANDS) })
         assertEquals(setOf(PlanMotif.SCREEN, PlanMotif.TICKET, PlanMotif.RAYS, PlanMotif.PRINT), textureMotifs)
-        for (family in PlanType.entries) assertEquals(
-            PlanMotif.entries.toSet(),
-            motifPreference.getValue(family).toSet(),
-            family.name
-        )
+
+        for (family in PlanType.entries)
+            assertEquals(
+                PlanMotif.entries.toSet(),
+                motifPreference.getValue(family).toSet(),
+                family.name
+            )
     }
 
     @Test
@@ -462,6 +477,7 @@ class PlanAxesTest {
             PlanMotif.RAYS to "rays",
             PlanMotif.PRINT to "cornerMarks"
         )
+
         for ((motif, word) in words) {
             val sentence = motifSentence(motif)
             assertFalse('$' in sentence, sentence)
@@ -477,10 +493,10 @@ class PlanAxesTest {
     @Test
     fun `the quiet motif allows texture marks and refuses no mark word, and another motif is not refused for a mark`() {
         val quiet = motifSentence(PlanMotif.QUIET)
-        for (word in listOf("dots", "hatch", "perforation", "barcode", "rays", "rule", "cornerMarks")) assertFalse(
-            word in quiet.substringBefore("texture marks"),
-            "$word is not listed as refused: $quiet"
-        )
+
+        for (word in listOf("dots", "hatch", "perforation", "barcode", "rays", "rule", "cornerMarks"))
+            assertFalse(word in quiet.substringBefore("texture marks"), "$word is not listed as refused: $quiet")
+
         assertTrue("texture marks are fine" in quiet, quiet)
         val marks = listOf(
             PanelShape.DOTS,

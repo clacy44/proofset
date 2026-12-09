@@ -70,19 +70,13 @@ class WindowRulesTest {
     @Test
     fun `the app's host and port in front of another host name is not the app`() {
         // The part before the @ is user-info; and a port that runs on into a host name is not a port at all.
-        assertEquals(
-            Route.DefaultBrowser("http://127.0.0.1:7077@other.example/"),
-            route("http://127.0.0.1:7077@other.example/", app)
-        )
+        assertEquals(Route.DefaultBrowser("http://127.0.0.1:7077@other.example/"), route("http://127.0.0.1:7077@other.example/", app))
         assertTrue(route("http://127.0.0.1:7077.other.example/", app) !is Route.Stay)
     }
 
     @Test
     fun `a new window never stays and its address goes to the default browser or is refused`() {
-        assertEquals(
-            Route.DefaultBrowser("http://127.0.0.1:7077/full.png"),
-            routePopup("http://127.0.0.1:7077/full.png", app)
-        )
+        assertEquals(Route.DefaultBrowser("http://127.0.0.1:7077/full.png"), routePopup("http://127.0.0.1:7077/full.png", app))
         assertEquals(Route.DefaultBrowser("https://other.example/"), routePopup("https://other.example/", app))
         listOf(
             "about:blank",

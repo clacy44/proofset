@@ -86,9 +86,7 @@ class MissingBrandKitTest {
         client.postJson("$SQUARE_ES_PATH/review", "{}").assertPlainRefusal("review")
         client.postJson("$SQUARE_ES_PATH/approval", "{\"revision\":1}").assertPlainRefusal("approval")
         client.build(GOLDEN, listOf(SQUARE_ES), mode = "rebuild").assertPlainRefusal("build")
-        client.postJson("/api/campaigns/$GOLDEN/produce", "{\"provider\":\"placeholder\"}").assertPlainRefusal(
-            "production run"
-        )
+        client.postJson("/api/campaigns/$GOLDEN/produce", "{\"provider\":\"placeholder\"}").assertPlainRefusal("production run")
         client.postJson(
             "/api/campaigns/$GOLDEN/generations",
             "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}"
@@ -138,15 +136,9 @@ class MissingBrandKitTest {
         assertEquals("true", body.getValue("stale").toString())
         assertEquals("brandKitChanged", body.str("staleReason"))
         // A creative that does not exist is still not found.
-        assertEquals(
-            HttpStatusCode.NotFound,
-            client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/leaderboard/xx-XX/review").status
-        )
+        assertEquals(HttpStatusCode.NotFound, client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/leaderboard/xx-XX/review").status)
         // Duplicating it would make one more campaign that can draw nothing.
-        val copy = client.postJson(
-            "/api/campaigns/$GOLDEN/duplicate",
-            "{\"id\":\"golden-copy\",\"name\":\"Golden copy\"}"
-        )
+        val copy = client.postJson("/api/campaigns/$GOLDEN/duplicate", "{\"id\":\"golden-copy\",\"name\":\"Golden copy\"}")
         assertEquals(HttpStatusCode.Conflict, copy.status, copy.bodyAsText())
         assertEquals("brand_kit_missing", copy.bodyAsText().obj().getValue("error").jsonObject.str("code"))
         assertTrue(!app.campaigns.exists("golden-copy"), "no campaign was written")

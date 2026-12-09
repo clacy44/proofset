@@ -30,20 +30,25 @@ class OverlapRulesTest {
         // The logo moved onto the headline: the two overlap.
         val moved = built.document.copy(layers = built.document.layers.map { if (it is Layer.Logo) it.copy(x = headline.x, y = headline.y) else it })
         val saved = Locale.getDefault()
+
         try {
             for (locale in listOf(Locale.US, Locale.GERMANY, Locale.FRANCE, Locale.forLanguageTag("ar-EG"))) {
                 Locale.setDefault(locale)
                 val found = overlapProblems(moved, brand.context("en"), format)
                 assertTrue(found.isNotEmpty(), locale.toString())
-                for (sentence in found) assertTrue(
-                    Regex("[a-z]+ and [a-z]+ are -?[0-9]+\\.[0-9] px apart").matches(sentence),
-                    "$locale: $sentence"
-                )
+
+                for (sentence in found)
+                    assertTrue(
+                        Regex("[a-z]+ and [a-z]+ are -?[0-9]+\\.[0-9] px apart").matches(sentence),
+                        "$locale: $sentence"
+                    )
             }
         } finally {
             Locale.setDefault(saved)
         }
+
         Locale.setDefault(Locale.GERMANY)
+
         try {
             assertEquals(
                 overlapProblems(moved, brand.context("en"), format),

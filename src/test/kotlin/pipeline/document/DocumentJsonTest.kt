@@ -23,8 +23,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-private val sample: String =
-    DocumentJsonTest::class.java.getResource("/documents/b5-migasol-social-square-es-mx.json")!!.readText()
+private val sample: String = DocumentJsonTest::class.java.getResource("/documents/b5-migasol-social-square-es-mx.json")!!.readText()
 
 private fun text(
     id: String = "t",
@@ -51,18 +50,7 @@ private fun shape(
     kind: ShapeKind = ShapeKind.RECT,
     fill: Fill? = Fill.Solid("brand:primary"),
     points: List<Point> = emptyList()
-) =
-    Layer.Shape(
-        id = id,
-        name = id,
-        x = 0.0,
-        y = 0.0,
-        width = 50.0,
-        height = 50.0,
-        shape = kind,
-        points = points,
-        fill = fill
-    )
+) = Layer.Shape(id = id, name = id, x = 0.0, y = 0.0, width = 50.0, height = 50.0, shape = kind, points = points, fill = fill)
 
 private fun doc(vararg layers: Layer, artboard: Artboard = Artboard(1080, 1080, null, Insets(10.0, 10.0, 10.0, 10.0))) =
     CreativeDocument(artboard = artboard, layers = layers.toList())
@@ -91,10 +79,7 @@ class DocumentJsonTest {
     fun `every layer type keeps its type name and the encoded document carries every field`() {
         val tree = documentJson.parseToJsonElement(encodeDocument(decodeDocument(sample))).jsonObject
         val types = tree["layers"]!!.jsonArray.map { it.jsonObject["type"]!!.jsonPrimitive.content }
-        assertEquals(
-            listOf("shape", "shape", "shape", "image", "logo", "text", "text", "text", "cta", "text", "badge"),
-            types
-        )
+        assertEquals(listOf("shape", "shape", "shape", "image", "logo", "text", "text", "text", "cta", "text", "badge"), types)
         val hero = tree["layers"]!!.jsonArray.first { it.jsonObject["id"]!!.jsonPrimitive.content == "hero" }.jsonObject
         assertEquals("1.0", hero["opacity"]!!.jsonPrimitive.content)
         assertEquals("cover", hero["fit"]!!.jsonPrimitive.content)

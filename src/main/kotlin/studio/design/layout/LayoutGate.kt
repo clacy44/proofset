@@ -16,12 +16,13 @@ import io.github.clacy44.creative.studio.keys.holdsKey
  * as it stands, and is in the plan.
  */
 fun gateLayout(text: String, id: String, secrets: Collection<String>): PlanResult<AcceptedPlan> {
-    if (holdsKey(text, secrets)) return PlanResult.Refused(listOf(KEY_IN_TEXT_SENTENCE))
+    if (holdsKey(text, secrets))
+        return PlanResult.Refused(listOf(KEY_IN_TEXT_SENTENCE))
 
     val accepted = acceptPlan(text, id)
-    if (accepted is PlanResult.Ok && holdsKey(encodePlan(accepted.value.plan), secrets)) {
+
+    if (accepted is PlanResult.Ok && holdsKey(encodePlan(accepted.value.plan), secrets))
         return PlanResult.Refused(listOf(KEY_IN_TEXT_SENTENCE))
-    }
 
     return accepted
 }

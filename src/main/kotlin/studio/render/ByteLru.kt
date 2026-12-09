@@ -8,6 +8,7 @@ class ByteLru<V : Any>(
     private val maxBytes: Long,
     private val weight: (V) -> Long
 ) {
+
     private val entries = LinkedHashMap<String, V>(64, 0.75f, true)
     private var total = 0L
 
@@ -17,15 +18,21 @@ class ByteLru<V : Any>(
     @Synchronized
     fun put(key: String, value: V) {
         val size = weight(value)
-        if (size > maxBytes) return
+
+        if (size > maxBytes)
+            return
 
         entries.put(key, value)?.let { total -= weight(it) }
         total += size
 
         val iterator = entries.entries.iterator()
+
         while (total > maxBytes && iterator.hasNext()) {
             val oldest = iterator.next()
-            if (oldest.key == key) continue
+
+            if (oldest.key == key)
+                continue
+
             total -= weight(oldest.value)
             iterator.remove()
         }

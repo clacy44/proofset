@@ -31,7 +31,9 @@ private const val RIGHT_EDGE_SHARE = 0.95
  */
 internal fun ClassLayout.familyPictureShare(frame: Frame): Double? {
     val window = hero?.let { frame.box(it.box) } ?: return null
-    if (window.x + window.width < RIGHT_EDGE_SHARE * frame.width) return null
+
+    if (window.x + window.width < RIGHT_EDGE_SHARE * frame.width)
+        return null
 
     return window.width / frame.width
 }
@@ -67,7 +69,9 @@ internal fun ClassLayout.withBannerShare(
     buttonWidth: Double? = null
 ): ClassLayout? {
     val picture = hero ?: return null
-    if (familyPictureShare(frame) == null) return null
+
+    if (familyPictureShare(frame) == null)
+        return null
 
     val inner = (1.0 - share) * frame.width
     val edge = inner - EDGE_AIR * frame.width
@@ -75,11 +79,13 @@ internal fun ClassLayout.withBannerShare(
     // The plan aligned its devices to the grid of the family's window as written, so the distance is taken from the box
     // before it is shrunk to an aspect (an orbit's round window).
     val moved = inner - frame.box(picture.box, aspect = null).x
+
     val button = if (shape == AspectClass.STRIP) {
         stacks.firstOrNull { stack -> stack.items.all { it.slot == "cta" } }
     } else {
         null
     }
+
     val buttonWas = button?.let { frame.box(it.box) }
     val buttonBox = buttonWas?.let { box -> if (box.x + box.width > edge) box.copy(x = edge - box.width) else box }
 
@@ -92,6 +98,7 @@ internal fun ClassLayout.withBannerShare(
 
     val stacked = stacks.map { stack ->
         val box = frame.box(stack.box)
+
         val placed = when {
             stack === button -> buttonBox
             buttonBox != null && buttonWas.x > box.x && stack.items.any { it.slot == "headline" } ->
@@ -99,7 +106,9 @@ internal fun ClassLayout.withBannerShare(
             box.x + box.width > edge -> box.copy(width = edge - box.x)
             else -> box
         } ?: return null
-        if (placed.width <= 0.0 || placed.x >= edge) return null
+
+        if (placed.width <= 0.0 || placed.x >= edge)
+            return null
 
         val stackBox = BoxSpec(
             x = px(placed.x),
@@ -113,6 +122,7 @@ internal fun ClassLayout.withBannerShare(
 
     val shapes = shapes.mapNotNull { spec ->
         val ground = spec.aboveHero && spec.fill?.color == background && spec.stroke == null
+
         when {
             ground && !isBannerSlot(spec.slot) -> null
             spec.aboveHero || isBannerSlot(spec.slot) -> spec.copy(box = spec.box.movedBy(moved, frame))

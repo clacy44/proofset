@@ -48,6 +48,7 @@ class ProviderService(
     private val designLookerFactory: ((apiKey: String, model: String) -> DesignLooker)?,
     private val translatorFactory: ((apiKey: String, model: String) -> Translator)?
 ) : SecretSource {
+
     /**
      * The image providers: whether each is usable (its key is set; the key itself is never reported), its model, and
      * what it can do.
@@ -90,8 +91,7 @@ class ProviderService(
                 usesReference = false,
                 model = null,
                 isPlaceholder = true,
-                note = "Draws a flat stand-in picture. No provider is called. A creative that uses it is marked To " +
-                    "fix in review until a real picture replaces it."
+                note = "Draws a flat stand-in picture. No provider is called. A creative that uses it is marked To fix in review until a real picture replaces it."
             )
         )
     }
@@ -105,7 +105,9 @@ class ProviderService(
     fun generatorFor(name: GeneratorName?): ImageGenerator {
         if (name == GeneratorName.GEMINI || name == GeneratorName.OPENAI) {
             val info = providers().first { it.id == name.flag }
-            if (!info.available) throw conflict("provider_unavailable", info.note)
+
+            if (!info.available)
+                throw conflict("provider_unavailable", info.note)
         }
 
         // No provider named: the first one /api/providers says is available (a key that can be sent in a header, not
@@ -156,8 +158,7 @@ class ProviderService(
      */
     fun translatorFor(): Translator {
         val model = layoutModelId() ?: throw conflict("provider_unavailable", layoutUnavailableNote())
-        val factory = translatorFactory
-            ?: throw conflict("provider_unavailable", "This studio was not set up to write translations.")
+        val factory = translatorFactory ?: throw conflict("provider_unavailable", "This studio was not set up to write translations.")
 
         return factory(keyNow(ProviderKey.GEMINI), model)
     }
@@ -171,7 +172,10 @@ class ProviderService(
      */
     fun designLookerFor(): DesignLooker? {
         val factory = designLookerFactory ?: return null
-        if (layoutLookMode() == LookMode.OFF) return null
+
+        if (layoutLookMode() == LookMode.OFF)
+            return null
+
         val model = layoutModelId() ?: return null
 
         return factory(keyNow(ProviderKey.GEMINI), model)
@@ -222,10 +226,11 @@ class ProviderService(
      */
     fun layoutUnavailableNote(): String {
         val gemini = providers().first { it.id == "gemini" }
-        if (!gemini.available) return gemini.note
 
-        return "The setting $LAYOUT_MODEL_SETTING is not a model name: use lower-case letters, digits, dots and " +
-            "hyphens, 64 characters at most."
+        if (!gemini.available)
+            return gemini.note
+
+        return "The setting $LAYOUT_MODEL_SETTING is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
     }
 
     /**
@@ -278,13 +283,11 @@ class ProviderService(
      */
     fun unusableNote(key: ProviderKey): String {
         val store = keyStore
-            ?: return "Not available: the key in ${key.setting} contains a character a key cannot have (a space, a " +
-                "curly quote or an invisible character, often from copying it). Paste it again in the .env file and " +
-                "restart the studio."
+            ?: return "Not available: the key in ${key.setting} contains a character a key cannot have (a space, a curly quote or an invisible character, often from copying it). " +
+                "Paste it again in the .env file and restart the studio."
 
         return if (store.source(key) == KeySource.ENVIRONMENT) {
-            "Not available: the ${key.label} key in the environment variable ${key.setting} $UNUSABLE_CHARACTER. " +
-                "Correct the variable and restart Proofset."
+            "Not available: the ${key.label} key in the environment variable ${key.setting} $UNUSABLE_CHARACTER. Correct the variable and restart Proofset."
         } else {
             "Not available: the ${key.label} key $UNUSABLE_CHARACTER. Paste it again in Settings."
         }
@@ -307,6 +310,7 @@ class ProviderService(
      */
     internal fun keyIn(settings: Map<String, String>, key: ProviderKey): String {
         val value = settings[key.setting]
+
         if (value == null || !usableKey(value)) {
             val note = if (value.isNullOrBlank()) notSetNote(key) else unusableNote(key)
             throw conflict("provider_unavailable", note)
@@ -334,8 +338,7 @@ class ProviderService(
         return if (unsafe) KeyLock("settings_file_unsafe", SETTINGS_FILE_UNSAFE_SENTENCE) else null
     }
 
-    private fun configuredModel(): String =
-        setting(LAYOUT_MODEL_SETTING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_GEMINI_LAYOUT_MODEL
+    private fun configuredModel(): String = setting(LAYOUT_MODEL_SETTING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_GEMINI_LAYOUT_MODEL
 }
 
 /** The label of this provider with the article that goes before it: "an OpenAI", "a Gemini". */
@@ -356,6 +359,7 @@ private fun isInside(path: Path, folder: Path): Boolean =
 private fun realPathOf(path: Path): Path {
     var existing: Path? = path.toAbsolutePath().normalize()
     val below = ArrayDeque<Path>()
+
     while (existing != null && !Files.exists(existing)) {
         existing.fileName?.let { below.addFirst(it) }
         existing = existing.parent

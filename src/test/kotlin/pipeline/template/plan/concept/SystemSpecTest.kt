@@ -31,7 +31,9 @@ class SystemSpecTest {
     @Test
     fun `the systems are those of systemPlanIds, in its order, each over its own plan`() {
         assertEquals(systemPlanIds, systemSpecs.map { it.id })
-        for (spec in systemSpecs) assertSame(systemPlan(spec.id), spec.plan, spec.id)
+
+        for (spec in systemSpecs)
+            assertSame(systemPlan(spec.id), spec.plan, spec.id)
     }
 
     @Test
@@ -47,18 +49,10 @@ class SystemSpecTest {
             "the file's devices: the lean and the outline triangle of the landscape, the bands of the square and the portrait; the cut corner of the portrait is gone, so that the photograph shows 45 percent of the frame"
         )
         assertEquals(Role.SURFACE, red.wordsOn)
-        assertEquals(
-            PlanMotif.BANDS,
-            red.motif,
-            "a lean and an outline triangle tie, and the diagonal asks for bands first"
-        )
+        assertEquals(PlanMotif.BANDS, red.motif, "a lean and an outline triangle tie, and the diagonal asks for bands first")
         // The picture spans the width of the portrait shape and a side of the square and landscape, so the split ground
         // is the file's.
-        assertEquals(
-            PlanGround.SPLIT,
-            red.ground,
-            "the picture of the portrait shape now spans the width, so the split ground is the plan's"
-        )
+        assertEquals(PlanGround.SPLIT, red.ground, "the picture of the portrait shape now spans the width, so the split ground is the plan's")
     }
 
     @Test
@@ -73,11 +67,7 @@ class SystemSpecTest {
             "the rect of the tall shape is a plain rectangle and tells nothing"
         )
         assertEquals(Role.ACCENT, flash.wordsOn)
-        assertEquals(
-            PlanGround.FLAT,
-            flash.ground,
-            "the framed picture does not span a side, so the split ground is not the plan's, and the flat one is"
-        )
+        assertEquals(PlanGround.FLAT, flash.ground, "the framed picture does not span a side, so the split ground is not the plan's, and the flat one is")
     }
 
     @Test

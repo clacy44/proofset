@@ -30,6 +30,7 @@ class LiveJob internal constructor(
     private val store: JobStore,
     private val scrub: (String) -> String = { it }
 ) {
+
     private val lock = Any()
     private val events = ArrayList<JobEvent>()
     private var status = JobStatus.QUEUED
@@ -63,7 +64,9 @@ class LiveJob internal constructor(
     fun emit(type: String, message: String, stage: String?, data: JsonObject?) = synchronized(lock) {
         if (status.isActive) {
             addLocked(type, message, stage, data)
-            if (events.size % SAVE_EVERY_EVENTS == 0) save()
+
+            if (events.size % SAVE_EVERY_EVENTS == 0)
+                save()
         }
     }
 
@@ -74,7 +77,8 @@ class LiveJob internal constructor(
 
     /** QUEUED to RUNNING; false when the job was cancelled while it waited. */
     internal fun begin(): Boolean = synchronized(lock) {
-        if (status != JobStatus.QUEUED || cancelRequested) return false
+        if (status != JobStatus.QUEUED || cancelRequested)
+            return false
 
         status = JobStatus.RUNNING
         startedAt = nowIso()
@@ -90,7 +94,8 @@ class LiveJob internal constructor(
         result: JsonObject? = null,
         error: String? = null
     ): Boolean = synchronized(lock) {
-        if (!status.isActive) return false
+        if (!status.isActive)
+            return false
 
         // Scrubbed before anything is changed, so a scrub that throws leaves the job active and the caller can still
         // end it.
@@ -101,11 +106,13 @@ class LiveJob internal constructor(
         finishedAt = nowIso()
         this.result = scrubbedResult
         this.error = scrubbedError
+
         when (to) {
             JobStatus.SUCCEEDED -> addLocked("finished", "The job finished.")
             JobStatus.CANCELLED -> addLocked("cancelled", "The job was cancelled.")
             else -> addLocked("failed", error ?: "The job failed.")
         }
+
         save()
 
         true
@@ -123,8 +130,11 @@ class LiveJob internal constructor(
      */
     internal fun saveEnded(): Boolean {
         val snapshot = synchronized(lock) {
-            if (status.isActive) return false
-            if (!unsaved) return true
+            if (status.isActive)
+                return false
+
+            if (!unsaved)
+                return true
 
             snapshotLocked(withEvents = true)
         }
@@ -135,6 +145,7 @@ class LiveJob internal constructor(
             logSaveFailure(e)
             return false
         }
+
         synchronized(lock) { unsaved = false }
 
         return true
@@ -184,11 +195,14 @@ class LiveJob internal constructor(
      */
     private fun save(required: Boolean = false) {
         unsaved = true
+
         try {
             store.put(snapshotLocked(withEvents = true))
             unsaved = false
         } catch (e: ObjectStoreException) {
-            if (required) throw e
+            if (required)
+                throw e
+
             logSaveFailure(e)
         }
     }

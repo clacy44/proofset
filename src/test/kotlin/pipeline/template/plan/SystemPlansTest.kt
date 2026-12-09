@@ -52,6 +52,7 @@ class SystemPlansTest {
                 "$id idea has ${plan.idea.length} characters"
             )
         }
+
         assertNull(systemPlan("no-such-system"))
     }
 
@@ -72,11 +73,13 @@ class SystemPlansTest {
         for (id in systemPlanIds) {
             val accepted = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(textOf(id), "system-$id"), id).value
             assertEquals(emptyList(), checkPlan(accepted.plan), id)
-            for (brand in exampleBrands) assertEquals(
-                emptyList(),
-                proveTemplate(accepted.template, proofCampaignOf(brand)).problems,
-                "$id ${brand.id}"
-            )
+
+            for (brand in exampleBrands)
+                assertEquals(
+                    emptyList(),
+                    proveTemplate(accepted.template, proofCampaignOf(brand)).problems,
+                    "$id ${brand.id}"
+                )
         }
     }
 }

@@ -96,38 +96,38 @@ private suspend fun seedWorkspace(app: StudioApp, production: suspend (List<Camp
 private fun seedFolders(app: StudioApp): List<Campaign>? {
     val ws = app.workspace
     val root = ws.root
+
     if (!willSeed(ws)) {
         val info = ws.readJson<WorkspaceInfo>(ws.workspaceFile)
-        if (info == null || info.schema != WORKSPACE_SCHEMA) {
+
+        if (info == null || info.schema != WORKSPACE_SCHEMA)
             throw SeedException("The workspace folder $root has a workspace.json this version cannot read.")
-        }
 
         return null
     }
 
     val occupied = Files.exists(root) && (!Files.isDirectory(root) || Files.list(root).use { it.findAny().isPresent })
+
     if (occupied) {
         ws.mirror?.let { mirror ->
             throw SeedException(
-                "${mirror.location} holds files but no workspace.json, so it is not a finished studio workspace (or " +
-                    "a first start was interrupted). Use another $S3_PREFIX_SETTING, or remove the objects under it; " +
-                    "the studio will not seed into it."
+                "${mirror.location} holds files but no workspace.json, so it is not a finished studio workspace (or a first start was interrupted). " +
+                    "Use another $S3_PREFIX_SETTING, or remove the objects under it; the studio will not seed into it."
             )
         }
         throw SeedException(
-            "The folder $root exists but holds no workspace.json, so it is not a finished studio workspace (or a " +
-                "first start was interrupted). Move or delete it, or start the studio with another data folder " +
-                "(--data); the studio will not seed into it."
+            "The folder $root exists but holds no workspace.json, so it is not a finished studio workspace (or a first start was interrupted). " +
+                "Move or delete it, or start the studio with another data folder (--data); the studio will not seed into it."
         )
     }
 
     val examples = app.config.examples
-    if (!Files.isDirectory(examples)) {
+
+    if (!Files.isDirectory(examples))
         throw SeedException(
-            "The examples folder $examples does not exist, so the first start cannot seed the workspace. The " +
-                "examples folder is part of the installed program: put it back or install the program again."
+            "The examples folder $examples does not exist, so the first start cannot seed the workspace. " +
+                "The examples folder is part of the installed program: put it back or install the program again."
         )
-    }
 
     Files.createDirectories(root)
 
@@ -145,20 +145,23 @@ private fun seedFolders(app: StudioApp): List<Campaign>? {
     // "<brand>/<product>" -> the product alone and its backdrop, from the product folder's own files
     val splitOfProduct = mutableMapOf<String, SplitPictures>()
     val brandIds = foldersHolding(examples, "brand.json")
-    for (brandId in brandIds) {
+
+    for (brandId in brandIds)
         seedBrand(
             app = app,
             folder = examples.resolve(brandId),
             brandId = brandId,
             now = now
         )
-    }
 
     for (brandId in brandIds) {
         val assetsDir = examples.resolve(brandId).resolve("assets")
-        if (!Files.isDirectory(assetsDir)) continue
+
+        if (!Files.isDirectory(assetsDir))
+            continue
 
         val productDirs = childFolders(assetsDir).sorted()
+
         for (productDir in productDirs) {
             val productId = productDir.fileName.toString()
             val campaignId = campaignOfProduct[productId]
@@ -173,6 +176,7 @@ private fun seedFolders(app: StudioApp): List<Campaign>? {
             for (file in files) {
                 val name = file.fileName.toString().lowercase()
                 val where = "examples/$brandId/assets/$productId/${file.fileName}"
+
                 val (kind, label, provenance) = when {
                     fileNamed("hero", name) -> Triple(
                         AssetKind.HERO,
@@ -282,19 +286,17 @@ private fun seedBrand(app: StudioApp, folder: Path, brandId: String, now: String
     val brand = try {
         Json.decodeFromString(Brand.serializer(), Files.readString(folder.resolve("brand.json")))
     } catch (e: SerializationException) {
-        throw SeedException(
-            "examples/$brandId/brand.json is not a valid brand kit: ${e.message?.lineSequence()?.first()}"
-        )
+        throw SeedException("examples/$brandId/brand.json is not a valid brand kit: ${e.message?.lineSequence()?.first()}")
     }
 
     val logoFile = folder.resolve(brand.logo)
     val fontFile = folder.resolve(brand.font)
-    if (!Files.isRegularFile(logoFile)) {
+
+    if (!Files.isRegularFile(logoFile))
         throw SeedException("examples/$brandId/${brand.logo} is missing, so the brand $brandId cannot be seeded.")
-    }
-    if (!Files.isRegularFile(fontFile)) {
+
+    if (!Files.isRegularFile(fontFile))
         throw SeedException("The font ${brand.font} of examples/$brandId/brand.json is missing.")
-    }
 
     val logo = app.assets.create(
         AssetDraft(

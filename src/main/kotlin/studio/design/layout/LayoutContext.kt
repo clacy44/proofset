@@ -44,6 +44,7 @@ class LayoutContext(
     private val locales: List<String>,
     val photographs: Map<String, String> = emptyMap()
 ) {
+
     val brandId: String get() = campaign.brandId
 
     /**
@@ -84,9 +85,7 @@ class LayoutContext(
             .filter { it.isNotBlank() }
             .joinToString("; ")
             .takeIf { it.isNotEmpty() }
-        val cta = words?.cta?.takeIf { it.isNotBlank() }
-            ?: proof.copy[locale]?.cta
-            ?: proof.copy[BASE_LANGUAGE]?.cta
+        val cta = words?.cta?.takeIf { it.isNotBlank() } ?: proof.copy[locale]?.cta ?: proof.copy[BASE_LANGUAGE]?.cta
 
         return PlanBrief(
             brandName = meta.name,
@@ -132,6 +131,7 @@ class LayoutContexts(
     private val renderContexts: StudioRenderContexts,
     private val assets: AssetStore
 ) {
+
     /**
      * The context of [campaignId]: 404 when there is no such campaign, 422 when its brief is not complete (the
      * pipeline's own problems), and for a brand kit that is gone or cannot be drawn with, what every other route says
@@ -140,10 +140,9 @@ class LayoutContexts(
     suspend fun layoutContext(campaignId: String, photographs: Map<String, String> = emptyMap()): LayoutContext {
         val campaign = campaigns.require(campaignId)
         val problems = briefIssues(campaign)
-        if (problems.isNotEmpty()) throw invalid(
-            "The creative brief is not complete, so no layout can be made yet.",
-            problems
-        )
+
+        if (problems.isNotEmpty())
+            throw invalid("The creative brief is not complete, so no layout can be made yet.", problems)
 
         val brand = renderContexts.forBrand(campaign.brandId)
         val locales = campaignViews.locales(campaign)

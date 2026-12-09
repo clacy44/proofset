@@ -125,11 +125,7 @@ class LayoutReuseTest {
         // own accepted ones are not.
         assertEquals(listOf(own), client.reusable(GOLDEN).map { it.str("id") })
         assertEquals(app.brands.readBrand("larkwell")!!.name, client.reusable(GOLDEN).single().str("brandName"))
-        assertError(
-            client.get("/api/campaigns/no-such-campaign/layouts/reusable"),
-            HttpStatusCode.NotFound,
-            "not_found"
-        )
+        assertError(client.get("/api/campaigns/no-such-campaign/layouts/reusable"), HttpStatusCode.NotFound, "not_found")
         assertEquals(0, noCalls.calls.get())
     }
 
@@ -210,9 +206,7 @@ class LayoutReuseTest {
             .str("id")
         assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$rejected/reject", "").status)
         val before = app.layouts.ids()
-        val unknown = assertError(client.take(summer, "made-aaaaaaaa"), HttpStatusCode.NotFound, "not_found").str(
-            "message"
-        )
+        val unknown = assertError(client.take(summer, "made-aaaaaaaa"), HttpStatusCode.NotFound, "not_found").str("message")
         assertEquals("There is no such design.", unknown)
         assertEquals(
             unknown,
@@ -304,8 +298,8 @@ class LayoutReuseTest {
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         val refused = assertError(client.take(summer, source), HttpStatusCode.Conflict, "layout_limit")
         assertEquals(
-            "200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, " +
-                "or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish.",
+            "200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. " +
+                "Choose other layouts for those campaigns, or wait for those jobs to finish.",
             refused.str("message")
         )
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)

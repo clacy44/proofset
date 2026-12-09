@@ -121,10 +121,12 @@ class PlanRefusalTest {
     @Test
     fun `a sixth shape, or a wide or strip layout the plan has no business writing, is refused as layout data`() {
         val layouts = example.getValue("layouts") as JsonObject
+
         for (extra in listOf("wide", "strip", "banner")) {
             val text = example.with("layouts" to layouts.with(extra to layouts.getValue("square"))).toString()
             assertTrue(refusal(text).single().startsWith("Not valid layout data: "), extra)
         }
+
         val missing = example.with("layouts" to JsonObject(layouts - "landscape"))
         assertTrue(refusal(missing).single().startsWith("Not valid layout data: "))
     }
@@ -154,9 +156,8 @@ class PlanRefusalTest {
 
     @Test
     fun `text that is not JSON, or JSON that is not an object, is refused as layout data`() {
-        for (text in listOf("", "I made you a layout!", "{", "[]", "null", "42", "{\"name\":\"x\"}{}", "{'name':'Plan'}")) {
+        for (text in listOf("", "I made you a layout!", "{", "[]", "null", "42", "{\"name\":\"x\"}{}", "{'name':'Plan'}"))
             assertTrue(refusal(text).single().startsWith("Not valid layout data: "), text)
-        }
     }
 
     @Test
@@ -177,10 +178,12 @@ class PlanRefusalTest {
     @Test
     fun `one fence is taken off an answer, and nothing else is cleaned up`() {
         val text = example.toString()
-        for (fenced in listOf("```json\n$text\n```", "```\n$text\n```", "  ```JSON \r\n$text\r\n```  \n")) assertIs<PlanResult.Ok<*>>(decodePlan(fenced), fenced.take(20))
-        for (messy in listOf("Here is the plan:\n$text", "$text\nHope that helps!", "```json\n```json\n$text\n```\n```", "{$text}")) {
+
+        for (fenced in listOf("```json\n$text\n```", "```\n$text\n```", "  ```JSON \r\n$text\r\n```  \n"))
+            assertIs<PlanResult.Ok<*>>(decodePlan(fenced), fenced.take(20))
+
+        for (messy in listOf("Here is the plan:\n$text", "$text\nHope that helps!", "```json\n```json\n$text\n```\n```", "{$text}"))
             assertIs<PlanResult.Refused>(decodePlan(messy), messy.take(20))
-        }
     }
 
     @Test

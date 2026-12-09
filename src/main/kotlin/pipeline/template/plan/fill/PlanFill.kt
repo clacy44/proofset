@@ -68,6 +68,7 @@ fun fillPlan(accepted: AcceptedPlan, meter: WordsMeter? = null): FilledPlan {
     var current = accepted
     val mends = mutableListOf<Mend>()
     val refusals = mutableListOf<FillRefusal>()
+
     for (shape in planShapes) {
         val filler = ShapeFiller(current, shape, meter)
         filler.run()
@@ -134,11 +135,14 @@ internal fun freeCells(layout: ShapeLayout): List<Pair<Int, Int>> {
 fun airyProblems(plan: LayoutPlan): List<String> = planShapes.mapNotNull { shape ->
     val layout = plan.layouts[shape] ?: return@mapNotNull null
     val free = freeCells(layout)
-    if (free.size <= AIRY_CELLS) return@mapNotNull null
+
+    if (free.size <= AIRY_CELLS)
+        return@mapNotNull null
 
     val percent = (free.size * 100.0 / (GRID * GRID)).roundToInt()
     val rows = longestRun((0 until GRID).filter { row -> free.count { (_, freeRow) -> freeRow == row } == GRID })
     val columns = longestRun((0 until GRID).filter { col -> free.count { (freeCol, _) -> freeCol == col } == GRID })
+
     val where = when {
         rows != null -> "; " + runWords("rows", rows) + " empty"
         columns != null -> "; " + runWords("columns", columns) + " empty"
@@ -154,11 +158,15 @@ private fun longestRun(values: List<Int>): IntRange? {
     var start: Int? = null
 
     for ((index, value) in values.withIndex()) {
-        if (start == null) start = value
+        if (start == null)
+            start = value
 
         if (index == values.lastIndex || values[index + 1] != value + 1) {
             val run = start..value
-            if (best == null || run.count() > best.count()) best = run
+
+            if (best == null || run.count() > best.count())
+                best = run
+
             start = null
         }
     }
@@ -186,6 +194,7 @@ internal data class AreaStep(
 internal fun stepToward(area: Area, other: Area): AreaStep? {
     val sharesColumns = area.x < other.right && other.x < area.right
     val sharesRows = area.y < other.bottom && other.y < area.bottom
+
     return when {
         sharesColumns && other.y - area.bottom >= 2 -> AreaStep(
             area.copy(h = area.h + 1),
@@ -206,7 +215,6 @@ internal fun stepToward(area: Area, other: Area): AreaStep? {
             area.copy(x = area.x - 1, w = area.w + 1),
             Area(x = area.x - 1, y = area.y, w = 1, h = area.h)
         )
-
         else -> null
     }
 }

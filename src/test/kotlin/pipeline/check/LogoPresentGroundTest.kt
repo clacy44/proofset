@@ -28,10 +28,7 @@ class LogoPresentGroundTest {
         val formatId: String
     )
 
-    private val cases = listOf(
-        Case("maison-orvane", "fullbleed", "social-landscape"),
-        Case("strideon", "diagonal", "mobile-banner")
-    )
+    private val cases = listOf(Case("maison-orvane", "fullbleed", "social-landscape"), Case("strideon", "diagonal", "mobile-banner"))
 
     private fun documentOf(case: Case): Pair<CreativeDocument, RenderContext> {
         val brand = galleryBrands.first { it.id == case.brandId }
@@ -64,11 +61,11 @@ class LogoPresentGroundTest {
 
     private fun flipped(source: BufferedImage): BufferedImage {
         val out = BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
-        for (y in 0 until source.height) for (x in 0 until source.width) out.setRGB(
-            source.width - 1 - x,
-            y,
-            source.getRGB(x, y)
-        )
+
+        for (y in 0 until source.height)
+            for (x in 0 until source.width)
+                out.setRGB(source.width - 1 - x, y, source.getRGB(x, y))
+
         return out
     }
 
@@ -79,6 +76,7 @@ class LogoPresentGroundTest {
             val outcome = logoPresent(doc, ctx, case.brandId)
             assertEquals(Status.PASS, outcome.status, "$case: ${outcome.message}")
         }
+
         val (strideon, _) = documentOf(cases[1])
         assertTrue(
             strideon.layers.any { it.id == "logo-plate" },

@@ -96,7 +96,8 @@ private fun unusable(jobContext: JobContext, campaign: Campaign, sentence: Strin
  * when [used] is another; and that none passed when [used] is null.
  */
 private fun provedSentence(own: String, used: String?, failed: List<Pair<String, String>>): String? {
-    if (used == own) return null
+    if (used == own)
+        return null
 
     fun named(id: String) = builtInTemplate(id)?.name ?: id
     val reasons = failed.joinToString("; ") { (id, problem) ->
@@ -104,8 +105,7 @@ private fun provedSentence(own: String, used: String?, failed: List<Pair<String,
     }
 
     return if (used == null) {
-        "No standard design passes the checks at every size for this campaign, " +
-            "so the studio kept the campaign's own ($reasons)."
+        "No standard design passes the checks at every size for this campaign, so the studio kept the campaign's own ($reasons)."
     } else {
         "The standard designs were proved on this campaign in turn; those that failed are $reasons. " +
             "The studio uses the first that passes at every size, ${named(used)}, and the campaign's design is now it."
@@ -134,6 +134,7 @@ internal class DesignStage(
     private val layoutChoice: LayoutChoice,
     private val campaignViews: CampaignViews
 ) {
+
     /**
      * The design stage of a production of [campaign], which runs before the pipeline's creatives in the production's
      * own job [jobContext] (for [DesignStep.Ask], after its pictures: [photographs] are the ones it generated or found,
@@ -237,7 +238,8 @@ internal class DesignStage(
         // Told once for the job, before the key check: the check builds the requests of this round, and the candidates
         // are made in it.
         val round = layoutDesign.designRound(campaign.id, jobContext.jobId)
-        if (designSteps.briefHoldsKey(context, step.direction, round)) {
+
+        if (designSteps.briefHoldsKey(context, step.direction, round))
             return fallBack(
                 jobContext = jobContext,
                 campaign = campaign,
@@ -248,7 +250,6 @@ internal class DesignStage(
                 note = null,
                 candidates = emptyList()
             )
-        }
 
         val asked = layoutDesign.askForProduction(
             jobContext = jobContext,
@@ -263,6 +264,7 @@ internal class DesignStage(
         jobContext.ensureActive()
 
         val candidates = asked.saved.sortedBy { it.index }.map { it.layoutId }
+
         for (design in chooseDesign(asked.saved)) {
             when (val adopted = layoutLibrary.adoptForCampaign(campaign.id, design.layoutId, campaign.templateId)) {
                 is AdoptResult.Adopted -> {
@@ -285,9 +287,11 @@ internal class DesignStage(
 
                     // The legal line was marked required while the model was designing: the design is the same, and the
                     // reason is the line's.
-                    val legal = current.templateId == campaign.templateId &&
+                    val legal =
+                        current.templateId == campaign.templateId &&
                         current.designMode == DesignMode.AI &&
                         campaignViews.marksLegalRequired(current)
+
                     val reason = if (legal) FallbackReason.LEGAL_REQUIRED else FallbackReason.CHANGED
 
                     return changed(
@@ -309,7 +313,7 @@ internal class DesignStage(
 
             // Every design that passed is gone, and the campaign is as it was asked: its own design may be the one that
             // cannot be used, and the fallback replaces it.
-            if (current.templateId == campaign.templateId) {
+            if (current.templateId == campaign.templateId)
                 return fallBack(
                     jobContext = jobContext,
                     campaign = campaign,
@@ -320,7 +324,6 @@ internal class DesignStage(
                     note = null,
                     candidates = candidates
                 )
-            }
 
             return changed(
                 jobContext = jobContext,
@@ -364,7 +367,8 @@ internal class DesignStage(
         candidates: List<String>
     ): DesignRun {
         val own = step.fallbackId
-        if (builtInTemplate(own) == null) {
+
+        if (builtInTemplate(own) == null)
             return fallBack(
                 jobContext = jobContext,
                 campaign = campaign,
@@ -375,15 +379,16 @@ internal class DesignStage(
                 note = null,
                 candidates = candidates
             )
-        }
 
         val failed = mutableListOf<Pair<String, String>>()
         val others = builtInTemplates()
             .map { it.id }
             .filter { it != own }
+
         for (standard in listOf(own) + others) {
             jobContext.ensureActive()
             val tried = checkNotNull(builtInTemplate(standard)) { "a standard design of the catalog" }
+
             val proof = try {
                 layoutDesign.standardProver(tried, context.proof)
             } catch (e: CancellationException) {
@@ -391,15 +396,11 @@ internal class DesignStage(
             } catch (e: Exception) {
                 // Only the kind of failure is logged: the message of an unexpected exception may hold what a file or a
                 // request said.
-                serverLog.error(
-                    "The proof of the standard design {} stopped with an unexpected {}.",
-                    standard,
-                    e.javaClass.name
-                )
+                serverLog.error("The proof of the standard design {} stopped with an unexpected {}.", standard, e.javaClass.name)
                 null
             }
 
-            if (proof?.passed == true) {
+            if (proof?.passed == true)
                 return fallBack(
                     jobContext = jobContext,
                     campaign = campaign,
@@ -411,7 +412,6 @@ internal class DesignStage(
                     candidates = candidates,
                     proved = provedSentence(own, standard, failed)
                 )
-            }
 
             val problem = proof?.problems?.firstOrNull() ?: "the proof could not be run"
             failed += standard to redactSecrets(problem, secretSource.secretValues())
@@ -441,9 +441,9 @@ internal class DesignStage(
         writer: LayoutWriter
     ): DesignRun {
         val provider = writer.id.replaceFirstChar { it.uppercase() }
+
         val message = if (passed > 1) {
-            "The creatives use ${design.name}, the design by $provider that leaves out and squeezes the least of the " +
-                "$passed that passed."
+            "The creatives use ${design.name}, the design by $provider that leaves out and squeezes the least of the $passed that passed."
         } else if (stopped > 0) {
             "The creatives use ${design.name}, the first design by $provider that passed the checks."
         } else {
@@ -558,7 +558,9 @@ internal class DesignStage(
         )
 
         val usedChanged = usedId != campaign.templateId
-        if (usedChanged && (isMadeLayoutId(campaign.templateId) || proved != null)) replaceDesign(campaign, usedId)
+
+        if (usedChanged && (isMadeLayoutId(campaign.templateId) || proved != null))
+            replaceDesign(campaign, usedId)
 
         jobContext.emit(
             type = "stageFinished",
@@ -596,7 +598,9 @@ internal class DesignStage(
     private suspend fun replaceDesign(campaign: Campaign, standardId: String) {
         val changed = locks.withCampaignLock(campaign.id) {
             val current = campaigns.require(campaign.id)
-            if (current.templateId != campaign.templateId) return@withCampaignLock null
+
+            if (current.templateId != campaign.templateId)
+                return@withCampaignLock null
 
             val next = current.copy(templateId = standardId, revision = current.revision + 1, updatedAt = nowIso())
             campaigns.write(next)

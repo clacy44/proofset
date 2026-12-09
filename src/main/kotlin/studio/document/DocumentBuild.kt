@@ -31,6 +31,7 @@ class DocumentBuilder(
     private val assets: AssetStore,
     private val layoutChoice: LayoutChoice
 ) {
+
     /**
      * What the template makes now for [key], from the campaign's words and its chosen hero (C.4, C.9), before it is
      * merged with anything saved. Throws 404 when the product, format or locale is not part of the campaign and 400 for
@@ -88,6 +89,7 @@ class DocumentBuilder(
      */
     suspend fun restackedDocument(campaign: Campaign, key: DocKey, document: CreativeDocument): CreativeDocument {
         val origin = document.origin ?: return document
+
         val fresh = try {
             freshDocument(
                 campaign = campaign,
@@ -99,7 +101,9 @@ class DocumentBuilder(
         } catch (_: ApiException) {
             return document
         }
-        if (fresh !is BuildResult.Built) return document
+
+        if (fresh !is BuildResult.Built)
+            return document
 
         val merged = mergeRebuild(fresh.document, document)
         val rewritten = merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden))
@@ -158,7 +162,9 @@ class DocumentBuilder(
             templateId = design,
             allowCandidate = allowCandidate
         )
-        if (fresh !is BuildResult.Built) return fresh
+
+        if (fresh !is BuildResult.Built)
+            return fresh
 
         val restored = current.copy(removedSlots = current.removedSlots - restore)
         val base = if (keep == KeepOverrides.CONTENT) withContentOverridesOnly(restored) else restored
@@ -194,7 +200,8 @@ private val wordSlots = setOf("eyebrow", "headline", "subheadline", "cta", "lega
  */
 private fun CreativeContent.withWordsOf(document: CreativeDocument): CreativeContent {
     fun written(slot: String, campaign: String?): String? {
-        if (campaign == null) return null
+        if (campaign == null)
+            return null
 
         val layer = document.layers.firstOrNull { it.slot == slot && "text" in it.overrides }
         val typed = layer
@@ -220,10 +227,9 @@ private fun CreativeContent.withWordsOf(document: CreativeDocument): CreativeCon
  */
 private fun withContentOverridesOnly(document: CreativeDocument): CreativeDocument = document.copy(
     layers = document.layers.map { layer ->
-        if (layer.slot == null || layer.overrides.all { it in contentOverrides }) {
+        if (layer.slot == null || layer.overrides.all { it in contentOverrides })
             layer
-        } else {
+        else
             layer.withOverrides(layer.overrides.filter { it in contentOverrides }.toSet())
-        }
     }
 )

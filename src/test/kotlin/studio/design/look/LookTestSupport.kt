@@ -48,6 +48,7 @@ class LookScript(
     private val looks: suspend (n: Int, body: JsonObject) -> HttpReply = { _, _ -> modelReply(LOOK_NO_FAULTS) },
     layout: suspend (n: Int, input: String, body: JsonObject) -> HttpReply = { _, input, _ -> goodAnswerFor(input) }
 ) {
+
     val lookCalls = AtomicInteger()
     val layoutCalls = AtomicInteger()
     val gemini = ScriptedGemini { _, input, body ->

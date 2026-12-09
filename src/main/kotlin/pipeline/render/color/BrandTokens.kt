@@ -27,6 +27,7 @@ class BrandTokens(
     // the colors each variant is drawn in; a variant missing here is not judged for readability
     val logoInks: Map<LogoVariant, LogoInk> = emptyMap()
 ) {
+
     /**
      * The same brand with other image references for its logos (the studio draws a logo from the kit's own asset);
      * everything else is kept, the logo inks too.
@@ -78,6 +79,7 @@ internal fun brandedWeight(family: String, templateWeight: Int, tokens: BrandTok
         "brand:text" -> tokens.text to REFERENCE_TEXT_WEIGHT
         else -> return templateWeight
     }
+
     val shift = if (named.family == BRAND_FAMILY) 0 else named.weight - reference
 
     return fonts.snapWeight(named.family, shiftedWeight(templateWeight, shift), named.italic)
@@ -161,6 +163,7 @@ private fun hsl(hue: Double, saturation: Double, lightness: Double): Color {
     val c = (1 - abs(2 * lightness - 1)) * saturation
     val h = (hue % 360 + 360) % 360 / 60
     val x = c * (1 - abs(h % 2 - 1))
+
     val (r, g, b) = when (h.toInt()) {
         0 -> Triple(c, x, 0.0)
         1 -> Triple(x, c, 0.0)
@@ -169,6 +172,7 @@ private fun hsl(hue: Double, saturation: Double, lightness: Double): Color {
         4 -> Triple(x, 0.0, c)
         else -> Triple(c, 0.0, x)
     }
+
     val m = lightness - c / 2
     fun channel(v: Double) = ((v + m) * 255).toInt().coerceIn(0, 255)
 

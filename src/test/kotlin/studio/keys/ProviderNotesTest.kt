@@ -19,14 +19,8 @@ class ProviderNotesTest {
         assertEquals("Not available: add a Gemini key in Settings.", notes(with)["gemini"])
         assertEquals("Not available: add an OpenAI key in Settings.", notes(with)["openai"])
         val without = testApp(dir.resolve("b"))
-        assertEquals(
-            "Not available: set GEMINI_API_KEY in the .env file and restart the studio.",
-            notes(without)["gemini"]
-        )
-        assertEquals(
-            "Not available: set OPENAI_API_KEY in the .env file and restart the studio.",
-            notes(without)["openai"]
-        )
+        assertEquals("Not available: set GEMINI_API_KEY in the .env file and restart the studio.", notes(without)["gemini"])
+        assertEquals("Not available: set OPENAI_API_KEY in the .env file and restart the studio.", notes(without)["openai"])
     }
 
     @Test

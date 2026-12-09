@@ -26,10 +26,13 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val CUT_OUT_SUFFIX = " cut-out"
+private const val CUT_OUT_SUFFIX =
+    " cut-out"
+
 private const val NO_BACKDROP =
-    "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph " +
-        "with its background."
+    "This picture is already a cut-out with nothing behind it, " +
+        "so there is no backdrop to keep. " +
+        "Use a photograph with its background."
 
 /** What a separation saved: the campaign as it is now, and the two assets it made. */
 private class Separation(
@@ -74,15 +77,14 @@ fun Route.pictureRoutes(app: StudioApp) {
             val found = campaign.brief.products.firstOrNull { it.id == productId }
             val product = found ?: throw notFound("There is no product \"$productId\" in this campaign.")
             val media = campaign.media[productId] ?: ProductMedia()
-            if (media.productAssetId != null && media.backdropAssetId != null) {
+
+            if (media.productAssetId != null && media.backdropAssetId != null)
                 throw conflict("already_separate", "This product is already shown as a product and a backdrop.")
-            }
 
             val chosen = media.heroAssetId?.let { app.assets.require(it) }
             val hero = chosen ?: throw conflict("no_hero", "This product has no photograph to separate yet.")
             val made = withContext(Dispatchers.IO) { keyed(app, hero) }
-            val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) }
-                ?: throw cannotCutOut(NO_BACKDROP)
+            val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) } ?: throw cannotCutOut(NO_BACKDROP)
 
             val cutoutDraft = AssetDraft(
                 name = "${product.name} alone".take(MAX_ASSET_NAME),
@@ -104,6 +106,7 @@ fun Route.pictureRoutes(app: StudioApp) {
 
             var cutout: Asset? = null
             var backdrop: Asset? = null
+
             try {
                 cutout = withContext(Dispatchers.IO) {
                     val image = made.cutoutPicture()
@@ -111,10 +114,7 @@ fun Route.pictureRoutes(app: StudioApp) {
                     app.assets.create(cutoutDraft, image, provenance)
                 }
                 backdrop = withContext(Dispatchers.IO) {
-                    val provenance = derivedProvenance(
-                        hero,
-                        "The product taken out of \"${hero.name}\"; the ground drawn across the gap."
-                    )
+                    val provenance = derivedProvenance(hero, "The product taken out of \"${hero.name}\"; the ground drawn across the gap.")
                     app.assets.create(plateDraft, plate, provenance)
                 }
                 before = campaign

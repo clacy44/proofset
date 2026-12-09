@@ -85,6 +85,7 @@ private class RecordingProvider(
     override val usesReference: Boolean,
     private val answer: (AspectRatio) -> ByteArray = { pngBytes(it.width / 4, it.height / 4) }
 ) : ImageGenerator {
+
     override val id = "gemini"
     override val model = "fake-model-1"
     val prompts = CopyOnWriteArrayList<String>()
@@ -110,8 +111,7 @@ class HeroGenerationTest {
         extra: String = "",
         product: String = "hot-cake-mix",
         shape: String = "1:1"
-    ) =
-        "{\"productId\":\"$product\",\"shape\":\"$shape\",\"count\":$count,\"provider\":\"$provider\"$extra}"
+    ) = "{\"productId\":\"$product\",\"shape\":\"$shape\",\"count\":$count,\"provider\":\"$provider\"$extra}"
 
     private suspend fun HttpClient.start(body: String) = postJson(generations, body)
 
@@ -119,7 +119,8 @@ class HeroGenerationTest {
 
     private suspend fun StudioApp.savedCandidates(jobId: String, atLeast: Int) =
         withTimeout(30.seconds) {
-            while ((jobRunner.find(jobId)?.events?.count { it.type == "candidateSaved" } ?: 0) < atLeast) delay(10.milliseconds)
+            while ((jobRunner.find(jobId)?.events?.count { it.type == "candidateSaved" } ?: 0) < atLeast)
+                delay(10.milliseconds)
         }
 
     @Test
@@ -164,15 +165,9 @@ class HeroGenerationTest {
         saved.forEach { id ->
             val asset = app.assets.require(id)
             assertEquals(AssetStatus.CANDIDATE, asset.status); assertEquals(AssetKind.HERO, asset.kind)
-            assertEquals("hot-cake-mix", asset.productId); assertEquals(GOLDEN, asset.campaignId); assertEquals(
-                "migasol",
-                asset.brandId
-            )
+            assertEquals("hot-cake-mix", asset.productId); assertEquals(GOLDEN, asset.campaignId); assertEquals("migasol", asset.brandId)
             val p = asset.provenance
-            assertEquals(AssetOrigin.GENERATED, p.origin); assertEquals("gemini", p.provider); assertEquals(
-                "fake-image-model",
-                p.model
-            )
+            assertEquals(AssetOrigin.GENERATED, p.origin); assertEquals("gemini", p.provider); assertEquals("fake-image-model", p.model)
             assertEquals("1:1", p.shape); assertEquals(job.id, p.jobId); assertEquals(listOf(reference), p.derivedFrom)
             assertEquals("A bright kitchen scene at sunrise.", p.creativePrompt)
             assertTrue(
@@ -282,9 +277,7 @@ class HeroGenerationTest {
         assertEquals(1, saved.size)
         assertTrue(job.events.any { it.type == "warning" && it.message.contains("one is made instead of 3") })
         val asset = app.assets.require(saved.single().field("assetId")!!)
-        assertTrue(asset.provenance.placeholder); assertEquals("placeholder", asset.provenance.provider); assertNull(
-            asset.provenance.model
-        )
+        assertTrue(asset.provenance.placeholder); assertEquals("placeholder", asset.provenance.provider); assertNull(asset.provenance.model)
         assertEquals("placeholder", job.events.single { it.type == "providerCall" }.field("provider"))
     }
 
@@ -329,9 +322,7 @@ class HeroGenerationTest {
         val plain = client.getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1")
         assertEquals(expected, plain.str("creativePrompt"))
         assertEquals(heroPromptFrom(expected, AspectRatio.SQUARE, false), plain.str("fullPrompt"))
-        val withReference = client.getJson(
-            "/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=9:16&withReference=true"
-        )
+        val withReference = client.getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=9:16&withReference=true")
         assertEquals(heroPromptFrom(expected, AspectRatio.PORTRAIT, true), withReference.str("fullPrompt"))
         assertTrue(withReference.str("fullPrompt").contains("attached photograph") && !plain.str("fullPrompt").contains("attached photograph"))
         assertError(client.get("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=3:2"), HttpStatusCode.BadRequest, "bad_request")
@@ -531,8 +522,9 @@ class HeroGenerationTest {
 
     private val withBackdrop = ",\"purpose\":\"background\""
     private val purposeSentence = "The \"purpose\" must be hero, background or product."
-    private val backdropFromPhoto = "The attached photograph shows a product in its setting. " +
-        "Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and framing, with nothing standing where the product stood."
+    private val backdropFromPhoto =
+        "The attached photograph shows a product in its setting. " +
+            "Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and framing, with nothing standing where the product stood."
     private val backdropFromPhotoClosing = "Composition: the framing of the attached photograph, with no product, no people and no new object. No text, lettering, logos or watermarks anywhere in the image."
 
     @Test
@@ -607,13 +599,11 @@ class HeroGenerationTest {
         val explicit = app.awaitJob(
             client.start(request(count = 1, extra = ",\"purpose\":\"hero\"")).bodyAsText().obj().str("jobId")
         )
+
         for (job in listOf(plain, explicit)) {
             assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
             val asset = app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!)
-            assertEquals(AssetKind.HERO, asset.kind); assertEquals(
-                "MigaSol Classic Pancake Mix hero (1:1) candidate 1",
-                asset.name
-            )
+            assertEquals(AssetKind.HERO, asset.kind); assertEquals("MigaSol Classic Pancake Mix hero (1:1) candidate 1", asset.name)
             assertTrue(asset.provenance.prompt!!.contains("Composition: product centered"), "the hero prompt")
             assertFalse(job.events.single { it.type == "heroStarted" }.data!!.containsKey("purpose"))
         }
@@ -623,14 +613,18 @@ class HeroGenerationTest {
     fun `a purpose that is neither hero nor background is a 400 with its own sentence, whatever else is wrong with the request, and no job starts`() = testApplication {
         val app = providerApp(dir) { FakeGenerator() }
         application { studioModule(app) }
+
         for (bad in listOf("\"Hero\"", "\"\"", "\"banner\"", "\"hero \"", "7", "true")) {
             val error = assertError(
                 client.start(request(extra = ",\"purpose\":$bad")),
                 HttpStatusCode.BadRequest,
                 "bad_request"
             )
-            if (bad.startsWith("\"")) assertEquals(purposeSentence, error.str("message"), bad)
+
+            if (bad.startsWith("\""))
+                assertEquals(purposeSentence, error.str("message"), bad)
         }
+
         assertTrue(app.jobs.forCampaign(GOLDEN).isEmpty(), "a refused request starts no job")
     }
 
@@ -639,6 +633,7 @@ class HeroGenerationTest {
         val app = providerApp(dir) { name -> FakeGenerator(id = name.flag, usesReference = name == GeneratorName.GEMINI) }
         application { studioModule(app) }
         val reference = app.campaigns.require(GOLDEN).media.getValue("hot-cake-mix").referenceAssetId!!
+
         for (provider in listOf("openai", "placeholder")) {
             val error = assertError(
                 client.start(
@@ -652,6 +647,7 @@ class HeroGenerationTest {
                 "$provider: ${error.str("message")}"
             )
         }
+
         assertTrue(app.jobs.forCampaign(GOLDEN).isEmpty())
         // A provider that takes a reference makes the backdrop from the photograph: the same setting with the product
         // taken away.
@@ -728,7 +724,11 @@ class HeroGenerationTest {
     /** Bars of two colors across the whole picture: no ground to remove. */
     private fun stripes(): ByteArray {
         val image = BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB)
-        for (x in 0 until 512) for (y in 0 until 512) image.setRGB(x, y, if ((x / 8) % 2 == 0) 0x101010 else 0xF0F0F0)
+
+        for (x in 0 until 512)
+            for (y in 0 until 512)
+                image.setRGB(x, y, if ((x / 8) % 2 == 0) 0x101010 else 0xF0F0F0)
+
         return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
     }
 
@@ -745,9 +745,7 @@ class HeroGenerationTest {
         val job = app.awaitJob(response.bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val c = app.campaigns.require(GOLDEN)
-        val preview = client.getJson(
-            "/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product&withReference=true"
-        )
+        val preview = client.getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product&withReference=true")
         val creative = productCreative(c.brief.products.first { it.id == "hot-cake-mix" })
         assertEquals(creative, preview.str("creativePrompt"))
         val prompt = gemini.prompts.single()
@@ -810,6 +808,7 @@ class HeroGenerationTest {
         )
         val app = providerApp(dir) { gemini }
         application { studioModule(app) }
+
         suspend fun made(shape: String): Asset {
             val job = app.awaitJob(
                 client.start(request(count = 1, shape = shape, extra = withProduct)).bodyAsText().obj().str("jobId")
@@ -817,6 +816,7 @@ class HeroGenerationTest {
             assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
             return app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!)
         }
+
         // A tall product is 0.66 of the canvas height in every shape.
         assertStandardFrame(made("1:1"), 1.0, tallShare = 0.66)
         assertStandardFrame(made("9:16"), 9.0 / 16, tallShare = 0.66)
@@ -873,6 +873,7 @@ class HeroGenerationTest {
             val prompt = runBlocking { client
                 .getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product")
                 .str("fullPrompt") }
+
             return Regex("one pure color, (\\w+) \\((#[0-9A-F]{6})\\)")
                 .find(prompt)!!
                 .groupValues
@@ -911,9 +912,11 @@ class HeroGenerationTest {
         assertEquals("Fizz.", productCreative(product.copy(description = "")))
         val prompt = productAlonePromptFrom("Fizz. A drink.", "green", "#00B140")
         assertEquals(
-            "Fizz. A drink. Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, " +
-                "on a flat background of one pure color, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, " +
-                "no reflection, no props and no other object. Use that color nowhere on the product. No text, lettering, logos or watermarks anywhere in the image.",
+            "Fizz. " +
+                "A drink. " +
+                "Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, on a flat background of one pure color, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. " +
+                "Use that color nowhere on the product. " +
+                "No text, lettering, logos or watermarks anywhere in the image.",
             prompt
         )
     }

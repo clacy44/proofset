@@ -33,9 +33,8 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
         StructureKind.CLASS -> {
             put("type", "object")
             put("properties", buildJsonObject {
-                for (i in 0 until descriptor.elementsCount) {
+                for (i in 0 until descriptor.elementsCount)
                     put(descriptor.getElementName(i), elementSchema(descriptor, i))
-                }
             })
             val required = (0 until descriptor.elementsCount)
                 .filter { !descriptor.isElementOptional(it) }
@@ -66,6 +65,7 @@ private fun elementSchema(parent: SerialDescriptor, index: Int): JsonElement {
     val base = schemaOf(element)
     val isDevices = parent.serialName.removeSuffix("?").substringAfterLast('.') == "BannerDevices"
     val most = if (isDevices) MAX_BANNER_PANELS else MAX_PANELS
+
     val limited = if (parent.getElementName(index) == "panels") {
         JsonObject(base + ("maxItems" to JsonPrimitive(most)) + ("minItems" to JsonPrimitive(0)))
     } else {

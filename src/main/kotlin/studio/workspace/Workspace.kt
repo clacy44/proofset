@@ -46,6 +46,7 @@ class Workspace private constructor(
     private val move: (from: Path, to: Path) -> Unit,
     val mirror: WorkspaceMirror?
 ) : CampaignLocks {
+
     constructor(root: Path, move: (from: Path, to: Path) -> Unit = ::replaceFile) : this(root, move, null)
 
     constructor(root: Path, mirror: WorkspaceMirror?, move: (from: Path, to: Path) -> Unit = ::replaceFile) : this(
@@ -63,21 +64,22 @@ class Workspace private constructor(
      * So "..", "a/../b", "/etc", "C:\\x", "con" and "name." all throw [UnsafePathException].
      */
     fun resolve(vararg segments: String): Path {
-        if (segments.isEmpty()) throw UnsafePathException("a path needs at least one segment")
+        if (segments.isEmpty())
+            throw UnsafePathException("a path needs at least one segment")
+
         segments.forEach { checkSegment(it) }
 
         val path = segments.fold(root) { parent, segment -> parent.resolve(segment) }.normalize()
-        if (!path.startsWith(root) || path == root) {
+
+        if (!path.startsWith(root) || path == root)
             throw UnsafePathException("path escapes the workspace: ${segments.joinToString("/")}")
-        }
 
         return path
     }
 
     private fun checkSegment(s: String) {
-        if (!segmentPattern.matches(s) || s.endsWith('.') || isWindowsDeviceName(s)) {
+        if (!segmentPattern.matches(s) || s.endsWith('.') || isWindowsDeviceName(s))
             throw UnsafePathException("not a plain name: \"${s.take(40)}\"")
-        }
     }
 
     // The layout of F.1, so that no caller spells a folder name twice.
@@ -96,7 +98,9 @@ class Workspace private constructor(
 
     internal fun requireInside(path: Path): Path {
         val inside = path.toAbsolutePath().normalize()
-        if (!inside.startsWith(root) || inside == root) throw UnsafePathException("path escapes the workspace: $path")
+
+        if (!inside.startsWith(root) || inside == root)
+            throw UnsafePathException("path escapes the workspace: $path")
 
         return inside
     }
@@ -104,7 +108,9 @@ class Workspace private constructor(
     /** The decoded file, or null when it does not exist. */
     fun <T> readJson(path: Path, serializer: KSerializer<T>, json: Json = studioJson): T? {
         val inside = requireInside(path)
-        if (!Files.isRegularFile(inside)) return null
+
+        if (!Files.isRegularFile(inside))
+            return null
 
         return json.decodeFromString(serializer, Files.readString(inside))
     }
@@ -153,7 +159,9 @@ class Workspace private constructor(
      */
     fun createBytes(path: Path, bytes: ByteArray) {
         val target = requireInside(path)
-        if (Files.exists(target)) throw FileAlreadyExistsException(target.toString())
+
+        if (Files.exists(target))
+            throw FileAlreadyExistsException(target.toString())
 
         mirror?.put(keyOf(target), bytes)
         Files.createDirectories(target.parent)
@@ -169,8 +177,12 @@ class Workspace private constructor(
         val targets = files.map { (path, bytes) -> requireInside(path) to bytes }
         mirror?.let { remote ->
             val items = targets.map { (target, bytes) -> keyOf(target) to bytes }
+
             try {
-                if (inOrder) items.forEach { (key, bytes) -> remote.put(key, bytes) } else remote.putAll(items)
+                if (inOrder)
+                    items.forEach { (key, bytes) -> remote.put(key, bytes) }
+                else
+                    remote.putAll(items)
             } catch (e: IOException) {
                 restoreMirror(remote, targets.map { (target, _) -> target })
                 throw e
@@ -187,11 +199,10 @@ class Workspace private constructor(
     private fun restoreMirror(mirror: WorkspaceMirror, targets: List<Path>) {
         targets.forEach { target ->
             try {
-                if (Files.isRegularFile(target)) {
+                if (Files.isRegularFile(target))
                     mirror.put(keyOf(target), Files.readAllBytes(target))
-                } else {
+                else
                     mirror.delete(keyOf(target))
-                }
             } catch (_: Exception) {
                 // The mirror cannot be reached: the next start makes the folder equal to the mirror either way.
             }
@@ -233,7 +244,9 @@ class Workspace private constructor(
     fun deleteTree(dir: Path) {
         val folder = requireInside(dir)
         mirror?.deleteFolder(keyOf(folder))
-        if (!Files.exists(folder)) return
+
+        if (!Files.exists(folder))
+            return
 
         Files.walk(folder).use { stream ->
             stream.sorted(Comparator.reverseOrder()).forEach { Files.deleteIfExists(it) }
@@ -249,7 +262,9 @@ class Workspace private constructor(
     fun copyTree(from: Path, to: Path) {
         val source = requireInside(from)
         val target = requireInside(to)
-        if (!Files.isDirectory(source)) return
+
+        if (!Files.isDirectory(source))
+            return
 
         val entries = Files.walk(source).use { stream -> stream.toList() }
         val copies = entries
@@ -302,6 +317,7 @@ class Workspace private constructor(
 
         try {
             var attempt = 0
+
             while (true) {
                 try {
                     move(temp, target)
@@ -309,7 +325,9 @@ class Workspace private constructor(
                 } catch (e: IOException) {
                     // A refusal because the file is open elsewhere was already waited out by replaceFile; another
                     // failure gets three more tries.
-                    if (isOpenElsewhere(e) || ++attempt > 3) throw e
+                    if (isOpenElsewhere(e) || ++attempt > 3)
+                        throw e
+
                     Thread.sleep(50)
                 }
             }
@@ -330,8 +348,7 @@ class Workspace private constructor(
     /** The lock that serializes changes to one campaign. Not reentrant: do not take it again while holding it. */
     fun campaignLock(campaignId: String): Mutex = locks.computeIfAbsent(campaignId) { Mutex() }
 
-    override suspend fun <T> withCampaignLock(campaignId: String, block: suspend () -> T): T =
-        campaignLock(campaignId).withLock { block() }
+    override suspend fun <T> withCampaignLock(campaignId: String, block: suspend () -> T): T = campaignLock(campaignId).withLock { block() }
 }
 
 /**
@@ -353,7 +370,8 @@ private const val REPLACE_LONGEST_PAUSE_MS = 25L
  * replace).
  */
 private fun isOpenElsewhere(e: IOException): Boolean {
-    if (e is AccessDeniedException) return true
+    if (e is AccessDeniedException)
+        return true
 
     return e is FileSystemException && e.reason?.contains("another process", ignoreCase = true) == true
 }
@@ -382,20 +400,26 @@ fun replaceFile(from: Path, to: Path, patienceMs: Long = REPLACE_PATIENCE_MS) {
             } catch (_: AtomicMoveNotSupportedException) {
                 Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
             }
+
             return
         } catch (e: IOException) {
-            if (!isOpenElsewhere(e)) throw e
+            if (!isOpenElsewhere(e))
+                throw e
 
             val original = first ?: e.also { first = it }
-            if (System.nanoTime() - deadline >= 0) throw original
 
-            if (++tries <= REPLACE_QUICK_TRIES) {
+            if (System.nanoTime() - deadline >= 0)
+                throw original
+
+            if (++tries <= REPLACE_QUICK_TRIES)
                 Thread.yield()
-            } else {
+            else {
                 val remainingMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
                 Thread.sleep(minOf(pause, maxOf(remainingMs, 1L)))
                 pause = minOf(pause * 2, REPLACE_LONGEST_PAUSE_MS)
-                if (System.nanoTime() - deadline >= 0) throw original
+
+                if (System.nanoTime() - deadline >= 0)
+                    throw original
             }
         }
     }

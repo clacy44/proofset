@@ -68,6 +68,7 @@ class PlanToneTest {
             assertEquals(plan, read(text))
             assertEquals(plan, read(compactPlanText(plan)))
         }
+
         assertEquals(
             base,
             read(encodePlan(withTone(PictureTone.NONE))),
@@ -82,6 +83,7 @@ class PlanToneTest {
             val tree = Json.parseToJsonElement(planWithToneText(raw))
             return (decodePlan(Json.encodeToString(JsonObject.serializer(), tree.jsonObject)) as PlanResult.Refused).problems
         }
+
         assertEquals(listOf("Not valid layout data: $.layouts.square.picture.tone is \"sepia\", which is not one of: none, mono, tinted, deep."), refusal("\"sepia\""))
         assertEquals(listOf("Not valid layout data: $.layouts.square.picture.tone must be one of the words none, mono, tinted, deep, not null."), refusal("null"))
         assertEquals(listOf("Not valid layout data: $.layouts.square.picture.tone must be one of the words none, mono, tinted, deep, not a number."), refusal("2"))
@@ -142,9 +144,7 @@ class PlanToneTest {
     @Test
     fun `the prompt tells the model the tone words in one sentence`() {
         val prompt = planSystemPrompt()
-        assertTrue(
-            "tone is optional, one of \"none\", \"mono\", \"tinted\", \"deep\": mono is black and white" in prompt
-        )
+        assertTrue("tone is optional, one of \"none\", \"mono\", \"tinted\", \"deep\": mono is black and white" in prompt)
         assertTrue("\"tone\":.." in prompt)
     }
 }

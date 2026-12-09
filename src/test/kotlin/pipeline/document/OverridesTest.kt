@@ -59,11 +59,7 @@ class OverridesTest {
         val merged = mergeRebuild(fresh, moved)
         val headline = merged.layer("headline") as Layer.Text
         assertEquals((original.layer("headline") as Layer.Text).x + 40.0, headline.x, 1e-9)
-        assertEquals(
-            "Dale un toque dorado a tus mañanas",
-            headline.text,
-            "text is not overridden, so the new copy shows"
-        )
+        assertEquals("Dale un toque dorado a tus mañanas", headline.text, "text is not overridden, so the new copy shows")
         assertEquals((fresh.layer("headline") as Layer.Text).y, headline.y, 1e-9)
         assertEquals(setOf("x"), headline.overrides)
         assertEquals(fresh.layer("cta"), merged.layer("cta"))

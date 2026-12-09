@@ -17,14 +17,12 @@ import kotlinx.coroutines.withContext
 
 private const val PINNED_SQUARE_SHA256 = "3714c3dba9cd9d122f8f357793778f5da7379a28ea6e86faba44233a4572a894"
 
-private fun sha256(bytes: ByteArray): String =
-    HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
+private fun sha256(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
 class PlaceholderImageGeneratorTest {
     private val generator = PlaceholderImageGenerator()
 
-    private fun generate(prompt: String, ratio: AspectRatio = AspectRatio.SQUARE) =
-        runBlocking { generator.generate(prompt, ratio) }
+    private fun generate(prompt: String, ratio: AspectRatio = AspectRatio.SQUARE) = runBlocking { generator.generate(prompt, ratio) }
 
     @Test
     fun `the image has exactly the size of every ratio`() {
@@ -36,8 +34,7 @@ class PlaceholderImageGeneratorTest {
     }
 
     @Test
-    fun `the same prompt gives identical bytes`() =
-        assertContentEquals(generate("a prompt"), generate("a prompt"))
+    fun `the same prompt gives identical bytes`() = assertContentEquals(generate("a prompt"), generate("a prompt"))
 
     @Test
     fun `the bytes are the same on every dispatcher and are the ones the generator has always drawn`() {
@@ -54,8 +51,7 @@ class PlaceholderImageGeneratorTest {
     }
 
     @Test
-    fun `different prompts give different bytes`() =
-        assertFalse(generate("a prompt").contentEquals(generate("another prompt")))
+    fun `different prompts give different bytes`() = assertFalse(generate("a prompt").contentEquals(generate("another prompt")))
 
     @Test
     fun `it is marked as a placeholder`() = assertTrue(generator.isPlaceholder)

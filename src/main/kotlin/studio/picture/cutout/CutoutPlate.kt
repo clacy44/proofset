@@ -16,7 +16,9 @@ private const val PLATE_SMOOTH = 32
 internal fun colorOf(c: Int, below: Int?, a: Float): Int {
     fun channel(shift: Int): Int {
         val seen = (c shr shift) and 0xFF
-        if (below == null || a >= 1f) return seen
+
+        if (below == null || a >= 1f)
+            return seen
 
         val under = (below shr shift) and 0xFF
 
@@ -46,9 +48,11 @@ internal fun plateOf(
     val fading = filled.copyOf()
     val queue = IntArray(rgb.size)
     var seeded = 0
-    for (p in filled.indices) {
-        if (filled[p]) queue[seeded++] = p
-    }
+
+    for (p in filled.indices)
+        if (filled[p])
+            queue[seeded++] = p
+
     flood(
         w = w,
         h = h,
@@ -61,25 +65,37 @@ internal fun plateOf(
     }
 
     val drawn = BooleanArray(rgb.size)
+
     for (y in 0 until h) {
         var previous = Int.MIN_VALUE / 2
+
         for (x in 0 until w) {
-            if (fading[y * w + x]) previous = x
-            if (x - previous <= PLATE_GLOW) drawn[y * w + x] = true
+            if (fading[y * w + x])
+                previous = x
+
+            if (x - previous <= PLATE_GLOW)
+                drawn[y * w + x] = true
         }
 
         var next = Int.MAX_VALUE / 2
+
         for (x in w - 1 downTo 0) {
-            if (fading[y * w + x]) next = x
-            if (next - x <= PLATE_GLOW) drawn[y * w + x] = true
+            if (fading[y * w + x])
+                next = x
+
+            if (next - x <= PLATE_GLOW)
+                drawn[y * w + x] = true
         }
     }
 
     val pixels = IntArray(rgb.size)
+
     for (y in 0 until h) {
         var x = 0
+
         while (x < w) {
             val p = y * w + x
+
             if (!drawn[p]) {
                 pixels[p] = rgb[p]
                 x++
@@ -87,20 +103,25 @@ internal fun plateOf(
             }
 
             var end = x
-            while (end < w && drawn[y * w + end]) end++
+
+            while (end < w && drawn[y * w + end])
+                end++
+
             val left = if (x > 0) rgb[y * w + x - 1] else null
             val right = if (end < w) rgb[y * w + end] else null
-            for (i in x until end) {
+
+            for (i in x until end)
                 pixels[y * w + i] = when {
                     left != null && right != null -> blend(left, right, (i - x + 1).toDouble() / (end - x + 1))
                     left != null -> left
                     right != null -> right
                     else -> ground
                 }
-            }
+
             x = end
         }
     }
+
     averageDown(
         pixels = pixels,
         w = w,
@@ -129,8 +150,10 @@ private fun darkerThan(p: Int, ground: Int): Boolean {
  */
 private fun averageDown(pixels: IntArray, w: Int, h: Int, area: BooleanArray) {
     val before = pixels.copyOf()
+
     for (x in 0 until w) {
         var y = 0
+
         while (y < h) {
             if (!area[y * w + x]) {
                 y++
@@ -138,13 +161,17 @@ private fun averageDown(pixels: IntArray, w: Int, h: Int, area: BooleanArray) {
             }
 
             var end = y
-            while (end < h && area[end * w + x]) end++
+
+            while (end < h && area[end * w + x])
+                end++
+
             for (i in y until end) {
                 val from = max(y, i - PLATE_SMOOTH)
                 val to = min(end - 1, i + PLATE_SMOOTH)
                 var r = 0
                 var g = 0
                 var b = 0
+
                 for (j in from..to) {
                     r += (before[j * w + x] shr 16) and 0xFF
                     g += (before[j * w + x] shr 8) and 0xFF
@@ -157,6 +184,7 @@ private fun averageDown(pixels: IntArray, w: Int, h: Int, area: BooleanArray) {
                 val blue = (b.toDouble() / n).roundToInt()
                 pixels[i * w + x] = (red shl 16) or (green shl 8) or blue
             }
+
             y = end
         }
     }

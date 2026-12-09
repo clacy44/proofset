@@ -30,16 +30,18 @@ class RendererTextTest {
         val bounds = rendered.metrics.getValue("headline").bounds
         val ink = migasolTokens.colors.getValue("ink")
         var inkPixels = 0
-        for (y in bounds.y.toInt() until (bounds.y + bounds.height).toInt()) {
+
+        for (y in bounds.y.toInt() until (bounds.y + bounds.height).toInt())
             for (x in bounds.x.toInt() until (bounds.x + bounds.width).toInt()) if (near(rendered.image.rgbAt(x, y), ink, 4)) inkPixels++
-        }
+
         assertTrue(inkPixels > 3000, "ink pixels in the headline: $inkPixels")
         val logo = rendered.metrics.getValue("logo").bounds
         val surface = migasolTokens.colors.getValue("surface")
         var different = 0
-        for (y in logo.y.toInt() until (logo.y + logo.height).toInt()) {
+
+        for (y in logo.y.toInt() until (logo.y + logo.height).toInt())
             for (x in logo.x.toInt() until (logo.x + logo.width).toInt()) if (!near(rendered.image.rgbAt(x, y), surface, 6)) different++
-        }
+
         assertTrue(different > 2000, "logo pixels that differ from the surface: $different")
     }
 
@@ -79,10 +81,7 @@ class RendererTextTest {
     fun `text fit shrinks inside the same box and a missing family is reported`() {
         val fit = TextFit(minSize = 10.0, maxSize = 80.0, maxLines = 2)
         val short = measureLayer(textLayer("t", "Hola", 0.0, 0.0, 400.0, 100.0, 80.0, fit = fit), ctx()).text!!
-        val long = measureLayer(
-            textLayer("t", "Hola amigos de la casa grande", 0.0, 0.0, 400.0, 100.0, 80.0, fit = fit),
-            ctx()
-        ).text!!
+        val long = measureLayer(textLayer("t", "Hola amigos de la casa grande", 0.0, 0.0, 400.0, 100.0, 80.0, fit = fit), ctx()).text!!
         assertEquals(80.0, short.fontSize)
         assertTrue(long.fontSize < 60.0 && long.lines <= 2 && !long.overflow, "${long.fontSize} ${long.lines}")
         val impossible = measureLayer(
@@ -101,14 +100,8 @@ class RendererTextTest {
     @Test
     fun `uppercase and letter spacing change the drawn width, align places lines`() {
         val base = measureLayer(textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0), ctx())
-        val upper = measureLayer(
-            textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, transform = TextTransform.UPPERCASE),
-            ctx()
-        )
-        val spaced = measureLayer(
-            textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, letterSpacing = 0.2),
-            ctx()
-        )
+        val upper = measureLayer(textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, transform = TextTransform.UPPERCASE), ctx())
+        val spaced = measureLayer(textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, letterSpacing = 0.2), ctx())
         assertTrue(upper.bounds.width > base.bounds.width)
         assertTrue(spaced.bounds.width > base.bounds.width + 9 * 8.0 - 1)
         val right = measureLayer(
@@ -162,9 +155,11 @@ class RendererTextTest {
         val s = sprite.metrics.sprite
         assertEquals(sprite.image.width.toDouble(), s.width)
         var worst = 0
-        for (y in 0 until sprite.image.height) for (x in 0 until sprite.image.width) {
-            worst = maxOf(worst, abs(sprite.image.alphaAt(x, y) - full.image.alphaAt(x + s.x.toInt(), y + s.y.toInt())))
-        }
+
+        for (y in 0 until sprite.image.height)
+            for (x in 0 until sprite.image.width)
+                worst = maxOf(worst, abs(sprite.image.alphaAt(x, y) - full.image.alphaAt(x + s.x.toInt(), y + s.y.toInt())))
+
         assertTrue(worst <= 2, "sprite and document agree, worst alpha difference $worst")
         val bounds = sprite.metrics.bounds
         assertTrue(

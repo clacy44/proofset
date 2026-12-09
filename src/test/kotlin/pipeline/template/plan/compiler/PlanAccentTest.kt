@@ -61,6 +61,7 @@ class PlanAccentTest {
                 .filter { it.fileName.toString().startsWith("real-") }
                 .sorted()
                 .toList() }
+
         return files.map { file ->
             val text = Files.readString(file)
             file.toString().replace('\\', '/') to
@@ -72,6 +73,7 @@ class PlanAccentTest {
     fun `a plan without the key reads as none, and its stored text, its compact text and the example's text carry no key`() {
         val onFile = plansOnFile()
         assertTrue(onFile.size >= 15, "plans found: " + onFile.size)
+
         for ((file, text) in onFile) {
             val read = plan(text)
             assertEquals(HeadlineAccent.NONE, read.headlineAccent, file)
@@ -79,6 +81,7 @@ class PlanAccentTest {
             assertFalse("headlineAccent" in compactPlanText(read), file)
             assertEquals(read, plan(compactPlanText(read)), file)
         }
+
         assertEquals(HeadlineAccent.NONE, plan(examplePlanText).headlineAccent)
         assertFalse("headlineAccent" in examplePlanText)
     }
@@ -96,6 +99,7 @@ class PlanAccentTest {
                 "the compact text ends with the key"
             )
         }
+
         assertEquals(HeadlineAccent.NONE, plan(withKey(examplePlanText, "none")).headlineAccent)
         assertFalse("headlineAccent" in encodePlan(plan(withKey(examplePlanText, "none"))))
     }
@@ -106,6 +110,7 @@ class PlanAccentTest {
             val tree = Json.parseToJsonElement(examplePlanText).jsonObject + ("headlineAccent" to Json.parseToJsonElement(raw))
             return (decodePlan(Json.encodeToString(JsonObject.serializer(), JsonObject(tree))) as PlanResult.Refused).problems
         }
+
         assertEquals(listOf("Not valid layout data: $.headlineAccent is \"middle\", which is not one of: none, firstLine, lastLine."), refusal("\"middle\""))
         assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, lastLine, not null."), refusal("null"))
         assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, lastLine, not a number."), refusal("3"))
@@ -160,30 +165,31 @@ class PlanAccentTest {
             listOf("diagonal", "orbit", "arch", "fullbleed").mapTo(this) { builtInPlan(it)!! }
             add(examplePlan)
         }
-        for (base in plans) for ((word, line) in listOf(HeadlineAccent.LAST_LINE to AccentLine.LAST, HeadlineAccent.FIRST_LINE to AccentLine.FIRST)) {
-            val asked = base.copy(headlineAccent = word)
-            val template = compiled(asked)
-            for ((shape, layout) in template.layouts) {
-                val items = layout.stacks.flatMap { it.items }
-                val headline = items.single { it.slot == "headline" }
-                val expected = AccentSpec(
-                    line,
-                    listOf("brand:accent", "brand:secondary"),
-                    groundOfWords(headline.style.color)!!
-                )
-                assertEquals(expected, headline.style.accent, base.name + " " + shape)
-                assertTrue(
-                    items.filter { it.slot != "headline" }.all { it.style.accent == null },
-                    base.name + " " + shape
-                )
-                val shapeLayout = asked.layouts[shape]
-                if (shapeLayout != null) {
-                    val role = (underArea("x", "text area", shapeLayout, shapeLayout.text.area) as Under.Color).role
-                    assertEquals(brand(role), expected.on, base.name + " " + shape)
+
+        for (base in plans)
+            for ((word, line) in listOf(HeadlineAccent.LAST_LINE to AccentLine.LAST, HeadlineAccent.FIRST_LINE to AccentLine.FIRST)) {
+                val asked = base.copy(headlineAccent = word)
+                val template = compiled(asked)
+
+                for ((shape, layout) in template.layouts) {
+                    val items = layout.stacks.flatMap { it.items }
+                    val headline = items.single { it.slot == "headline" }
+                    val expected = AccentSpec(line, listOf("brand:accent", "brand:secondary"), groundOfWords(headline.style.color)!!)
+                    assertEquals(expected, headline.style.accent, base.name + " " + shape)
+                    assertTrue(
+                        items.filter { it.slot != "headline" }.all { it.style.accent == null },
+                        base.name + " " + shape
+                    )
+                    val shapeLayout = asked.layouts[shape]
+
+                    if (shapeLayout != null) {
+                        val role = (underArea("x", "text area", shapeLayout, shapeLayout.text.area) as Under.Color).role
+                        assertEquals(brand(role), expected.on, base.name + " " + shape)
+                    }
                 }
+
+                assertEquals(template, decodeTemplate(encodeTemplate(template)))
             }
-            assertEquals(template, decodeTemplate(encodeTemplate(template)))
-        }
     }
 
     @Test

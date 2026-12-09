@@ -110,6 +110,7 @@ class PipelineRunner internal constructor(
     private val productionImport: ProductionImport,
     private val reviewService: ReviewService
 ) {
+
     private val lock = Any()
 
     /**
@@ -126,25 +127,17 @@ class PipelineRunner internal constructor(
         val asksDesign = plan.step is DesignStep.Ask
 
         synchronized(lock) {
-            if (jobRunner.active(campaignId).any { it.kind == JobKind.PRODUCE }) {
-                throw conflict(
-                    "conflict",
-                    "A production run of this campaign is already in progress; wait for it to finish or cancel it."
-                )
-            }
+            if (jobRunner.active(campaignId).any { it.kind == JobKind.PRODUCE })
+                throw conflict("conflict", "A production run of this campaign is already in progress; wait for it to finish or cancel it.")
 
-            if (asksDesign && jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT }) {
-                throw conflict(
-                    "conflict",
-                    "Designs are being made for this campaign. Wait for that to finish, " +
-                        "or cancel it, and produce again."
-                )
-            }
+            if (asksDesign && jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT })
+                throw conflict("conflict", "Designs are being made for this campaign. Wait for that to finish, or cancel it, and produce again.")
 
             val job = jobRunner.submit(JobKind.PRODUCE, campaignId, asJson) { jobContext -> produce(jobContext, plan) }
 
             // From the moment it is queued, so that layouts are not asked for while this production waits for its turn.
-            if (asksDesign) designRegistry.register(campaignId, job.id)
+            if (asksDesign)
+                designRegistry.register(campaignId, job.id)
 
             return job
         }
@@ -153,23 +146,27 @@ class PipelineRunner internal constructor(
     private suspend fun plan(campaignId: String, request: ProduceRequest, note: String?): ProductionPlan {
         val campaign = withContext(Dispatchers.IO) { campaigns.require(campaignId) }
         val issues = briefIssues(campaign)
-        if (issues.isNotEmpty()) {
+
+        if (issues.isNotEmpty())
             throw invalid("The creative brief is not complete, so nothing can be produced yet.", issues)
-        }
 
         val productIds = request.productIds?.map { requireSlug("productIds", it) }
         val unknownProduct = productIds?.firstOrNull { id -> campaign.brief.products.none { it.id == id } }
-        if (unknownProduct != null) throw badRequest("There is no product \"$unknownProduct\" in this campaign.")
-        if (productIds != null && productIds.isEmpty()) {
+
+        if (unknownProduct != null)
+            throw badRequest("There is no product \"$unknownProduct\" in this campaign.")
+
+        if (productIds != null && productIds.isEmpty())
             throw badRequest("Choose at least one product, or leave \"productIds\" out for all of them.")
-        }
 
         val formatIds = request.formatIds?.map { requireSlug("formatIds", it) } ?: campaign.formatIds
         val unknownFormat = formatIds.firstOrNull { it !in campaign.formatIds }
-        if (unknownFormat != null) throw badRequest("\"$unknownFormat\" is not one of this campaign's formats.")
-        if (formatIds.isEmpty()) {
+
+        if (unknownFormat != null)
+            throw badRequest("\"$unknownFormat\" is not one of this campaign's formats.")
+
+        if (formatIds.isEmpty())
             throw badRequest("Choose at least one format, or leave \"formatIds\" out for all of them.")
-        }
 
         // Decided from the campaign alone: the picture provider named below has no part in it, and no writer is built
         // unless the model will be asked.
@@ -193,6 +190,7 @@ class PipelineRunner internal constructor(
         // creative with a stand-in.
         if (name == null && !providerService.hasRealProvider()) {
             val missing = inScope.filter { !hasHeroSource(campaign, it.id) }
+
             if (missing.isNotEmpty()) {
                 val names = missing.joinToString(", ") { it.name }
                 val hint = providerService.addKeyHint()
@@ -227,8 +225,12 @@ class PipelineRunner internal constructor(
      */
     private fun hasHeroSource(campaign: Campaign, productId: String): Boolean {
         val chosen = campaign.media[productId]?.heroAssetId?.let(assets::get)
-        if (chosen != null && !chosen.provenance.placeholder) return true
-        if (assets.splitPictures(campaign, productId) != null) return true
+
+        if (chosen != null && !chosen.provenance.placeholder)
+            return true
+
+        if (assets.splitPictures(campaign, productId) != null)
+            return true
 
         return assets.all().any {
             it.brandId == campaign.brandId &&
@@ -290,23 +292,26 @@ class PipelineRunner internal constructor(
         } else {
             null
         }
+
         val photographs = early?.let { withContext(Dispatchers.IO) { generatedPhotographs(it, storage) } }.orEmpty()
         val design = designed(jobContext, plan, photographs)
         val prepared = early ?: withContext(Dispatchers.Default) { prepareRun(plan.brief, config) }
 
-        if (plan.formats.isNotEmpty()) {
+        if (plan.formats.isNotEmpty())
             withContext(Dispatchers.IO) {
                 prepared.heroes.forEach { (key, hero) ->
                     val (productId, shape) = key
-                    heroIds[key] = hero.key?.let(storage::assetIdFor)
-                        ?: storage.placeholderAssetId(productId, shape, hero)
+                    heroIds[key] = hero.key?.let(storage::assetIdFor) ?: storage.placeholderAssetId(productId, shape, hero)
                 }
             }
-        }
 
         val report = withContext(Dispatchers.Default) { finishRun(prepared, design.template) }
-        if (report.legalFlags.isNotEmpty()) throw ProductionStopped(legalMessage(report))
-        if (documents.isEmpty() && report.failures.isNotEmpty()) throw ProductionStopped(report.failures.first())
+
+        if (report.legalFlags.isNotEmpty())
+            throw ProductionStopped(legalMessage(report))
+
+        if (documents.isEmpty() && report.failures.isNotEmpty())
+            throw ProductionStopped(report.failures.first())
 
         val keys = productionImport.importRun(
             jobContext = jobContext,
@@ -352,7 +357,8 @@ class PipelineRunner internal constructor(
         photographs: Map<String, String>
     ): DesignRun {
         val campaign = plan.campaign
-        if (plan.step !is DesignStep.Ask) {
+
+        if (plan.step !is DesignStep.Ask)
             return designStage.runDesignStage(
                 jobContext = jobContext,
                 campaign = campaign,
@@ -360,9 +366,9 @@ class PipelineRunner internal constructor(
                 template = plan.template,
                 writer = plan.writer
             )
-        }
 
         designRegistry.register(campaign.id, jobContext.jobId)
+
         try {
             return designStage.runDesignStage(
                 jobContext = jobContext,
@@ -402,14 +408,14 @@ class PipelineRunner internal constructor(
         jobContext.emit(forwarded.type, forwarded.message, forwarded.stage, forwarded.data)
 
         // The layout loop has no suspension point, so this is where a cancellation stops it.
-        if (e is PipelineEvent.CreativeDone || e is PipelineEvent.CreativeFailed) jobContext.ensureActive()
+        if (e is PipelineEvent.CreativeDone || e is PipelineEvent.CreativeFailed)
+            jobContext.ensureActive()
     }
 
     private fun legalMessage(report: RunReport): String {
         val words = report.legalFlags.map { "\"${it.word}\" (${it.locale})" }.distinct().joinToString(", ")
 
-        return "The run was stopped before anything was made: the copy contains prohibited words, $words. Reword it " +
-            "and run again."
+        return "The run was stopped before anything was made: the copy contains prohibited words, $words. Reword it and run again."
     }
 }
 
@@ -422,8 +428,7 @@ private fun generatedPhotographs(prepared: PreparedRun, storage: AssetLibrarySto
         .filter { (key, hero) ->
             val (_, shape) = key
 
-            shape == AspectRatio.SQUARE &&
-                (hero.source == HeroSource.GENERATED_NOW || hero.source == HeroSource.GENERATED_EARLIER)
+            shape == AspectRatio.SQUARE && (hero.source == HeroSource.GENERATED_NOW || hero.source == HeroSource.GENERATED_EARLIER)
         }
         .mapNotNull { (key, hero) ->
             val (productId, _) = key

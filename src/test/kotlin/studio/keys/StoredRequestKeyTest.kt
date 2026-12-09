@@ -48,6 +48,7 @@ class StoredRequestKeyTest {
         application { studioModule(app) }
         studio.store.save(ProviderKey.GEMINI, KEY_TWO)
         val before = jobFiles(app.workspace.root).size
+
         for (typed in listOf("a warm kitchen, key $KEY_TWO on the table", "the old key $KEY_ONE", "AIzaSyFAKE0123456789abcdefghijklmnop")) {
             val refused = assertError(
                 client.postJson("/api/campaigns/$GOLDEN/generations", "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"gemini\",\"creativePrompt\":\"$typed\"}"),
@@ -56,6 +57,7 @@ class StoredRequestKeyTest {
             assertEquals("The \"creativePrompt\" holds something that looks like a secret key.", refused.str("message"))
             assertNoPiece(refused.toString(), "the refusal", KEY_ONE, KEY_TWO)
         }
+
         assertEquals(before, jobFiles(app.workspace.root).size, "no job was queued")
         assertTrue(studio.recorder.generators.isEmpty(), "and no provider object was built")
     }
@@ -84,7 +86,10 @@ class StoredRequestKeyTest {
             runner.find(queued.id)!!.request.toString(),
             Files.readString(app.workspace.root.resolve("jobs").resolve("${queued.id}.json"))
         )
-        for (text in shown) assertNoPiece(text, "the request of the job", KEY_ONE)
+
+        for (text in shown)
+            assertNoPiece(text, "the request of the job", KEY_ONE)
+
         assertEquals("kept as typed: [key removed], and more", queued.request["note"]!!.toString().trim('"'))
         assertEquals(2, queued.request["count"].toString().toInt(), "a number is not changed")
     }

@@ -68,12 +68,14 @@ val PLAN_NESTING_PROBLEM: String = notLayoutData("the text is nested more than $
 fun jsonNestingExceeds(text: String, limit: Int): Boolean {
     var depth = 0
     var i = 0
+
     while (i < text.length) {
         when (text[i]) {
             '"' -> i = stringEnd(text, i) ?: return false
             '{', '[' -> if (++depth > limit) return true
             '}', ']' -> if (depth > 0) depth--
         }
+
         i++
     }
 
@@ -96,30 +98,35 @@ private class Level(val isObject: Boolean) {
 internal fun scanProblem(text: String): String? {
     val levels = ArrayList<Level>()
     var i = 0
+
     while (i < text.length) {
         when (text[i]) {
             '"' -> {
                 val end = stringEnd(text, i) ?: return null
                 val top = levels.lastOrNull()
+
                 if (top != null && top.isObject && top.expectKey) {
                     val key = unescaped(text, i + 1, end) ?: return null
-                    if (!top.keys.add(key)) {
+
+                    if (!top.keys.add(key))
                         return notLayoutData("the key ${shown(key)} is given twice, at ${pathOf(levels, key)}")
-                    }
+
                     top.key = key
                     top.expectKey = false
                 }
+
                 i = end
             }
             '{', '[' -> {
                 levels += Level(text[i] == '{')
-                if (levels.size > MAX_NESTING) {
+
+                if (levels.size > MAX_NESTING)
                     return notLayoutData("the text is nested more than $MAX_NESTING levels deep, at character $i")
-                }
             }
             '}', ']' -> if (levels.isEmpty()) return null else levels.removeAt(levels.lastIndex)
             ',' -> levels.lastOrNull()?.let { if (it.isObject) it.expectKey = true else it.index++ }
         }
+
         i++
     }
 
@@ -129,11 +136,13 @@ internal fun scanProblem(text: String): String? {
 /** The index of the quote that closes the string opened at [open]; null when it does not close. */
 private fun stringEnd(text: String, open: Int): Int? {
     var j = open + 1
+
     while (j < text.length) {
         when (text[j]) {
             '\\' -> j++
             '"' -> return j
         }
+
         j++
     }
 
@@ -144,14 +153,19 @@ private fun stringEnd(text: String, open: Int): Int? {
 private fun unescaped(text: String, from: Int, to: Int): String? {
     val out = StringBuilder()
     var j = from
+
     while (j < to) {
         val c = text[j]
+
         if (c != '\\') {
             out.append(c)
             j++
             continue
         }
-        if (j + 1 >= to) return null
+
+        if (j + 1 >= to)
+            return null
+
         when (val e = text[j + 1]) {
             '"', '\\', '/' -> out.append(e)
             'b' -> out.append('\b')
@@ -161,13 +175,16 @@ private fun unescaped(text: String, from: Int, to: Int): String? {
             't' -> out.append('\t')
             'u' -> {
                 val code = if (j + 6 <= to) text.substring(j + 2, j + 6).toIntOrNull(16) else null
-                if (code == null) return null
+
+                if (code == null)
+                    return null
 
                 out.append(code.toChar())
                 j += 4
             }
             else -> return null
         }
+
         j += 2
     }
 
@@ -177,9 +194,10 @@ private fun unescaped(text: String, from: Int, to: Int): String? {
 /** The path of [key] in the innermost open object: the key or index of every level above it, then the key. */
 private fun pathOf(levels: List<Level>, key: String): String = buildString {
     append('$')
-    for (level in levels.dropLast(1)) {
+
+    for (level in levels.dropLast(1))
         append(if (level.isObject) segment(level.key.orEmpty()) else "[${level.index}]")
-    }
+
     append(segment(key))
 }
 
@@ -219,6 +237,7 @@ private fun SerialDescriptor.words(): String = (0 until elementsCount).joinToStr
 /** The first way [element] does not fit [descriptor], as a clause that names [path]; null when it fits. */
 private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: String): String? {
     val wrong = "${where(path)} must be ${descriptor.called()}, not ${element.described()}"
+
     if (element is JsonNull) return if (descriptor.isNullable) null else wrong
 
     return when (descriptor.kind) {
@@ -238,15 +257,17 @@ private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: Str
         PrimitiveKind.INT -> when {
             element !is JsonPrimitive || element.isString || element.content in listOf("true", "false") -> wrong
             !intText.matches(element.content) ->
-                "${where(path)} is ${shown(element.content)}; write a whole number in digits only, with no fraction, " +
-                    "exponent, plus sign or leading zero"
+                "${where(path)} is ${shown(element.content)}; write a whole number in digits only, with no fraction, exponent, plus sign or leading zero"
             element.content.toIntOrNull() == null -> "${where(path)} is outside the range of a whole number"
             else -> null
         }
         PrimitiveKind.BOOLEAN -> {
             val isBoolean = element is JsonPrimitive && !element.isString && element.content in listOf("true", "false")
 
-            if (isBoolean) null else wrong
+            if (isBoolean)
+                null
+            else
+                wrong
         }
         else -> null
     }
@@ -255,12 +276,13 @@ private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: Str
 private fun objectMisfit(element: JsonObject, descriptor: SerialDescriptor, path: String): String? {
     val names = (0 until descriptor.elementsCount).map { descriptor.getElementName(it) }
     val unknown = element.keys.firstOrNull { it !in names }
-    if (unknown != null) {
+
+    if (unknown != null)
         return "${where(path)} has the key ${shown(unknown)}, which is not one of: ${descriptor.words()}"
-    }
 
     for (i in names.indices) {
-        if (names[i] in element || descriptor.isElementOptional(i)) continue
+        if (names[i] in element || descriptor.isElementOptional(i))
+            continue
 
         val none = if (descriptor.getElementDescriptor(i).isNullable) "; write null when there is none" else ""
         return "${where(path)} is missing the key ${shown(names[i])}$none"

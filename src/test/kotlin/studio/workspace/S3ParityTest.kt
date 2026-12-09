@@ -76,10 +76,7 @@ private const val ARN = "arn:aws:iam::123456789012:user/demo"
 private const val ACCOUNT = "123456789012"
 private const val REQUEST_ID = "4442587FB7D0A2F9"
 
-private val offline = ObjectStoreException(
-    StoreProblem.OFFLINE,
-    "AWS cannot be reached. Check the network connection and try again."
-)
+private val offline = ObjectStoreException(StoreProblem.OFFLINE, "AWS cannot be reached. Check the network connection and try again.")
 
 private const val OTHER_CAMPAIGN = "summer-refresh"
 
@@ -119,6 +116,7 @@ class S3ParityTest {
             mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX),
             openStore = { bucket }
         )
+
         return StudioApp(
             StudioConfig(root, DEFAULT_PORT, null, examplesFolder),
             mapOf("GEMINI_API_KEY" to FAKE_KEY),
@@ -148,10 +146,7 @@ class S3ParityTest {
     }
 
     private suspend fun HttpClient.produceKeyless(app: StudioApp) {
-        val started = postJson(
-            "/api/campaigns/$GOLDEN/produce",
-            "{\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}"
-        )
+        val started = postJson("/api/campaigns/$GOLDEN/produce", "{\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -162,10 +157,7 @@ class S3ParityTest {
         val app = appOn("w1")
         bucket.delayMs = 3
         firstStart(app)
-        assertTrue(
-            bucket.mostAtOnce in 2..8,
-            "the seed production's documents are sent a few at a time: ${bucket.mostAtOnce} at once"
-        )
+        assertTrue(bucket.mostAtOnce in 2..8, "the seed production's documents are sent a few at a time: ${bucket.mostAtOnce} at once")
         bucket.delayMs = 0
         assertParity(app, "after the first start")
         assertTrue(
@@ -202,11 +194,7 @@ class S3ParityTest {
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
         assertParity(app, "after a brand kit save")
 
-        val uploaded = client.upload(
-            pngBytes(300, 200, 0x445566),
-            "new-picture.png",
-            uploadMeta(brandId = "larkwell", kind = "lifestyle")
-        )
+        val uploaded = client.upload(pngBytes(300, 200, 0x445566), "new-picture.png", uploadMeta(brandId = "larkwell", kind = "lifestyle"))
         assertEquals(HttpStatusCode.Created, uploaded.status, uploaded.bodyAsText())
         assertParity(app, "after a picture upload")
         val assetId = uploaded.bodyAsText().obj().str("id")
@@ -259,11 +247,7 @@ class S3ParityTest {
         // A start on the same folder again changes nothing and fetches nothing that matches.
         bucket.calls.clear()
         val third = appOn("w2")
-        assertEquals(
-            second.workspace.root,
-            third.workspace.root,
-            "the same bucket and prefix make the same working copy"
-        )
+        assertEquals(second.workspace.root, third.workspace.root, "the same bucket and prefix make the same working copy")
         assertEquals(
             emptyList(),
             bucket.calls.filter { it.startsWith("get ") },
@@ -311,10 +295,7 @@ class S3ParityTest {
         val app = appOn("w1")
         firstStart(app)
         application { studioModule(app) }
-        val leaky = ObjectStoreException(
-            StoreProblem.OTHER,
-            "Denied for $ARN in account $ACCOUNT (Request ID: $REQUEST_ID)"
-        )
+        val leaky = ObjectStoreException(StoreProblem.OTHER, "Denied for $ARN in account $ACCOUNT (Request ID: $REQUEST_ID)")
         client.build(GOLDEN, listOf(SQUARE_ES))
         val view = client.builtSquare()
         bucket.refusing = { operation, _ -> if (operation == "put") leaky else null }
@@ -324,10 +305,7 @@ class S3ParityTest {
         assertContains(answer, "storage_unavailable")
         listOf(ARN, ACCOUNT, REQUEST_ID, "arn:aws").forEach { assertFalse(it in answer, "'$it' in the answer: $answer") }
         // A job that cannot even be recorded is refused with the reason, and nothing of the AWS text is in the answer.
-        val refusedStart = client.postJson(
-            "/api/campaigns/$GOLDEN/exports",
-            "{\"selection\":\"all\",\"format\":\"png\"}"
-        )
+        val refusedStart = client.postJson("/api/campaigns/$GOLDEN/exports", "{\"selection\":\"all\",\"format\":\"png\"}")
         assertEquals(HttpStatusCode.ServiceUnavailable, refusedStart.status)
         val text = refusedStart.bodyAsText()
         listOf(ARN, ACCOUNT, REQUEST_ID).forEach { assertFalse(it in text, "'$it' in: $text") }
@@ -426,10 +404,7 @@ class S3ParityTest {
         val e = assertFailsWith<StorageStartException> { runBlocking { seedIfNeeded(app) } }
         assertContains(e.message.orEmpty(), "s3://test-bucket/proofset could not be written during the start.")
         assertContains(e.message.orEmpty(), offline.message!!)
-        assertFalse(
-            bucket.keys.contains("$PREFIX/workspace.json"),
-            "the marker is written last, so the first start is not finished"
-        )
+        assertFalse(bucket.keys.contains("$PREFIX/workspace.json"), "the marker is written last, so the first start is not finished")
     }
 
     @Test

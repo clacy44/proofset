@@ -106,12 +106,15 @@ class FillMeasureTest {
         val diagnostics = mutableListOf<String>()
         val examples = listOf(larkwell, migasol).map { brand -> splitExamples.first { it.brand === brand } }
         val rows = mutableListOf(header.joinToString("\t"))
+
         for ((name, text) in plans) {
             val id = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
             when (val accepted = acceptPlan(text, id)) {
                 is PlanResult.Refused -> rows += "$name\tREFUSED\t" + accepted.problems.joinToString(" | ")
                 is PlanResult.Ok -> {
                     val group = if (name in folderPlans) "model" else "system"
+
                     val filledBy = if (fillMode) examples.associateWith { example ->
                         val copy = listOf("en", "es-MX").associateWith { example.content(it) }
                         fillPlan(
@@ -119,15 +122,16 @@ class FillMeasureTest {
                             campaignMeter(builtInFormats(), copy, example.brand.tokens, exampleFonts)
                         )
                     } else emptyMap()
+
                     for ((example, f) in filledBy) {
                         for (shape in planShapes) {
                             val before = checkNotNull(accepted.value.plan.layouts[shape])
                             val after = checkNotNull(f.accepted.plan.layouts[shape])
                             val refused = f.refusals.filter { it.shape == shape }.joinToString(" | ") { "${it.step}: ${it.reason}" }
-                            diagnostics += "$name\t${example.brand.id}\t${shape.name.lowercase()}\tpicture ${before.picture?.area?.visibleCells()}->${after.picture?.area?.visibleCells()} cells\twords ${before.text.area.h}->${after.text.area.h} rows\t" +
-                                "legal row ${before.legal.area.y}->${after.legal.area.y}\tfree ${freeCells(before).size}->${freeCells(after).size}\t${refused.ifEmpty { "no refusal" }}"
+                            diagnostics += "$name\t${example.brand.id}\t${shape.name.lowercase()}\tpicture ${before.picture?.area?.visibleCells()}->${after.picture?.area?.visibleCells()} cells\twords ${before.text.area.h}->${after.text.area.h} rows\tlegal row ${before.legal.area.y}->${after.legal.area.y}\tfree ${freeCells(before).size}->${freeCells(after).size}\t${refused.ifEmpty { "no refusal" }}"
                         }
                     }
+
                     if (fillMode && name in folderPlans) {
                         Files.createDirectories(Path.of("build/filled-plans"))
                         Files.writeString(
@@ -135,37 +139,46 @@ class FillMeasureTest {
                             encodePlan(filledBy.getValue(examples.first()).accepted.plan)
                         )
                     }
+
                     val runs = examples.flatMap { example -> (listOf("" to accepted.value) + (filledBy[example]?.let { listOf("@fill" to it.accepted) } ?: emptyList())).map { (tag, run) -> Triple(tag, run, example) } }
-                    for ((fillTag, run, example) in runs) for (locale in listOf("en", "es-MX")) {
-                        val content = example.content(locale)
-                        val ctx = example.context(locale)
-                        val variants = if (fillMode) listOf("" to run.template) else
-                            listOf(
-                                "" to run.template,
-                                "~V1" to secondariesAtMinimum(run.template, false),
-                                "~V2" to secondariesAtMinimum(run.template, true)
-                            )
-                        for ((tag, template) in variants) {
-                            for (format in builtInFormats()) {
-                                val row = measure(
-                                    name + fillTag + tag,
-                                    example.brand.id + "/" + locale,
-                                    template,
-                                    format,
-                                    content,
-                                    ctx
+
+                    for ((fillTag, run, example) in runs)
+                        for (locale in listOf("en", "es-MX")) {
+                            val content = example.content(locale)
+                            val ctx = example.context(locale)
+
+                            val variants = if (fillMode) listOf("" to run.template) else
+                                listOf(
+                                    "" to run.template,
+                                    "~V1" to secondariesAtMinimum(run.template, false),
+                                    "~V2" to secondariesAtMinimum(run.template, true)
                                 )
-                                rows += row.joinToString("\t")
-                                if (row.size == header.size) records += Record(group, fillTag, row[3], header.zip(row).toMap() + ("free%" to freePercent(run, row[3])) + ("unusedRows" to unusedRows(run, row[3], header.zip(row).toMap())))
+
+                            for ((tag, template) in variants) {
+                                for (format in builtInFormats()) {
+                                    val row = measure(
+                                        name + fillTag + tag,
+                                        example.brand.id + "/" + locale,
+                                        template,
+                                        format,
+                                        content,
+                                        ctx
+                                    )
+                                    rows += row.joinToString("\t")
+
+                                    if (row.size == header.size)
+                                        records += Record(group, fillTag, row[3], header.zip(row).toMap() + ("free%" to freePercent(run, row[3])) + ("unusedRows" to unusedRows(run, row[3], header.zip(row).toMap())))
+                                }
                             }
                         }
-                    }
                 }
             }
         }
+
         Files.createDirectories(Path.of("build"))
         Files.writeString(Path.of("build/fill-report.txt"), rows.joinToString("\n") + "\n")
         println("fill-report: ${rows.size - 1} rows written to build/fill-report.txt")
+
         if (fillMode) {
             Files.writeString(Path.of("build/fill-medians.txt"), medians(records))
             Files.writeString(Path.of("build/fill-steps.txt"), diagnostics.joinToString("\n") + "\n")
@@ -220,25 +233,35 @@ class FillMeasureTest {
         val before = records.filter { it.fill == "" }.associateBy { it.values.getValue("plan") + "|" + it.values.getValue("brand") + "|" + it.values.getValue("format") }
         appendLine("headline smaller after the fill:")
         var smaller = 0
+
         for (after in records.filter { it.fill == "@fill" }) {
             val key = after.values.getValue("plan").removeSuffix("@fill") + "|" + after.values.getValue("brand") + "|" + after.values.getValue("format")
             val was = before[key]?.values?.get("hlPx")?.toDoubleOrNull() ?: continue
             val now = after.values["hlPx"]?.toDoubleOrNull() ?: continue
+
             if (now < was - 0.05) { smaller++; appendLine("  $key $was -> $now") }
         }
+
         appendLine("  $smaller builds")
         appendLine("unused rows of the words (plan, brand, shape): at the tightest size, where the words reach furthest (what a trim could still give back), and at the loosest size; before -> after")
         val keys = records.map { it.values.getValue("plan").removeSuffix("@fill") to it.values.getValue("brand").substringBefore('/') }.distinct()
         var tightestOver = 0
-        for ((plan, brand) in keys) for (cls in planShapes.map { it.name.lowercase() }) {
-            fun unused(fill: String, pick: (List<Double>) -> Double?) = records.filter {
-                it.fill == fill && it.sizeClass == cls && it.values.getValue("plan").removeSuffix("@fill") == plan && it.values.getValue("brand").substringBefore('/') == brand
-            }.mapNotNull { it.values["unusedRows"]?.toDoubleOrNull() }.let(pick)
-            val tightB = unused("") { it.minOrNull() }
-            val tightA = unused("@fill") { it.minOrNull() }
-            if (tightA != null && tightA >= 1.0) tightestOver++
-            appendLine("  $plan, $brand, $cls: tightest ${f(tightB, 1)} -> ${f(tightA, 1)}; loosest ${f(unused("") { it.maxOrNull() }, 1)} -> ${f(unused("@fill") { it.maxOrNull() }, 1)}")
-        }
+
+        for ((plan, brand) in keys)
+            for (cls in planShapes.map { it.name.lowercase() }) {
+                fun unused(fill: String, pick: (List<Double>) -> Double?) = records.filter {
+                    it.fill == fill && it.sizeClass == cls && it.values.getValue("plan").removeSuffix("@fill") == plan && it.values.getValue("brand").substringBefore('/') == brand
+                }.mapNotNull { it.values["unusedRows"]?.toDoubleOrNull() }.let(pick)
+
+                val tightB = unused("") { it.minOrNull() }
+                val tightA = unused("@fill") { it.minOrNull() }
+
+                if (tightA != null && tightA >= 1.0)
+                    tightestOver++
+
+                appendLine("  $plan, $brand, $cls: tightest ${f(tightB, 1)} -> ${f(tightA, 1)}; loosest ${f(unused("") { it.maxOrNull() }, 1)} -> ${f(unused("@fill") { it.maxOrNull() }, 1)}")
+            }
+
         appendLine("  shapes with one row or more unused at the tightest size after the fill: $tightestOver")
     }
 
@@ -263,17 +286,22 @@ class FillMeasureTest {
      */
     private fun medians(records: List<Record>): String = buildString {
         appendLine("group\tclass\tbuilds\t" + measures.joinToString("\t") { "$it before\t$it after" })
-        for (group in listOf("model", "system")) for (cls in listOf("skyscraper", "tall", "portrait", "square", "landscape", "wide", "strip")) {
-            val mine = records.filter { it.group == group && it.sizeClass == cls }
-            if (mine.isEmpty()) continue
-            val cells = measures.map { measure ->
-                listOf("", "@fill").joinToString("\t") { fill ->
-                    val values = mine.filter { it.fill == fill }.mapNotNull { value(it, measure) }
-                    median(values)?.let { String.format(Locale.ROOT, if (measure == "hl/short") "%.3f" else "%.1f", it) } ?: "-"
+
+        for (group in listOf("model", "system"))
+            for (cls in listOf("skyscraper", "tall", "portrait", "square", "landscape", "wide", "strip")) {
+                val mine = records.filter { it.group == group && it.sizeClass == cls }
+
+                if (mine.isEmpty())
+                    continue
+
+                val cells = measures.map { measure ->
+                    listOf("", "@fill").joinToString("\t") { fill ->
+                        val values = mine.filter { it.fill == fill }.mapNotNull { value(it, measure) }
+                        median(values)?.let { String.format(Locale.ROOT, if (measure == "hl/short") "%.3f" else "%.1f", it) } ?: "-"
+                    }
                 }
+                appendLine("$group\t$cls\t${mine.count { it.fill == "" }}\t" + cells.joinToString("\t"))
             }
-            appendLine("$group\t$cls\t${mine.count { it.fill == "" }}\t" + cells.joinToString("\t"))
-        }
     }
 
     /**
@@ -308,7 +336,10 @@ class FillMeasureTest {
         val shape = aspectClassOf(format)
         val lead = listOf(plan, brand, "${format.width}x${format.height}", shape.name.lowercase())
         val built = buildDocument(template, format, content, renderContext.tokens, exampleFonts)
-        if (built is BuildResult.Failed) return lead + "FAILED ${built.failure.slot}: ${built.failure.reason}"
+
+        if (built is BuildResult.Failed)
+            return lead + "FAILED ${built.failure.slot}: ${built.failure.reason}"
+
         val doc = (built as BuildResult.Built).document
         val frame = frameOf(format)
         val w = frame.width
@@ -359,12 +390,15 @@ class FillMeasureTest {
         val wordBoxes = layers.filter { it is Layer.Text || it is Layer.Cta }.mapNotNull { obstacle(it, renderContext, w, h, devices = false) }
         val wordsX0 = wordBoxes.minOfOrNull { it.x }?.div(w)
         val wordsX1 = wordBoxes.maxOfOrNull { it.x + it.width }?.div(w)
+
         val badge = if (layers.any { it is Layer.Badge }) {
             "shown"
         } else {
             doc.origin?.dropped?.firstOrNull { it.slot == "badge" }?.reason ?: "none in content"
         }
+
         val stripSlots = if (shape.name == "STRIP" || shape.name == "WIDE") layers.mapNotNull { it.slot }.filter { it != "background" && !isBannerSlot(it) }.joinToString("+") else ""
+
         return lead + listOf(
             f(head?.fontSize, 1), f(headMin, 1), f(headMax, 1), if (head != null && head.fontSize >= headMax - 0.01) "yes" else "no", headLines?.toString() ?: "-",
             f(head?.fontSize?.div(frame.u), 3), pct(head?.height?.div(h)), pct(stackBox?.height?.div(h)), pct(used?.div(h)), f(slack, 0), pct(slack?.let { s -> stackBox?.height?.let { s / it } }),
@@ -397,10 +431,15 @@ class FillMeasureTest {
      * layer's box.
      */
     private fun belowLogoLike(box: Box, logo: Box?, u: Double): Box {
-        if (logo == null) return box
+        if (logo == null)
+            return box
+
         val sideways = box.x < logo.x + logo.width && logo.x < box.x + box.width
         val bottom = logo.y + logo.height + 0.025 * u
-        if (!sideways || box.y >= bottom || box.y + box.height <= logo.y) return box
+
+        if (!sideways || box.y >= bottom || box.y + box.height <= logo.y)
+            return box
+
         return Box(box.x, bottom, box.width, box.y + box.height - bottom)
     }
 
@@ -423,11 +462,13 @@ class FillMeasureTest {
                 null,
                 layer.transform
             )?.width ?: layer.width
+
             val x = when (layer.align) {
                 HAlign.LEFT -> layer.x
                 HAlign.CENTER -> layer.x + (layer.width - ink) / 2
                 HAlign.RIGHT -> layer.x + layer.width - ink
             }
+
             clip(Box(x, layer.y, ink, layer.height), w, h)
         }
         is Layer.Shape -> if (devices && layer.slot != "background" && layer.width * layer.height < 0.25 * w * h) clip(Box(layer.x, layer.y, layer.width, layer.height), w, h) else null
@@ -444,13 +485,16 @@ class FillMeasureTest {
         var cursor = 0.0
         var best = -1.0
         var at = 0.0
+
         for ((a, b) in sorted) {
             if (a - cursor > best) {
                 best = a - cursor
                 at = cursor
             }
+
             cursor = max(cursor, b)
         }
+
         return if (length - cursor > best) cursor else at
     }
 
@@ -462,11 +506,16 @@ class FillMeasureTest {
     private fun voidShare(boxes: List<Box>, area: Box): Double {
         val n = 120
         var empty = 0
-        for (i in 0 until n) for (j in 0 until n) {
-            val x = area.x + (i + 0.5) * area.width / n
-            val y = area.y + (j + 0.5) * area.height / n
-            if (boxes.none { x >= it.x && x <= it.x + it.width && y >= it.y && y <= it.y + it.height }) empty++
-        }
+
+        for (i in 0 until n)
+            for (j in 0 until n) {
+                val x = area.x + (i + 0.5) * area.width / n
+                val y = area.y + (j + 0.5) * area.height / n
+
+                if (boxes.none { x >= it.x && x <= it.x + it.width && y >= it.y && y <= it.y + it.height })
+                    empty++
+            }
+
         return empty.toDouble() / (n * n)
     }
 
@@ -477,10 +526,14 @@ class FillMeasureTest {
             .sortedBy { it.first }
         var cursor = 0.0
         var best = 0.0
+
         for ((a, b) in sorted) {
-            if (a > cursor) best = max(best, a - cursor)
+            if (a > cursor)
+                best = max(best, a - cursor)
+
             cursor = max(cursor, b)
         }
+
         return max(best, length - cursor)
     }
 }

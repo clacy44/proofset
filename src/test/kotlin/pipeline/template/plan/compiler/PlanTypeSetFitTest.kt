@@ -68,19 +68,27 @@ class PlanTypeSetFitTest {
      */
     private fun failures(shape: AspectClass, text: Area, typeSet: TypeSet): List<String> = buildList {
         val template = probe(text, typeSet)
-        for (font in guaranteeFontCases) for (format in formats.filter { aspectClassOf(it) == shape }) for (brand in exampleBrands) for (locale in exampleLocales) {
-            val where = "${typeSet.name.lowercase()} ${shape.word} ${format.id} ${brand.id} $locale [${font.name}]"
-            val tokens = font.tokens(brand)
-            val content: CreativeContent = limitCopy(brand.content(brand.products[0], locale))
-            val result = buildDocument(template, format, content, tokens, font.fonts)
-            if (result !is BuildResult.Built) { add("$where: does not build"); continue }
-            val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
-            for (layer in result.document.layers) when (layer) {
-                is Layer.Text -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
-                is Layer.Cta -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
-                else -> {}
-            }
-        }
+
+        for (font in guaranteeFontCases)
+            for (format in formats.filter { aspectClassOf(it) == shape })
+                for (brand in exampleBrands)
+                    for (locale in exampleLocales) {
+                        val where = "${typeSet.name.lowercase()} ${shape.word} ${format.id} ${brand.id} $locale [${font.name}]"
+                        val tokens = font.tokens(brand)
+                        val content: CreativeContent = limitCopy(brand.content(brand.products[0], locale))
+                        val result = buildDocument(template, format, content, tokens, font.fonts)
+
+                        if (result !is BuildResult.Built) { add("$where: does not build"); continue }
+
+                        val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
+
+                        for (layer in result.document.layers)
+                            when (layer) {
+                                is Layer.Text -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
+                                is Layer.Cta -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
+                                else -> {}
+                            }
+                    }
     }
 
     private fun failuresOf(typeSet: TypeSet): List<String> = buildList {
@@ -94,10 +102,7 @@ class PlanTypeSetFitTest {
 
     private fun assertFits(typeSet: TypeSet) {
         val bad = failuresOf(typeSet)
-        assertTrue(
-            bad.isEmpty(),
-            "text areas that do not fit in ${typeSet.name.lowercase()} (${bad.size}):\n" + groupedProblems(bad)
-        )
+        assertTrue(bad.isEmpty(), "text areas that do not fit in ${typeSet.name.lowercase()} (${bad.size}):\n" + groupedProblems(bad))
     }
 
     @Test

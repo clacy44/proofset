@@ -2,9 +2,7 @@ package io.github.clacy44.creative.pipeline.storage
 
 private val arn = Regex("arn:aws[a-z0-9-]*:[^\\s\"'<>)\\]},;]*", RegexOption.IGNORE_CASE)
 private val accessKey = Regex("(?<![A-Za-z0-9])(?:AKIA|ASIA|AIDA|AROA|AGPA|ANPA)[A-Z0-9]{12,20}(?![A-Za-z0-9])")
-private val requestId = Regex(
-    "(?i)(?:extended\\s+)?request[ _-]?id\\b(?:\\s*[:=]\\s*|\\s+(?=[A-Za-z0-9+/=_-]*\\d))[A-Za-z0-9+/=_-]{6,}"
-)
+private val requestId = Regex("(?i)(?:extended\\s+)?request[ _-]?id\\b(?:\\s*[:=]\\s*|\\s+(?=[A-Za-z0-9+/=_-]*\\d))[A-Za-z0-9+/=_-]{6,}")
 private val amzHeader = Regex("(?i)x-amz-[a-z0-9-]+\\s*[:=]\\s*[A-Za-z0-9+/=_.-]+")
 private val accountNumber = Regex("(?i)\\b(account(?:[ _-]?(?:id|number))?\\s*[:=#]?\\s*)\\d{12}(?![\\w-])(?!\\.\\d)")
 private val accountInArn = Regex("(?<=::)\\d{12}(?=:)")

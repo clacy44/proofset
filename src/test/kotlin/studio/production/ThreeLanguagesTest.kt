@@ -112,6 +112,7 @@ class ThreeLanguagesTest {
         application { studioModule(app) }
         threeLanguages(app)
         val product = app.campaigns.require(summer).brief.products.first().id
+
         for (locale in listOf("fr-FR", "de-DE")) {
             val key = "$product/social-square/$locale"
             assertEquals(HttpStatusCode.OK, client.build(summer, listOf(key)).status)
@@ -120,6 +121,7 @@ class ThreeLanguagesTest {
                 client.getJson("/api/campaigns/$summer/documents/$key").document().layer("headline").str("text")
             )
         }
+
         // The spelling the campaign has is the one stored and answered, whatever the request's letter case.
         assertEquals(
             "$product/social-square/fr-FR",
@@ -143,6 +145,7 @@ class ThreeLanguagesTest {
             "every creative of every language was produced"
         )
         assertEquals(languages.toSet(), app.documents.keys(summer).map { it.locale }.toSet())
+
         for (key in expected) {
             val headline = app.documents
                 .read(summer, key)!!
@@ -152,14 +155,12 @@ class ThreeLanguagesTest {
                 .text
             assertEquals(headlines.getValue(key.locale), headline, "the headline of $key")
         }
+
         // The production reviewed them; the review of a language asked for by hand, in another letter case, answers for
         // it too.
         assertTrue(expected.all { app.reviews.readReview(summer, it) != null }, "every creative is reviewed")
         val asked = expected.first { it.locale == "de-DE" }
-        val reviewed = client.postJson(
-            "/api/campaigns/$summer/review",
-            keysBody("${asked.productId}/${asked.formatId}/de-de")
-        )
+        val reviewed = client.postJson("/api/campaigns/$summer/review", keysBody("${asked.productId}/${asked.formatId}/de-de"))
         assertEquals(HttpStatusCode.OK, reviewed.status, reviewed.bodyAsText())
         assertEquals(
             listOf(asked.toString()),
@@ -175,7 +176,8 @@ class ThreeLanguagesTest {
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val jobId = started.bodyAsText().obj().str("jobId")
         withTimeout(120.seconds) {
-            while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false) delay(20.milliseconds)
+            while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false)
+                delay(20.milliseconds)
         }
         val job = client.getJson("/api/jobs/$jobId")
         assertEquals("succeeded", job.str("status"), job.toString())
@@ -188,13 +190,13 @@ class ThreeLanguagesTest {
         val (zip, bytes) = client.getBytes("/api/campaigns/$summer/exports/$exportId/zip")
         assertEquals(HttpStatusCode.OK, zip.status)
         val names = buildList { ZipInputStream(ByteArrayInputStream(bytes)).use { z -> generateSequence { z.nextEntry }.forEach { add(it.name) } } }
-        for (locale in languages) {
+
+        for (locale in languages)
             assertEquals(
                 c.brief.products.size * formats.size,
                 names.count { it.endsWith("_$locale.png") },
                 "images of $locale in $names"
             )
-        }
     }
 
     @Test

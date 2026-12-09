@@ -73,15 +73,10 @@ class PlanBannerRulesTest {
 
     @Test
     fun `a fade is refused with its word and the words to use instead`() {
-        val fades = listOf(
-            PanelShape.FADE_FROM_TOP,
-            PanelShape.FADE_FROM_BOTTOM,
-            PanelShape.FADE_FROM_LEFT,
-            PanelShape.FADE_FROM_RIGHT
-        )
-        for (fade in fades) {
+        val fades = listOf(PanelShape.FADE_FROM_TOP, PanelShape.FADE_FROM_BOTTOM, PanelShape.FADE_FROM_LEFT, PanelShape.FADE_FROM_RIGHT)
+
+        for (fade in fades)
             assertEquals(listOf("banners wide panel 2: a ${fade.word} is not allowed on a banner; use a band, a lean, an outline or a mark"), problems(wide = BannerDevices(listOf(panel(), panel(fade)))), fade.word)
-        }
     }
 
     @Test

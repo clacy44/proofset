@@ -80,10 +80,12 @@ class SubjectStoreTest {
     @Test
     fun `only found and not found are written`() {
         val store = store()
+
         for (result in listOf(SubjectUnusable("cut off"), SubjectFailed("it failed"), SubjectRateLimited())) {
             assertFalse(store.write(photograph, result, "gemini", "some-model"), result.toString())
             assertFalse(Files.exists(fileOf(photograph)))
         }
+
         assertFalse(Files.exists(dir.resolve("workspace/layouts/subjects")) && Files.list(dir.resolve("workspace/layouts/subjects")).use { it.findAny().isPresent })
     }
 
@@ -128,6 +130,7 @@ class SubjectStoreTest {
         val good = """{"outcome":"found","box":[200,100,800,500],"provider":"g","model":"m","date":"2026-12-06T00:00:00Z"}"""
         Files.writeString(path, good)
         assertEquals(SubjectFound(Frac(0.1, 0.2, 0.4, 0.6)), store.read(photograph))
+
         for (text in listOf(
             "",
             "{",
@@ -157,6 +160,7 @@ class SubjectStoreTest {
             Files.writeString(path, text)
             assertNull(store.read(photograph), text.take(60))
         }
+
         Files.write(path, byteArrayOf(0x7b, -1, -2, 0x7d))
         assertNull(store.read(photograph))
         Files.delete(path)

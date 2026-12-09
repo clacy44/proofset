@@ -50,8 +50,11 @@ class MemoryObjectStore(override val location: String = "s3://test-bucket") : Ob
     private fun <T> timed(action: () -> T): T {
         val running = now.incrementAndGet()
         synchronized(this) { if (running > mostAtOnce) mostAtOnce = running }
+
         try {
-            if (delayMs > 0) Thread.sleep(delayMs)
+            if (delayMs > 0)
+                Thread.sleep(delayMs)
+
             return action()
         } finally {
             now.decrementAndGet()
@@ -77,6 +80,7 @@ class MemoryObjectStore(override val location: String = "s3://test-bucket") : Ob
 
     override fun list(prefix: String): List<StoredObject> {
         enter("list", prefix)
+
         return objects.entries.asSequence()
             .filter { it.key.startsWith(prefix) }
             .sortedBy { it.key }

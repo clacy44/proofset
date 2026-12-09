@@ -60,6 +60,7 @@ class ContactSheetTest {
         val formats = builtInFormats()
         val written = mutableListOf<Path>()
         val failed = mutableListOf<String>()
+
         for (template in builtInTemplates().filter { onlyTemplates == null || it.id in onlyTemplates }) {
             for (brand in exampleBrands.filter { onlyBrands == null || it.id in onlyBrands }) {
                 for (locale in exampleLocales.filter { onlyLocales == null || it in onlyLocales }) {
@@ -71,6 +72,7 @@ class ContactSheetTest {
                     val sections = brand.products.map { product ->
                         val tiles = formats.map { format ->
                             val content = brand.content(product, locale)
+
                             when (val result = buildDocument(template, format, content, tokens, fonts)) {
                                 is BuildResult.Failed -> {
                                     failed += "$name ${product.id} ${format.id}: ${result.failure.reason}"
@@ -78,9 +80,10 @@ class ContactSheetTest {
                                 }
                                 is BuildResult.Built -> {
                                     val image = renderDocument(result.document, context, 1.0).image
-                                    if (fullSize) {
+
+                                    if (fullSize)
                                         writeFlat(out.resolve("full/$name-${product.id}-${format.id}.png"), image)
-                                    }
+
                                     val origin = result.document.origin!!
                                     val left = origin.dropped.joinToString { it.slot }
                                     val squeezed = origin.squeezed.joinToString { it.slot }
@@ -109,6 +112,7 @@ class ContactSheetTest {
                 }
             }
         }
+
         Files.writeString(out.resolve("failures.txt"), failed.joinToString("\n") + "\n")
         assertTrue(failed.isEmpty(), "formats that could not be laid out:\n" + failed.joinToString("\n"))
         assertTrue(written.all { Files.size(it) > 10_000 }, "every contact sheet has content")

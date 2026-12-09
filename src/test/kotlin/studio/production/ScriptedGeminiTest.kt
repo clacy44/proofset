@@ -35,6 +35,7 @@ class ScriptedGeminiTest {
         assertEquals(listOf(first, second), gemini.bodies.toList())
         assertEquals(listOf("one" + "after", "two" + "after"), gemini.inputs)
         assertEquals(2, gemini.pictures.size)
+
         for (sent in gemini.pictures) {
             val only = sent.single()
             assertEquals("image/png", only.mimeType)

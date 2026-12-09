@@ -70,10 +70,7 @@ class DocumentRoutesTest {
     }
 
     private fun group(): JsonObject = buildJsonObject {
-        put("type", "group"); put("id", "g1"); put("name", "g1"); put("x", 0.0); put("y", 0.0); put("width", 1.0); put(
-            "height",
-            1.0
-        )
+        put("type", "group"); put("id", "g1"); put("name", "g1"); put("x", 0.0); put("y", 0.0); put("width", 1.0); put("height", 1.0)
     }
 
     @Test
@@ -115,11 +112,7 @@ class DocumentRoutesTest {
         assertTrue(failed.all { f -> matrix.first { it.str("key") == "${f.str("productId")}/${f.str("formatId")}/${f.str("locale")}" }.getValue("exists").jsonPrimitive.content == "false" })
         val again = client.build(GOLDEN, null).bodyAsText().obj()
         assertEquals(0, again.getValue("built").jsonArray.size, "a second build of missing documents builds none")
-        assertEquals(
-            failed.size,
-            again.getValue("failed").jsonArray.size,
-            "the creatives that did not fit are tried again"
-        )
+        assertEquals(failed.size, again.getValue("failed").jsonArray.size, "the creatives that did not fit are tried again")
         val rebuilt = client.build(GOLDEN, null, "rebuild").bodyAsText().obj()
         assertEquals(first.getValue("built").jsonArray.size, rebuilt.getValue("built").jsonArray.size)
         // Nothing differed, so no revision moved and no approval can have gone stale.
@@ -173,15 +166,8 @@ class DocumentRoutesTest {
         assertEquals(view.document().layers().map { it.str("id") }, metrics.keys.toList())
         assertEquals(app.brands.readMeta("migasol")!!.revision, view.long("brandRevision"))
         assertEquals("Dale un toque dorado a tus mañanas", view.document().layer("headline").str("text"))
-        assertNotNull(
-            metrics.getValue("headline").jsonObject["text"],
-            "a text layer's metrics carry the text measurements"
-        )
-        assertError(
-            client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en"),
-            HttpStatusCode.NotFound,
-            "not_found"
-        )
+        assertNotNull(metrics.getValue("headline").jsonObject["text"], "a text layer's metrics carry the text measurements")
+        assertError(client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en"), HttpStatusCode.NotFound, "not_found")
     }
 
     @Test
@@ -371,7 +357,10 @@ class DocumentRoutesTest {
             "the button grew with its label: ${cta.num("width")} -> ${hugged.num("width")}"
         )
         assertEquals(cta.str("anchor"), hugged.str("anchor"))
-        if (cta.str("anchor") == "left") assertEquals(cta.num("x"), hugged.num("x"))
+
+        if (cta.str("anchor") == "left")
+            assertEquals(cta.num("x"), hugged.num("x"))
+
         // The server's width is not an override; the label, which the client changed, is.
         assertEquals(listOf("text"), hugged.strings("overrides"))
 
@@ -445,11 +434,7 @@ class DocumentRoutesTest {
             .getValue("origin")
             .jsonObject
         assertEquals("orbit", plain.str("templateId"))
-        assertError(
-            client.postJson("$SQUARE_ES_PATH/rebuild", """{"templateId":"nope"}"""),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.postJson("$SQUARE_ES_PATH/rebuild", """{"templateId":"nope"}"""), HttpStatusCode.BadRequest, "bad_request")
     }
 
     /**
@@ -520,11 +505,7 @@ class DocumentRoutesTest {
     fun `an unknown keep value is a 400 and a rebuild stays as it was`() = testApplication {
         application { studioModule(realApp(dir)) }
         client.editedSquare()
-        assertError(
-            client.postJson("$SQUARE_ES_PATH/rebuild", """{"keep":"some"}"""),
-            HttpStatusCode.BadRequest,
-            "bad_request"
-        )
+        assertError(client.postJson("$SQUARE_ES_PATH/rebuild", """{"keep":"some"}"""), HttpStatusCode.BadRequest, "bad_request")
         assertEquals(
             setOf("text", "x"),
             client.getJson(SQUARE_ES_PATH).document().layer("headline").strings("overrides").toSet()
@@ -541,11 +522,7 @@ class DocumentRoutesTest {
         app.campaigns.write(
             campaign.copy(brief = campaign.brief.copy(translations = mapOf("es-MX" to "Muy largo ".repeat(120))))
         )
-        val error = assertError(
-            client.postJson("$SQUARE_ES_PATH/rebuild", ""),
-            HttpStatusCode.UnprocessableEntity,
-            "invalid"
-        )
+        val error = assertError(client.postJson("$SQUARE_ES_PATH/rebuild", ""), HttpStatusCode.UnprocessableEntity, "invalid")
         assertEquals("headline", error.getValue("details").jsonObject.getValue("failure").jsonObject.str("slot"))
         val outcome = client.build(GOLDEN, listOf(SQUARE_ES), "rebuild").bodyAsText().obj()
         assertEquals(0, outcome.getValue("built").jsonArray.size)
@@ -592,6 +569,7 @@ class DocumentRoutesTest {
     fun `identifiers are checked and nothing outside the workspace can be named`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
+
         for (path in listOf(
             "/api/campaigns/$GOLDEN/documents/con/social-square/es-MX",
             "/api/campaigns/$GOLDEN/documents/hot-cake-mix/Social_Square/es-MX",
@@ -603,15 +581,10 @@ class DocumentRoutesTest {
             val response = client.get(path)
             assertEquals(HttpStatusCode.BadRequest, response.status, path + " -> " + response.bodyAsText())
         }
+
         // An encoded dot is a spelling the guard refuses before any identifier is looked at (R1).
-        assertEquals(
-            HttpStatusCode.NotFound,
-            client.get("/api/campaigns/$GOLDEN/documents/%2e%2e/social-square/en").status
-        )
-        assertEquals(
-            HttpStatusCode.BadRequest,
-            client.delete("/api/campaigns/$GOLDEN/documents/con/social-square/en").status
-        )
+        assertEquals(HttpStatusCode.NotFound, client.get("/api/campaigns/$GOLDEN/documents/%2e%2e/social-square/en").status)
+        assertEquals(HttpStatusCode.BadRequest, client.delete("/api/campaigns/$GOLDEN/documents/con/social-square/en").status)
         assertEquals(HttpStatusCode.BadRequest, client.get("$SQUARE_ES_PATH/render.png?scale=3").status)
         assertEquals(HttpStatusCode.BadRequest, client.get("$SQUARE_ES_PATH/download?format=gif").status)
         assertTrue(app.workspace.root.parent.toFile().listFiles().orEmpty().none { it.name == "x" })

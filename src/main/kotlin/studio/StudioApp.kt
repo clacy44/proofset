@@ -113,6 +113,7 @@ class StudioApp(
      */
     val designSystems: List<String> = systemPlanIds
 ) {
+
     /** The studio's version: the jar manifest's, or "dev" when run from classes. */
     val version: String = StudioApp::class.java.`package`?.implementationVersion ?: "dev"
 

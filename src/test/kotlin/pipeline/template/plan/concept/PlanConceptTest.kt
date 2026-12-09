@@ -34,10 +34,7 @@ class PlanConceptTest {
 
     @Test
     fun `a pack shot gives arch on surface, diagonal on primary and orbit on accent`() {
-        assertEquals(
-            listOf("arch" to Role.SURFACE, "diagonal" to Role.PRIMARY, "orbit" to Role.ACCENT),
-            families(PictureKind.PACK_SHOT, 3)
-        )
+        assertEquals(listOf("arch" to Role.SURFACE, "diagonal" to Role.PRIMARY, "orbit" to Role.ACCENT), families(PictureKind.PACK_SHOT, 3))
     }
 
     @Test
@@ -47,10 +44,7 @@ class PlanConceptTest {
             migasol.tokens.colors.getValue("ink"),
             "the premise: MigaSol's ink and primary are one color"
         )
-        assertEquals(
-            listOf("fullbleed" to Role.PRIMARY, "diagonal" to Role.ACCENT, "arch" to Role.SURFACE),
-            families(PictureKind.SCENE, 3)
-        )
+        assertEquals(listOf("fullbleed" to Role.PRIMARY, "diagonal" to Role.ACCENT, "arch" to Role.SURFACE), families(PictureKind.SCENE, 3))
     }
 
     @Test
@@ -70,20 +64,27 @@ class PlanConceptTest {
 
     @Test
     fun `a product on its own backdrop is given a fullbleed design only on the tinted ground, the other families keep the windowed and flat grounds, and round 0 is arch, diagonal and orbit`() {
-        for (brand in listOf(migasol, larkwell)) for (round in 0..3) {
-            val concepts = conceptsFor(3, PictureKind.PRODUCT, brand.tokens, round)
-            val where = "${brand.tokens.colors} round $round: ${concepts.map { line(it) }}"
-            for (concept in concepts) {
-                if (concept.family == PlanType.FULLBLEED) assertEquals(PlanGround.TINTED, concept.ground, where)
-                else assertTrue(concept.ground == PlanGround.WINDOWED || concept.ground == PlanGround.FLAT, where)
+        for (brand in listOf(migasol, larkwell))
+            for (round in 0..3) {
+                val concepts = conceptsFor(3, PictureKind.PRODUCT, brand.tokens, round)
+                val where = "${brand.tokens.colors} round $round: ${concepts.map { line(it) }}"
+
+                for (concept in concepts)
+                    if (concept.family == PlanType.FULLBLEED)
+                        assertEquals(PlanGround.TINTED, concept.ground, where)
+                    else
+                        assertTrue(concept.ground == PlanGround.WINDOWED || concept.ground == PlanGround.FLAT, where)
+
+                if (round == 0)
+                    assertEquals(
+                        listOf(PlanType.ARCH, PlanType.DIAGONAL, PlanType.ORBIT),
+                        concepts.map { it.family },
+                        where
+                    )
+
+                if (round == 1)
+                    assertEquals(PlanType.FULLBLEED, concepts.first().family, where)
             }
-            if (round == 0) assertEquals(
-                listOf(PlanType.ARCH, PlanType.DIAGONAL, PlanType.ORBIT),
-                concepts.map { it.family },
-                where
-            )
-            if (round == 1) assertEquals(PlanType.FULLBLEED, concepts.first().family, where)
-        }
     }
 
     @Test
@@ -148,20 +149,19 @@ class PlanConceptTest {
 
     @Test
     fun `round 0 is the concepts of a request that names no round`() {
-        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null)) {
-            for (count in 1..4) assertEquals(
-                conceptsFor(count, kind, migasol.tokens),
-                conceptsFor(count, kind, migasol.tokens, 0),
-                "$kind $count"
-            )
-        }
+        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null))
+            for (count in 1..4)
+                assertEquals(conceptsFor(count, kind, migasol.tokens), conceptsFor(count, kind, migasol.tokens, 0), "$kind $count")
     }
 
     @Test
     fun `a pack shot gives twelve different concepts in rounds 0 to 3, and the three of each round take three different families`() {
         val all = rounds(PictureKind.PACK_SHOT, 0..3)
         assertEquals(12, all.flatten().map { it.id }.toSet().size, all.map { round -> round.map { it.id } }.toString())
-        for (round in all) assertEquals(3, round.map { it.family }.toSet().size, round.map { it.id }.toString())
+
+        for (round in all)
+            assertEquals(3, round.map { it.family }.toSet().size, round.map { it.id }.toString())
+
         assertEquals(
             listOf(
                 listOf("arch-1", "diagonal-2", "orbit-3"), listOf("fullbleed-1", "arch-2", "diagonal-3"),
@@ -194,14 +194,17 @@ class PlanConceptTest {
 
     @Test
     fun `a pack shot is never given the tinted ground in rounds 0 to 11, with MigaSol and with Larkwell tokens, and a scene still is`() {
-        for (brand in listOf(migasol, larkwell)) for (count in 1..4) for (round in 0..11) {
-            val concepts = conceptsFor(count, PictureKind.PACK_SHOT, brand.tokens, round)
-            assertTrue(
-                concepts.none { it.ground == PlanGround.TINTED },
-                "$count candidates, round $round: ${concepts.map { line(it) }}"
-            )
-            assertEquals(concepts.size, concepts.mapNotNull { it.ground }.size, "every candidate has a ground")
-        }
+        for (brand in listOf(migasol, larkwell))
+            for (count in 1..4)
+                for (round in 0..11) {
+                    val concepts = conceptsFor(count, PictureKind.PACK_SHOT, brand.tokens, round)
+                    assertTrue(
+                        concepts.none { it.ground == PlanGround.TINTED },
+                        "$count candidates, round $round: ${concepts.map { line(it) }}"
+                    )
+                    assertEquals(concepts.size, concepts.mapNotNull { it.ground }.size, "every candidate has a ground")
+                }
+
         for (brand in listOf(migasol, larkwell)) {
             val scenes = (0..11).flatMap { conceptsFor(3, PictureKind.SCENE, brand.tokens, it) }
             assertTrue(
@@ -213,13 +216,18 @@ class PlanConceptTest {
 
     @Test
     fun `in rounds 0 to 3 every candidate's color under the words is a role of its own family's list, and no two candidates of one request share a color`() {
-        for (brand in listOf(migasol, larkwell)) for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT)) for (round in 0..3) {
-            val concepts = conceptsFor(3, kind, brand.tokens, round)
-            val where = "${brand.tokens.colors} $kind round $round: ${concepts.map { line(it) }}"
-            for (concept in concepts) assertTrue(concept.wordsOn in wordsOnPreference.getValue(concept.family), where)
-            val colors = concepts.map { brand.tokens.colors.getValue(it.wordsOn.name.lowercase()) }
-            assertEquals(3, colors.toSet().size, where)
-        }
+        for (brand in listOf(migasol, larkwell))
+            for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT))
+                for (round in 0..3) {
+                    val concepts = conceptsFor(3, kind, brand.tokens, round)
+                    val where = "${brand.tokens.colors} $kind round $round: ${concepts.map { line(it) }}"
+
+                    for (concept in concepts)
+                        assertTrue(concept.wordsOn in wordsOnPreference.getValue(concept.family), where)
+
+                    val colors = concepts.map { brand.tokens.colors.getValue(it.wordsOn.name.lowercase()) }
+                    assertEquals(3, colors.toSet().size, where)
+                }
     }
 
     @Test
@@ -229,14 +237,8 @@ class PlanConceptTest {
         // Arch prefers surface, accent, primary (accent first once rotated, but accent is left to the diagonal that
         // follows in this request, so the arch keeps surface); rounds, print, frames, quiet, triangles, ticket, rays,
         // screen, bands; windowed, flat, split, tinted, faded.
-        assertEquals(
-            Triple(Role.SURFACE, PlanMotif.ROUNDS, PlanGround.WINDOWED),
-            Triple(first.wordsOn, first.motif, first.ground)
-        )
-        assertEquals(
-            Triple(Role.SURFACE, PlanMotif.PRINT, PlanGround.FLAT),
-            Triple(again.wordsOn, again.motif, again.ground)
-        )
+        assertEquals(Triple(Role.SURFACE, PlanMotif.ROUNDS, PlanGround.WINDOWED), Triple(first.wordsOn, first.motif, first.ground))
+        assertEquals(Triple(Role.SURFACE, PlanMotif.PRINT, PlanGround.FLAT), Triple(again.wordsOn, again.motif, again.ground))
         assertEquals(motifPreference.getValue(PlanType.ARCH)[1], again.motif)
         assertEquals(groundPreference.getValue(PlanType.ARCH)[1], again.ground)
         assertEquals("arch-2", again.id, "and the position sentence is the next one")
@@ -245,12 +247,11 @@ class PlanConceptTest {
 
     @Test
     fun `a campaign with no photograph keeps the flat ground in every round, and gives a full-bleed candidate none, because its photograph covers most of the page`() {
-        for (concepts in rounds(null, 0..7)) {
+        for (concepts in rounds(null, 0..7))
             assertEquals(
                 concepts.map { if (it.family == PlanType.FULLBLEED) null else PlanGround.FLAT }, concepts.map { it.ground },
                 concepts.map { it.id }.toString()
             )
-        }
     }
 
     @Test
@@ -260,21 +261,19 @@ class PlanConceptTest {
             migasol.tokens.colors.getValue("ink"),
             "the premise: MigaSol's ink and primary are one color"
         )
+
         for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null)) {
-            for (count in 2..3) for (round in 0..11) {
-                val concepts = conceptsFor(count, kind, migasol.tokens, round)
-                val colors = concepts.map { migasol.tokens.colors.getValue(it.wordsOn.name.lowercase()) }
-                assertEquals(
-                    count,
-                    colors.toSet().size,
-                    "$kind, $count candidates, round $round: ${concepts.map { line(it) }}"
-                )
-                assertEquals(
-                    count,
-                    concepts.map { it.motif }.toSet().size,
-                    "$kind, $count candidates, round $round: one motif each"
-                )
-            }
+            for (count in 2..3)
+                for (round in 0..11) {
+                    val concepts = conceptsFor(count, kind, migasol.tokens, round)
+                    val colors = concepts.map { migasol.tokens.colors.getValue(it.wordsOn.name.lowercase()) }
+                    assertEquals(count, colors.toSet().size, "$kind, $count candidates, round $round: ${concepts.map { line(it) }}")
+                    assertEquals(
+                        count,
+                        concepts.map { it.motif }.toSet().size,
+                        "$kind, $count candidates, round $round: one motif each"
+                    )
+                }
         }
     }
 
@@ -317,28 +316,31 @@ class PlanConceptTest {
 
     @Test
     fun `the next round never gives a candidate the family that the candidate with the same number had in the round before, for any kind of photograph, any count and 12 rounds`() {
-        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null)) for (count in 1..4) {
-            val all = (0..11).map { conceptsFor(count, kind, migasol.tokens, it) }
-            for ((round, concepts) in all.drop(1).withIndex()) for (slot in 0 until count) {
-                assertNotEquals(all[round][slot].family, concepts[slot].family, "$kind, $count candidates: candidate ${slot + 1} of round ${round + 1} has the family of round $round")
+        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null))
+            for (count in 1..4) {
+                val all = (0..11).map { conceptsFor(count, kind, migasol.tokens, it) }
+
+                for ((round, concepts) in all.drop(1).withIndex())
+                    for (slot in 0 until count)
+                        assertNotEquals(all[round][slot].family, concepts[slot].family, "$kind, $count candidates: candidate ${slot + 1} of round ${round + 1} has the family of round $round")
             }
-        }
     }
 
     @Test
     fun `three candidates of a round differ in family, in position, in motif and in ground, in every round of 12, for a pack shot and a scene`() {
-        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE)) for (round in 0..11) {
-            val concepts = conceptsFor(3, kind, migasol.tokens, round)
-            val where = "$kind round $round: " + concepts.map { it.id + "/" + it.motif?.word + "/" + it.ground?.word }
-            assertEquals(3, concepts.map { it.family }.toSet().size, where)
-            assertEquals(
-                3,
-                concepts.map { it.brief.substringAfter(". ") }.toSet().size,
-                "the three position sentences differ: $where"
-            )
-            assertEquals(3, concepts.map { it.motif }.toSet().size, where)
-            assertEquals(3, concepts.map { it.ground }.toSet().size, where)
-        }
+        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE))
+            for (round in 0..11) {
+                val concepts = conceptsFor(3, kind, migasol.tokens, round)
+                val where = "$kind round $round: " + concepts.map { it.id + "/" + it.motif?.word + "/" + it.ground?.word }
+                assertEquals(3, concepts.map { it.family }.toSet().size, where)
+                assertEquals(
+                    3,
+                    concepts.map { it.brief.substringAfter(". ") }.toSet().size,
+                    "the three position sentences differ: $where"
+                )
+                assertEquals(3, concepts.map { it.motif }.toSet().size, where)
+                assertEquals(3, concepts.map { it.ground }.toSet().size, where)
+            }
     }
 
     @Test
@@ -349,23 +351,30 @@ class PlanConceptTest {
             assertEquals(3, concepts.map { it.family }.toSet().size, where)
             assertEquals(3, concepts.map { it.motif }.toSet().size, where)
             val grounds = concepts.map { it.ground }.toSet()
-            if (concepts.any { it.family == PlanType.FULLBLEED }) assertTrue(PlanGround.TINTED in grounds, where)
-            else assertEquals(setOf(PlanGround.WINDOWED, PlanGround.FLAT), grounds, where)
+
+            if (concepts.any { it.family == PlanType.FULLBLEED })
+                assertTrue(PlanGround.TINTED in grounds, where)
+            else
+                assertEquals(setOf(PlanGround.WINDOWED, PlanGround.FLAT), grounds, where)
         }
     }
 
     @Test
     fun `every ground a candidate is given is one of its family's grounds, and the large grounds are never given to the families that draw a window`() {
-        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null)) for (count in 1..4) for (round in 0..11) {
-            for (concept in conceptsFor(count, kind, migasol.tokens, round)) {
-                val ground = concept.ground ?: continue
-                assertTrue(
-                    ground in groundsOfFamily.getValue(concept.family),
-                    "$kind round $round ${concept.id} is given the ${ground.word} ground"
-                )
-            }
-        }
-        for (family in listOf(PlanType.ARCH, PlanType.ORBIT)) assertTrue(groundsOfFamily.getValue(family).none { it == PlanGround.TINTED || it == PlanGround.FADED || it == PlanGround.SPLIT }, family.name)
+        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null))
+            for (count in 1..4)
+                for (round in 0..11) {
+                    for (concept in conceptsFor(count, kind, migasol.tokens, round)) {
+                        val ground = concept.ground ?: continue
+                        assertTrue(
+                            ground in groundsOfFamily.getValue(concept.family),
+                            "$kind round $round ${concept.id} is given the ${ground.word} ground"
+                        )
+                    }
+                }
+
+        for (family in listOf(PlanType.ARCH, PlanType.ORBIT))
+            assertTrue(groundsOfFamily.getValue(family).none { it == PlanGround.TINTED || it == PlanGround.FADED || it == PlanGround.SPLIT }, family.name)
     }
 
     @Test
@@ -393,10 +402,7 @@ class PlanConceptTest {
     @Test
     fun `a plan of another family is told the family it must write`() {
         val problems = conceptProblems(goodArch().copy(type = PlanType.ORBIT), arch)
-        assertEquals(
-            listOf("type: is \"orbit\"; this candidate's family is \"arch\"; write \"type\": \"arch\""),
-            problems
-        )
+        assertEquals(listOf("type: is \"orbit\"; this candidate's family is \"arch\"; write \"type\": \"arch\""), problems)
     }
 
     @Test
@@ -436,6 +442,7 @@ class PlanConceptTest {
             assertEquals(planTypeWord(concept.family), planTypeWord(plan.type))
             assertEquals(emptyList(), checkPlan(plan), concept.id)
         }
+
         assertFalse(conceptsFor(1, null, migasol.tokens).isEmpty())
     }
 
@@ -479,6 +486,7 @@ class PlanConceptTest {
             ),
             typeSetOfMotif
         )
+
         for (motif in PlanMotif.entries) {
             val preference = typeSetPreference(motif, 0)
             assertEquals(typeSetOfMotif.getValue(motif), preference.first(), motif.name)
@@ -486,6 +494,7 @@ class PlanConceptTest {
             // A concept is never given script: only the model, or a request that offers it alone, chooses it.
             assertEquals(TypeSet.entries.toSet() - TypeSet.SCRIPT, preference.toSet(), motif.name)
         }
+
         // Round 0 of a pack shot: the arch's rounds ask for caps, the diagonal's bands for poster, the orbit's rays for
         // kicker.
         assertEquals(
@@ -496,47 +505,53 @@ class PlanConceptTest {
 
     @Test
     fun `three candidates of a round have three different type sets whenever three fit, in every round of 40, for every kind of photograph`() {
-        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null)) for (round in 0..39) {
-            for (offered in listOf(TypeSet.entries, fourSets, fourSets.take(3), listOf(TypeSet.CLASSIC, TypeSet.CAPS, TypeSet.KICKER))) {
-                val concepts = conceptsFor(3, kind, migasol.tokens, round, offered)
-                assertEquals(
-                    3,
-                    setsOf(concepts).toSet().size,
-                    "$kind round $round offered $offered: ${setsOf(concepts)}"
-                )
-                assertTrue(
-                    setsOf(concepts).all { it in offered },
-                    "$kind round $round offered $offered: ${setsOf(concepts)}"
-                )
+        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null))
+            for (round in 0..39) {
+                for (offered in listOf(TypeSet.entries, fourSets, fourSets.take(3), listOf(TypeSet.CLASSIC, TypeSet.CAPS, TypeSet.KICKER))) {
+                    val concepts = conceptsFor(3, kind, migasol.tokens, round, offered)
+                    assertEquals(
+                        3,
+                        setsOf(concepts).toSet().size,
+                        "$kind round $round offered $offered: ${setsOf(concepts)}"
+                    )
+                    assertTrue(
+                        setsOf(concepts).all { it in offered },
+                        "$kind round $round offered $offered: ${setsOf(concepts)}"
+                    )
+                }
             }
-        }
     }
 
     @Test
     fun `consecutive rounds differ, so no candidate has the type set that the candidate with its number had in the round before, for 40 rounds, when four or more sets fit`() {
         for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null)) for (count in 2..3) for (offered in listOf(TypeSet.entries, fourSets)) {
             val all = (0..39).map { conceptsFor(count, kind, migasol.tokens, it, offered) }
+
             for ((round, concepts) in all.drop(1).withIndex()) {
                 assertNotEquals(
                     setsOf(all[round]),
                     setsOf(concepts),
                     "$kind $count candidates: round ${round + 1} has the type sets of round $round"
                 )
-                for (slot in 0 until count) assertNotEquals(
-                    all[round][slot].typeSet,
-                    concepts[slot].typeSet,
-                    "$kind $count candidates: candidate ${slot + 1} of round ${round + 1} has the set of round $round"
-                )
+
+                for (slot in 0 until count)
+                    assertNotEquals(
+                        all[round][slot].typeSet,
+                        concepts[slot].typeSet,
+                        "$kind $count candidates: candidate ${slot + 1} of round ${round + 1} has the set of round $round"
+                    )
             }
         }
     }
 
     @Test
     fun `one offered set is given to every candidate of every round, and a campaign for which none is offered gets classic`() {
-        for (set in TypeSet.entries) for (round in 0..7) {
-            val concepts = conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens, round, listOf(set))
-            assertEquals(listOf(set, set, set), setsOf(concepts), "$set round $round")
-        }
+        for (set in TypeSet.entries)
+            for (round in 0..7) {
+                val concepts = conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens, round, listOf(set))
+                assertEquals(listOf(set, set, set), setsOf(concepts), "$set round $round")
+            }
+
         assertEquals(
             listOf(TypeSet.CLASSIC, TypeSet.CLASSIC, TypeSet.CLASSIC),
             setsOf(conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens, 0, emptyList()))
@@ -562,11 +577,13 @@ class PlanConceptTest {
 
     @Test
     fun `every round of three offers a motif of texture marks, for every kind of photograph and 60 rounds, and a round of fewer keeps what its families prefer`() {
-        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null)) for (round in 0..59) {
-            val concepts = conceptsFor(3, kind, migasol.tokens, round)
-            assertTrue(concepts.any { it.motif in textureMotifs }, "$kind round $round: ${concepts.map { line(it) }}")
-            assertEquals(3, concepts.map { it.motif }.toSet().size, "$kind round $round")
-        }
+        for (kind in listOf(PictureKind.PACK_SHOT, PictureKind.SCENE, PictureKind.PRODUCT, null))
+            for (round in 0..59) {
+                val concepts = conceptsFor(3, kind, migasol.tokens, round)
+                assertTrue(concepts.any { it.motif in textureMotifs }, "$kind round $round: ${concepts.map { line(it) }}")
+                assertEquals(3, concepts.map { it.motif }.toSet().size, "$kind round $round")
+            }
+
         assertEquals(PlanMotif.ROUNDS, conceptsFor(1, PictureKind.PACK_SHOT, migasol.tokens).single().motif)
         assertEquals(
             listOf(PlanMotif.ROUNDS, PlanMotif.BANDS),

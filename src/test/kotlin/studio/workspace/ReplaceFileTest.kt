@@ -34,6 +34,7 @@ class ReplaceFileTest {
         Files.writeString(target, "old")
         val reading = Files.newInputStream(target)
         val pool = Executors.newSingleThreadExecutor()
+
         try {
             pool.submit { Thread.sleep(80); reading.close() }
             replaceFile(staged("new.tmp", "new"), target)
@@ -83,18 +84,24 @@ class ReplaceFileTest {
             pool.submit {
                 while (!stop.get()) {
                     val text = Files.readString(target)
-                    if (!text.startsWith("{\"n\":") || !text.endsWith("}")) torn.incrementAndGet()
+
+                    if (!text.startsWith("{\"n\":") || !text.endsWith("}"))
+                        torn.incrementAndGet()
+
                     Thread.sleep(1)
                 }
             }
         }
+
         try {
-            for (i in 1..100) replaceFile(staged("w$i.tmp", "{\"n\":$i}"), target, patienceMs = 10_000)
+            for (i in 1..100)
+                replaceFile(staged("w$i.tmp", "{\"n\":$i}"), target, patienceMs = 10_000)
         } finally {
             stop.set(true)
             pool.shutdown()
             pool.awaitTermination(10, TimeUnit.SECONDS)
         }
+
         assertEquals(0, torn.get())
         assertEquals("{\"n\":100}", Files.readString(target))
     }
@@ -103,6 +110,7 @@ class ReplaceFileTest {
     fun `two replaces of one file at the same moment both succeed, a hundred times over`() {
         Files.writeString(target, "start")
         val pool = Executors.newFixedThreadPool(2)
+
         try {
             for (round in 1..100) {
                 val go = CountDownLatch(1)
@@ -116,6 +124,7 @@ class ReplaceFileTest {
         } finally {
             pool.shutdownNow()
         }
+
         assertTrue(Files.readString(target).startsWith("round 100"))
     }
 }

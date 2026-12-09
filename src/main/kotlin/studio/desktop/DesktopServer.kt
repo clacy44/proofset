@@ -21,6 +21,7 @@ class DesktopServer(
     val host: String,
     val port: Int
 ) {
+
     fun stop() = engine.stop(STOP_GRACE_MS, STOP_TIMEOUT_MS)
 }
 
@@ -49,7 +50,8 @@ fun startDesktopServer(app: StudioApp, preferredPort: Int = DESKTOP_PORT): Deskt
     try {
         startOn(app, preferredPort)
     } catch (e: Throwable) {
-        if (!e.isBindFailure()) throw e
+        if (!e.isBindFailure())
+            throw e
 
         desktopLog.warn("Port {} is in use; starting on a port the system picks.", preferredPort)
         startOn(app = app, port = 0)

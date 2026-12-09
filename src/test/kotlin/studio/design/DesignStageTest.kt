@@ -102,7 +102,8 @@ class DesignStageTest {
     }
 
     private suspend fun waitFor(condition: () -> Boolean) = withTimeout(120.seconds) {
-        while (!condition()) delay(25.milliseconds)
+        while (!condition())
+            delay(25.milliseconds)
     }
 
     // A campaign that uses a standard design is produced as it always was.
@@ -131,12 +132,14 @@ class DesignStageTest {
         val built = AtomicInteger()
         val app = designApp(dir, scripted, built = built)
         application { studioModule(app) }
+
         for (design in listOf("keep", "auto")) {
             val job = app.awaitJob(client.startedProduction(GOLDEN, placeholderBody("\"design\":\"$design\"")))
             assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
             assertEquals(setOf("runId", "built", "failed", "blocked"), job.result!!.keys, design)
             assertEquals(emptyList(), job.designEvents(), design)
         }
+
         assertEquals(0, scripted.calls.get())
         assertEquals(0, built.get())
     }
@@ -249,10 +252,12 @@ class DesignStageTest {
         )
 
         // The files carry the production's job: the answers by its id, the designs with it in their provenance.
-        for (index in 1..3) assertTrue(
-            Files.isRegularFile(app.workspace.root.resolve("layouts/answers/${job.id}-$index-1.json")),
-            "answer $index"
-        )
+        for (index in 1..3)
+            assertTrue(
+                Files.isRegularFile(app.workspace.root.resolve("layouts/answers/${job.id}-$index-1.json")),
+                "answer $index"
+            )
+
         saved.forEach { (id, _) ->
             assertEquals(job.id, layoutOf(app, id).provenance.jobId)
             assertEquals(GOLDEN, layoutOf(app, id).provenance.campaignId)
@@ -412,11 +417,7 @@ class DesignStageTest {
         val adopted = job.designBlock().str("templateId")
         val templates = templatesOfCreatives(app)
         assertTrue(templates.keys.any { it.productId == "maple-style-syrup" }, "the other product has creatives")
-        assertEquals(
-            setOf(adopted),
-            templates.values.toSet(),
-            "the creatives outside the selection follow the campaign"
-        )
+        assertEquals(setOf(adopted), templates.values.toSet(), "the creatives outside the selection follow the campaign")
     }
 
     // When no design can be made, the production goes on with the campaign's own and says so.
@@ -463,10 +464,7 @@ class DesignStageTest {
         app.asAi(GOLDEN)
         val job = app.awaitJob(client.startedProduction(GOLDEN))
         val block = fellBack(app, job, "nonePassed")
-        assertEquals(
-            "None of the model's designs passed the checks. The creatives use the standard design $archName.",
-            block.str("message")
-        )
+        assertEquals("None of the model's designs passed the checks. The creatives use the standard design $archName.", block.str("message"))
         assertEquals(12, scripted.calls.get(), "three candidates, each asked once and three times again")
         assertEquals(
             1,
@@ -520,6 +518,7 @@ class DesignStageTest {
         // own, then the catalog's.
         app.layoutDesign.standardProver = { template, _ ->
             tried += template.id
+
             when (template.id) {
                 "arch" -> proofOf("Square social 1080\u00D71080 (square, en and es-MX, campaign and limit copy): copy too close: cta and legal are 6.4 px apart")
                 others[0] -> proofOf("Vertical story 1080\u00D71920 (tall, en, campaign copy): headline: the text does not fit its box")
@@ -532,9 +531,9 @@ class DesignStageTest {
         val block = fellBack(app, job, "nonePassed", used = usedId)
         assertEquals(listOf("arch", others[0], usedId), tried)
         assertEquals(
-            "None of the model's designs passed the checks. The creatives use the standard design ${nameOf(usedId)}. The standard designs were proved on this campaign in turn; those that failed are " +
-                "$archName: Square social 1080\u00D71080 (square, en and es-MX, campaign and limit copy): copy too close: cta and legal are 6.4 px apart; " +
-                "${nameOf(others[0])}: Vertical story 1080\u00D71920 (tall, en, campaign copy): headline: the text does not fit its box. " +
+            "None of the model's designs passed the checks. " +
+                "The creatives use the standard design ${nameOf(usedId)}. " +
+                "The standard designs were proved on this campaign in turn; those that failed are $archName: Square social 1080\u00D71080 (square, en and es-MX, campaign and limit copy): copy too close: cta and legal are 6.4 px apart; ${nameOf(others[0])}: Vertical story 1080\u00D71920 (tall, en, campaign copy): headline: the text does not fit its box. " +
                 "The studio uses the first that passes at every size, ${nameOf(usedId)}, and the campaign's design is now it.",
             block.str("message")
         )
@@ -586,11 +585,16 @@ class DesignStageTest {
         val answered = AtomicBoolean(false)
         val beganAfterAnswer = AtomicInteger()
         val scripted = ScriptedGemini { call, _, _ ->
-            if (answered.get()) beganAfterAnswer.incrementAndGet()
+            if (answered.get())
+                beganAfterAnswer.incrementAndGet()
+
             if (call <= 3) {
-                if (asked.incrementAndGet() == 3) allAsked.complete(Unit)
+                if (asked.incrementAndGet() == 3)
+                    allAsked.complete(Unit)
+
                 allAsked.await()
             }
+
             answered.set(true)
             HttpReply(429, recordedAnswer("http-429-resource-exhausted"))
         }
@@ -602,11 +606,7 @@ class DesignStageTest {
         assertEquals("The model could not be asked: Gemini returned HTTP 429: Resource has been exhausted. The creatives use the standard design $archName.", block.str("message"))
         // A 429 is sent once and never tried again (GeminiLayoutWriter.sendLayout), and it stops the job's further
         // requests: one request for each of the three candidates asked at once, no repair.
-        assertEquals(
-            3,
-            scripted.calls.get(),
-            "one request for each of the three candidates asked at once, no retry and no repair"
-        )
+        assertEquals(3, scripted.calls.get(), "one request for each of the three candidates asked at once, no retry and no repair")
         assertEquals(0, beganAfterAnswer.get(), "no request began after the first 429 was returned")
         assertEquals(
             setOf(1, 2, 3),
@@ -630,25 +630,21 @@ class DesignStageTest {
         app.asAi(GOLDEN)
         val started = TimeSource.Monotonic.markNow()
         val job = app.awaitJob(client.startedProduction(GOLDEN))
-        assertTrue(
-            started.elapsedNow() < 60.seconds,
-            "the stage did not wait for the candidates that never answer: ${started.elapsedNow()}"
-        )
+        assertTrue(started.elapsedNow() < 60.seconds, "the stage did not wait for the candidates that never answer: ${started.elapsedNow()}")
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val design = job.designBlock()
         assertEquals("made", design.str("outcome"))
         assertEquals(1, design.getValue("index").jsonPrimitive.content.toInt())
         val stopped = job.events("candidateStopped").sortedBy { it.number("index") }
         assertEquals(listOf(2, 3), stopped.map { it.number("index") })
+
         for (event in stopped) {
             assertEquals("designReady", event.data!!.str("reason"))
             assertEquals(1, event.number("attempt"))
             assertTrue(event.data.containsKey("ms"), "the time the abandoned call had run is told")
-            assertEquals(
-                "Layout ${event.number("index")} was stopped: another design had passed the checks.",
-                event.message
-            )
+            assertEquals("Layout ${event.number("index")} was stopped: another design had passed the checks.", event.message)
         }
+
         val asked = job.events.single { it.type == "stageFinished" && it.stage == "ask" }.message
         assertTrue(Regex("Made 1 of 3 designs in [0-9]+ s\\. A design had passed the checks, so the studio stopped asking for 2 more\\.").matches(asked), asked)
         assertEquals(
@@ -675,10 +671,7 @@ class DesignStageTest {
         app.asAi(GOLDEN)
         val started = TimeSource.Monotonic.markNow()
         val job = app.awaitJob(client.startedProduction(GOLDEN))
-        assertTrue(
-            started.elapsedNow() < 60.seconds,
-            "the stage did not wait for calls that never answer: ${started.elapsedNow()}"
-        )
+        assertTrue(started.elapsedNow() < 60.seconds, "the stage did not wait for calls that never answer: ${started.elapsedNow()}")
         val block = fellBack(app, job, "timeLimit")
         assertEquals("No design by the model passed the checks within 1 s, so the studio stopped asking. The creatives use the standard design $archName.", block.str("message"))
         val asked = job.events.single { it.type == "stageFinished" && it.stage == "ask" }.message
@@ -792,11 +785,7 @@ class DesignStageTest {
         )
         val block = fellBack(unkeyed, job, "unavailable", used = unkeyed.brands.readBrand("migasol")!!.template)
         assertEquals(DesignMode.AI, unkeyed.campaigns.require(GOLDEN).designMode)
-        assertEquals(
-            block.str("templateId"),
-            unkeyed.campaigns.require(GOLDEN).templateId,
-            "what is stored is what was built"
-        )
+        assertEquals(block.str("templateId"), unkeyed.campaigns.require(GOLDEN).templateId, "what is stored is what was built")
     }
 
     @Test
@@ -842,6 +831,7 @@ class DesignStageTest {
                         withTimeout(60.seconds) { while (app.layouts.ids().size < 2) delay(10.milliseconds) }
                         app.layouts.ids().forEach { id -> app.layoutLibrary.reject(id); rejected += id }
                     }
+
                     okRecorded("not-json")
                 }
                 else -> goodAnswerFor(input)
@@ -854,11 +844,7 @@ class DesignStageTest {
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = gone))
         val standard = app.brands.readBrand("migasol")!!.template
         val job = app.awaitJob(client.startedProduction(GOLDEN))
-        assertEquals(
-            2,
-            rejected.size,
-            "the two designs that passed were rejected before the third candidate was answered"
-        )
+        assertEquals(2, rejected.size, "the two designs that passed were rejected before the third candidate was answered")
         val block = fellBack(app, job, "changed", used = standard)
         assertEquals("The campaign's design or its new designs changed while the model was designing, so none was used. The creatives use the standard design ${builtInTemplate(standard)!!.name}.", block.str("message"))
         assertEquals(rejected.sorted(), block.getValue("candidates").jsonArray.map { it.jsonPrimitive.content }.sorted())
@@ -872,7 +858,9 @@ class DesignStageTest {
         lateinit var app: StudioApp
         val marked = AtomicBoolean()
         val scripted = ScriptedGemini { _, input, _ ->
-            if (marked.compareAndSet(false, true)) app.campaigns.require(GOLDEN).let { c -> app.campaigns.write(c.copy(copy = c.copy.mapValues { it.value.copy(legalRequired = true) })) }
+            if (marked.compareAndSet(false, true))
+                app.campaigns.require(GOLDEN).let { c -> app.campaigns.write(c.copy(copy = c.copy.mapValues { it.value.copy(legalRequired = true) })) }
+
             goodAnswerFor(input)
         }
         app = designApp(dir, scripted)
@@ -912,8 +900,12 @@ class DesignStageTest {
         val full = AtomicBoolean()
         // Candidate 1 passes, and the last place is taken while it is asked; the other two are not designs.
         val scripted = ScriptedGemini { _, input, _ ->
-            if (candidateOf(input) != 1) return@ScriptedGemini okRecorded("not-json")
-            if (full.compareAndSet(false, true)) app.storeUsedDesigns(1)
+            if (candidateOf(input) != 1)
+                return@ScriptedGemini okRecorded("not-json")
+
+            if (full.compareAndSet(false, true))
+                app.storeUsedDesigns(1)
+
             goodAnswerFor(input)
         }
         app = designApp(dir, scripted)
@@ -998,10 +990,7 @@ class DesignStageTest {
         app.asAi(GOLDEN)
         val layoutsJob = client.startLayouts(GOLDEN, "{\"count\":1}")
         val refused = assertError(client.startProduction(GOLDEN), HttpStatusCode.Conflict, "conflict")
-        assertEquals(
-            "Designs are being made for this campaign. Wait for that to finish, or cancel it, and produce again.",
-            refused.str("message")
-        )
+        assertEquals("Designs are being made for this campaign. Wait for that to finish, or cancel it, and produce again.", refused.str("message"))
         assertEquals(
             emptyList(),
             app.jobs.forCampaign(GOLDEN).filter { it.kind == JobKind.PRODUCE },
@@ -1032,15 +1021,8 @@ class DesignStageTest {
             app.designRegistry.isDesigning(GOLDEN),
             "a production that will ask for a design is designing from the moment it is queued"
         )
-        val refused = assertError(
-            client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"),
-            HttpStatusCode.Conflict,
-            "conflict"
-        )
-        assertEquals(
-            "The production of this campaign is making its design. Wait for it to finish, or cancel it.",
-            refused.str("message")
-        )
+        val refused = assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.Conflict, "conflict")
+        assertEquals("The production of this campaign is making its design. Wait for it to finish, or cancel it.", refused.str("message"))
         assertEquals(
             emptyList(),
             app.jobs.forCampaign(GOLDEN).filter { it.kind == JobKind.DESIGN_LAYOUT },
@@ -1049,18 +1031,11 @@ class DesignStageTest {
 
         assertEquals(HttpStatusCode.OK, client.postJson("/api/jobs/$production/cancel", "").status)
         assertEquals(JobStatus.CANCELLED, app.awaitJob(production).status)
-        assertFalse(
-            app.designRegistry.isDesigning(GOLDEN),
-            "a production that ended before it started is not designing"
-        )
+        assertFalse(app.designRegistry.isDesigning(GOLDEN), "a production that ended before it started is not designing")
         val layouts = client.startLayouts(GOLDEN, "{\"count\":1}")
         release.complete(Unit)
         assertEquals(JobStatus.SUCCEEDED, app.awaitJob(layouts).status)
-        assertEquals(
-            1,
-            scripted.calls.get(),
-            "only the layouts asked the model, the production that was cancelled did not"
-        )
+        assertEquals(1, scripted.calls.get(), "only the layouts asked the model, the production that was cancelled did not")
     }
 
     @Test
@@ -1072,15 +1047,8 @@ class DesignStageTest {
         app.asAi(GOLDEN)
         val production = client.startedProduction(GOLDEN)
         waitFor { app.designRegistry.isDesigning(GOLDEN) }
-        val refused = assertError(
-            client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"),
-            HttpStatusCode.Conflict,
-            "conflict"
-        )
-        assertEquals(
-            "The production of this campaign is making its design. Wait for it to finish, or cancel it.",
-            refused.str("message")
-        )
+        val refused = assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.Conflict, "conflict")
+        assertEquals("The production of this campaign is making its design. Wait for it to finish, or cancel it.", refused.str("message"))
         assertError(client.startProduction(GOLDEN), HttpStatusCode.Conflict, "conflict")
         release.complete(Unit)
         val job = app.awaitJob(production)

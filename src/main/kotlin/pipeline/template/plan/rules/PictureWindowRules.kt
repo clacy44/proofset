@@ -19,6 +19,7 @@ private class Window(
     val w: Double,
     val h: Double
 ) {
+
     /** How much of the cell at [column], [row] lies in the window, in cells. */
     fun overlap(column: Int, row: Int): Double {
         val across = (minOf(x + w, column + 1.0) - maxOf(x, column.toDouble())).coerceAtLeast(0.0)
@@ -55,7 +56,9 @@ internal fun pictureProblems(where: String, shape: AspectClass, layout: ShapeLay
     val cells = (0 until GRID)
         .flatMap { y -> (0 until GRID).map { x -> cellAt(x, y) } }
         .filter { picture.area.shares(it) }
-    if (cells.isEmpty()) return@buildList
+
+    if (cells.isEmpty())
+        return@buildList
 
     // A line (a ring) shows the picture through it, a texture mark keeps off the product and is drawn only on what
     // already covers it (MarkShapes.kt), so it adds no cover, and a fade covers only where it is solid enough:
@@ -63,6 +66,7 @@ internal fun pictureProblems(where: String, shape: AspectClass, layout: ShapeLay
     val covering = layout.panels.filter {
         it.overPicture && it.opacity >= MIN_COVER_OPACITY && !it.shape.isLine && !it.shape.isMark
     }
+
     val percent = if (picture.mask == PictureMask.CIRCLE || picture.mask == PictureMask.CIRCLE_OUTLINED) {
         // A circle window is drawn smaller than its area: what counts is the share of the window under the panels, not
         // of the area.
@@ -70,7 +74,9 @@ internal fun pictureProblems(where: String, shape: AspectClass, layout: ShapeLay
         val inWindow = (0 until GRID)
             .flatMap { y -> (0 until GRID).map { x -> Triple(x, y, window.overlap(x, y)) } }
             .filter { (_, _, overlap) -> overlap > 0.0 }
-        if (inWindow.isEmpty()) return@buildList
+
+        if (inWindow.isEmpty())
+            return@buildList
 
         val covered = inWindow.filter { (x, y, _) -> covering.any { it.coversCell(cellAt(x, y)) } }
         val under = covered.sumOf { (_, _, overlap) -> overlap }
@@ -79,18 +85,14 @@ internal fun pictureProblems(where: String, shape: AspectClass, layout: ShapeLay
     } else {
         cells.count { cell -> covering.any { it.coversCell(cell) } } * 100 / cells.size
     }
-    if (percent <= MAX_PICTURE_COVER) return@buildList
+
+    if (percent <= MAX_PICTURE_COVER)
+        return@buildList
 
     val seeThrough = covering.any { it.opacity != MAX_OPACITY && it.area.shares(picture.area) }
-    if (seeThrough) {
-        add(
-            "$where picture: panels over it at opacity $MIN_COVER_OPACITY or more cover $percent percent of it; " +
-                "keep that to $MAX_PICTURE_COVER or less"
-        )
-    } else {
-        add(
-            "$where picture: opaque panels over it cover $percent percent of it; " +
-                "keep that to $MAX_PICTURE_COVER or less"
-        )
-    }
+
+    if (seeThrough)
+        add("$where picture: panels over it at opacity $MIN_COVER_OPACITY or more cover $percent percent of it; keep that to $MAX_PICTURE_COVER or less")
+    else
+        add("$where picture: opaque panels over it cover $percent percent of it; keep that to $MAX_PICTURE_COVER or less")
 }

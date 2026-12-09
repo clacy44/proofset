@@ -26,6 +26,7 @@ data class Length(val terms: List<LengthTerm>) {
     /** The length in artboard pixels: w and h are the artboard's width and height, u the shorter side, px itself. */
     fun evaluate(width: Double, height: Double): Double {
         val u = minOf(width, height)
+
         return terms.sumOf {
             it.value * when (it.unit) {
                 LengthUnit.W -> width
@@ -47,39 +48,52 @@ private val termPattern = Regex("(-?\\d+(?:\\.\\d+)?)\\s*(px|w|h|u)")
  */
 fun parseLength(text: String): Length {
     val source = text.trim()
-    if (source.isEmpty()) throw LengthException("a length must not be empty")
+
+    if (source.isEmpty())
+        throw LengthException("a length must not be empty")
 
     val terms = mutableListOf<LengthTerm>()
     var pos = 0
     var sign = 1.0
     var first = true
+
     while (true) {
         if (!first) {
             // Between terms: an operator, then optional spaces.
-            while (pos < source.length && source[pos] == ' ') pos++
-            if (pos >= source.length) break
+            while (pos < source.length && source[pos] == ' ')
+                pos++
+
+            if (pos >= source.length)
+                break
+
             sign = when (source[pos]) {
                 '+' -> 1.0
                 '-' -> -1.0
                 else -> throw bad(text, "expected + or - at position ${pos + 1}")
             }
             pos++
-            while (pos < source.length && source[pos] == ' ') pos++
+
+            while (pos < source.length && source[pos] == ' ')
+                pos++
         }
 
         val match = termPattern.matchAt(source, pos)
             ?: throw bad(text, "expected a number and a unit (w, h, u or px) at position ${pos + 1}")
+
         val unit = when (match.groupValues[2]) {
             "w" -> LengthUnit.W
             "h" -> LengthUnit.H
             "u" -> LengthUnit.U
             else -> LengthUnit.PX
         }
+
         val value = sign * match.groupValues[1].toDouble()
 
         // A text of 400 digits is a valid number to the grammar and Infinity to a Double; a template may not carry it
         // into the layout.
-        if (!value.isFinite()) throw bad(text, "the number at position ${match.range.first + 1} is not finite")
+        if (!value.isFinite())
+            throw bad(text, "the number at position ${match.range.first + 1} is not finite")
+
         terms += LengthTerm(value, unit)
         pos = match.range.last + 1
         first = false

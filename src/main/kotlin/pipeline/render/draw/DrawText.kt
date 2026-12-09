@@ -56,11 +56,13 @@ internal fun place(
 ): Placement {
     val pitch = laid.size * lineHeight
     val contentHeight = laid.lines.size * pitch
+
     val top = when (vertical) {
         VAlign.TOP -> box.y
         VAlign.MIDDLE -> box.y + (box.height - contentHeight) / 2
         VAlign.BOTTOM -> box.y + box.height - contentHeight
     }
+
     val first = top + (pitch - (font.ascent + font.descent)) / 2 + font.ascent
     val baselines = laid.lines.indices.map { first + it * pitch }
     val lefts = laid.lines.map {
@@ -82,7 +84,8 @@ internal fun inkBounds(laid: LaidOutText, placement: Placement, spread: Double):
     var y1 = -Double.MAX_VALUE
 
     laid.lines.forEachIndexed { i, line ->
-        if (line.width <= 0.0) return@forEachIndexed
+        if (line.width <= 0.0)
+            return@forEachIndexed
 
         val ink = line.layout.bounds
         x0 = min(x0, placement.lefts[i] + ink.minX)
@@ -90,7 +93,9 @@ internal fun inkBounds(laid: LaidOutText, placement: Placement, spread: Double):
         y0 = min(y0, placement.baselines[i] + ink.minY)
         y1 = max(y1, placement.baselines[i] + ink.maxY)
     }
-    if (x0 > x1) return null
+
+    if (x0 > x1)
+        return null
 
     val pad = spread + INK_PAD
 
@@ -187,7 +192,9 @@ internal fun planText(layer: Layer.Text, renderContext: RenderContext): LayerPla
  */
 internal fun accentLineIndex(widths: List<Double>, line: AccentLine): Int? {
     val worded = widths.indices.filter { widths[it] > 0.0 }
-    if (worded.size < 2) return null
+
+    if (worded.size < 2)
+        return null
 
     return if (line == AccentLine.FIRST) worded.first() else worded.last()
 }

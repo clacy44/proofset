@@ -109,6 +109,7 @@ class SwitchRebuildStudioTest {
 
     private suspend fun HttpClient.useTemplate(templateId: String): HttpResponse {
         val current = campaign()
+
         return putJson(
             "/api/campaigns/$GOLDEN",
             studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = templateId)))

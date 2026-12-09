@@ -86,11 +86,16 @@ class BrandCheckTest {
     fun `brand_color_used gives the same share as counting the pixels one at a time`() {
         val s = shot()
         var matching = 0L
-        for (y in 0 until s.image.height) for (x in 0 until s.image.width) {
-            val c = Color(s.image.getRGB(x, y))
-            val a = s.kit.accentColor
-            if (abs(c.red - a.red) <= 24 && abs(c.green - a.green) <= 24 && abs(c.blue - a.blue) <= 24) matching++
-        }
+
+        for (y in 0 until s.image.height)
+            for (x in 0 until s.image.width) {
+                val c = Color(s.image.getRGB(x, y))
+                val a = s.kit.accentColor
+
+                if (abs(c.red - a.red) <= 24 && abs(c.green - a.green) <= 24 && abs(c.blue - a.blue) <= 24)
+                    matching++
+            }
+
         val expected = matching * 100.0 / (s.image.width.toLong() * s.image.height)
         assertEquals(expected, result("brand_color_used", s).measured!!.toDouble(), 0.006)
     }

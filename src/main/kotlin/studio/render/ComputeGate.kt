@@ -13,6 +13,7 @@ class ComputeGate(
     private val renderContexts: StudioRenderContexts,
     private val campaigns: CampaignStore
 ) {
+
     /**
      * Runs [block] on the shared compute pool once the brand kit of [campaignId] is ready ([warmKit]): the kit is
      * loaded (and the decode gate waited for) before a compute thread is taken, so requests that wait for the gate hold

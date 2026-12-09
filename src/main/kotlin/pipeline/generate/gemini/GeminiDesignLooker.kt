@@ -50,41 +50,35 @@ const val LOOK_SYSTEM = "You check finished advertising creatives for four visib
  */
 fun lookPrompt(sizes: List<String>): String {
     val named = sizes.mapIndexed { i, size -> "picture ${i + 1} is ${size.onOneLine()}" }
+
     val list = when {
         named.size <= 1 -> named.joinToString()
         else -> named.dropLast(1).joinToString(", ") + " and " + named.last()
     }
+
     val count = "${sizes.size} ${if (sizes.size == 1) "size" else "sizes"}"
     return LOOK_PROMPT.replace("{n} sizes", count).replace("{list}", list)
 }
 
 private val LOOK_PROMPT = listOf(
-    "The pictures are one advertisement drawn by a layout program in {n} sizes: {list}. You are not asked whether " +
-        "you like it. Plain gray boxes stand in for the logo and for some of the words: treat each gray box as words " +
-        "or a logo that are there, and never as a fault.",
+    "The pictures are one advertisement drawn by a layout program in {n} sizes: {list}. " +
+        "You are not asked whether you like it. " +
+        "Plain gray boxes stand in for the logo and for some of the words: treat each gray box as words or a logo that are there, and never as a fault.",
     "",
     "Look at each picture for these four faults, and only these:",
-    "overProduct: a panel, band, triangle, line, outline, ring, badge or logo is drawn over the product itself (the " +
-        "pack, bottle, can, jar or object that is sold), so that part of the product is hidden or crossed. A shape " +
-        "over the photograph's background, beside the product, is not this fault.",
-    "pictureNotched: a small panel or triangle cuts into one edge of the photograph and leaves a notch or a step in " +
-        "it, where the edge would otherwise be one straight or smoothly curved line. A shape that runs along the " +
-        "whole of the edge, a slanted or curved edge, and a badge that overlaps the edge are not this fault.",
-    "sliver: a thin strip or wedge of a color shape, much narrower than the shapes beside it, shows between a panel " +
-        "and the photograph, between two panels, or at the edge of the picture, as if it were left over.",
-    "emptyEnd: at the top or the bottom of the picture (in the square picture also at its left or right side), a " +
-        "quarter or more of the picture holds nothing but the background color, or the background and thin lines or " +
-        "small ornaments.",
+    "overProduct: a panel, band, triangle, line, outline, ring, badge or logo is drawn over the product itself (the pack, bottle, can, jar or object that is sold), so that part of the product is hidden or crossed. " +
+        "A shape over the photograph's background, beside the product, is not this fault.",
+    "pictureNotched: a small panel or triangle cuts into one edge of the photograph and leaves a notch or a step in it, where the edge would otherwise be one straight or smoothly curved line. " +
+        "A shape that runs along the whole of the edge, a slanted or curved edge, and a badge that overlaps the edge are not this fault.",
+    "sliver: a thin strip or wedge of a color shape, much narrower than the shapes beside it, shows between a panel and the photograph, between two panels, or at the edge of the picture, as if it were left over.",
+    "emptyEnd: at the top or the bottom of the picture (in the square picture also at its left or right side), a quarter or more of the picture holds nothing but the background color, or the background and thin lines or small ornaments.",
     "",
-    "These are not faults: shapes that run off the edge of the picture; a badge that overlaps the edge of the " +
-        "photograph but not the product; a slanted, curved, arched or round window; a tinted photograph; the colors; " +
-        "the typeface; the words; the gray boxes; anything that is a matter of taste.",
+    "These are not faults: shapes that run off the edge of the picture; a badge that overlaps the edge of the photograph but not the product; a slanted, curved, arched or round window; a tinted photograph; the colors; the typeface; the words; the gray boxes; anything that is a matter of taste.",
     "",
-    "Most designs have none of these faults. Name a fault only when you can see it plainly in that picture; when you " +
-        "are unsure, leave it out.",
-    "Answer {\"faults\": []} when there is none. Otherwise answer one entry for each fault you see, naming the " +
-        "picture by its number, for example {\"faults\": [{\"picture\": 1, \"fault\": \"emptyEnd\"}]}. Use only the " +
-        "four fault words above, at most 8 entries, and nothing else."
+    "Most designs have none of these faults. Name a fault only when you can see it plainly in that picture; when you are unsure, leave it out.",
+    "Answer {\"faults\": []} when there is none. " +
+        "Otherwise answer one entry for each fault you see, naming the picture by its number, for example {\"faults\": [{\"picture\": 1, \"fault\": \"emptyEnd\"}]}. " +
+        "Use only the four fault words above, at most 8 entries, and nothing else."
 ).joinToString("\n")
 
 /**
@@ -98,15 +92,17 @@ class GeminiDesignLooker internal constructor(
     private val timeout: Duration = LOOK_CALL_TIMEOUT,
     private val client: GeminiClient
 ) : DesignLooker {
+
     override val id = "gemini"
 
     override val thinkingLevel: String get() = LOOK_THINKING
 
     override suspend fun look(pictures: List<PromptPicture>, sizes: List<String>): LookResult {
-        if (pictures.isEmpty() || sizes.size != pictures.size || pictures.size > MAX_LOOK_PICTURES) return LookFailed(
-            "There is nothing to look at."
-        )
+        if (pictures.isEmpty() || sizes.size != pictures.size || pictures.size > MAX_LOOK_PICTURES)
+            return LookFailed("There is nothing to look at.")
+
         val request = geminiLookRequest(model, lookPrompt(sizes), pictures)
+
         return when (val outcome = client.askText(request, timeout)) {
             is GeminiOutcome.Answer -> readFaults(outcome.text, outcome.facts, pictures.size)
             is GeminiOutcome.CutOff -> LookUnusable(CUT_OFF_SENTENCE, outcome.facts)
@@ -147,17 +143,16 @@ internal fun readFaults(text: String, facts: LayoutCallFacts, pictures: Int): Lo
 
 private fun faultsIn(root: JsonElement, facts: LayoutCallFacts, pictures: Int): LookResult {
     val faults = (root as? JsonObject)?.takeIf { it.keys == setOf("faults") }?.get("faults") as? JsonArray
-    val entries = faults?.takeIf { it.size <= MAX_LOOK_FAULTS }
-        ?: return LookUnusable(ShortAnswer.NOT_EXPECTED_FORM, facts)
+    val entries = faults?.takeIf { it.size <= MAX_LOOK_FAULTS } ?: return LookUnusable(ShortAnswer.NOT_EXPECTED_FORM, facts)
     val findings = entries.map { entry ->
         val fields = (entry as? JsonObject)?.takeIf { it.keys == setOf("picture", "fault") }
         val picture = fields?.get("picture")?.let { wholeNumber(it) }?.takeIf { it in 1..pictures }
         val word = fields?.get("fault").stringOrNull()
         val fault = word?.let { lookFaultOf(it) }
-        if (picture == null || fault == null) return LookUnusable(
-            "The answer named a fault or a picture that is not on the list.",
-            facts
-        )
+
+        if (picture == null || fault == null)
+            return LookUnusable("The answer named a fault or a picture that is not on the list.", facts)
+
         LookFinding(picture, fault)
     }.distinct()
     return if (findings.isEmpty()) LookClean(facts) else LookFound(findings, facts)

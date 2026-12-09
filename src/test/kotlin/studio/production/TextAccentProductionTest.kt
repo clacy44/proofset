@@ -86,15 +86,18 @@ class TextAccentProductionTest {
         assertEquals(JsonPrimitive("lastLine"), found.layout.plan["headlineAccent"], "the layout file keeps the word")
         assertEquals(HeadlineAccent.LAST_LINE, found.accepted.plan.headlineAccent)
         client.useTemplate(id)
+
         for (shape in listOf(AspectClass.TALL, AspectClass.SQUARE)) {
             val key = keyOf(app, shape)
             assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(key.toString()), "missing").status)
             val headline = headlineOf(app, key)
+
             val expected = when (headline.color) {
                 "brand:ink" -> "brand:secondary" // the accent is too pale on the surface; the secondary color is not
                 "brand:onPrimary" -> "brand:accent"
                 else -> error("a headline color this test does not know: " + headline.color)
             }
+
             assertEquals(TextAccent(AccentLine.LAST, expected), headline.accent, shape.name)
         }
     }

@@ -111,11 +111,13 @@ class TextLayoutTest {
         // Java2D applies neither kerning nor ligatures unless asked; the styled font asks.
         val plain = font.deriveFont(60f)
         val styled = styledFont(font, 60.0)
+
         for (pair in listOf("AVATAR", "To Wa")) {
             val without = TextLayout(pair, plain, textRenderContext).advance
             val with = TextLayout(pair, styled, textRenderContext).advance
             assertTrue(with < without - 1f, "$pair: kerned $with against unkerned $without")
         }
+
         assertEquals(TextAttribute.KERNING_ON, styled.attributes[TextAttribute.KERNING])
         assertEquals(TextAttribute.LIGATURES_ON, styled.attributes[TextAttribute.LIGATURES])
     }

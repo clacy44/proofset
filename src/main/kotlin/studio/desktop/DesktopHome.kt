@@ -33,10 +33,13 @@ fun parseDesktopArgs(args: Array<String>): DesktopArgs {
     var i = 0
 
     while (i < args.size) {
-        if (args[i].substringBefore("=") != "--data") throw DesktopUsageException("unknown option \"${args[i]}\"")
+        if (args[i].substringBefore("=") != "--data")
+            throw DesktopUsageException("unknown option \"${args[i]}\"")
 
         val value = if ("=" in args[i]) args[i].substringAfter("=") else args.getOrNull(++i)
-        if (value.isNullOrBlank()) throw DesktopUsageException("--data needs a folder")
+
+        if (value.isNullOrBlank())
+            throw DesktopUsageException("--data needs a folder")
 
         data = try {
             Path.of(value)
@@ -55,8 +58,7 @@ fun dataFolderFor(args: DesktopArgs, environment: Map<String, String>): Path {
 
     val localAppData = environment["LOCALAPPDATA"]?.takeIf { it.isNotBlank() }
         ?: throw DesktopHomeException(
-            "The LOCALAPPDATA setting is missing, so Proofset does not know where to keep its data. Start it with " +
-                "--data <folder>."
+            "The LOCALAPPDATA setting is missing, so Proofset does not know where to keep its data. Start it with --data <folder>."
         )
 
     return Path.of(localAppData, "Proofset").toAbsolutePath().normalize()
@@ -93,6 +95,7 @@ class InstanceLock internal constructor(
     private val channel: FileChannel,
     private val lock: FileLock
 ) : AutoCloseable {
+
     override fun close() {
         try {
             lock.release()
@@ -109,6 +112,7 @@ class InstanceLock internal constructor(
 /** The lock on [file], or null when another instance (or another holder in this process) has it. */
 fun takeInstanceLock(file: Path): InstanceLock? {
     val channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE)
+
     val lock = try {
         channel.tryLock()
     } catch (_: OverlappingFileLockException) {
@@ -156,6 +160,5 @@ val desktopLog: Logger by lazy { LoggerFactory.getLogger("desktop") }
 fun startLine(home: DesktopHome, settings: Map<String, String>): String {
     fun state(name: String) = if (settings[name].isNullOrBlank()) "not set" else "set"
 
-    return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, " +
-        "$OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}."
+    return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, $OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}."
 }

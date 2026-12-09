@@ -68,30 +68,40 @@ class PlanMinimumAreaTest {
     /** Every build of [shape]'s formats at the limits that fails or has a text or label over its box, as sentences. */
     private fun failures(shape: AspectClass, text: Area): List<String> = buildList {
         val template = probe(text)
-        for (font in guaranteeFontCases) for (format in formats.filter { aspectClassOf(it) == shape }) for (brand in exampleBrands) for (locale in exampleLocales) {
-            val where = "${shape.word} ${format.id} ${brand.id} $locale [${font.name}]"
-            val tokens = font.tokens(brand)
-            val content: CreativeContent = limitCopy(brand.content(brand.products[0], locale))
-            val result = buildDocument(template, format, content, tokens, font.fonts)
-            if (result !is BuildResult.Built) { add("$where: does not build"); continue }
-            val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
-            for (layer in result.document.layers) when (layer) {
-                is Layer.Text -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
-                is Layer.Cta -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
-                else -> {}
-            }
-        }
+
+        for (font in guaranteeFontCases)
+            for (format in formats.filter { aspectClassOf(it) == shape })
+                for (brand in exampleBrands)
+                    for (locale in exampleLocales) {
+                        val where = "${shape.word} ${format.id} ${brand.id} $locale [${font.name}]"
+                        val tokens = font.tokens(brand)
+                        val content: CreativeContent = limitCopy(brand.content(brand.products[0], locale))
+                        val result = buildDocument(template, format, content, tokens, font.fonts)
+
+                        if (result !is BuildResult.Built) { add("$where: does not build"); continue }
+
+                        val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
+
+                        for (layer in result.document.layers)
+                            when (layer) {
+                                is Layer.Text -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
+                                is Layer.Cta -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
+                                else -> {}
+                            }
+                    }
     }
 
     @Test
     fun `copy at the limits fits a text area of the smallest size, and one of two rows less, in every format of every shape`() {
         val bad = mutableListOf<String>()
+
         for (shape in planShapes) {
             val minimum = checkNotNull(minimumTextArea[shape])
             bad += failures(shape, Area(0, 0, minimum.cols, minimum.rows))
             val margin = if (shape == AspectClass.TALL) 1 else 2
             bad += failures(shape, Area(0, 0, minimum.cols, minimum.rows - margin)).map { "with the margin of $margin rows taken off: $it" }
         }
+
         assertTrue(bad.isEmpty(), "text areas that do not fit (${bad.size}):\n" + bad.take(30).joinToString("\n"))
     }
 }

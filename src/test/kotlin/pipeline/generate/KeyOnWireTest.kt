@@ -59,6 +59,7 @@ class KeyOnWireTest {
                     wordsToAvoid = emptyList()
                 )) }
         )
+
         for (call in calls) {
             val provider = FakeProvider.replying(gemini)
             runBlocking { call(provider.baseUrl) }
@@ -105,6 +106,7 @@ class KeyOnWireTest {
                 assertFailsWith<ImageGenerationException> { runBlocking { probeGeminiKey(key) } },
                 assertFailsWith<ImageGenerationException> { runBlocking { probeOpenAiKey(key) } }
             )
+
             for (failure in failures) {
                 assertTrue(failure.message.orEmpty().endsWith("the API key contains characters an HTTP header cannot carry"), failure.message)
                 assertFalse(failure.message.orEmpty().contains("AIzaSy"), "the key is not in the message")
@@ -116,15 +118,12 @@ class KeyOnWireTest {
 
     // The service's reply to a failed request: its own words (which a person is told, with the key taken out of them by
     // the studio) and, elsewhere in the body, the key again.
-    private val keyedError = HttpReply(
-        401,
-        """{"error":{"code":401,"message":"The key $TEST_KEY is not valid","status":"UNAUTHENTICATED","details":["$TEST_KEY"]}}"""
-    )
+    private val keyedError = HttpReply(401, """{"error":{"code":401,"message":"The key $TEST_KEY is not valid","status":"UNAUTHENTICATED","details":["$TEST_KEY"]}}""")
 
     private fun assertNothingOfTheSdkKept(e: Throwable) {
-        for (cause in generateSequence(e) { it.cause }) {
+        for (cause in generateSequence(e) { it.cause })
             assertTrue(cause.javaClass.name.startsWith("io.github.clacy44."), "an exception of the SDK is kept: ${cause.javaClass.name}")
-        }
+
         assertEquals(emptyList(), e.suppressed.toList())
     }
 
@@ -135,6 +134,7 @@ class KeyOnWireTest {
             { url -> assertFailsWith<ImageGenerationException> { openAiImageGenerator(TEST_KEY, "m", "$url/v1").generate("a prompt", AspectRatio.SQUARE, null) } },
             { url -> assertFailsWith<ImageGenerationException> { geminiLayoutWriter(TEST_KEY, "m", baseUrl = url).write("the rules", "the request") } }
         )
+
         for (call in calls) {
             val provider = FakeProvider.replying(keyedError)
             val e = runBlocking { call(provider.baseUrl) }
@@ -162,11 +162,16 @@ class KeyOnWireTest {
         val provider = FakeProvider.replying(HttpReply(503, "busy"), HttpReply(503, "busy"), gemini)
         runBlocking { geminiImageGenerator(TEST_KEY, "m", provider.baseUrl).generate("a prompt", AspectRatio.SQUARE) }
         assertEquals(3, provider.received.size)
-        for (request in provider.received) assertKeyInOneHeader(request)
+
+        for (request in provider.received)
+            assertKeyInOneHeader(request)
+
         val openAiProvider = FakeProvider.replying(HttpReply(503, "busy"), HttpReply(503, "busy"), openAi)
         runBlocking { openAiImageGenerator(TEST_KEY, "m", openAiProvider.baseUrl + "/v1").generate("a prompt", AspectRatio.SQUARE, null) }
         assertEquals(3, openAiProvider.received.size)
-        for (request in openAiProvider.received) assertEquals(listOf("Bearer $TEST_KEY"), request.everything.filter { TEST_KEY in it })
+
+        for (request in openAiProvider.received)
+            assertEquals(listOf("Bearer $TEST_KEY"), request.everything.filter { TEST_KEY in it })
     }
 
     @Test

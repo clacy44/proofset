@@ -35,7 +35,10 @@ private const val MAX_IMPORT_NESTING = 32
 /** A made layout's id from the path: its own form, or a 400 that names the parameter. */
 private fun ApplicationCall.layoutId(): String {
     val id = parameters["layoutId"]
-    if (id == null || !isMadeLayoutId(id)) throw badRequest("The \"layoutId\" parameter is not valid.")
+
+    if (id == null || !isMadeLayoutId(id))
+        throw badRequest("The \"layoutId\" parameter is not valid.")
+
     return id
 }
 
@@ -78,7 +81,8 @@ fun Route.layoutRoutes(app: StudioApp) {
             val text = call.receiveLimitedText()
 
             // The decoder recurses, so a body nested past what any plan may be is refused before it is decoded.
-            if (jsonNestingExceeds(text, MAX_IMPORT_NESTING)) throw layoutRefused(listOf(PLAN_NESTING_PROBLEM))
+            if (jsonNestingExceeds(text, MAX_IMPORT_NESTING))
+                throw layoutRefused(listOf(PLAN_NESTING_PROBLEM))
 
             val request = decodeBody<ImportLayoutRequest>(text)
             call.respond(HttpStatusCode.Created, app.layoutLibrary.import(campaignId, request))

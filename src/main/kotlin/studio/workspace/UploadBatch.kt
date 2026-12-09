@@ -27,6 +27,7 @@ class UploadBatch internal constructor(
     private val ws: Workspace,
     parallelism: Int
 ) {
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(parallelism))
     private val room = Semaphore(parallelism * 2)
     private val pending = ConcurrentLinkedQueue<Deferred<Unit>>()
@@ -48,7 +49,8 @@ class UploadBatch internal constructor(
         room.acquire()
         pending.add(scope.async<Unit> {
             try {
-                if (failure.get() == null) ws.writeBytes(path, bytes)
+                if (failure.get() == null)
+                    ws.writeBytes(path, bytes)
             } catch (e: Throwable) {
                 failure.compareAndSet(null, e)
             } finally {

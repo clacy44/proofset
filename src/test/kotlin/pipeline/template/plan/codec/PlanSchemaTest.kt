@@ -47,9 +47,12 @@ class PlanSchemaTest {
      */
     private fun problems(value: JsonElement, schema: JsonObject, where: String = "plan"): List<String> {
         if (value is JsonNull) return if (schema["nullable"]?.jsonPrimitive?.booleanOrNull == true) emptyList() else listOf("$where: null")
+
         return when (schema.getValue("type").jsonPrimitive.content) {
             "object" -> {
-                if (value !is JsonObject) return listOf("$where: not an object")
+                if (value !is JsonObject)
+                    return listOf("$where: not an object")
+
                 val properties = schema.getValue("properties").jsonObject
                 val required = schema.getValue("required").jsonArray.map { it.jsonPrimitive.content }
                 required.filter { it !in value }.map { "$where: missing $it" } +
@@ -57,15 +60,22 @@ class PlanSchemaTest {
                     value.entries.filter { it.key in properties }.flatMap { (key, child) -> problems(child, properties.getValue(key).jsonObject, "$where.$key") }
             }
             "array" -> {
-                if (value !is JsonArray) return listOf("$where: not an array")
+                if (value !is JsonArray)
+                    return listOf("$where: not an array")
+
                 val max = schema["maxItems"]?.jsonPrimitive?.intOrNull
                 (if (max != null && value.size > max) listOf("$where: more than $max") else emptyList()) +
                     value.flatMapIndexed { i, child -> problems(child, schema.getValue("items").jsonObject, "$where[$i]") }
             }
             "string" -> {
                 val words = schema["enum"]?.jsonArray?.map { it.jsonPrimitive.content }
-                if (value !is JsonPrimitive || !value.isString) listOf("$where: not a string")
-                else if (words != null && value.content !in words) listOf("$where: ${value.content} is not one of $words") else emptyList()
+
+                if (value !is JsonPrimitive || !value.isString)
+                    listOf("$where: not a string")
+                else if (words != null && value.content !in words)
+                    listOf("$where: ${value.content} is not one of $words")
+                else
+                    emptyList()
             }
             "integer" -> if (value is JsonPrimitive && !value.isString && value.intOrNull != null) emptyList() else listOf("$where: not an integer")
             "boolean" -> if (value is JsonPrimitive && !value.isString && value.booleanOrNull != null) emptyList() else listOf("$where: not a boolean")
@@ -92,7 +102,8 @@ class PlanSchemaTest {
 
     @Test
     fun `the schema uses only the keywords the design allows`() {
-        for (node in nodes(planSchema)) assertEquals(emptySet(), node.keys - allowedKeywords, node.toString().take(120))
+        for (node in nodes(planSchema))
+            assertEquals(emptySet(), node.keys - allowedKeywords, node.toString().take(120))
     }
 
     @Test
@@ -103,12 +114,14 @@ class PlanSchemaTest {
             // tone of a picture; and the straddle of a button. Each set is named by the object it belongs to, so a
             // missing key anywhere else is still found.
             val keys = node.getValue("properties").jsonObject.keys.toList()
+
             val optional = when {
                 "layouts" in keys -> setOf("headlineAccent", "typeSet", "banners")
                 "wide" in keys && "strip" in keys -> setOf("wide", "strip")
                 "familyDecor" in keys -> setOf("familyDecor", "button", "badge")
                 else -> setOf("tone", "straddle")
             }
+
             assertEquals(
                 keys.filter { it !in optional },
                 node.getValue("required").jsonArray.map { it.jsonPrimitive.content }
@@ -131,10 +144,7 @@ class PlanSchemaTest {
         assertEquals(listOf("primary", "accent"), words("button", "color"))
         assertEquals(listOf("pill", "rounded", "square", "circle"), words("button", "shape"))
         assertEquals(listOf("arrow", "chevron", "none"), words("button", "icon"))
-        assertEquals(
-            listOf("topLeft", "top", "topRight", "bottomLeft", "bottom", "bottomRight"),
-            words("logo", "place")
-        )
+        assertEquals(listOf("topLeft", "top", "topRight", "bottomLeft", "bottom", "bottomRight"), words("logo", "place"))
         assertEquals(listOf("small", "regular", "large"), words("logo", "size"))
         assertEquals(listOf("circle", "burst", "pill", "ribbon"), words("badge", "shape"))
         assertEquals(
@@ -160,11 +170,13 @@ class PlanSchemaTest {
 
     @Test
     fun `every good plan satisfies the schema, and a plan with something the schema forbids does not`() {
-        for (file in goodPlanFiles) assertEquals(
-            emptyList(),
-            problems(Json.parseToJsonElement(planText(file)), planSchema),
-            file
-        )
+        for (file in goodPlanFiles)
+            assertEquals(
+                emptyList(),
+                problems(Json.parseToJsonElement(planText(file)), planSchema),
+                file
+            )
+
         val plan = Json.parseToJsonElement(planText(goodPlanFiles.first())).jsonObject
         assertTrue(problems(JsonObject(plan + ("extra" to JsonPrimitive(1))), planSchema).isNotEmpty())
         assertTrue(problems(JsonObject(plan + ("type" to JsonPrimitive("glass"))), planSchema).isNotEmpty())

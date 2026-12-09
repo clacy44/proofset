@@ -70,6 +70,7 @@ internal class SentWords(
     val words: Set<String>,
     val badges: Set<String>
 ) {
+
     /**
      * True when [text] is a word of the request (a headline, an eyebrow, a button label, a name or a description),
      * whatever its case and spacing.
@@ -171,8 +172,7 @@ internal suspend fun lookRendersOf(
             tokens = tokens,
             fonts = fonts
         )
-        val built = (result as? BuildResult.Built)?.document
-            ?: throw IllegalStateException("the design could not be built at ${format.id}")
+        val built = (result as? BuildResult.Built)?.document ?: throw IllegalStateException("the design could not be built at ${format.id}")
         val drawn = standIns(normalize(built, renderContext), sent, heroAsset)
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / max(format.width, format.height)
         val size = "${format.name} ${format.width}x${format.height}"

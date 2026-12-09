@@ -70,6 +70,7 @@ class BrandWeightLayoutTest {
             "brand:text" -> pairing.text to REFERENCE_TEXT_WEIGHT
             else -> return font
         }
+
         val asked = (font.weight + named.weight - reference).coerceIn(100, 900)
         val has = exampleFonts.families().first { it.family == named.family }.weights
         val nearest = has.sortedByDescending { it }.minByOrNull { abs(it - asked) }!!
@@ -91,72 +92,88 @@ class BrandWeightLayoutTest {
     @Test
     fun `the example brands are written with the weight that is drawn, and nothing but that weight differs from the template`() {
         var checked = 0
-        for (template in templates) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) for (index in brand.products.indices) {
-            val doc = build(template, format, brand, null, locale, index)
-            for (layer in doc.layers) {
-                val font = fontOf(layer) ?: continue
-                val asked = templateFont(template, format, layer.slot!!)!!
-                val where = "${template.id} ${format.id} ${brand.id} $locale ${layer.id}"
-                assertEquals(asked.family, font.family, where)
-                assertEquals(asked.italic, font.italic, where)
-                // The same face is drawn as before this was written down, and the weight named is one the family has.
-                assertEquals(drawn(asked, brand.tokens, exampleFonts), drawn(font, brand.tokens, exampleFonts), where)
-                assertTrue(font.weight in exampleFonts.families().first { it.family == brand.tokens.let { t -> if (font.family == "brand:display") t.display.family else t.text.family } }.weights, where)
-                checked++
-            }
-        }
+
+        for (template in templates)
+            for (format in formats)
+                for (brand in exampleBrands)
+                    for (locale in exampleLocales)
+                        for (index in brand.products.indices) {
+                            val doc = build(template, format, brand, null, locale, index)
+
+                            for (layer in doc.layers) {
+                                val font = fontOf(layer) ?: continue
+                                val asked = templateFont(template, format, layer.slot!!)!!
+                                val where = "${template.id} ${format.id} ${brand.id} $locale ${layer.id}"
+                                assertEquals(asked.family, font.family, where)
+                                assertEquals(asked.italic, font.italic, where)
+                                // The same face is drawn as before this was written down, and the weight named is one the family has.
+                                assertEquals(drawn(asked, brand.tokens, exampleFonts), drawn(font, brand.tokens, exampleFonts), where)
+                                assertTrue(font.weight in exampleFonts.families().first { it.family == brand.tokens.let { t -> if (font.family == "brand:display") t.display.family else t.text.family } }.weights, where)
+                                checked++
+                            }
+                        }
+
         assertTrue(checked > 2_000, "checked $checked layers")
     }
 
     @Test
     fun `a brand without typography is written in its one weight everywhere, and the same face is drawn`() {
-        for (template in templates) for (format in formats) for (brand in exampleBrands) {
-            val derived = DerivedFont(brand)
-            val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), derived.tokens, derived.fonts) as BuildResult.Built).document
-            for (layer in doc.layers) {
-                val font = fontOf(layer) ?: continue
-                val asked = templateFont(template, format, layer.slot!!)!!
-                val where = "${template.id} ${format.id} ${brand.id} ${layer.id}"
-                assertEquals(asked.family, font.family, where)
-                assertEquals(600, font.weight, where)
-                assertEquals(
-                    drawn(asked, derived.tokens, derived.fonts),
-                    drawn(font, derived.tokens, derived.fonts),
-                    where
-                )
-            }
-        }
+        for (template in templates)
+            for (format in formats)
+                for (brand in exampleBrands) {
+                    val derived = DerivedFont(brand)
+                    val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), derived.tokens, derived.fonts) as BuildResult.Built).document
+
+                    for (layer in doc.layers) {
+                        val font = fontOf(layer) ?: continue
+                        val asked = templateFont(template, format, layer.slot!!)!!
+                        val where = "${template.id} ${format.id} ${brand.id} ${layer.id}"
+                        assertEquals(asked.family, font.family, where)
+                        assertEquals(600, font.weight, where)
+                        assertEquals(drawn(asked, derived.tokens, derived.fonts), drawn(font, derived.tokens, derived.fonts), where)
+                    }
+                }
     }
 
     @Test
     fun `no document names a weight its brand family lacks, for every bundled family as the brand family`() {
         var checked = 0
+
         for (family in exampleFonts.families().filter { it.source == "bundled" }) {
             // The reference pairing, every weight of the family for both faces, and a weight the family does not have.
             val pairings = listOf(Pairing("${family.family} reference", FontRef(family.family, REFERENCE_DISPLAY_WEIGHT), FontRef(family.family, REFERENCE_TEXT_WEIGHT))) +
                 (family.weights + listOf(100, 300, 900)).distinct().map { w -> Pairing("${family.family} $w", FontRef(family.family, w), FontRef(family.family, w)) }
-            for (pairing in pairings) for (template in templates) for (format in formats) {
-                val doc = build(template, format, migasol, pairing)
-                for (layer in doc.layers) {
-                    val font = fontOf(layer) ?: continue
-                    assertTrue(font.weight in family.weights, "[${pairing.name}] ${template.id} ${format.id} ${layer.id} names ${font.weight}; ${family.family} has ${family.weights}")
-                    checked++
-                }
-            }
+
+            for (pairing in pairings)
+                for (template in templates)
+                    for (format in formats) {
+                        val doc = build(template, format, migasol, pairing)
+
+                        for (layer in doc.layers) {
+                            val font = fontOf(layer) ?: continue
+                            assertTrue(font.weight in family.weights, "[${pairing.name}] ${template.id} ${format.id} ${layer.id} names ${font.weight}; ${family.family} has ${family.weights}")
+                            checked++
+                        }
+                    }
         }
+
         assertTrue(checked > 5_000, "checked $checked layers")
     }
 
     @Test
     fun `under every typography pairing each layer is written with the template's weight moved by the brand's, snapped to its family`() {
-        for (pairing in typographyPairings) for (template in templates) for (format in formats) for (brand in exampleBrands) {
-            val doc = build(template, format, brand, pairing)
-            for (layer in doc.layers) {
-                val font = fontOf(layer) ?: continue
-                val expected = expectedFont(templateFont(template, format, layer.slot!!)!!, pairing)
-                assertEquals(expected, font, "[${pairing.name}] ${template.id} ${format.id} ${brand.id} ${layer.id}")
-            }
-        }
+        for (pairing in typographyPairings)
+            for (template in templates)
+                for (format in formats)
+                    for (brand in exampleBrands) {
+                        val doc = build(template, format, brand, pairing)
+
+                        for (layer in doc.layers) {
+                            val font = fontOf(layer) ?: continue
+                            val expected = expectedFont(templateFont(template, format, layer.slot!!)!!, pairing)
+                            assertEquals(expected, font, "[${pairing.name}] ${template.id} ${format.id} ${brand.id} ${layer.id}")
+                        }
+                    }
     }
 
     @Test
@@ -173,10 +190,12 @@ class BrandWeightLayoutTest {
         assertEquals(FontRef("brand:display", 900), font("headline"))
         // what the template names, before the brand moves it
         val was = { id: String -> templateFont(arch, format, id)!!.weight }
+
         for (id in listOf("eyebrow", "subheadline", "cta", "legal")) {
             // each one step lighter than the template drew it, down to the lightest weight Inter has
             assertEquals(maxOf(was(id) - 100, 400), font(id).weight, id)
         }
+
         assertTrue(was("eyebrow") > 400 && font("eyebrow").weight == was("eyebrow") - 100)
         assertEquals("brand:text", font("cta").family)
     }
@@ -193,10 +212,11 @@ class BrandWeightLayoutTest {
         val h700 = lighter.layers.first { it.id == "headline" } as Layer.Text
         assertEquals(800, h800.font.weight)
         assertEquals(700, h700.font.weight)
+
         // The other layers did not move: the text face was left alone.
-        for (layer in heavy.layers.filter { it.id != "headline" }) {
+        for (layer in heavy.layers.filter { it.id != "headline" })
             assertEquals(fontOf(layer), fontOf(lighter.layers.first { it.id == layer.id }), layer.id)
-        }
+
         // The same words at the same size in the two weights measure differently, and the engine fitted the one it
         // wrote.
         val widest = { document: CreativeDocument, layer: Layer.Text ->
@@ -217,22 +237,22 @@ class BrandWeightLayoutTest {
     @Test
     fun `copy is fitted with the weight that is written, so the heavier weights of every family never overflow their boxes`() {
         var checked = 0
-        for (pairing in typographyPairings.filter { it.display.weight >= 700 || it.text.weight >= 700 }) for (template in templates) for (format in formats) {
-            val brand = migasol
-            val doc = build(template, format, brand, pairing, "es-MX")
-            val ctx = RenderContext(
-                brand.under(pairing),
-                exampleFonts,
-                brand.images,
-                Locale.forLanguageTag("es-MX")
-            )
-            for (layer in doc.layers) if (layer is Layer.Text || layer is Layer.Cta) {
-                val m = measureLayer(layer, ctx).text!!
-                assertTrue(!m.overflow, "[${pairing.name}] ${template.id} ${format.id} ${layer.id} overflows")
-                assertEquals(false, m.fontFallback, "[${pairing.name}] ${layer.id}")
-                checked++
-            }
-        }
+
+        for (pairing in typographyPairings.filter { it.display.weight >= 700 || it.text.weight >= 700 })
+            for (template in templates)
+                for (format in formats) {
+                    val brand = migasol
+                    val doc = build(template, format, brand, pairing, "es-MX")
+                    val ctx = RenderContext(brand.under(pairing), exampleFonts, brand.images, Locale.forLanguageTag("es-MX"))
+
+                    for (layer in doc.layers) if (layer is Layer.Text || layer is Layer.Cta) {
+                        val m = measureLayer(layer, ctx).text!!
+                        assertTrue(!m.overflow, "[${pairing.name}] ${template.id} ${format.id} ${layer.id} overflows")
+                        assertEquals(false, m.fontFallback, "[${pairing.name}] ${layer.id}")
+                        checked++
+                    }
+                }
+
         assertTrue(checked > 1000)
     }
 
@@ -271,6 +291,7 @@ class BrandWeightLayoutTest {
         val font = { document: CreativeDocument, id: String -> fontOf(document.layers.first { it.id == id }) }
         assertEquals(byHand, font(merged, "headline"))
         assertNotEquals(font(before, "headline"), font(fresh, "headline"))
+
         for (id in listOf("eyebrow", "subheadline", "cta", "legal")) {
             assertEquals(font(fresh, id), font(merged, id), id)
             assertNotEquals(font(before, id), font(merged, id), id)

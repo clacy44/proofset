@@ -32,6 +32,7 @@ data class WindowGrowth(
     val before: Area,
     val after: Area
 ) {
+
     val cellsBefore: Int get() = before.w * before.h
     val cellsAfter: Int get() = after.w * after.h
 }
@@ -56,6 +57,7 @@ internal class PictureJob(
     val fonts: FontRegistry,
     val pictures: List<LabeledFacts>
 ) {
+
     /** The sizes of [formats] that fall into [shape]. */
     fun sizesOf(shape: AspectClass): List<Format> = formats.filter { layoutClassOf(it) == shape }
 
@@ -101,7 +103,9 @@ fun enlargeToSizeFloor(
 ): EnlargedPlan? {
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)
-    if (findings.isEmpty() || findings.any { it.kind != Kind.SIZE }) return null
+
+    if (findings.isEmpty() || findings.any { it.kind != Kind.SIZE })
+        return null
 
     val shapes = findings
         .map { it.shape }
@@ -146,7 +150,9 @@ internal fun enlargedWindow(
         val trialPlan = accepted.plan.withPictures(mapOf(shape to picture.copy(area = area)))
         val trial = acceptedOrNull(trialPlan, accepted) ?: return null
         val fitted = job.fitted(trial, sizes)
-        if (settled(job.findings(fitted.template, sizes))) return WindowGrowth(shape, picture.area, area)
+
+        if (settled(job.findings(fitted.template, sizes)))
+            return WindowGrowth(shape, picture.area, area)
     }
 
     return null
@@ -156,7 +162,8 @@ internal fun enlargedWindow(
  * [plan] checked by the written rules and compiled under the id of [like]'s template, or null when either refuses it.
  */
 internal fun acceptedOrNull(plan: LayoutPlan, like: AcceptedPlan): AcceptedPlan? {
-    if (checkPlan(plan).isNotEmpty()) return null
+    if (checkPlan(plan).isNotEmpty())
+        return null
 
     return (compilePlan(plan, like.template.id) as? PlanResult.Ok)?.let { AcceptedPlan(plan, it.value) }
 }
@@ -168,22 +175,23 @@ internal fun acceptedOrNull(plan: LayoutPlan, like: AcceptedPlan): AcceptedPlan?
  */
 internal fun Area.grownInto(room: List<Area>, sides: Set<Side>): Area? {
     var next = this
+
     fun grow(side: Side, strip: Area, change: (Area) -> Area) {
-        if (side in sides && room.none { it.shares(strip) }) next = change(next)
+        if (side in sides && room.none { it.shares(strip) })
+            next = change(next)
     }
 
-    if (next.x > 0) {
+    if (next.x > 0)
         grow(Side.LEFT, Area(x = next.x - 1, y = next.y, w = 1, h = next.h)) { it.copy(x = it.x - 1, w = it.w + 1) }
-    }
-    if (next.x + next.w < GRID) {
+
+    if (next.x + next.w < GRID)
         grow(Side.RIGHT, Area(x = next.x + next.w, y = next.y, w = 1, h = next.h)) { it.copy(w = it.w + 1) }
-    }
-    if (next.y > 0) {
+
+    if (next.y > 0)
         grow(Side.TOP, Area(x = next.x, y = next.y - 1, w = next.w, h = 1)) { it.copy(y = it.y - 1, h = it.h + 1) }
-    }
-    if (next.y + next.h < GRID) {
+
+    if (next.y + next.h < GRID)
         grow(Side.BOTTOM, Area(x = next.x, y = next.y + next.h, w = next.w, h = 1)) { it.copy(h = it.h + 1) }
-    }
 
     return next.takeIf { it != this }
 }

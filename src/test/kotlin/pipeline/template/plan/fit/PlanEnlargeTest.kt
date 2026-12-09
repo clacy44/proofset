@@ -123,11 +123,10 @@ class PlanEnlargeTest {
         assertTrue(growth.cellsAfter > growth.cellsBefore, growth.toString())
         assertEquals(before.plan.layouts.tall.picture!!.area, growth.before)
         assertEquals(growth.after, made.accepted.plan.layouts.tall.picture!!.area)
-        for (shape in planShapes - AspectClass.TALL) assertEquals(
-            before.plan.layouts[shape],
-            made.accepted.plan.layouts[shape],
-            "the ${shape.word} layout is as it was"
-        )
+
+        for (shape in planShapes - AspectClass.TALL)
+            assertEquals(before.plan.layouts[shape], made.accepted.plan.layouts[shape], "the ${shape.word} layout is as it was")
+
         assertEquals(
             before.plan.layouts.tall.copy(picture = null),
             made.accepted.plan.layouts.tall.copy(picture = null),
@@ -140,10 +139,7 @@ class PlanEnlargeTest {
         val made = assertNotNull(enlarged(roomy))
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence }, "no picture rule finds a fault in it")
-        assertEquals(
-            emptyList(),
-            pictureProblems(made.accepted.template, formats, copy, migasol.tokens, exampleFonts, pictures)
-        )
+        assertEquals(emptyList(), pictureProblems(made.accepted.template, formats, copy, migasol.tokens, exampleFonts, pictures))
     }
 
     @Test
@@ -167,6 +163,7 @@ class PlanEnlargeTest {
         for ((name, plan) in listOf("one shape" to roomy, "two shapes" to twoShapes)) {
             val made = assertNotNull(enlarged(plan), name)
             assertTrue(made.growth.isNotEmpty(), name)
+
             for (g in made.growth) {
                 val layout = made.accepted.plan.layouts[g.shape]!!
                 val others = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
@@ -174,15 +171,8 @@ class PlanEnlargeTest {
                     others.none { g.after.shares(it) },
                     "$name, ${g.shape.word}: the larger window ${g.after} shares a cell with one of $others"
                 )
-                assertTrue(
-                    g.after.holds(g.before),
-                    "$name, ${g.shape.word}: the larger window ${g.after} holds the window it had, ${g.before}"
-                )
-                assertEquals(
-                    g.after,
-                    layout.picture!!.area,
-                    "$name, ${g.shape.word}: the plan that comes back has the larger window"
-                )
+                assertTrue(g.after.holds(g.before), "$name, ${g.shape.word}: the larger window ${g.after} holds the window it had, ${g.before}")
+                assertEquals(g.after, layout.picture!!.area, "$name, ${g.shape.word}: the plan that comes back has the larger window")
             }
         }
     }

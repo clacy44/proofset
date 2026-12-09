@@ -177,13 +177,8 @@ fun forwardPipelineEvent(
     }
 }
 
-private val placeholderWarning = Regex(
-    "(\\d+) placeholder image\\(s\\) used: the placeholder generator ran \\(chosen with --generator, or because no " +
-        "image API key is set\\)"
-)
-private val referenceWarning = Regex(
-    "product (.+): the reference photo was not used, as the (.+) generator cannot take one"
-)
+private val placeholderWarning = Regex("(\\d+) placeholder image\\(s\\) used: the placeholder generator ran \\(chosen with --generator, or because no image API key is set\\)")
+private val referenceWarning = Regex("product (.+): the reference photo was not used, as the (.+) generator cannot take one")
 private val adCopyWarning = Regex("no call to action or legal line for (\\S+): add adCopy\\[\"(.+)\"] to brand\\.json")
 
 /**
@@ -197,22 +192,18 @@ fun studioWarning(text: String, campaign: Campaign): String {
         val count = match.groupValues[1].toInt()
         val used = if (count == 1) "1 placeholder picture was used" else "$count placeholder pictures were used"
 
-        return used +
-            ": the placeholder was chosen for this run, or no provider key is set. A creative that uses one is " +
-                "marked To fix in review until a real picture replaces it."
+        return used + ": the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it."
     }
 
     referenceWarning.matchEntire(text)?.let { match ->
         val id = match.groupValues[1]
         val name = campaign.brief.products.firstOrNull { it.id == id }?.name ?: id
 
-        return "The reference photo of $name was not used, " +
-            "because the ${match.groupValues[2]} generator cannot take one."
+        return "The reference photo of $name was not used, because the ${match.groupValues[2]} generator cannot take one."
     }
 
     adCopyWarning.matchEntire(text)?.let { match ->
-        return "There is no call to action or legal line for ${match.groupValues[1]}: " +
-            "add them for that language in the brand kit's ad copy."
+        return "There is no call to action or legal line for ${match.groupValues[1]}: add them for that language in the brand kit's ad copy."
     }
 
     return text

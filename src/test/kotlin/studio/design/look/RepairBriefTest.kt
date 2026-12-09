@@ -79,7 +79,10 @@ class RepairBriefTest {
         val shown = shownFaults(faults)
         assertEquals(MAX_FAULTS_IN_BRIEF, shown.size)
         assertTrue(planShapes.all { shape -> shown.any { it.shape == shape } }, "every shape that failed is named")
-        for (shape in planShapes) assertTrue(shown.count { it.shape == shape } <= MAX_FAULTS_PER_SHAPE, shape.word)
+
+        for (shape in planShapes)
+            assertTrue(shown.count { it.shape == shape } <= MAX_FAULTS_PER_SHAPE, shape.word)
+
         assertEquals(
             shown.map { it.sentence }.distinct(),
             shown.map { it.sentence },
@@ -141,9 +144,8 @@ class RepairBriefTest {
         assertEquals("first\n\nYour previous answer:\nnot json\n\nIt was refused for these reasons:\n1. one\n2. two\n\nReturn the whole corrected plan as JSON only.", answer)
         val look = lookRepairText("first", "{}", listOf("tall picture: x"), listOf("tall"), listOf("tall"))
         assertEquals(
-            "first\n\nYour previous answer:\n{}\n\nIt passed every check, and was then looked at as finished pictures; these faults were seen:\n1. tall picture: x\n" +
-                "The studio set zoom and focus of the photograph in tall; change the windows, not zoom or focus.\n" +
-                "Mend only these faults, in the tall shape; write every other shape exactly as it is in your previous answer.\nReturn the whole corrected plan as JSON only.",
+            "first\n\nYour previous answer:\n{}\n\nIt passed every check, and was then looked at as finished pictures; these faults were seen:\n1. " +
+                "tall picture: x\nThe studio set zoom and focus of the photograph in tall; change the windows, not zoom or focus.\nMend only these faults, in the tall shape; write every other shape exactly as it is in your previous answer.\nReturn the whole corrected plan as JSON only.",
             look
         )
     }
@@ -168,14 +170,8 @@ class RepairBriefTest {
 
     @Test
     fun `a sentence is filed under the shape it begins with, and a sentence that begins with none is the plan's`() {
-        assertEquals(
-            AspectClass.TALL,
-            shapeOfSentence("tall text area: panel 3 crosses it")
-        )
-        assertEquals(
-            AspectClass.SQUARE,
-            shapeOfSentence("square panel 1 (Square social 1080x1080): it covers 8% of product 1")
-        )
+        assertEquals(AspectClass.TALL, shapeOfSentence("tall text area: panel 3 crosses it"))
+        assertEquals(AspectClass.SQUARE, shapeOfSentence("square panel 1 (Square social 1080x1080): it covers 8% of product 1"))
         assertEquals(AspectClass.SKYSCRAPER, shapeOfSentence("skyscraper: x"))
         assertEquals(null, shapeOfSentence("type: is \"arch\""))
         assertEquals(null, shapeOfSentence("name: has 2 characters"))
@@ -237,16 +233,21 @@ class RepairBriefTest {
         )
         val kept = setOf(AspectClass.SKYSCRAPER, AspectClass.SQUARE, AspectClass.LANDSCAPE)
         val merged = keepShapes(previous, answer, kept)
-        for (shape in kept) assertEquals(
-            encodeShape(checkNotNull(previous.layouts[shape])),
-            encodeShape(checkNotNull(merged.layouts[shape])),
-            shape.word
-        )
-        for (shape in planShapes - kept) assertEquals(
-            encodeShape(checkNotNull(answer.layouts[shape])),
-            encodeShape(checkNotNull(merged.layouts[shape])),
-            shape.word
-        )
+
+        for (shape in kept)
+            assertEquals(
+                encodeShape(checkNotNull(previous.layouts[shape])),
+                encodeShape(checkNotNull(merged.layouts[shape])),
+                shape.word
+            )
+
+        for (shape in planShapes - kept)
+            assertEquals(
+                encodeShape(checkNotNull(answer.layouts[shape])),
+                encodeShape(checkNotNull(merged.layouts[shape])),
+                shape.word
+            )
+
         assertEquals(PlanType.ARCH, merged.type)
         assertEquals(TypeSet.POSTER, merged.typeSet)
         assertEquals(HeadlineAccent.FIRST_LINE, merged.headlineAccent)

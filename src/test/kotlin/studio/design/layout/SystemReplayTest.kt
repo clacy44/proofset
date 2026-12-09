@@ -74,8 +74,7 @@ class SystemReplayTest {
         }
     }
 
-    private fun savedPlan(app: StudioApp, id: String): LayoutPlan =
-        (app.layouts.lookup(id) as LayoutLookup.Found).accepted.plan
+    private fun savedPlan(app: StudioApp, id: String): LayoutPlan = (app.layouts.lookup(id) as LayoutLookup.Found).accepted.plan
 
     @Test
     fun `a diagonal candidate that leaves out the devices of its system is refused with the signature sentence, and the adapted system plan is accepted and saved`() = testApplication {
@@ -131,10 +130,7 @@ class SystemReplayTest {
 
     @Test
     fun `a verbatim copy of the system plan is refused as the same design, whatever its name, and the adapted plan is then saved`() = testApplication {
-        val scripted = scripted(
-            flash.copy(name = "Flash Script Again", idea = "Another idea of the same plan."),
-            adapted
-        )
+        val scripted = scripted(flash.copy(name = "Flash Script Again", idea = "Another idea of the same plan."), adapted)
         val app = layoutApp(dir, scripted, designSystems = systemPlanIds)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":2}"))

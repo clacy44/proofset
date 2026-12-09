@@ -96,6 +96,7 @@ class PlanContractTest {
         assertEquals(emptyList(), checkPlan(read))
         val withMarks = compiled(read)
         val without = compiled(read.copy(layouts = basePlan.layouts))
+
         for ((shape, layout) in without.layouts) {
             val marked = withMarks.layouts.getValue(shape)
             // The shapes of the plan without them come first and are the same; what follows is only the small shapes of
@@ -105,6 +106,7 @@ class PlanContractTest {
             assertEquals(layout.hero, marked.hero, shape.word)
             assertEquals(layout.stacks, marked.stacks, "${shape.word}: the columns of words, boxes included")
         }
+
         assertTrue(
             withMarks.layouts.values.sumOf { it.shapes.size } > without.layouts.values.sumOf { it.shapes.size },
             "the marks are drawn"
@@ -113,7 +115,9 @@ class PlanContractTest {
 
     @Test
     fun `every new word is a decoration word, and only the nine marks are marks`() {
-        for (word in marks + leans) assertTrue(word.isDecor, word.word)
+        for (word in marks + leans)
+            assertTrue(word.isDecor, word.word)
+
         assertEquals(marks.toSet(), PanelShape.entries.filter { it.isMark }.toSet())
         assertEquals(MARK_WORDS, marks.toSet())
     }

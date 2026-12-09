@@ -63,7 +63,10 @@ private object NoImmediateRetry : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
         val wait = response.header("Retry-After")?.trim()?.toLongOrNull()
-        if (response.code != 503 || wait != 0L) return response
+
+        if (response.code != 503 || wait != 0L)
+            return response
+
         return response.newBuilder().removeHeader("Retry-After").build()
     }
 }
@@ -81,9 +84,8 @@ private val sdkLogger: Logger = Logger.getLogger("com.google.genai")
  * quotes the whole value of a header it refuses). It is called before any client is built.
  */
 internal fun requireHeaderSafe(provider: String, key: String) {
-    if (key.any { it.code !in 0x20..0x7E }) {
+    if (key.any { it.code !in 0x20..0x7E })
         throw ImageGenerationException("$provider: the API key contains characters an HTTP header cannot carry")
-    }
 }
 
 /** The HTTP call of one blocking SDK call, so that the job that waits for it can end it. */
@@ -107,7 +109,9 @@ private object CallRegistry : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         currentSlot.get()?.let { slot ->
             slot.call = chain.call()
-            if (slot.ended) chain.call().cancel()
+
+            if (slot.ended)
+                chain.call().cancel()
         }
         return chain.proceed(chain.request())
     }
@@ -122,6 +126,7 @@ internal suspend fun <T> cancellableCall(block: () -> T): T = coroutineScope {
     val slot = CallSlot()
     val work = async(Dispatchers.IO) {
         currentSlot.set(slot)
+
         try {
             // Interruptible too, so that the SDK's wait between two tries ends on a cancel, not only a socket read.
             runInterruptible { block() }
@@ -129,6 +134,7 @@ internal suspend fun <T> cancellableCall(block: () -> T): T = coroutineScope {
             currentSlot.remove()
         }
     }
+
     try {
         work.await()
     } catch (e: CancellationException) {

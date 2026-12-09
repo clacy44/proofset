@@ -31,6 +31,7 @@ private class CountingGenerator(
     private val bytes: ByteArray,
     override val isPlaceholder: Boolean = false
 ) : ImageGenerator {
+
     override val id = "fake"
     val requests = mutableListOf<Pair<String, AspectRatio>>()
     val references = mutableListOf<ReferenceImage?>()
@@ -67,13 +68,15 @@ class HeroResolverTest {
 
     private val photo = byteArrayOf(7, 8, 9)
 
-    private fun putPhoto(bytes: ByteArray = photo, name: String = "reference.png") =
-        assets().write("citrus/$name", bytes)
+    private fun putPhoto(bytes: ByteArray = photo, name: String = "reference.png") = assets().write("citrus/$name", bytes)
 
     private fun expectedName(prompt: String, photoBytes: ByteArray?): String {
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update(prompt.toByteArray(Charsets.UTF_8))
-        if (photoBytes != null) digest.update(photoBytes)
+
+        if (photoBytes != null)
+            digest.update(photoBytes)
+
         return "generated-1x1-${HexFormat.of().formatHex(digest.digest()).take(8)}.png"
     }
 

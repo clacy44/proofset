@@ -47,15 +47,12 @@ class SystemPicturesTest {
     @Test
     fun `a single uncut photograph is offered only the systems that do not need the product free, and each of those passes the picture rules with the seeded photograph of each example product, in both example brands`() {
         val offeredForOne = mutableSetOf<String>()
-        for (brand in exampleBrands) for (product in brand.products) offeredForOne += systemsOffered(
-            seededFacts(product).kind,
-            TypeSet.entries
-        ).map { it.id }
-        assertEquals(
-            setOf("flash-script"),
-            offeredForOne,
-            "the one system offered for a single photograph, as read from the plans: the others lie over the picture"
-        )
+
+        for (brand in exampleBrands)
+            for (product in brand.products)
+                offeredForOne += systemsOffered(seededFacts(product).kind, TypeSet.entries).map { it.id }
+
+        assertEquals(setOf("flash-script"), offeredForOne, "the one system offered for a single photograph, as read from the plans: the others lie over the picture")
         assertEquals(
             setOf("red-geometric", "tinted-field", "calm-round"),
             systemSpecs.filter { it.needsFreeProduct }.map { it.id }.toSet()
@@ -63,28 +60,31 @@ class SystemPicturesTest {
         var checked = 0
         val found = mutableListOf<String>()
         val checkedSystems = mutableSetOf<String>()
+
         for (id in systemPlanIds) {
             val plan = checkNotNull(systemPlan(id))
             assertEquals(emptyList(), checkPlan(plan), "$id passes the plan rules")
             val design = DesignOnFile("system $id", compiled(plan, "system-$id"), plan)
-            for (brand in exampleBrands) for (product in brand.products) {
-                val facts = seededFacts(product)
-                if (systemsOffered(facts.kind, TypeSet.entries).none { it.id == id }) continue
-                for (locale in proofCampaignOf(brand).copy.keys) {
-                    val pictures = listOf(LabeledFacts("product 1", "hero/${product.id}", facts))
-                    val fitted = fittedFor(design, brand, pictures, locale)
-                    ruleSentences(fitted, brand, pictures = pictures, locale = locale).forEach { found += "$id ${brand.id} ${product.id} $locale: $it" }
-                    checked++
-                    checkedSystems += id
+
+            for (brand in exampleBrands)
+                for (product in brand.products) {
+                    val facts = seededFacts(product)
+
+                    if (systemsOffered(facts.kind, TypeSet.entries).none { it.id == id })
+                        continue
+
+                    for (locale in proofCampaignOf(brand).copy.keys) {
+                        val pictures = listOf(LabeledFacts("product 1", "hero/${product.id}", facts))
+                        val fitted = fittedFor(design, brand, pictures, locale)
+                        ruleSentences(fitted, brand, pictures = pictures, locale = locale).forEach { found += "$id ${brand.id} ${product.id} $locale: $it" }
+                        checked++
+                        checkedSystems += id
+                    }
                 }
-            }
         }
+
         assertEquals(emptyList(), found.distinct())
-        assertEquals(
-            offeredForOne,
-            checkedSystems,
-            "positive control: every system offered for a single photograph was checked against at least one product"
-        )
+        assertEquals(offeredForOne, checkedSystems, "positive control: every system offered for a single photograph was checked against at least one product")
         assertTrue(checked >= exampleBrands.sumOf { it.products.size }, "positive control: $checked checks")
     }
 
@@ -95,6 +95,7 @@ class SystemPicturesTest {
      */
     private fun splitFacts(content: CreativeContent): PictureFacts {
         val cut = checkNotNull(content.product)
+
         return PictureFacts(
             cut.canvasWidth,
             cut.canvasHeight,
@@ -113,9 +114,11 @@ class SystemPicturesTest {
     fun `each system plan passes the picture rules for each example product shown as a product over its backdrop, as the seeded campaigns show it, fitted as the designer fits a plan`() {
         val found = mutableListOf<String>()
         var checked = 0
+
         for (id in systemPlanIds) {
             val plan = checkNotNull(systemPlan(id))
             val design = DesignOnFile("system $id", compiled(plan, "system-$id"), plan)
+
             for (example in splitExamples) {
                 val facts = splitFacts(example.content("en"))
                 assertTrue(
@@ -123,6 +126,7 @@ class SystemPicturesTest {
                     "$id is offered for a product shown as a cut-out"
                 )
                 val pictures = listOf(LabeledFacts("product 1", "hero/${example.product.id}", facts))
+
                 for (locale in proofCampaignOf(example.brand).copy.keys) {
                     // The content is the example's own, holding the product alone over its backdrop: the engine places
                     // the product, and the rules judge it where it is placed.
@@ -140,6 +144,7 @@ class SystemPicturesTest {
                 }
             }
         }
+
         assertEquals(emptyList(), found.distinct())
         assertTrue(checked >= systemPlanIds.size * 2, "positive control: $checked checks")
     }

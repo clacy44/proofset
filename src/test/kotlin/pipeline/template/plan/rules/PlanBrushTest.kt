@@ -96,12 +96,10 @@ class PlanBrushTest {
         for (area in listOf(Area(6, 0, 6, 3), Area(6, 6, 6, 6), Area(7, 2, 5, 8), Area(6, 0, 6, 6))) {
             val strokes = brush(area)
             assertTrue(strokes.size in 2..3, "$area: ${strokes.size} strokes")
+
             for ((i, stroke) in strokes.withIndex()) {
                 assertEquals(ShapeKind.POLYGON, stroke.shape)
-                assertTrue(
-                    stroke.points.size in 3..MAX_MARK_SHAPES,
-                    "$area stroke ${i + 1}: ${stroke.points.size} points"
-                )
+                assertTrue(stroke.points.size in 3..MAX_MARK_SHAPES, "$area stroke ${i + 1}: ${stroke.points.size} points")
                 assertTrue(stroke.points.size >= 12, "$area stroke ${i + 1} is ragged: ${stroke.points.size} points")
                 assertEquals("panel-1-m${i + 1}", stroke.slot)
                 assertEquals(0.9, stroke.opacity)
@@ -115,13 +113,11 @@ class PlanBrushTest {
 
     @Test
     fun `the strokes lean at the angle of the bands, rising from left to right, in an area that is not too flat for it`() {
-        for (area in listOf(Area(6, 0, 6, 4), Area(6, 1, 6, 6), Area(7, 4, 5, 6))) for (stroke in brush(area)) {
-            val lean = leanOf(stroke)
-            assertTrue(
-                abs(lean - DIAGONAL_DEGREES) <= 4.5,
-                "$area: a stroke leans $lean degrees, the bands $DIAGONAL_DEGREES"
-            )
-        }
+        for (area in listOf(Area(6, 0, 6, 4), Area(6, 1, 6, 6), Area(7, 4, 5, 6)))
+            for (stroke in brush(area)) {
+                val lean = leanOf(stroke)
+                assertTrue(abs(lean - DIAGONAL_DEGREES) <= 4.5, "$area: a stroke leans $lean degrees, the bands $DIAGONAL_DEGREES")
+            }
     }
 
     @Test
@@ -130,6 +126,7 @@ class PlanBrushTest {
         val strokes = brush(area)
         val boxes = strokes.map(::boxOf)
         val cell = 1000.0 / GRID
+
         for (box in boxes) {
             assertTrue(box[0] >= area.x * cell - 1 && box[1] >= area.y * cell - 1, "$box starts inside the area")
             assertTrue(
@@ -137,6 +134,7 @@ class PlanBrushTest {
                 "$box ends inside the area"
             )
         }
+
         assertEquals(3, strokes.size)
         assertEquals(strokes, brush(area))
         assertNotEquals(
@@ -159,11 +157,13 @@ class PlanBrushTest {
         val words = layout.text.area
         val counts = (0..6).map { x ->
             val kept = brush(Area(x, 0, 12 - x, 5))
+
             for (stroke in kept) {
                 val (left, top, width, height) = boxOf(stroke).map { it / (1000.0 / GRID) }
                 val shares = left < words.x + words.w && words.x < left + width && top < words.y + words.h && words.y < top + height
                 assertTrue(!shares, "x $x: a stroke at $left $top $width $height lies on the words")
             }
+
             kept.size
         }
         assertEquals(0, counts.first(), "an area over the words keeps no stroke: $counts")
@@ -176,11 +176,18 @@ class PlanBrushTest {
         assertTrue(PanelShape.BRUSH.isMark && PanelShape.BRUSH in MARK_WORDS && PanelShape.BRUSH.isDecor)
         assertEquals("brush", PanelShape.BRUSH.word)
         assertTrue("brush" in wordsOfMotif(PlanMotif.SCREEN))
-        for (motif in PlanMotif.entries - PlanMotif.SCREEN) assertTrue("brush" !in wordsOfMotif(motif), motif.name)
+
+        for (motif in PlanMotif.entries - PlanMotif.SCREEN)
+            assertTrue("brush" !in wordsOfMotif(motif), motif.name)
+
         var plan = basePlan
-        for (shape in planShapes) plan = plan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.BRUSH, Area(0, 0, 12, 12), Role.SECONDARY, 90, true))) }
+
+        for (shape in planShapes)
+            plan = plan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.BRUSH, Area(0, 0, 12, 12), Role.SECONDARY, 90, true))) }
+
         assertEquals(emptyList(), checkPlan(plan), "a brush over the words and the picture is not refused")
         val template = compiled(plan)
+
         for (shape in planShapes) {
             val shapes = template.layouts.getValue(shape).shapes
             assertTrue(shapes.size <= MAX_MARK_SHAPES, "${shape.word}: ${shapes.size} shapes")

@@ -88,9 +88,11 @@ class PlanCompilerTest {
         for ((file, plan) in plans) {
             val base = assertNotNull(builtInTemplate(plan.type.name.lowercase()))
             val template = compiled(plan)
+
             for (shape in planShapes) {
                 val layout = template.layouts.getValue(shape)
                 val baseLayout = base.layouts.getValue(shape)
+
                 for (item in layout.stacks.flatMap { it.items }) {
                     val own = baseLayout.stacks.flatMap { it.items }.first { it.slot == item.slot }
                     val where = "$file ${shape.name} ${item.slot}"
@@ -101,8 +103,13 @@ class PlanCompilerTest {
                     assertEquals(own.style.letterSpacing, item.style.letterSpacing, where)
                     assertEquals(own.gapBefore, item.gapBefore, where)
                     assertEquals(own.yields, item.yields, where)
-                    if (item.slot != "headline") assertEquals(own.style.maxSize, item.style.maxSize, where)
-                    if (item.slot != "headline") assertEquals(own.style.minSize, item.style.minSize, where)
+
+                    if (item.slot != "headline")
+                        assertEquals(own.style.maxSize, item.style.maxSize, where)
+
+                    if (item.slot != "headline")
+                        assertEquals(own.style.minSize, item.style.minSize, where)
+
                     if (item.slot == "cta") {
                         assertEquals(own.cta!!.padX, item.cta!!.padX, where)
                         assertEquals(own.cta.padY, item.cta.padY, where)
@@ -116,12 +123,14 @@ class PlanCompilerTest {
     fun `every length term of a compiled template of the five shapes the plan writes is finite and at most 2 and a half in size, or 100 in pixels`() {
         for ((file, plan) in plans) {
             val template = compiled(plan)
-            for (shape in planShapes) for (length in lengthsOf(template.layouts.getValue(shape))) {
-                for (term in parseLength(length).terms) {
-                    val limit = if (term.unit == LengthUnit.PX) 100.0 else 2.5
-                    assertTrue(term.value.isFinite() && abs(term.value) <= limit, "$file ${shape.name}: $length")
+
+            for (shape in planShapes)
+                for (length in lengthsOf(template.layouts.getValue(shape))) {
+                    for (term in parseLength(length).terms) {
+                        val limit = if (term.unit == LengthUnit.PX) 100.0 else 2.5
+                        assertTrue(term.value.isFinite() && abs(term.value) <= limit, "$file ${shape.name}: $length")
+                    }
                 }
-            }
         }
     }
 
@@ -289,10 +298,12 @@ class PlanCompilerTest {
                 .getValue(AspectClass.SQUARE)
                 .logo
         }
+
         for (logo in places.values) {
             assertEquals(base.w, logo.w)
             assertEquals("0.15u", logo.h)
         }
+
         assertEquals("0w" to "0h", places.getValue(LogoCorner.TOP_LEFT).let { it.x to it.y })
         assertEquals("0.5w - 0.15w" to "0h", places.getValue(LogoCorner.TOP).let { it.x to it.y })
         assertEquals("1w - 0.3w" to "0h", places.getValue(LogoCorner.TOP_RIGHT).let { it.x to it.y })
@@ -303,10 +314,9 @@ class PlanCompilerTest {
 
     @Test
     fun `the drop order is the built-ins' own in every shape`() {
-        for ((_, plan) in plans) for ((_, layout) in compiled(plan).layouts) assertEquals(
-            listOf("badge", "subheadline", "eyebrow", "legal"),
-            layout.dropOrder
-        )
+        for ((_, plan) in plans)
+            for ((_, layout) in compiled(plan).layouts)
+                assertEquals(listOf("badge", "subheadline", "eyebrow", "legal"), layout.dropOrder)
     }
 
     @Test
@@ -373,31 +383,31 @@ class PlanCompilerTest {
         assertEquals(ShapeKind.ARCH, heroOf(PictureMask.ARCH_OUTLINED).mask!!.shape)
         assertEquals(ShapeKind.ELLIPSE, heroOf(PictureMask.CIRCLE).mask!!.shape)
         assertEquals(ShapeKind.ELLIPSE, heroOf(PictureMask.CIRCLE_OUTLINED).mask!!.shape)
-        for (mask in listOf(PictureMask.NONE, PictureMask.ELLIPSE, PictureMask.ARCH, PictureMask.CIRCLE)) {
+
+        for (mask in listOf(PictureMask.NONE, PictureMask.ELLIPSE, PictureMask.ARCH, PictureMask.CIRCLE))
             assertEquals(null, heroOf(mask).stroke, mask.name)
-        }
+
         for (mask in listOf(PictureMask.ARCH_OUTLINED, PictureMask.CIRCLE_OUTLINED)) {
             val stroke = heroOf(mask).stroke!!
             assertEquals("brand:primary", stroke.color, mask.name)
             assertEquals("0.006u", stroke.width, mask.name)
         }
-        for (mask in listOf(PictureMask.NONE, PictureMask.ELLIPSE, PictureMask.ARCH, PictureMask.ARCH_OUTLINED)) assertEquals(null, heroOf(mask).box.aspect, mask.name)
-        for (mask in listOf(PictureMask.CIRCLE, PictureMask.CIRCLE_OUTLINED)) assertEquals(1.0, heroOf(mask).box.aspect, mask.name)
+
+        for (mask in listOf(PictureMask.NONE, PictureMask.ELLIPSE, PictureMask.ARCH, PictureMask.ARCH_OUTLINED))
+            assertEquals(null, heroOf(mask).box.aspect, mask.name)
+
+        for (mask in listOf(PictureMask.CIRCLE, PictureMask.CIRCLE_OUTLINED))
+            assertEquals(1.0, heroOf(mask).box.aspect, mask.name)
     }
 
     @Test
     fun `an outlined window is outlined in the accent color where the background is primary or ink, and in the primary color elsewhere`() {
         for (mask in listOf(PictureMask.ARCH_OUTLINED, PictureMask.CIRCLE_OUTLINED)) {
-            for (background in listOf(Role.PRIMARY, Role.INK)) assertEquals(
-                "brand:accent",
-                heroOf(mask, background).stroke!!.color,
-                "$mask on $background"
-            )
-            for (background in listOf(Role.SURFACE, Role.ACCENT)) assertEquals(
-                "brand:primary",
-                heroOf(mask, background).stroke!!.color,
-                "$mask on $background"
-            )
+            for (background in listOf(Role.PRIMARY, Role.INK))
+                assertEquals("brand:accent", heroOf(mask, background).stroke!!.color, "$mask on $background")
+
+            for (background in listOf(Role.SURFACE, Role.ACCENT))
+                assertEquals("brand:primary", heroOf(mask, background).stroke!!.color, "$mask on $background")
         }
     }
 
