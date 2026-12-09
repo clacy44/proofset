@@ -78,6 +78,7 @@ const val PICTURE_SAMPLES = 24
 /** The most sentences [pictureProblems] gives. */
 const val MAX_PICTURE_PROBLEMS = 12
 
+/** The reference every picture of a proof build carries; nothing is drawn, so no picture has to exist. */
 internal const val PROOF_HERO = "hero/proof"
 internal const val EDGE_TOLERANCE = 0.5
 internal const val SIDE_REPORTED = 0.005

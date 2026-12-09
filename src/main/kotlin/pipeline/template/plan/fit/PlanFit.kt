@@ -34,7 +34,7 @@ import kotlin.math.roundToLong
 // Zoom and focus are arithmetic, so the studio sets them: for every shape whose window shows a pack shot's product, the
 // pair that draws the product largest while the whole of it is in view, inside the window's mask and clear of the
 // window's edges. The model chooses the window; this chooses how the photograph sits in it. It reads the window through
-// the same functions the picture rules use (HeroWindow and measureHero in PlanPicture.kt), so what it calls whole,
+// the same functions the picture rules use (HeroWindow and measureHero in HeroWindow.kt), so what it calls whole,
 // clear and large is what the rules will measure.
 
 /**

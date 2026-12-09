@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
  * they are lines, never cover the picture and may not lie under the words. leanRight and leanLeft are parallelograms
  * that follow the band rules. dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush are
  * texture marks: the area holds many small shapes (a brush is two or three ragged strokes side by side, leaning at the
- * design's angle) (PlanMarks.kt), the studio draws only the ones that keep off the words, the button, the badge, the
+ * design's angle) (MarkPatterns.kt), the studio draws only the ones that keep off the words, the button, the badge, the
  * logo's corner and the product, and a mark is never a reason to refuse a plan.
  */
 @Serializable

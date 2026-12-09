@@ -93,9 +93,9 @@ val slowTest by tasks.registering(Test::class) {
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform { includeTags("slow") }
     shouldRunAfter(tasks.test)
-    // CI runs the slow classes in parts: -PslowPart=2/6 runs the classes of the second of six parts and no others. A class belongs to the part
-    // ("e" + its simple name).hashCode().mod(n) + 1; the letter only shuffles the classes among the parts until they come out even (measured on
-    // 2026-12-08, the six parts take 22, 20, 27, 24, 29 and 16 CPU-minutes). Every test class here ends in Test, and no two share a simple name.
+    // CI runs the slow classes in parts: -PslowPart=2/12 runs the classes of the second of twelve parts and no others.
+    // A class belongs to the part ("e" + its simple name).hashCode().mod(n) + 1; the letter only shuffles the classes
+    // among the parts until they come out even. Every test class here ends in Test, and no two share a simple name.
     val slowPart = providers.gradleProperty("slowPart").orNull
     if (slowPart != null) {
         val match = Regex("""(\d+)/(\d+)""").matchEntire(slowPart)

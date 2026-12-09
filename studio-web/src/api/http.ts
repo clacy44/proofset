@@ -189,8 +189,8 @@ export function queryString(query: RequestOptions['query']): string {
 }
 
 /**
- * Every request that changes something carries this header, so a page from another origin cannot make the studio
- * act (the studio refuses a request other than GET or HEAD without it). Every sender of such a request uses it:
+ * Every request that changes something carries this header, so a page from another origin cannot make the studio act
+ * (the studio refuses a request other than GET, HEAD or OPTIONS without it). Every sender of such a request uses it:
  * send() below, and the upload with progress, which does not go through fetch.
  */
 export const GUARD_HEADER = 'X-Studio-Request'

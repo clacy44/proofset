@@ -19,10 +19,10 @@ import java.awt.Color
  * words sit on in all five shapes, the color of the [button], and a [brief] of two sentences, the family's and the
  * position's. Three candidates of one request are given three concepts, so that they differ by construction and not by
  * chance. The [id] is the family and the position, for example "arch-1". The [motif] and the [ground] are two more axes
- * on which the three differ (PlanAxes.kt); null asks for neither. The [typeSet] is the look of the type that the
- * candidate is asked for (PlanTypeSet.kt). A candidate that carries a studio design system has its id in [system]
- * (PlanSystem.kt): its [wordsOn], [motif], [ground] and [typeSet] are the system's, and its worked example is the
- * system's plan.
+ * on which the three differ (PlanMotif.kt, PlanGround.kt); null asks for neither. The [typeSet] is the look of the type
+ * that the candidate is asked for (PlanTypeSet.kt). A candidate that carries a studio design system has its id in
+ * [system] (PlanSystem.kt): its [wordsOn], [motif], [ground] and [typeSet] are the system's, and its worked example is
+ * the system's plan.
  */
 data class PlanConcept(
     val id: String,
@@ -98,7 +98,7 @@ fun PlanConcept.startedSentence(index: Int): String {
  * candidates the same ground) and with which every later candidate can still be given a color of its own list; where
  * no role does both, the first one not taken, and where all are taken, the first of the list. A color from outside the
  * family's list is never taken. The button is accent, or primary when the words sit on accent. The motif is chosen the
- * same way, from the family's preferences (PlanAxes.kt), skipping any that an earlier candidate has taken; the grounds
+ * same way, from the family's preferences (PlanMotif.kt), skipping any that an earlier candidate has taken; the grounds
  * of a round are chosen together ([groundsOfRound]), so that no two candidates share one where each can be given a
  * ground of its own list; the tinted ground is never chosen for a pack shot ([groundsOf]), and a campaign with no
  * photograph gets the flat ground for every candidate, because no other ground can be shown, except a full-bleed one,
@@ -230,7 +230,7 @@ private fun withSystems(
  * and the words must sit on the concept's color in each of the five shapes (what they sit on is what the written rules
  * compute, see [underArea]). A shape whose words sit on something the written rules refuse is left to those rules,
  * which have said so already. The concept's motif and ground are not part of this check: they are checked by
- * [directionProblems] (PlanAxes.kt).
+ * [directionProblems] (DirectionRules.kt).
  */
 fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buildList {
     if (plan.type != concept.family) {

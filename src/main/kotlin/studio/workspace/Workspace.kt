@@ -122,9 +122,10 @@ class Workspace private constructor(
 
     /**
      * Writes [value] to [path] so a reader sees the old file or the new one, never half of it: the mirror is given the
-     * bytes first, then a temporary file beside the target is written in full and moved over it. A move that fails (an
-     * indexer or antivirus holding the file) is retried three times, 50 ms apart (the default [replaceFile] also waits
-     * out a reader, see there). Folders are created as needed.
+     * bytes first, then a temporary file beside the target is written in full and moved over it. A move that fails is
+     * retried three times, 50 ms apart; a refusal because the file is open elsewhere (an indexer or antivirus holding
+     * it, or a reader) is not retried, as the default [replaceFile] waits it out for up to 2 seconds, see there.
+     * Folders are created as needed.
      */
     fun <T> writeJsonAtomic(path: Path, value: T, serializer: KSerializer<T>, json: Json = pretty) =
         writeBytes(path, encodeJson(value, serializer, json))

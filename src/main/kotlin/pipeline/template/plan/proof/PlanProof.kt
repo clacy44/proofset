@@ -17,6 +17,7 @@ import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import io.github.clacy44.creative.pipeline.template.limitCopy
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.PROOF_HERO
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.firstOfEachShape
 import io.github.clacy44.creative.pipeline.template.plan.rules.tintGroundProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
@@ -40,9 +41,6 @@ private fun notesOf(notes: List<String>): List<String> =
 
 /** The most notes a proof keeps; [PlanProof.dropped] and [PlanProof.squeezed] count all of them. */
 const val MAX_PROOF_NOTES = 10
-
-/** The reference every picture of a proof build carries; nothing is drawn, so no picture has to exist. */
-private const val PROOF_HERO = "hero/proof"
 
 private const val TIMES = "\u00D7"
 

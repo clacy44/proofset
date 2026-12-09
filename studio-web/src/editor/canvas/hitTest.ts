@@ -151,7 +151,10 @@ export function paintedShare(l: Layer): number {
   return 1
 }
 
-/** True when the layer's box covers the artboard and it paints at least 90 percent of that box: a layer that is the canvas. */
+/**
+ * True when the layer's box is at least 90 percent of the artboard (coversArtboard) and it paints at least 90 percent
+ * of that box: a layer that is the canvas.
+ */
 export function paintsWholeArtboard(doc: CreativeDocument, l: Layer): boolean {
   return coversArtboard(doc, l) && paintedShare(l) >= 0.9
 }

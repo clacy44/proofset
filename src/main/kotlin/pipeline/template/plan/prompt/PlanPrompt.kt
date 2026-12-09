@@ -92,8 +92,9 @@ import kotlinx.serialization.serializer
  * studio lays the story out as a 1080 by 1138 square-class size and sets it below the covered top band (StoryFrame.kt),
  * so the request lists the story
  *     with the square sizes, and the tall shape is the half-page alone, whose smallest text area is 10 by 4.
- * 17: the small-headline check (PlanFillMeasure.kt): the request gives the words area that lets the headline be large
- * in each shape, and says that a square split into two narrow columns sets a small one.
+ * 17: the small-headline check (HeadlineReach.kt): the request gives the words area that lets the headline be large in
+ * each shape, and says that a square split into two narrow columns sets a small one. 18: the instructions are spelled
+ * in American English.
  */
 const val PROMPT_VERSION = 18
 
@@ -553,7 +554,7 @@ private fun logoSizes(size: LogoSize) = planShapes.joinToString(", ") { it.word 
 
 /**
  * What the model is told of the two leans and the eight texture marks, one line each after the decoration lines
- * (PlanDecor.kt), in the order of the words. The rules are in PlanRules.kt and PlanMarks.kt: a lean follows the band
+ * (PlanDecor.kt), in the order of the words. The rules are in PlanRules.kt and MarkShapes.kt: a lean follows the band
  * rules, and a mark is drawn only where it keeps off the words, the button, the badge, the logo's corner and, when
  * drawn over the picture, the photograph, so a mark is never a reason to refuse a plan.
  */

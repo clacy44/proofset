@@ -259,8 +259,8 @@ internal class ShapeFiller(
      * What the words cannot use goes back to the picture. A row (or, side by side, a column) is cut from the words'
      * area on the side that faces the picture, so that the words stay against the legal line or the far edge, for as
      * long as the headline is no smaller at any size and no line is left out or squeezed. A panel that is only the
-     * ground of the words, with nothing
-     * else of the layout on the strip, is cut with them; where another area lies on it the panel stays and the refusal says so.
+     * ground of the words, with nothing else of the layout on the strip, is cut with them; where another area lies on
+     * it the panel stays and the refusal says so.
      */
     private fun trimWords() {
         repeat(GRID) {

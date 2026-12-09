@@ -17,7 +17,7 @@ internal const val MAX_QUOTED_CHARACTERS = 300
  * returned HTTP 429") and [reason] is the service's own error message when its body had one. It is the cause of the
  * [ImageGenerationException] a failed call throws, for callers that must show the failure to someone else and so must
  * not repeat the reply (the studio). The [reason] is the provider's own words, uncleaned: only providerFailureMessage
- * (studio/run/RecordingGenerator.kt) may turn it into what a person reads, so no other caller prints or logs it.
+ * (studio/picture/RecordingGenerator.kt) may turn it into what a person reads, so no other caller prints or logs it.
  */
 class ProviderFailure(
     val summary: String,

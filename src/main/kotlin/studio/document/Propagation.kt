@@ -18,8 +18,8 @@ import org.slf4j.LoggerFactory
 
 /**
  * B.4, case (a): what a saved change to a campaign or a brand kit does to the documents that already exist. Wired to
- * the two hooks of [StudioApp.hooks], which the core routes call after the save and with the campaign lock released, so
- * this takes the lock itself.
+ * the four hooks of [StudioApp.hooks], which the core routes call after the save and with the campaign lock released,
+ * so this takes the lock itself.
  *
  * - A change to the campaign's copy, its message or translations (the headlines), a product's hero, product or
  *   backdrop, or its template rebuilds every

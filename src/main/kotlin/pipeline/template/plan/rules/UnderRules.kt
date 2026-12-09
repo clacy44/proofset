@@ -81,7 +81,8 @@ internal fun underArea(where: String, what: String, layout: ShapeLayout, area: A
  * enough for words only in its solid half.
  */
 private fun panelUnder(at: String, number: Int, panel: Panel, area: Area): Under? {
-    // A texture mark is never what the words sit on: the studio draws only the marks that keep off them (PlanMarks.kt).
+    // A texture mark is never what the words sit on: the studio draws only the marks that keep off them
+    // (MarkShapes.kt).
     if (panel.shape.isMark || !panel.area.shares(area)) return null
 
     val covers = panel.area.x <= area.x &&

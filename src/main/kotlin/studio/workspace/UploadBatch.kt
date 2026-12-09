@@ -17,7 +17,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 
 /**
- * Writes that run a few at a time on their own threads while the caller goes on, for one production or one export:
+ * Writes that run a few at a time on their own threads while the caller goes on, for one export:
  * [write] queues one (it suspends while too many are queued, so memory stays bounded) and [finish] waits for all of
  * them. Each write is a [Workspace.writeBytes]: the mirror first, then the folder. After the first failure no more
  * start, and [finish] throws it. A cancelled caller stops waiting at once and holds no thread; the writes that were

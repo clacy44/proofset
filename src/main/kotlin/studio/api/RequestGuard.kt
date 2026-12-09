@@ -66,7 +66,7 @@ internal fun pathIsPlain(rawPath: String): Boolean {
  * Who may use the server. The studio listens on the loopback address only, but a page from another origin in the same
  * browser can still reach it, and so can a host name that has been pointed at 127.0.0.1. Before those, a path that can
  * be spelled two ways (an empty segment, or a needlessly percent-encoded letter or digit) is answered 404 on every
- * route, see [pathIsPlain]. Three rules, for the API and the web files alike:
+ * route, see [pathIsPlain]. Four rules, for the API and the web files alike:
  *
  * 1. The Host header must name this machine (127.0.0.1, localhost or [::1], on any port). A request for any other name
  *    is refused,

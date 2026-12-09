@@ -88,11 +88,11 @@ private class ProductionPlan(
 
 /**
  * Production (E.2, F.4): [start] checks a request and queues a PRODUCE job whose body calls the pipeline's own
- * prepareRun and finishRun over the campaign's brief (run/BriefMapping.kt), with the campaign's template, formats, copy
- * (run/ContentMapping.kt) and the asset library as its Storage (run/AssetLibraryStorage.kt). A production that asks the
- * model for its design makes it between the two calls, once its pictures exist, so that the designer looks at every
- * photograph the creatives use. Every PipelineEvent becomes a job event (run/PipelineEventMapping.kt); the finished
- * documents are then imported under the campaign lock and reviewed (run/ProductionImport.kt, review/ReviewService.kt).
+ * prepareRun and finishRun over the campaign's brief (BriefMapping.kt), with the campaign's template, formats, copy
+ * (ContentMapping.kt) and the asset library as its Storage (studio/asset/AssetLibraryStorage.kt). A production that
+ * asks the model for its design makes it between the two calls, once its pictures exist, so that the designer looks at
+ * every photograph the creatives use. Every PipelineEvent becomes a job event (PipelineEventMapping.kt); the finished
+ * documents are then imported under the campaign lock and reviewed (ProductionImport.kt, review/ReviewService.kt).
  * The run's own files (report.json, report.html, the pictures) are not kept: nothing reads them (the report's facts are
  * in the job, the creatives in their documents).
  */

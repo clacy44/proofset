@@ -90,15 +90,6 @@ export interface PointerInfo {
   target: Element | null
 }
 
-/** The layer a stack of elements (topmost first) lies over: the first that is, or sits inside, a layer's drawing. */
-export function layerIdFromStack(stack: readonly { closest(selector: string): unknown }[]): string | null {
-  for (const el of stack) {
-    const id = (el.closest('[data-layer-id]') as { dataset?: DOMStringMap } | null)?.dataset?.layerId
-    if (id) return id
-  }
-  return null
-}
-
 const MOVE_THRESHOLD = 3
 
 /** A layer that is the canvas itself: it paints the whole artboard, so a drag on it (unselected) is a marquee, not a move. */

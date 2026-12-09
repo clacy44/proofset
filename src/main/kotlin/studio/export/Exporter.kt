@@ -74,10 +74,9 @@ private class Plan(
  * "not reviewed"), its approval and its hero's provenance. The work is a job (kind EXPORT) on the runner: [start]
  * checks the request and answers at once; the job emits one event per creative and ends with the exportId.
  *
- * Files go into exports/<exportId>/<productId>/<ratio folder>/ (see
- * [exportRelativePath]), then the ZIP (written under a temporary name and
- * renamed), then manifest.json, and export.json last, so the record that lists an export exists only when the export is
- * whole. A cancelled or failed export removes its folder.
+ * Files go into exports/<exportId>/<productId>/<ratio folder>/ (see [exportRelativePath]), then manifest.json, then the
+ * ZIP (written under a temporary name and renamed, and holding manifest.json), and export.json last, so the record that
+ * lists an export exists only when the export is whole. A cancelled or failed export removes its folder.
  */
 class Exporter(
     private val campaigns: CampaignStore,

@@ -58,7 +58,7 @@ internal fun pictureProblems(where: String, shape: AspectClass, layout: ShapeLay
     if (cells.isEmpty()) return@buildList
 
     // A line (a ring) shows the picture through it, a texture mark keeps off the product and is drawn only on what
-    // already covers it (PlanMarks.kt), so it adds no cover, and a fade covers only where it is solid enough:
+    // already covers it (MarkShapes.kt), so it adds no cover, and a fade covers only where it is solid enough:
     // Panel.coversCell.
     val covering = layout.panels.filter {
         it.overPicture && it.opacity >= MIN_COVER_OPACITY && !it.shape.isLine && !it.shape.isMark

@@ -19,7 +19,7 @@ import kotlin.math.tan
 
 // The decoration words of the plan language: shapes that a motif is made of (diagonal bands and corners at one angle, a
 // triangle). Each is a panel like the older words, and compiles to one ShapeSpec drawn from box-relative points, so the
-// editor shows and moves it as any shape. A texture mark compiles to many (PlanMarks.kt).
+// editor shows and moves it as any shape. A texture mark compiles to many (MarkShapes.kt).
 
 /**
  * A band's slant, as a share of the area's height, is at most this: a band flatter than that cannot be drawn at the

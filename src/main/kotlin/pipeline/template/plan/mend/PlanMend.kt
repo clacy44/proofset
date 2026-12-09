@@ -17,9 +17,10 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_IDEA_LENGTH
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_NAME_LENGTH
 
 // The studio's corrections of near misses. A correction is made only when the plan would otherwise be refused for that
-// fault; it moves at most two cells or one layering flag, adds nothing and removes nothing, and the corrected plan is
-// judged by every check again. A panel that holds words is never touched, and a fault that needs more than a small move
-// (a crossing three cells deep, a panel that cannot keep off the words) is left to the model.
+// fault; it trims or moves a decoration by at most two cells, puts panels behind the picture, changes a button color,
+// cuts a name at a word or grows a picture window by up to twelve cells, adds no panel and removes none, and the
+// corrected plan is judged by every check again. A panel that holds words is never touched, and a fault that needs more
+// than a small move (a crossing three cells deep, a panel that cannot keep off the words) is left to the model.
 
 /** What kind of fault a correction mended. */
 enum class MendKind { NAME, BUTTON_COLOR, DECOR_CROSSES_WORDS, DECOR_OVER_PICTURE, WINDOW_SIZE, WINDOW_CUT, WINDOW_MARGIN, FILL }
@@ -76,7 +77,7 @@ fun mendPlan(plan: LayoutPlan): CorrectedPlan {
  * or shares a cell with them, is never moved), and the shape is kept only when the fault is gone; a window that draws
  * the product under the size floor, cuts it or leaves it too near an edge grows into the room the plan leaves free, on
  * the sides the fault names (every free side for the size floor), and the shape is kept only when the fault is gone and
- * no other kind has come in. a button whose color is the color under it is drawn in the other color, and the shape
+ * no other kind has come in. A button whose color is the color under it is drawn in the other color, and the shape
  * is kept only when the fault is gone. A shape that cannot be mended is left as it was. The caller runs every check
  * again on the plan returned.
  */

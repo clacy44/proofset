@@ -12,8 +12,8 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.axisProblems
  * their words. The motif is the decoration the design repeats; the ground is how the photograph lies on the page. The
  * words of each are the sets of the contract of the decoration words: a plan is checked against the motif and the
  * ground of the concept it answers by [axisProblems]. The first five motifs are made of shapes; screen, ticket, rays
- * and print are made of the texture marks (PlanMarks.kt), which every motif may use as texture and which never make a
- * plan refused.
+ * and print are made of the texture marks (MarkPatterns.kt), which every motif may use as texture and which never make
+ * a plan refused.
  */
 enum class PlanMotif(val word: String) {
     BANDS("bands"),

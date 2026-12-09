@@ -215,7 +215,7 @@ private fun drawFitted(
  * The part of an [iw] x [ih] picture that a COVER image shows in [box], in the picture's own pixels. The picture is
  * scaled to cover the box, then by the crop's zoom; the crop's focus point goes to the center of the box where the
  * picture is large enough; no part of the box may stay empty. The renderer draws exactly this rectangle, and the plan's
- * picture rules (PlanPicture.kt) measure with it.
+ * picture rules (PictureRules.kt) measure with it.
  */
 internal fun coverSource(iw: Double, ih: Double, box: Box, crop: Crop): Box {
     val ratio = max(box.width / iw, box.height / ih) * crop.zoom.coerceAtLeast(1.0)

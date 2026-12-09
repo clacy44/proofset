@@ -158,10 +158,11 @@ fun productCreative(product: Product): String {
 }
 
 /**
- * The full prompt for the product alone on one flat color, [colorWord] and [colorHex] being the color (the studio
- * then removes it, see studio/run/Cutout.kt). Its composition sentence is its own and does not depend on the shape of
- * the picture: the hero's sentences keep the product small, and a small product would be a small, coarse cut-out. The
- * framing, no-text and reference sentences are added here, so editing the creative part cannot remove them.
+ * The full prompt for the product alone on one flat color, [colorWord] and [colorHex] being the color (the studio then
+ * removes it, see studio/picture/cutout/Cutout.kt). Its composition sentence is its own and does not depend on the
+ * shape of the picture: the hero's sentences keep the product small, and a small product would be a small, coarse
+ * cut-out. The framing, no-text and reference sentences are added here, so editing the creative part cannot remove
+ * them.
  */
 fun productAlonePromptFrom(
     creative: String,

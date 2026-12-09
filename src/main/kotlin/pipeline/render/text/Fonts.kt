@@ -62,7 +62,7 @@ private val bundledManifest: List<ManifestEntry> by lazy {
     Json.decodeFromString<FontManifest>(manifestText).fonts
 }
 
-// Loaded once per process: reading the fifteen TrueType files of fonts.json is the slow part, a registry over them is
+// Loaded once per process: reading the sixteen TrueType files of fonts.json is the slow part, a registry over them is
 // cheap.
 private val bundledFaces: List<BundledFont> by lazy {
     bundledManifest.map { entry ->

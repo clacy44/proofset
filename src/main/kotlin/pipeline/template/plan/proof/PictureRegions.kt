@@ -31,7 +31,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-// A texture mark (PlanMarks.kt) is many small shapes that keep off the words and the product; the region map leaves
+// A texture mark (MarkShapes.kt) is many small shapes that keep off the words and the product; the region map leaves
 // them out ([surfacesOf]), so they neither make nor hide a leftover. Leftover pieces. Two measures of what a built
 // document's filled shapes leave: a filled decoration with straight sides must not be mostly off the artboard (R6c:
 // [cutMeasures], refused by [cutFindings]), and what the filled shapes leave of the background and of the photograph
