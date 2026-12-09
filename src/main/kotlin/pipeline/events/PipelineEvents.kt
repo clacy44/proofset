@@ -14,7 +14,7 @@ enum class Stage {
     @SerialName("legalCheck") LEGAL_CHECK,
     @SerialName("resolveHeroes") RESOLVE_HEROES,
     @SerialName("composeAndCheck") COMPOSE_AND_CHECK,
-    @SerialName("report") REPORT,
+    @SerialName("report") REPORT
 }
 
 /** What a run reports as it goes; the studio forwards these as job events. */

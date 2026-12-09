@@ -52,15 +52,20 @@ internal data class LoadedLogos(
 internal fun loadLogoVariants(brand: Brand, folder: Path): LoadedLogos {
     val problems = mutableListOf<InputProblem>()
     val logos = linkedMapOf<LogoVariant, BufferedImage>()
+
     brand.logos.forEach { (name, file) ->
         val variant = extraLogoNames[name]
         if (variant == null) {
+            val known = extraLogoNames.keys.joinToString(", ")
             problems += InputProblem(
-                "logos", ProblemKind.INVALID,
-                "logos[\"$name\"] is not a logo variant; use ${extraLogoNames.keys.joinToString(", ")} (the primary logo is \"logo\")", key = name
+                field = "logos",
+                kind = ProblemKind.INVALID,
+                message = "logos[\"$name\"] is not a logo variant; use $known (the primary logo is \"logo\")",
+                key = name
             )
             return@forEach
         }
+
         val image = try {
             ImageIO.read(folder.resolve(file).toFile())
         } catch (_: IOException) {
@@ -68,11 +73,13 @@ internal fun loadLogoVariants(brand: Brand, folder: Path): LoadedLogos {
         } catch (_: InvalidPathException) {
             null
         }
+
         if (image == null) {
             problems += InputProblem(
-                "logos",
-                ProblemKind.INVALID,
-                "logos[\"$name\"] \"$file\" is missing or not a readable image (paths are relative to $folder)",
+                field = "logos",
+                kind = ProblemKind.INVALID,
+                message = "logos[\"$name\"] \"$file\" is missing or not a readable image " +
+                    "(paths are relative to $folder)",
                 key = name
             )
         } else {

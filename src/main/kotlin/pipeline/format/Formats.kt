@@ -17,8 +17,10 @@ private val formatJson = Json { ignoreUnknownKeys = false }
 private val sizeTokenPattern = Regex("(\\d{1,5})x(\\d{1,5})")
 
 private val presets: List<Format> by lazy {
-    val text = Format::class.java.getResourceAsStream("/formats.json")?.use { String(it.readAllBytes(), Charsets.UTF_8) }
+    val resource = Format::class.java.getResourceAsStream("/formats.json")
+    val text = resource?.use { String(it.readAllBytes(), Charsets.UTF_8) }
         ?: error("formats.json is missing from the pipeline's resources")
+
     formatJson.decodeFromString(ListSerializer(Format.serializer()), text)
 }
 
@@ -35,8 +37,14 @@ fun formatProblems(format: Format): List<String> = buildList {
 }
 
 /** The format a `<W>x<H>` token such as 600x300 stands for: group CUSTOM, id custom-600x300. */
-fun customFormat(width: Int, height: Int): Format =
-    Format("custom-${width}x${height}", "Custom $width x $height", FormatGroup.CUSTOM, width, height, inDefaultSet = false)
+fun customFormat(width: Int, height: Int): Format = Format(
+    id = "custom-${width}x${height}",
+    name = "Custom $width x $height",
+    group = FormatGroup.CUSTOM,
+    width = width,
+    height = height,
+    inDefaultSet = false
+)
 
 /**
  * Reads the user's own formats (the studio's workspace/formats.json: a JSON list of [Format]). A file that does not exist
@@ -49,20 +57,27 @@ fun loadCustomFormats(path: Path): List<Format> {
     } catch (_: NoSuchFileException) {
         return emptyList()
     }
+
     val formats = try {
         formatJson.decodeFromString(ListSerializer(Format.serializer()), text)
     } catch (e: SerializationException) {
         throw InvalidInputException("custom format list", listOf("not valid JSON: ${e.message?.lineSequence()?.first()}"))
     }
+
     val taken = builtInFormats().map { it.id }.toMutableSet()
-    val problems = formats.flatMap { f ->
-        formatProblems(f) +
-            listOfNotNull(
-                if (f.group != FormatGroup.CUSTOM) "format \"${f.id}\" must be in group custom" else null,
-                if (!taken.add(f.id)) "format id \"${f.id}\" is already used" else null,
-            )
+    val problems = formats.flatMap { format ->
+        val ownProblems = formatProblems(format)
+        val notCustom = if (format.group != FormatGroup.CUSTOM) {
+            "format \"${format.id}\" must be in group custom"
+        } else {
+            null
+        }
+        val repeated = if (!taken.add(format.id)) "format id \"${format.id}\" is already used" else null
+
+        ownProblems + listOfNotNull(notCustom, repeated)
     }
     if (problems.isNotEmpty()) throw InvalidInputException("custom format list", problems)
+
     return formats
 }
 
@@ -79,21 +94,47 @@ fun selectFormats(flag: String?, brand: Brand, all: List<Format> = builtInFormat
         else -> return all.filter { it.inDefaultSet }
     }
     if (tokens.distinct() == listOf("all")) return all // "all,all" is just all
+
     // Each problem is made with its field ("formats") and kind here, so the studio never has to read a sentence to say what it is about.
     val problems = mutableListOf<InputProblem>()
-    if ("all" in tokens) problems += InputProblem("formats", ProblemKind.INVALID, "all cannot be combined with other formats: use all alone, or list the formats you want")
-    val picked = tokens.withIndex().filter { it.value != "all" }.mapNotNull { (index, token) ->
-        val size = sizeTokenPattern.matchEntire(token)
-        val found = when {
-            size != null -> customFormat(size.groupValues[1].toInt(), size.groupValues[2].toInt())
-                .also { format -> problems += formatProblems(format).map { InputProblem("formats", ProblemKind.INVALID, it, index = index) } }
-            else -> all.firstOrNull { it.id == token }
-        }
-        if (found == null) {
-            problems += InputProblem("formats", ProblemKind.UNKNOWN, "unknown format \"$token\"; use a preset id, WIDTHxHEIGHT such as 600x300, or all", index = index)
-        }
-        found
+    if ("all" in tokens) {
+        val message = "all cannot be combined with other formats: use all alone, or list the formats you want"
+        problems += InputProblem("formats", ProblemKind.INVALID, message)
     }
+
+    val picked = tokens
+        .withIndex()
+        .filter { it.value != "all" }
+        .mapNotNull { (index, token) ->
+            val size = sizeTokenPattern.matchEntire(token)
+            val found = when {
+                size != null -> {
+                    val custom = customFormat(size.groupValues[1].toInt(), size.groupValues[2].toInt())
+                    problems += formatProblems(custom).map {
+                        InputProblem(
+                            field = "formats",
+                            kind = ProblemKind.INVALID,
+                            message = it,
+                            index = index
+                        )
+                    }
+                    custom
+                }
+                else -> all.firstOrNull { it.id == token }
+            }
+
+            if (found == null) {
+                problems += InputProblem(
+                    field = "formats",
+                    kind = ProblemKind.UNKNOWN,
+                    message = "unknown format \"$token\"; use a preset id, WIDTHxHEIGHT such as 600x300, or all",
+                    index = index
+                )
+            }
+
+            found
+        }
     if (problems.isNotEmpty()) throw invalidInput("format list", problems.distinctBy { it.message })
+
     return picked.distinctBy { it.id }
 }

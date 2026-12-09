@@ -50,11 +50,16 @@ import kotlin.time.TimeSource
 import kotlin.time.measureTimedValue
 
 /** The template the brand names, or the reason it cannot be used. */
-internal fun brandTemplate(brand: BrandKit): Template =
-    builtInTemplate(brand.brand.template) ?: throw InvalidInputException(
+internal fun brandTemplate(brand: BrandKit): Template {
+    val template = builtInTemplate(brand.brand.template)
+    if (template != null) return template
+
+    val known = builtInTemplateIds.joinToString(", ")
+    throw InvalidInputException(
         "brand kit",
-        listOf("template \"${brand.brand.template}\" is not a template; use one of ${builtInTemplateIds.joinToString(", ")}"),
+        listOf("template \"${brand.brand.template}\" is not a template; use one of $known")
     )
+}
 
 /**
  * Stages 2 to 4 for an already validated [brief]: the copy in every language, the legal check of every string the creatives will carry, and the hero
@@ -63,16 +68,22 @@ internal fun brandTemplate(brand: BrandKit): Template =
 suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
     val startedAt = Instant.now()
     val runStart = TimeSource.Monotonic.markNow()
+
     val events = config.events
     val warnings = mutableListOf<String>()
     val failures = mutableListOf<String>()
+
     config.fonts.registerBrandFont(config.brand) // the kit's own font file, for a brand.json that names no typography
 
     // Stage 2: localize.
     val messages = stage(events, Stage.LOCALIZE) {
-        localizedMessages(brief).also {
+        localizedMessages(brief).also { localized ->
             val locale = brief.market.locale
-            if (!isEnglish(locale) && it.keys.none { k -> k.equals(locale, ignoreCase = true) }) warnings += "no translation for $locale: " + if (it.size == 1) "English only" else "not produced"
+            val untranslated = !isEnglish(locale) && localized.keys.none { it.equals(locale, ignoreCase = true) }
+            if (untranslated) {
+                val produced = if (localized.size == 1) "English only" else "not produced"
+                warnings += "no translation for $locale: $produced"
+            }
         }
     }
 
@@ -81,8 +92,15 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
         product.id to messages.map { (locale, message) -> config.content.content(product, locale, message) }
     }
     val flags = stage(events, Stage.LEGAL_CHECK) {
-        contents.values.flatten().flatMap { content -> copyStrings(content).flatMap { legalCheck(mapOf(content.locale to it), config.brand.brand) } }
-            .distinct().onEach { events(PipelineEvent.LegalFlagged(it)) }
+        val found = contents.values
+            .flatten()
+            .flatMap { content ->
+                copyStrings(content).flatMap { legalCheck(mapOf(content.locale to it), config.brand.brand) }
+            }
+
+        found
+            .distinct()
+            .onEach { events(PipelineEvent.LegalFlagged(it)) }
     }
     if (flags.isEmpty()) warnings += missingCopyWarnings(contents.values.flatten())
 
@@ -91,13 +109,26 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
         stage(events, Stage.RESOLVE_HEROES) {
             if (flags.isEmpty()) {
                 // Per-ratio mode generates only the shapes that some chosen format will use with the chosen template.
-                val needed = if (config.heroMode == HeroMode.PER_RATIO) heroShapesNeeded(config.template, config.formats, brief.aspectRatios.toSet()) else null
-                resolveHeroes(brief, config.brand.brand, config.heroMode, config.assets, config.generator, events, needed, logoReference(config.brand.logo))
+                val perRatio = config.heroMode == HeroMode.PER_RATIO
+                val aspects = brief.aspectRatios.toSet()
+                val needed = if (perRatio) heroShapesNeeded(config.template, config.formats, aspects) else null
+
+                resolveHeroes(
+                    brief = brief,
+                    brand = config.brand.brand,
+                    mode = config.heroMode,
+                    assets = config.assets,
+                    generator = config.generator,
+                    events = events,
+                    shapes = needed,
+                    logo = logoReference(config.brand.logo)
+                )
             } else {
-                HeroResults(emptyMap(), emptyList(), emptyList())
+                HeroResults(heroes = emptyMap(), failures = emptyList(), warnings = emptyList())
             }
         }
     }
+
     failures += heroResults.failures
     warnings += heroResults.warnings
     val heroes = heroResults.heroes
@@ -106,7 +137,20 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
         warnings += "$placeholders placeholder image(s) used: the placeholder generator ran " +
             "(chosen with --generator, or because no image API key is set)"
     }
-    return PreparedRun(brief, config, startedAt, runStart.elapsedNow().inWholeMilliseconds, messages, contents, flags, failures, warnings, heroTime.inWholeMilliseconds, heroes)
+
+    return PreparedRun(
+        brief = brief,
+        config = config,
+        startedAt = startedAt,
+        preparedMs = runStart.elapsedNow().inWholeMilliseconds,
+        messages = messages,
+        contents = contents,
+        flags = flags,
+        failures = failures,
+        warnings = warnings,
+        heroMs = heroTime.inWholeMilliseconds,
+        heroes = heroes
+    )
 }
 
 /**
@@ -119,20 +163,35 @@ suspend fun finishRun(prepared: PreparedRun, template: Template = prepared.confi
     require(template.id == prepared.config.template.id || prepared.config.heroMode == HeroMode.SINGLE) {
         "a prepared run is finished in another template only in single-hero mode, where every format uses the 1:1 hero"
     }
+
     val finishStart = TimeSource.Monotonic.markNow()
     val config = prepared.config.withTemplate(template)
     val brief = prepared.brief
     val events = config.events
+
     val warnings = prepared.warnings.toMutableList()
     val failures = prepared.failures.toMutableList()
     val layoutFailures = mutableListOf<LayoutFailure>()
+
     val heroes = prepared.heroes
     val flags = prepared.flags
 
     // Stages 5 to 7: lay out, render, review, save.
     val (creatives, composeTime) = measureTimedValue {
         stage(events, Stage.COMPOSE_AND_CHECK) {
-            if (flags.isEmpty()) composeCreatives(brief, config, prepared.messages, prepared.contents, heroes, failures, layoutFailures) else emptyList()
+            if (flags.isEmpty()) {
+                composeCreatives(
+                    brief = brief,
+                    config = config,
+                    messages = prepared.messages,
+                    contents = prepared.contents,
+                    heroes = heroes,
+                    failures = failures,
+                    layoutFailures = layoutFailures
+                )
+            } else {
+                emptyList()
+            }
         }
     }
 
@@ -149,15 +208,20 @@ suspend fun finishRun(prepared: PreparedRun, template: Template = prepared.confi
         composeMs = composeTime.inWholeMilliseconds,
         imagesGenerated = sources.count { it == HeroSource.GENERATED_NOW },
         // One supplied or earlier file used for several shapes is one file, so count distinct files, not lookups.
-        imagesReused = heroes.values.filter { it.source == HeroSource.SUPPLIED || it.source == HeroSource.GENERATED_EARLIER }.mapNotNull { it.key }.distinct().size,
+        imagesReused = heroes.values
+            .filter { it.source == HeroSource.SUPPLIED || it.source == HeroSource.GENERATED_EARLIER }
+            .mapNotNull { it.key }
+            .distinct()
+            .size,
         creatives = creatives,
         legalFlags = flags,
         failures = failures,
         warnings = warnings,
-        layoutFailures = layoutFailures,
+        layoutFailures = layoutFailures
     )
     warnings.forEach { events(PipelineEvent.RunWarning(it)) }
     stage(events, Stage.REPORT) { writeReport(report, config.output) }
+
     return report
 }
 
@@ -166,6 +230,7 @@ private suspend fun <T> stage(events: (PipelineEvent) -> Unit, stage: Stage, blo
     events(PipelineEvent.StageStarted(stage))
     val (value, time) = measureTimedValue { block() }
     events(PipelineEvent.StageFinished(stage, time.inWholeMilliseconds))
+
     return value
 }
 
@@ -175,16 +240,23 @@ private fun copyStrings(content: CreativeContent): List<String> =
 
 // Said once per locale: a locale whose content has neither a call to action nor a legal line was probably left out of adCopy.
 private fun missingCopyWarnings(contents: List<CreativeContent>): List<String> =
-    contents.groupBy { it.locale }.filterValues { all -> all.all { it.cta == null && it.legal == null } }.keys
+    contents
+        .groupBy { it.locale }
+        .filterValues { all -> all.all { it.cta == null && it.legal == null } }
+        .keys
         .map { "no call to action or legal line for $it: add adCopy[\"$it\"] to brand.json" }
 
 // The run's own pictures first, so a studio config cannot shadow a hero it has just made; then the brand's logos; then the caller's.
 private fun runImages(config: PipelineConfig, heroes: Map<Pair<String, AspectRatio>, Hero>): ImageSource {
-    val heroImages = heroes.entries.associate { (key, hero) -> "hero/${key.first}/${key.second.folder}" to hero.image }
+    val heroImages = heroes.entries.associate { (key, hero) ->
+        val (productId, shape) = key
+        "hero/$productId/${shape.folder}" to hero.image
+    }
     val logos = buildMap {
         put("logo/${LogoVariant.PRIMARY.name.lowercase()}", config.brand.logo)
         config.brand.logos.forEach { (variant, image) -> put("logo/${variant.name.lowercase()}", image) }
     }
+
     return ImageSource { ref -> heroImages[ref] ?: logos[ref] ?: config.images.image(ref) }
 }
 
@@ -195,75 +267,159 @@ private fun composeCreatives(
     contents: Map<String, List<CreativeContent>>,
     heroes: Map<Pair<String, AspectRatio>, Hero>,
     failures: MutableList<String>,
-    layoutFailures: MutableList<LayoutFailure>,
+    layoutFailures: MutableList<LayoutFailure>
 ): List<CreativeReport> = buildList {
     val images = runImages(config, heroes)
+
     for (product in brief.products) {
         // A product whose hero failed has no entry here; that failure is already recorded.
-        val available = heroes.keys.filter { it.first == product.id }.map { it.second }.toSet()
+        val available = heroes.keys
+            .filter { (productId, _) -> productId == product.id }
+            .map { (_, shape) -> shape }
+            .toSet()
         if (available.isEmpty()) continue
+
         for (format in config.formats) {
             val shape = heroShapeForFormat(config.template, format, available)
             val hero = heroes.getValue(product.id to shape)
+
             for ((locale, message) in messages) {
-                val content = contents.getValue(product.id).single { it.locale == locale }.copy(hero = config.heroRef(product.id, shape, hero))
-                val made = makeCreative(brief.campaignId, product, format, locale, message, content, shape, hero, images, config, failures, layoutFailures)
-                if (made != null) add(made)
+                val localized = contents.getValue(product.id).single { it.locale == locale }
+                val content = localized.copy(hero = config.heroRef(product.id, shape, hero))
+                val job = CreativeJob(
+                    campaignId = brief.campaignId,
+                    product = product,
+                    format = format,
+                    locale = locale,
+                    message = message,
+                    content = content,
+                    shape = shape,
+                    hero = hero,
+                    images = images,
+                    config = config
+                )
+
+                val made = makeCreative(job)
+                made.layoutFailure?.let { layoutFailures += it }
+                made.failure?.let { failures += it }
+                made.report?.let { add(it) }
             }
         }
     }
 }
 
-private fun makeCreative(
-    campaignId: String,
-    product: Product,
-    format: Format,
-    locale: String,
-    message: LocalizedMessage,
-    content: CreativeContent,
-    shape: AspectRatio,
-    hero: Hero,
-    images: ImageSource,
-    config: PipelineConfig,
-    failures: MutableList<String>,
-    layoutFailures: MutableList<LayoutFailure>,
-): CreativeReport? {
+/** What [makeCreative] needs to make the one creative of a product, format and locale. */
+private class CreativeJob(
+    val campaignId: String,
+    val product: Product,
+    val format: Format,
+    val locale: String,
+    val message: LocalizedMessage,
+    val content: CreativeContent,
+    val shape: AspectRatio,
+    val hero: Hero,
+    val images: ImageSource,
+    val config: PipelineConfig
+)
+
+/**
+ * What [makeCreative] found: the [report] of the creative made, or the [failure] sentence and, for a layout, its
+ * [layoutFailure].
+ */
+private class MadeCreative(
+    val report: CreativeReport? = null,
+    val failure: String? = null,
+    val layoutFailure: LayoutFailure? = null
+)
+
+private fun makeCreative(job: CreativeJob): MadeCreative {
+    val config = job.config
+    val product = job.product
+    val format = job.format
+    val locale = job.locale
+    val content = job.content
+    val hero = job.hero
     val where = "product ${product.id} ${format.id} $locale"
-    fun fail(reason: String): CreativeReport? {
-        val failure = "$where: $reason"
-        failures += failure
-        config.events(PipelineEvent.CreativeFailed(product.id, format.id, locale, reason))
-        return null
+
+    fun fail(reason: String, layoutFailure: LayoutFailure? = null): MadeCreative {
+        val failed = PipelineEvent.CreativeFailed(
+            productId = product.id,
+            formatId = format.id,
+            locale = locale,
+            reason = reason
+        )
+        config.events(failed)
+
+        return MadeCreative(failure = "$where: $reason", layoutFailure = layoutFailure)
     }
 
-    val document = when (val built = buildDocument(config.template, format, content, config.tokens, config.fonts)) {
+    val built = buildDocument(
+        template = config.template,
+        format = format,
+        content = content,
+        tokens = config.tokens,
+        fonts = config.fonts
+    )
+    val document = when (built) {
         is BuildResult.Built -> built.document
         is BuildResult.Failed -> {
-            layoutFailures += built.failure
-            return fail(built.failure.reason)
+            return fail(built.failure.reason, built.failure)
         }
     }
+
     val problems = validateDocument(document)
     if (problems.isNotEmpty()) return fail("the document built for it is not valid: ${problems.first()}")
 
-    val renderContext = RenderContext(config.tokens, config.fonts, images, Locale.forLanguageTag(locale))
-    val rendered = renderDocument(document, renderContext, 1.0)
-    val copy = document.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
-    val background = renderDocument(document, renderContext, 1.0, copy)
-    val ref = content.hero
-    val facts = CreativeFacts(
-        placeholderAssets = if (ref != null && hero.source == HeroSource.PLACEHOLDER) setOf(ref) else emptySet(),
-        generatedAssets = if (ref != null && hero.source != HeroSource.SUPPLIED && hero.source != HeroSource.PLACEHOLDER) setOf(ref) else emptySet(),
-        generatedFromReference = if (ref != null && hero.fromReference) setOf(ref) else emptySet(),
+    val renderContext = RenderContext(
+        tokens = config.tokens,
+        fonts = config.fonts,
+        images = job.images,
+        locale = Locale.forLanguageTag(locale)
     )
-    val outcomes = reviewCreative(document, rendered, background, renderContext, config.brand, facts)
+    val rendered = renderDocument(document = document, renderContext = renderContext, scale = 1.0)
+    val copy = document.layers
+        .filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }
+        .map { it.id }
+        .toSet()
+    val background = renderDocument(
+        document = document,
+        renderContext = renderContext,
+        scale = 1.0,
+        hide = copy
+    )
+
+    val ref = content.hero
+    val placeholderHero = hero.source == HeroSource.PLACEHOLDER
+    val generatedHero = hero.source != HeroSource.SUPPLIED && hero.source != HeroSource.PLACEHOLDER
+    val facts = CreativeFacts(
+        placeholderAssets = if (ref != null && placeholderHero) setOf(ref) else emptySet(),
+        generatedAssets = if (ref != null && generatedHero) setOf(ref) else emptySet(),
+        generatedFromReference = if (ref != null && hero.fromReference) setOf(ref) else emptySet()
+    )
+    val outcomes = reviewCreative(
+        document = document,
+        rendered = rendered,
+        background = background,
+        renderContext = renderContext,
+        brand = config.brand,
+        facts = facts
+    )
     val worst = worst(outcomes)
 
     val base = "${product.id}/${format.id}/$locale"
-    config.output.write("$campaignId/$base.png", pngBytes(rendered))
-    config.output.write("$campaignId/$base.json", encodeDocument(document).toByteArray(Charsets.UTF_8))
-    config.events(PipelineEvent.CreativeDone(product.id, format.id, locale, "$base.png", worst, document))
-    return CreativeReport(
+    config.output.write("${job.campaignId}/$base.png", pngBytes(rendered))
+    config.output.write("${job.campaignId}/$base.json", encodeDocument(document).toByteArray(Charsets.UTF_8))
+    val done = PipelineEvent.CreativeDone(
+        productId = product.id,
+        formatId = format.id,
+        locale = locale,
+        file = "$base.png",
+        worst = worst,
+        document = document
+    )
+    config.events(done)
+
+    val report = CreativeReport(
         product = product.id,
         format = format.id,
         size = "${format.width}x${format.height}",
@@ -271,13 +427,15 @@ private fun makeCreative(
         file = "$base.png",
         document = "$base.json",
         template = config.template.id,
-        heroShape = shape.label,
+        heroShape = job.shape.label,
         heroSource = hero.source,
         heroFromReference = hero.fromReference,
-        messageSource = message.source,
+        messageSource = job.message.source,
         outcomes = outcomes,
-        worst = worst,
+        worst = worst
     )
+
+    return MadeCreative(report = report)
 }
 
 // A picture with no see-through pixel goes out as RGB: it is smaller and quicker to encode than the same pixels with an alpha channel.
@@ -286,9 +444,12 @@ private fun pngBytes(rendered: RenderedDocument): ByteArray {
     val pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
     val opaque = pixels.all { it ushr 24 == 0xFF }
     val out = if (opaque) {
-        BufferedImage(image.width, image.height, BufferedImage.TYPE_INT_RGB).also { it.setRGB(0, 0, image.width, image.height, pixels, 0, image.width) }
+        BufferedImage(image.width, image.height, BufferedImage.TYPE_INT_RGB).also {
+            it.setRGB(0, 0, image.width, image.height, pixels, 0, image.width)
+        }
     } else {
         image
     }
+
     return ByteArrayOutputStream().also { ImageIO.write(out, "png", it) }.toByteArray()
 }

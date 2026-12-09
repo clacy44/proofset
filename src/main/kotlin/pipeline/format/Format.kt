@@ -14,7 +14,7 @@ enum class FormatGroup {
     @SerialName("display") DISPLAY,
     @SerialName("web") WEB,
     @SerialName("email") EMAIL,
-    @SerialName("custom") CUSTOM,
+    @SerialName("custom") CUSTOM
 }
 
 @Serializable
@@ -37,7 +37,7 @@ enum class AspectClass {
     @SerialName("square") SQUARE,
     @SerialName("landscape") LANDSCAPE,
     @SerialName("wide") WIDE,
-    @SerialName("strip") STRIP,
+    @SerialName("strip") STRIP
 }
 
 /**
@@ -45,6 +45,7 @@ enum class AspectClass {
  */
 fun aspectClassOf(width: Int, height: Int): AspectClass {
     val a = width.toDouble() / height
+
     return when {
         a < 0.35 -> AspectClass.SKYSCRAPER
         a < 0.65 -> AspectClass.TALL
@@ -59,7 +60,13 @@ fun aspectClassOf(width: Int, height: Int): AspectClass {
 /** Every side max(0.06u, 4 px), where u is the shorter side. */
 fun defaultSafeArea(width: Int, height: Int): Insets {
     val side = max(0.06 * min(width, height), 4.0)
-    return Insets(side, side, side, side)
+
+    return Insets(
+        top = side,
+        right = side,
+        bottom = side,
+        left = side
+    )
 }
 
 /** The format's own safe area, or the default for its size. */

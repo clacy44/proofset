@@ -66,6 +66,7 @@ private fun layoutFailureText(failure: LayoutFailure) =
 private fun header(report: RunReport): String {
     val blocking = report.count(Status.BLOCKING)
     val warnings = report.count(Status.WARNING)
+
     return """
 <h1>${escape(report.campaignId)}</h1>
 <p>Template: ${escape(report.template)} | Formats: ${report.formats.size} | Generator: ${escape(report.generator)} | Hero mode: ${report.heroMode} |
@@ -75,11 +76,18 @@ Images generated: ${report.imagesGenerated} | Images reused: ${report.imagesReus
 """
 }
 
-private fun listSection(title: String, items: List<String>) =
-    if (items.isEmpty()) "" else "<h2>$title</h2>\n<ul>\n${items.joinToString("\n") { "<li>${escape(it)}</li>" }}\n</ul>"
+private fun listSection(title: String, items: List<String>): String {
+    if (items.isEmpty()) return ""
 
-private fun productSections(creatives: List<CreativeReport>) =
-    creatives.groupBy { it.product }.entries.joinToString("\n") { (product, ofProduct) -> productSection(product, ofProduct) }
+    val entries = items.joinToString("\n") { "<li>${escape(it)}</li>" }
+
+    return "<h2>$title</h2>\n<ul>\n$entries\n</ul>"
+}
+
+private fun productSections(creatives: List<CreativeReport>) = creatives
+    .groupBy { it.product }
+    .entries
+    .joinToString("\n") { (product, ofProduct) -> productSection(product, ofProduct) }
 
 // One row per locale; within it the cards keep the order the creatives were made in, which is the format table's order.
 private fun productSection(product: String, creatives: List<CreativeReport>) = """
@@ -96,13 +104,15 @@ ${creatives.joinToString("\n") { card(it) }}
 
 private fun card(creative: CreativeReport): String {
     val shown = creative.outcomes.filter { it.status != Status.PASS }
+    val outcomeList = if (shown.isEmpty()) "" else "<ul>\n" + shown.joinToString("\n") { outcomeItem(it) } + "\n</ul>"
+
     return """
 <figure class="card ${css(creative.worst)}">
 <a href="${escape(creative.file)}"><img src="${escape(creative.file)}" alt="${escape(creative.file)}" loading="lazy"></a>
 <figcaption>
 <div>${escape(creative.format)} | ${escape(creative.size)} | <span class="status ${css(creative.worst)}">${label(creative.worst)}</span></div>
 <div>hero: ${heroLabel(creative)} (${escape(creative.heroShape)}) | message: ${creative.messageSource}</div>
-${if (shown.isEmpty()) "" else "<ul>\n" + shown.joinToString("\n") { outcomeItem(it) } + "\n</ul>"}
+$outcomeList
 </figcaption>
 </figure>
 """

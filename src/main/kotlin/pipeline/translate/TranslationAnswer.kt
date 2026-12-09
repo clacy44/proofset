@@ -31,14 +31,19 @@ internal sealed interface AnswerReading {
 internal fun readTranslation(text: String, request: TranslationRequest): AnswerReading =
     ShortAnswer.read(text, { AnswerReading.Unusable(it) }) { root ->
         val answer = root as? JsonObject ?: return@read AnswerReading.Unusable("The answer was not one JSON object.")
+
         val named = CopyField.entries.map { it.key }.toSet()
         val stranger = answer.keys.firstOrNull { it != REFUSAL_KEY && it !in named }
+
         when {
             REFUSAL_KEY in answer -> refusedBy(answer)
             stranger != null -> AnswerReading.Unusable("The answer had a field that was not asked for.")
-            else -> AnswerReading.Fields(
-                request.source.keys.sortedBy { it.ordinal }.associateWith { checkField(it, answer[it.key], request) }
-            )
+            else -> {
+                val outcomes = request.source.keys
+                    .sortedBy { it.ordinal }
+                    .associateWith { checkField(it, answer[it.key], request) }
+                AnswerReading.Fields(outcomes)
+            }
         }
     }
 
@@ -61,10 +66,12 @@ internal fun checkField(field: CopyField, element: JsonElement?, request: Transl
         is Lines.Read -> read.lines
         is Lines.Bad -> return FieldOutcome.Failed(read.problem)
     }
+
     val problem = lines.firstNotNullOfOrNull { lineProblem(field, it) }
         ?: lines.size.takeIf { it > field.lines }?.let { "It had $it lines, and at most ${field.lines} fit." }
         ?: nameProblem(request.source.getValue(field).joinToString(" "), lines.joinToString(" "), request.namesToKeep)
         ?: avoidProblem(lines, request.wordsToAvoid)
+
     return if (problem == null) FieldOutcome.Written(lines) else FieldOutcome.Failed(problem)
 }
 
@@ -80,6 +87,7 @@ private sealed interface Lines {
  */
 private fun linesOf(field: CopyField, element: JsonElement?): Lines {
     if (element == null) return Lines.Bad("The answer had nothing for this field.")
+
     val raw = when {
         field.lines == 1 -> listOf(element.stringOrNull() ?: return Lines.Bad("It was not text."))
         else -> {
@@ -87,7 +95,9 @@ private fun linesOf(field: CopyField, element: JsonElement?): Lines {
             items.map { it.stringOrNull() ?: return Lines.Bad("It was not a list of lines.") }
         }
     }
+
     val lines = raw.map { it.trim() }.filter { it.isNotEmpty() }
+
     return if (lines.isEmpty()) Lines.Bad("It was empty.") else Lines.Read(lines)
 }
 
@@ -109,6 +119,7 @@ private fun lineProblem(field: CopyField, line: String): String? = when {
  */
 private fun avoidProblem(lines: List<String>, avoid: List<String>): String? {
     val text = lines.joinToString(" ")
+
     return avoid
         .map { it.trim() }
         .filter { it.isNotEmpty() }

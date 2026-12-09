@@ -82,6 +82,7 @@ fun parseHexColor(text: String): Color? =
 
 internal fun loadKitText(brandText: String, folder: Path): BrandKit {
     val brand = parseBrandText(brandText)
+
     val logo = try {
         ImageIO.read(folder.resolve(brand.logo).toFile())
     } catch (_: IOException) {
@@ -89,6 +90,7 @@ internal fun loadKitText(brandText: String, folder: Path): BrandKit {
     } catch (_: InvalidPathException) {
         null
     }
+
     val font = try {
         // From a stream, not the file: createFont(File) keeps the file open, which blocks deleting it on Windows.
         Files.newInputStream(folder.resolve(brand.font)).use { Font.createFont(Font.TRUETYPE_FONT, it) }
@@ -99,6 +101,7 @@ internal fun loadKitText(brandText: String, folder: Path): BrandKit {
     } catch (_: InvalidPathException) {
         null
     }
+
     val textColor = parseHexColor(brand.textColor)
     val accentColor = parseHexColor(brand.accentColor)
     val (logos, logoProblems) = loadLogoVariants(brand, folder)
@@ -107,38 +110,26 @@ internal fun loadKitText(brandText: String, folder: Path): BrandKit {
     // sentence back.
     val problems = buildList {
         if (brand.name.isBlank()) add(InputProblem("name", ProblemKind.BLANK, "name must not be blank"))
-        if (brand.imageStyle.isBlank()) add(
-            InputProblem("imageStyle", ProblemKind.BLANK, "imageStyle must not be blank")
-        )
+        if (brand.imageStyle.isBlank()) {
+            add(InputProblem("imageStyle", ProblemKind.BLANK, "imageStyle must not be blank"))
+        }
         addAll(promptTemplateProblems(brand.promptTemplate))
-        if (logo == null) add(
-            InputProblem(
-                "logo",
-                ProblemKind.INVALID,
-                "logo \"${brand.logo}\" is missing or not a readable image (paths are relative to $folder)"
-            )
-        )
-        if (font == null) add(
-            InputProblem(
-                "font",
-                ProblemKind.INVALID,
-                "font \"${brand.font}\" is missing or not a TrueType font (paths are relative to $folder)"
-            )
-        )
-        if (textColor == null) add(
-            InputProblem(
-                "textColor",
-                ProblemKind.INVALID,
-                "textColor must be #RRGGBB, but is \"${brand.textColor}\""
-            )
-        )
-        if (accentColor == null) add(
-            InputProblem(
-                "accentColor",
-                ProblemKind.INVALID,
-                "accentColor must be #RRGGBB, but is \"${brand.accentColor}\""
-            )
-        )
+        if (logo == null) {
+            val message = "logo \"${brand.logo}\" is missing or not a readable image (paths are relative to $folder)"
+            add(InputProblem("logo", ProblemKind.INVALID, message))
+        }
+        if (font == null) {
+            val message = "font \"${brand.font}\" is missing or not a TrueType font (paths are relative to $folder)"
+            add(InputProblem("font", ProblemKind.INVALID, message))
+        }
+        if (textColor == null) {
+            val message = "textColor must be #RRGGBB, but is \"${brand.textColor}\""
+            add(InputProblem("textColor", ProblemKind.INVALID, message))
+        }
+        if (accentColor == null) {
+            val message = "accentColor must be #RRGGBB, but is \"${brand.accentColor}\""
+            add(InputProblem("accentColor", ProblemKind.INVALID, message))
+        }
         addAll(paletteProblems(brand.colors))
         addAll(typographyProblems(brand.typography))
         addAll(logoProblems)
@@ -149,20 +140,21 @@ internal fun loadKitText(brandText: String, folder: Path): BrandKit {
         }
         brand.prohibitedWordsByLocale.forEach { (locale, words) ->
             if (words.any { it.isBlank() }) {
-                add(
-                    InputProblem(
-                        "prohibitedWordsByLocale",
-                        ProblemKind.BLANK,
-                        "prohibitedWordsByLocale[$locale] must not contain a blank word",
-                        key = locale
-                    )
+                val problem = InputProblem(
+                    field = "prohibitedWordsByLocale",
+                    kind = ProblemKind.BLANK,
+                    message = "prohibitedWordsByLocale[$locale] must not contain a blank word",
+                    key = locale
                 )
+                add(problem)
             }
         }
     }
+
     // The null checks repeat problems already listed; they let the compiler treat the values as present below.
     if (problems.isNotEmpty() || logo == null || font == null || textColor == null || accentColor == null) {
         throw invalidInput("brand kit", problems)
     }
+
     return BrandKit(brand, logo, font, textColor, accentColor, logos)
 }

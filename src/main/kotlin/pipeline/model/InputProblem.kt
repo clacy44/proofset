@@ -16,7 +16,7 @@ enum class ProblemKind {
     @SerialName("invalid") INVALID, // wrong shape: not an id, not a language tag, not #RRGGBB, not WxH
     @SerialName("reserved") RESERVED, // a Windows device name (con, aux, com1 ...) used as an id or locale
     @SerialName("duplicate") DUPLICATE, // the same id or value given twice
-    @SerialName("unknown") UNKNOWN, // names something that does not exist (format, template, font, asset, placeholder)
+    @SerialName("unknown") UNKNOWN // names something that does not exist (format, template, font, asset, placeholder)
 }
 
 /**

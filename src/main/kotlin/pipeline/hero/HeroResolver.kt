@@ -5,6 +5,7 @@ import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.storage.Storage
+import io.github.clacy44.creative.pipeline.template.heroShapesNeeded
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -25,7 +26,7 @@ enum class HeroMode { SINGLE, PER_RATIO }
 /**
  * The shape to generate for an output ratio when every ratio is generated as such: the square in single mode, the ratio
  * itself in per-ratio mode. The pipeline's per-ratio runs instead generate the shapes the template and formats use
- * ([io.github.clacy44.creative.pipeline.template.heroShapesNeeded]), and pass them to resolveHeroes.
+ * ([heroShapesNeeded]), and pass them to resolveHeroes.
  */
 fun generationShape(output: AspectRatio, mode: HeroMode): AspectRatio = when (mode) {
     HeroMode.SINGLE -> AspectRatio.SQUARE
@@ -38,7 +39,7 @@ enum class HeroSource {
     @SerialName("supplied") SUPPLIED,
     @SerialName("generatedEarlier") GENERATED_EARLIER,
     @SerialName("generatedNow") GENERATED_NOW,
-    @SerialName("placeholder") PLACEHOLDER,
+    @SerialName("placeholder") PLACEHOLDER
 }
 
 /**
@@ -69,7 +70,9 @@ fun logoReference(logo: BufferedImage): ReferenceImage? {
  */
 private fun findReference(product: Product, assets: Storage): ReferenceImage? {
     val key = referenceKeys(product).firstOrNull(assets::exists) ?: return null
-    return ReferenceImage(assets.read(key), if (key.endsWith(".png")) "image/png" else "image/jpeg")
+    val mimeType = if (key.endsWith(".png")) "image/png" else "image/jpeg"
+
+    return ReferenceImage(assets.read(key), mimeType)
 }
 
 /**
@@ -100,24 +103,40 @@ suspend fun resolveHero(
     withReference: Boolean = false,
     logo: ReferenceImage? = null
 ): Hero {
-    val supplied = suppliedNames.map { "${product.id}/$it" }.firstOrNull(assets::exists)
+    val supplied = suppliedNames
+        .map { "${product.id}/$it" }
+        .firstOrNull(assets::exists)
     if (supplied != null) return Hero(decode(assets.read(supplied), supplied), HeroSource.SUPPLIED, key = supplied)
+
     val photo = if (withReference) findReference(product, assets) else null
     val fromReference = photo != null
     val reference = photo ?: logo
     val earlier = listOf("png", "jpg")
-        .map { generatedKey(product, shape, prompt, reference, it) }
+        .map { extension -> generatedKey(product, shape, prompt, reference, extension) }
         .firstOrNull(assets::exists)
     if (earlier != null) {
-        return Hero(decode(assets.read(earlier), earlier), HeroSource.GENERATED_EARLIER, fromReference, earlier)
+        return Hero(
+            image = decode(assets.read(earlier), earlier),
+            source = HeroSource.GENERATED_EARLIER,
+            fromReference = fromReference,
+            key = earlier
+        )
     }
 
     val bytes = generator.generate(prompt, shape, reference)
     val image = decode(bytes, "the image from generator ${generator.id}")
     if (generator.isPlaceholder) return Hero(image, HeroSource.PLACEHOLDER)
-    val key = generatedKey(product, shape, prompt, reference, if (isPng(bytes)) "png" else "jpg")
+
+    val extension = if (isPng(bytes)) "png" else "jpg"
+    val key = generatedKey(product, shape, prompt, reference, extension)
     assets.write(key, bytes)
-    return Hero(image, HeroSource.GENERATED_NOW, fromReference, key)
+
+    return Hero(
+        image = image,
+        source = HeroSource.GENERATED_NOW,
+        fromReference = fromReference,
+        key = key
+    )
 }
 
 private fun generatedKey(
@@ -133,7 +152,11 @@ private fun inputHash(prompt: String, reference: ReferenceImage?): String {
     val digest = MessageDigest.getInstance("SHA-256")
     digest.update(prompt.toByteArray(Charsets.UTF_8))
     if (reference != null) digest.update(reference.bytes)
-    return HexFormat.of().formatHex(digest.digest()).take(8)
+
+    return HexFormat
+        .of()
+        .formatHex(digest.digest())
+        .take(8)
 }
 
 private fun isPng(bytes: ByteArray) = bytes.take(pngSignature.size) == pngSignature.toList()
@@ -145,5 +168,6 @@ private fun decode(bytes: ByteArray, origin: String): BufferedImage {
     } catch (e: IOException) {
         throw IllegalStateException(message, e)
     }
+
     return image ?: error(message)
 }

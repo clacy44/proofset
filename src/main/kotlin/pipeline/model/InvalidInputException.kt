@@ -17,8 +17,7 @@ class InvalidInputException(
     val source: String,
     val problems: List<String>,
     val issues: List<InputProblem> = emptyList()
-) :
-    Exception((listOf("The $source is invalid:") + problems.map { "  - $it" }).joinToString("\n"))
+) : Exception((listOf("The $source is invalid:") + problems.map { "  - $it" }).joinToString("\n"))
 
 /**
  * Words a JSON syntax or shape error as one problem. Only the first line of the library's message is kept, because the
@@ -30,7 +29,8 @@ internal fun jsonProblem(e: SerializationException): String {
 }
 
 /** [jsonProblem] as an [InputProblem] about the file as a whole. */
-internal fun jsonIssue(e: SerializationException): InputProblem = InputProblem("", ProblemKind.INVALID, jsonProblem(e))
+internal fun jsonIssue(e: SerializationException): InputProblem =
+    InputProblem(field = "", kind = ProblemKind.INVALID, message = jsonProblem(e))
 
 /**
  * Reads an input file as UTF-8 text. A file that is missing or cannot be read becomes an [InvalidInputException] for

@@ -18,7 +18,7 @@ enum class CopyField(
     SUBHEADLINE("subheadline", 80),
     CTA("cta", 18),
     LEGAL("legal", 120),
-    BADGE("badge", 24, lines = 3),
+    BADGE("badge", 24, lines = 3)
 }
 
 /**

@@ -23,5 +23,5 @@ class PreparedRun internal constructor(
     internal val failures: List<String>,
     internal val warnings: List<String>,
     internal val heroMs: Long,
-    val heroes: Map<Pair<String, AspectRatio>, Hero>,
+    val heroes: Map<Pair<String, AspectRatio>, Hero>
 )

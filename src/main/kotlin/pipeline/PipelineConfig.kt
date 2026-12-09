@@ -37,7 +37,7 @@ class PipelineConfig(
     val tokens: BrandTokens = brandTokens(brand),
     val images: ImageSource = ImageSource { null },
     val heroRef: (productId: String, shape: AspectRatio, hero: Hero) -> String = { productId, shape, _ -> "hero/$productId/" + shape.folder },
-    val events: (PipelineEvent) -> Unit = {},
+    val events: (PipelineEvent) -> Unit = {}
 )
 
 /** [this] with [template] as its template and every other field as it is. */
@@ -54,5 +54,5 @@ internal fun PipelineConfig.withTemplate(template: Template): PipelineConfig = P
     tokens = tokens,
     images = images,
     heroRef = heroRef,
-    events = events,
+    events = events
 )

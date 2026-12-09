@@ -58,11 +58,31 @@ class S3ObjectStore(
     }
 
     override fun put(key: String, bytes: ByteArray) {
-        inBucket { s3.putObject({ it.bucket(bucket).key(key).contentType(contentTypeOf(key)) }, RequestBody.fromBytes(bytes)) }
+        inBucket {
+            s3.putObject(
+                { request ->
+                    request
+                        .bucket(bucket)
+                        .key(key)
+                        .contentType(contentTypeOf(key))
+                },
+                RequestBody.fromBytes(bytes)
+            )
+        }
     }
 
     override fun putFile(key: String, file: Path) {
-        inBucket { s3.putObject({ it.bucket(bucket).key(key).contentType(contentTypeOf(key)) }, RequestBody.fromFile(file)) }
+        inBucket {
+            s3.putObject(
+                { request ->
+                    request
+                        .bucket(bucket)
+                        .key(key)
+                        .contentType(contentTypeOf(key))
+                },
+                RequestBody.fromFile(file)
+            )
+        }
     }
 
     override fun get(key: String): ByteArray? =
@@ -80,11 +100,22 @@ class S3ObjectStore(
         inBucket(bucketLevel = true) {
             val found = ArrayList<StoredObject>()
             var token: String? = null
+
             do {
-                val page = s3.listObjectsV2 { request -> request.bucket(bucket).prefix(prefix).continuationToken(token) }
-                page.contents().forEach { found += StoredObject(it.key(), it.size() ?: 0L, it.eTag()?.trim('"')) }
+                val page = s3.listObjectsV2 { request ->
+                    request
+                        .bucket(bucket)
+                        .prefix(prefix)
+                        .continuationToken(token)
+                }
+                page.contents().forEach { entry ->
+                    val size = entry.size() ?: 0L
+                    val etag = entry.eTag()?.trim('"')
+                    found += StoredObject(entry.key(), size, etag)
+                }
                 token = if (page.isTruncated == true) page.nextContinuationToken() else null
             } while (token != null)
+
             found.sortedBy { it.key }
         }
 
@@ -130,9 +161,14 @@ internal fun s3TimeoutSettings(): ClientOverrideConfiguration =
  */
 fun openS3ObjectStore(bucket: String): S3ObjectStore {
     try {
-        return S3ObjectStore(S3Client.builder().overrideConfiguration(s3TimeoutSettings()).build(), bucket)
+        val client = S3Client
+            .builder()
+            .overrideConfiguration(s3TimeoutSettings())
+            .build()
+
+        return S3ObjectStore(client, bucket)
     } catch (e: SdkException) {
-        throw storeFailure(e, bucket, bucketLevel = true)
+        throw storeFailure(e = e, bucket = bucket, bucketLevel = true)
     }
 }
 
@@ -143,6 +179,7 @@ fun openS3ObjectStore(bucket: String): S3ObjectStore {
 internal fun problemOf(e: SdkException, bucketLevel: Boolean): StoreProblem {
     if (e is AwsServiceException) {
         val code = e.awsErrorDetails()?.errorCode().orEmpty()
+
         return when {
             e is NoSuchBucketException || code == "NoSuchBucket" || (bucketLevel && e.statusCode() == NOT_FOUND) -> StoreProblem.NO_BUCKET
             code in wrongRegionCodes || e.statusCode() in 301..308 -> StoreProblem.WRONG_REGION
@@ -151,7 +188,9 @@ internal fun problemOf(e: SdkException, bucketLevel: Boolean): StoreProblem {
             else -> StoreProblem.OTHER
         }
     }
+
     val text = e.message.orEmpty()
+
     return when {
         e is ApiCallTimeoutException || e is ApiCallAttemptTimeoutException || causedByNetwork(e) -> StoreProblem.OFFLINE
         text.contains("load region", ignoreCase = true) -> StoreProblem.NO_REGION
@@ -164,10 +203,12 @@ internal fun problemOf(e: SdkException, bucketLevel: Boolean): StoreProblem {
 private fun causedByNetwork(e: Throwable): Boolean {
     var cause: Throwable? = e
     var depth = 0
+
     while (cause != null && depth++ < 8) {
         if (cause is IOException) return true
         cause = cause.cause?.takeIf { it !== cause }
     }
+
     return false
 }
 
@@ -179,6 +220,7 @@ private fun causedByNetwork(e: Throwable): Boolean {
  */
 internal fun storeFailure(e: SdkException, bucket: String, bucketLevel: Boolean): ObjectStoreException {
     val problem = problemOf(e, bucketLevel)
+
     val sentence = when (problem) {
         StoreProblem.NO_BUCKET -> "The bucket $bucket was not found. Check the bucket name (S3_BUCKET) and the region."
         StoreProblem.WRONG_REGION -> "The bucket $bucket is in another region than the one in use. Set the AWS_REGION environment variable to the region of the bucket, or set that region in ~/.aws/config."
@@ -188,6 +230,7 @@ internal fun storeFailure(e: SdkException, bucket: String, bucketLevel: Boolean)
         StoreProblem.OFFLINE -> "AWS cannot be reached. Check the network connection and try again."
         StoreProblem.OTHER -> otherSentence(e)
     }
+
     return ObjectStoreException(problem, sentence)
 }
 
@@ -198,8 +241,11 @@ internal fun storeFailure(e: SdkException, bucket: String, bucketLevel: Boolean)
 private fun otherSentence(e: SdkException): String {
     if (e is AwsServiceException) {
         val code = e.awsErrorDetails()?.errorCode()?.takeIf { safeCode.matches(it) }
-        return "Amazon S3 refused the request" + (code?.let { " (error $it, status ${e.statusCode()})" } ?: " (status ${e.statusCode()})") + "."
+        val detail = code?.let { " (error $it, status ${e.statusCode()})" } ?: " (status ${e.statusCode()})"
+
+        return "Amazon S3 refused the request$detail."
     }
+
     return CLIENT_FAILURE_SENTENCE
 }
 

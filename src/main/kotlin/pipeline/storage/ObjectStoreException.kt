@@ -26,7 +26,7 @@ enum class StoreProblem {
     OFFLINE,
 
     /** Anything else; the sentence says what the store answered. */
-    OTHER,
+    OTHER
 }
 
 /**

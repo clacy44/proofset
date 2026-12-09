@@ -67,33 +67,61 @@ suspend fun resolveHeroes(
             val hasReference = hasReference(product, assets)
             val withPhoto = hasReference && generator.usesReference
             val withLogo = !hasReference && logo != null && generator.usesReference
+
             val reference = when {
                 withPhoto -> PromptReference.PHOTO
                 withLogo -> PromptReference.LOGO
                 else -> PromptReference.NONE
             }
+
             val prompt = heroPrompt(product, brief, brand, shape, reference)
-            events(PipelineEvent.HeroStarted(product.id, shape.label, generator.id, prompt, reference != PromptReference.NONE))
-            val started = TimeSource.Monotonic.markNow()
-            val hero = resolveHero(product, shape, prompt, assets, generator, withPhoto, logo.takeIf { withLogo })
-            events(
-                PipelineEvent.HeroResolved(
-                    product.id, shape.label, hero.source, hero.fromReference, hero.key,
-                    started.elapsedNow().inWholeMilliseconds
-                )
+            val startedEvent = PipelineEvent.HeroStarted(
+                productId = product.id,
+                shape = shape.label,
+                generator = generator.id,
+                prompt = prompt,
+                withReference = reference != PromptReference.NONE
             )
+            events(startedEvent)
+
+            val started = TimeSource.Monotonic.markNow()
+            val hero = resolveHero(
+                product = product,
+                shape = shape,
+                prompt = prompt,
+                assets = assets,
+                generator = generator,
+                withReference = withPhoto,
+                logo = logo.takeIf { withLogo }
+            )
+            val resolvedEvent = PipelineEvent.HeroResolved(
+                productId = product.id,
+                shape = shape.label,
+                source = hero.source,
+                fromReference = hero.fromReference,
+                key = hero.key,
+                ms = started.elapsedNow().inWholeMilliseconds
+            )
+            events(resolvedEvent)
+
             val referenceUnused = hasReference && !generator.usesReference && hero.source != HeroSource.SUPPLIED
+
             HeroOutcome.Resolved(product, shape, hero, referenceUnused)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             val failure = "product ${product.id} (${shape.label}): ${e.message}"
             events(PipelineEvent.HeroFailed(product.id, shape.label, e.message ?: e.toString()))
+
             HeroOutcome.Failed(failure)
         }
 
-    val wanted = shapes?.toList() ?: brief.aspectRatios.map { generationShape(it, mode) }.distinct()
+    val derived = brief.aspectRatios
+        .map { generationShape(it, mode) }
+        .distinct()
+    val wanted = shapes?.toList() ?: derived
     val limit = Semaphore(MAX_CONCURRENT_HEROES)
+
     // The coroutines share nothing: each returns its outcome, and the results are sorted out here once all have
     // finished.
     val outcomes = coroutineScope {
@@ -101,12 +129,19 @@ suspend fun resolveHeroes(
             wanted.map { shape -> async(Dispatchers.IO) { limit.withPermit { resolveOne(product, shape) } } }
         }.awaitAll()
     }
+
     val heroes = outcomes.filterIsInstance<HeroOutcome.Resolved>().associate { (it.product.id to it.shape) to it.hero }
     val failures = outcomes.filterIsInstance<HeroOutcome.Failed>().map { it.failure }
+
     // One warning per product, however many shapes it has.
-    val warnings =
-        outcomes.asSequence().filterIsInstance<HeroOutcome.Resolved>().filter { it.referenceUnused }.map { it.product.id }.distinct()
-            .map { "product $it: the reference photo was not used, as the ${generator.id} generator cannot take one" }
-            .toList()
+    val warnings = outcomes
+        .asSequence()
+        .filterIsInstance<HeroOutcome.Resolved>()
+        .filter { it.referenceUnused }
+        .map { it.product.id }
+        .distinct()
+        .map { "product $it: the reference photo was not used, as the ${generator.id} generator cannot take one" }
+        .toList()
+
     return HeroResults(heroes, failures, warnings)
 }

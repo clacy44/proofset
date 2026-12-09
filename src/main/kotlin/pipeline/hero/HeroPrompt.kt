@@ -58,7 +58,13 @@ fun heroPrompt(
     brand: Brand,
     shape: AspectRatio,
     withReference: Boolean = false
-): String = heroPrompt(product, brief, brand, shape, photoReference(withReference))
+): String = heroPrompt(
+    product = product,
+    brief = brief,
+    brand = brand,
+    shape = shape,
+    reference = photoReference(withReference)
+)
 
 /** [heroPrompt] for what the attached image shows. */
 fun heroPrompt(product: Product, brief: Brief, brand: Brand, shape: AspectRatio, reference: PromptReference): String =
@@ -76,6 +82,7 @@ fun fillPromptTemplate(product: Product, brief: Brief, brand: Brand): String {
         "audience" to brief.audience,
         "region" to brief.market.region
     )
+
     // One pass, so text that was just inserted is never scanned again for braces.
     return promptPlaceholderPattern.replace(brand.promptTemplate) { values[it.groupValues[1]] ?: it.value }
 }
@@ -110,8 +117,11 @@ fun heroPromptFrom(creative: String, shape: AspectRatio, reference: PromptRefere
  */
 fun backdropCreative(product: Product, brief: Brief, brand: Brand): String {
     val style = brand.imageStyle.trim().trimEnd('.')
-    val opening = if (style.takeWhile { !it.isWhitespace() }.drop(1).any { it.isUpperCase() }) style else style.replaceFirstChar { it.uppercaseChar() }
+    val firstWord = style.takeWhile { !it.isWhitespace() }
+    val keepsCapitals = firstWord.drop(1).any { it.isUpperCase() }
+    val opening = if (keepsCapitals) style else style.replaceFirstChar { it.uppercaseChar() }
     val audience = brief.audience.trimEnd { it == '.' || it.isWhitespace() }
+
     return "$opening. A backdrop for an advertisement of ${product.name} for $audience."
 }
 
@@ -141,7 +151,10 @@ fun productCreative(product: Product): String {
     val name = product.name.trim().trimEnd('.')
     val description = product.description.trim()
     val closed = if (description.isEmpty() || description.last() in ".!?") description else "$description."
-    return listOf("$name.", closed).filter { it.isNotEmpty() }.joinToString(" ")
+
+    return listOf("$name.", closed)
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
 }
 
 /**
@@ -155,8 +168,12 @@ fun productAlonePromptFrom(
     colorWord: String,
     colorHex: String,
     withReference: Boolean = false
-): String =
-    productAlonePromptFrom(creative, colorWord, colorHex, photoReference(withReference))
+): String = productAlonePromptFrom(
+    creative = creative,
+    colorWord = colorWord,
+    colorHex = colorHex,
+    reference = photoReference(withReference)
+)
 
 /**
  * [productAlonePromptFrom] for what the attached image shows: nothing, a photograph of the product, or the brand's
