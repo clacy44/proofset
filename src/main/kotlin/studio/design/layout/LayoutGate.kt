@@ -17,10 +17,12 @@ import io.github.clacy44.creative.studio.keys.holdsKey
  */
 fun gateLayout(text: String, id: String, secrets: Collection<String>): PlanResult<AcceptedPlan> {
     if (holdsKey(text, secrets)) return PlanResult.Refused(listOf(KEY_IN_TEXT_SENTENCE))
+
     val accepted = acceptPlan(text, id)
-    if (accepted is PlanResult.Ok && holdsKey(encodePlan(accepted.value.plan), secrets)) return PlanResult.Refused(
-        listOf(KEY_IN_TEXT_SENTENCE)
-    )
+    if (accepted is PlanResult.Ok && holdsKey(encodePlan(accepted.value.plan), secrets)) {
+        return PlanResult.Refused(listOf(KEY_IN_TEXT_SENTENCE))
+    }
+
     return accepted
 }
 
@@ -32,14 +34,18 @@ private const val KEY_IN_TEXT_SENTENCE = "The text holds something that looks li
  */
 fun decodedPlanText(text: String): String? = (decodePlan(text) as? PlanResult.Ok)?.let { encodePlan(it.value) }
 
+private val unicodeEscape = Regex("""\\u([0-9a-fA-F]{4})""")
+
 /**
  * [text] with every JSON unicode escape (a backslash, u and four hexadecimal digits in either case) written as its
  * character: the one place a text that is not a plan is read so.
  */
-internal fun escapesRead(text: String): String = Regex("""\\u([0-9a-fA-F]{4})""").replace(text) { it.groupValues[1]
-    .toInt(16)
-    .toChar()
-    .toString() }
+internal fun escapesRead(text: String): String = unicodeEscape.replace(text) {
+    it.groupValues[1]
+        .toInt(16)
+        .toChar()
+        .toString()
+}
 
 /**
  * True when [text] holds a key as it is written, or with its unicode escapes read ([escapesRead]), or when the plan it
@@ -47,4 +53,6 @@ internal fun escapesRead(text: String): String = Regex("""\\u([0-9a-fA-F]{4})"""
  * plan.
  */
 fun answerRepeatsKey(text: String, secrets: Collection<String>): Boolean =
-    holdsKey(text, secrets) || holdsKey(escapesRead(text), secrets) || decodedPlanText(text)?.let { holdsKey(it, secrets) } == true
+    holdsKey(text, secrets) ||
+        holdsKey(escapesRead(text), secrets) ||
+        decodedPlanText(text)?.let { holdsKey(it, secrets) } == true

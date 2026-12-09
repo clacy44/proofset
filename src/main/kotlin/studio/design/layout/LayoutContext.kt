@@ -50,7 +50,8 @@ class LayoutContext(
      * The words the picture rules build with: the campaign's copy in the language of its market, else the first
      * language the proof has.
      */
-    val marketContent: CreativeContent get() = proof.copy[campaign.brief.market.locale] ?: proof.copy.getValue(locales.first())
+    val marketContent: CreativeContent
+        get() = proof.copy[campaign.brief.market.locale] ?: proof.copy.getValue(locales.first())
 
     /**
      * True when the campaign marks the legal line required in any of its languages: the proof builds each language with
@@ -62,8 +63,9 @@ class LayoutContext(
      * What the model is told for the candidate that is asked for [concept] (null for none: a revision has none), number
      * [number] of [of], with the [others] of its request; [direction] is a person's wish for it, [revises] the plan of
      * the layout it changes, as stored, and [pictures] what was measured in each product's photograph. A concept brings
-     * its worked example (workedExampleFor, one lookup): the studio's finished worked plan of its family,
-     * else its built-in design, and [PlanBrief.exampleKind] says which; a family with neither shows the plan that shows the format only.
+     * its worked example (workedExampleFor, one lookup): the studio's finished worked plan of its family, else its
+     * built-in design, and [PlanBrief.exampleKind] says which; a family with neither shows the plan that shows the
+     * format only.
      */
     fun brief(
         concept: PlanConcept?,
@@ -74,27 +76,35 @@ class LayoutContext(
         of: Int = 1,
         pictures: List<PlanPictureNote> = emptyList()
     ): PlanBrief {
-        val c = campaign
-        val words = c.copy[c.brief.market.locale]?.takeIf { it.holdsWords } ?: c.copy[BASE_LANGUAGE]
+        val locale = campaign.brief.market.locale
+        val words = campaign.copy[locale]?.takeIf { it.holdsWords } ?: campaign.copy[BASE_LANGUAGE]
         val worked = concept?.let { workedExampleFor(it) }
         val example = if (concept == null) null else compactPlanText(worked?.plan ?: examplePlan)
+        val voice = listOf(meta.voice, meta.tone)
+            .filter { it.isNotBlank() }
+            .joinToString("; ")
+            .takeIf { it.isNotEmpty() }
+        val cta = words?.cta?.takeIf { it.isNotBlank() }
+            ?: proof.copy[locale]?.cta
+            ?: proof.copy[BASE_LANGUAGE]?.cta
+
         return PlanBrief(
             brandName = meta.name,
-            voice = listOf(meta.voice, meta.tone).filter { it.isNotBlank() }.joinToString("; ").takeIf { it.isNotEmpty() },
+            voice = voice,
             tokens = proof.tokens,
-            message = c.brief.message,
-            cta = words?.cta?.takeIf { it.isNotBlank() } ?: proof.copy[c.brief.market.locale]?.cta ?: proof.copy[BASE_LANGUAGE]?.cta,
+            message = campaign.brief.message,
+            cta = cta,
             eyebrow = words?.eyebrow,
             legalRequired = legalRequired,
-            products = c.brief.products.map { PlanProduct(it.name, it.description) },
-            audience = c.brief.audience,
-            region = c.brief.market.region,
+            products = campaign.brief.products.map { PlanProduct(it.name, it.description) },
+            audience = campaign.brief.audience,
+            region = campaign.brief.market.region,
             languages = locales,
             formats = formats,
             concept = concept,
             direction = direction,
             guidelines = meta.guidelines.takeIf { it.isNotBlank() },
-            objective = c.objective.takeIf { it.isNotBlank() },
+            objective = campaign.objective.takeIf { it.isNotBlank() },
             revises = revises,
             others = others,
             number = number,
@@ -123,9 +133,9 @@ class LayoutContexts(
     private val assets: AssetStore
 ) {
     /**
-     * The context of [campaignId]: 404 when there is no such campaign, 422 when its brief is not complete (the pipeline's
-     * own problems), and for a brand kit that is gone or cannot be drawn with, what every other route says of that.
-     * [photographs] is [LayoutContext.photographs].
+     * The context of [campaignId]: 404 when there is no such campaign, 422 when its brief is not complete (the
+     * pipeline's own problems), and for a brand kit that is gone or cannot be drawn with, what every other route says
+     * of that. [photographs] is [LayoutContext.photographs].
      */
     suspend fun layoutContext(campaignId: String, photographs: Map<String, String> = emptyMap()): LayoutContext {
         val campaign = campaigns.require(campaignId)
@@ -134,23 +144,40 @@ class LayoutContexts(
             "The creative brief is not complete, so no layout can be made yet.",
             problems
         )
+
         val brand = renderContexts.forBrand(campaign.brandId)
         val locales = campaignViews.locales(campaign)
         val messages = localizedMessages(toBrief(campaign))
         val product = campaign.brief.products.first()
+
         // A product shown as a product and a backdrop is judged as its creatives show it: the two pictures, not the
         // photograph it was cut from.
         val split = assets.splitPictures(campaign, product.id)
-        val copy = locales.associateWith { campaignContent(campaign, product, it, messages.getValue(it), brand.kit.brand.adCopy).withSplit(split) }
+        val copy = locales.associateWith { locale ->
+            campaignContent(
+                campaign = campaign,
+                product = product,
+                locale = locale,
+                message = messages.getValue(locale),
+                brandCopy = brand.kit.brand.adCopy
+            ).withSplit(split)
+        }
         val formats = campaign.formatIds.mapNotNull { this.formats.find(it) }
         val custom = formats.filter { it.group == FormatGroup.CUSTOM }
+
         return LayoutContext(
-            campaign,
-            brand.meta,
-            ProofCampaign(brand.tokens, brand.fonts, locales, custom, copy),
-            formats,
-            locales,
-            photographs
+            campaign = campaign,
+            meta = brand.meta,
+            proof = ProofCampaign(
+                tokens = brand.tokens,
+                fonts = brand.fonts,
+                locales = locales,
+                customFormats = custom,
+                copy = copy
+            ),
+            formats = formats,
+            locales = locales,
+            photographs = photographs
         )
     }
 }

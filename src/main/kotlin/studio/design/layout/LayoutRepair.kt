@@ -80,20 +80,30 @@ class LayoutRepair(
         look: DesignLook
     ): String {
         val corrected = result.corrected ?: return answerRepairText(first, calls.answerOf(reply), result.problems)
+
         val shown = shownFaults(result.faults).map { it.sentence }.toSet()
         val named = result.pictureProblems.filter { it in shown }
-        val windows = if (named.isNotEmpty()) smallestWindowSentences(look.labeled, named, design.formatsOf(plan)) else emptyList()
-        val ranges = if (named.isNotEmpty()) windowRangeSentences(look.labeled, named, design.formatsOf(plan)) else emptyList()
+        val windows = if (named.isEmpty()) {
+            emptyList()
+        } else {
+            smallestWindowSentences(look.labeled, named, design.formatsOf(plan))
+        }
+        val ranges = if (named.isEmpty()) {
+            emptyList()
+        } else {
+            windowRangeSentences(look.labeled, named, design.formatsOf(plan))
+        }
         val text = redactSecrets(encodePlan(corrected).take(MAX_PLAN_TEXT), secretSource.secretValues())
+
         return RepairBrief(
-            first,
-            text,
-            result.mends.map { it.copy(sentence = redactSecrets(it.sentence, secretSource.secretValues())) },
-            result.kept,
-            result.faults,
-            result.fitted,
-            windows,
-            ranges
+            first = first,
+            plan = text,
+            mends = result.mends.map { it.copy(sentence = redactSecrets(it.sentence, secretSource.secretValues())) },
+            kept = result.kept,
+            faults = result.faults,
+            fitted = result.fitted,
+            windows = windows,
+            ranges = ranges
         ).text()
     }
 
@@ -121,29 +131,58 @@ class LayoutRepair(
     ): ToSave {
         val looker = plan.looker ?: return passed
         if (plan.lookMode == LookMode.OFF || concept == null || look.prompt.isEmpty()) return passed
+
         val hero = look.pictures.first()
 
         fun notLooked(reason: String, sentence: String? = null, model: String? = null): ToSave {
-            looked(jobContext, index, LOOK_NOT_LOOKED, reason = reason, sentence = sentence)
+            looked(
+                jobContext = jobContext,
+                index = index,
+                outcome = LOOK_NOT_LOOKED,
+                reason = reason,
+                sentence = sentence
+            )
+
             return passed.withLook(LayoutLookRecord(LOOK_NOT_LOOKED, reason = reason, model = model))
         }
+
         if (plan.rateLimited != null) return notLooked("limited")
         jobContext.ensureActive()
+
         val renders = try {
-            designPictures.lookRenders(plan.context, passed.accepted, hero, sent)
+            designPictures.lookRenders(
+                context = plan.context,
+                accepted = passed.accepted,
+                hero = hero,
+                sent = sent
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             serverLog.error("The renders of a look failed with an unexpected ${e.javaClass.name}.")
+
             return notLooked("render")
         }
+
         // Another candidate may have been answered 429 while the renders were drawn: nothing is sent after that.
         if (plan.rateLimited != null) return notLooked("limited")
         jobContext.ensureActive()
+
         val sizes = renders.map { it.size }
         val started = TimeSource.Monotonic.markNow()
-        val result = design.stoppable(plan.outOfTime) { looker.look(renders.map { it.picture }, sizes) } ?: return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
-        lookCall(jobContext, plan, looker, index, passed.attempts + 1, started.elapsedNow().inWholeMilliseconds, renders, result)
+        val answered = design.stoppable(plan.outOfTime) { looker.look(renders.map { it.picture }, sizes) }
+        val result = answered ?: return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
+        lookCall(
+            jobContext = jobContext,
+            plan = plan,
+            looker = looker,
+            index = index,
+            attempt = passed.attempts + 1,
+            ms = started.elapsedNow().inWholeMilliseconds,
+            renders = renders,
+            result = result
+        )
+
         val model = looker.model
         val found = when (result) {
             is LookRateLimited -> return notLooked("limited", model = model)
@@ -151,81 +190,144 @@ class LayoutRepair(
             is LookFailed -> return notLooked("failed", result.sentence, model)
             is LookClean -> {
                 looked(jobContext, index, LOOK_CLEAN)
+
                 return passed.withLook(LayoutLookRecord(LOOK_CLEAN, model = model))
             }
             is LookFound -> result.findings.map { LookSeen(it.fault, renders[it.picture - 1]) }
         }
         val faults = found.map { LookFaultRecord(it.fault.word, it.render.shape.word) }
+
         fun kept(why: String): ToSave {
-            looked(jobContext, index, LOOK_KEPT, found, why)
-            return passed.withLook(LayoutLookRecord(LOOK_KEPT, faults, why, model))
+            looked(
+                jobContext = jobContext,
+                index = index,
+                outcome = LOOK_KEPT,
+                faults = found,
+                reason = why
+            )
+
+            return passed.withLook(
+                LayoutLookRecord(
+                    outcome = LOOK_KEPT,
+                    faults = faults,
+                    reason = why,
+                    model = model
+                )
+            )
         }
+
         if (plan.lookMode == LookMode.RECORD) {
-            looked(jobContext, index, LOOK_RECORDED, found)
+            looked(
+                jobContext = jobContext,
+                index = index,
+                outcome = LOOK_RECORDED,
+                faults = found
+            )
+
             return passed.withLook(LayoutLookRecord(LOOK_RECORDED, faults, model = model))
         }
+
         // Another candidate may have been answered 429 meanwhile, or the job stopped: the layout stays as it passed.
         if (plan.rateLimited != null) return kept("limited")
         jobContext.ensureActive()
+
         val sentences = found.map { lookRepairSentence(it.fault, it.render.shape, it.render.size) }
         val named = planShapes.filter { shape -> found.any { it.render.shape == shape } }
         val prompt = lookRepairText(
-            first,
-            redactSecrets(encodePlan(passed.accepted.plan).take(MAX_PLAN_TEXT), secretSource.secretValues()),
-            sentences,
-            fitted,
-            named.map { it.word }
+            first = first,
+            answer = redactSecrets(encodePlan(passed.accepted.plan).take(MAX_PLAN_TEXT), secretSource.secretValues()),
+            sentences = sentences,
+            fitted = fitted,
+            shapes = named.map { it.word }
         )
         val attempt = passed.attempts + 2
         val mended = try {
-            design.stoppable(plan.outOfTime) { calls.call(jobContext, plan, 0, attempt, prompt, look.prompt, "lookRepair", thinking, layout = index) }
-                ?: return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
+            val repaired = design.stoppable(plan.outOfTime) {
+                calls.call(
+                    jobContext = jobContext,
+                    plan = plan,
+                    index = 0,
+                    attempt = attempt,
+                    prompt = prompt,
+                    pictures = look.prompt,
+                    kind = "lookRepair",
+                    thinking = thinking,
+                    layout = index
+                )
+            }
+
+            repaired ?: return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             val sentence = calls.failureSentence(plan.writer, e)
             if (calls.isRateLimited(e)) plan.rateLimited = plan.rateLimited ?: sentence
+
             calls.record(
-                plan,
-                jobContext,
-                index,
-                attempt,
-                prompt,
-                "",
-                "failed",
-                listOf(sentence),
-                e is SchemaDroppedFailure,
-                (e as? SchemaDroppedFailure)?.schemaRefusal,
-                "lookRepair",
-                look.prompt,
-                thinking
+                plan = plan,
+                jobContext = jobContext,
+                index = index,
+                attempt = attempt,
+                prompt = prompt,
+                answer = "",
+                outcome = "failed",
+                problems = listOf(sentence),
+                schemaDropped = e is SchemaDroppedFailure,
+                schemaRefusal = (e as? SchemaDroppedFailure)?.schemaRefusal,
+                kind = "lookRepair",
+                pictures = look.prompt,
+                thinking = thinking
             )
+
             return kept(if (calls.isRateLimited(e)) "limited" else "failed")
         }
-        val judged = judge.judge(jobContext, plan, index, id, mended, concept, look)
+
+        val judged = judge.judge(
+            jobContext = jobContext,
+            plan = plan,
+            index = index,
+            id = id,
+            reply = mended,
+            concept = concept,
+            look = look
+        )
         val guard = guardOf(passed, judged, named)
         calls.record(
-            plan,
-            jobContext,
-            index,
-            attempt,
-            prompt,
-            calls.answerOf(mended),
-            guard?.word ?: judged.outcome,
-            guard?.sentence?.let { listOf(it) } ?: judged.problems,
-            mended.schemaDropped,
-            mended.facts.schemaRefusal,
-            "lookRepair",
-            look.prompt,
-            thinking,
-            judged.fitted
+            plan = plan,
+            jobContext = jobContext,
+            index = index,
+            attempt = attempt,
+            prompt = prompt,
+            answer = calls.answerOf(mended),
+            outcome = guard?.word ?: judged.outcome,
+            problems = guard?.sentence?.let { listOf(it) } ?: judged.problems,
+            schemaDropped = mended.schemaDropped,
+            schemaRefusal = mended.facts.schemaRefusal,
+            kind = "lookRepair",
+            pictures = look.prompt,
+            thinking = thinking,
+            fitted = judged.fitted
         )
+
         val accepted = judged.accepted
         val proof = judged.proof
         if (accepted == null || proof == null) return kept("refused")
         if (guard != null) return kept(guard.word)
-        looked(jobContext, index, LOOK_MENDED, found)
-        return ToSave(accepted, proof, attempt, LayoutLookRecord(LOOK_MENDED, faults, model = model), judged.mends)
+
+        looked(
+            jobContext = jobContext,
+            index = index,
+            outcome = LOOK_MENDED,
+            faults = found
+        )
+
+        return ToSave(
+            accepted = accepted,
+            proof = proof,
+            attempts = attempt,
+            look = LayoutLookRecord(LOOK_MENDED, faults, model = model),
+            mends = judged.mends
+        )
     }
 
     /** The reason a mended layout is not used: its [word], and the [sentence] the answer file keeps. */
@@ -249,9 +351,16 @@ class LayoutRepair(
             )
         }
 
-        val changed = planShapes.filter { it !in named }.filter { shape ->
-            accepted.plan.layouts[shape]?.let { encodeShape(it) } != passed.accepted.plan.layouts[shape]?.let { encodeShape(it) }
-        }.map { it.word } + listOfNotNull("type".takeIf { accepted.plan.type != passed.accepted.plan.type })
+        val unnamed = planShapes.filter { it !in named }
+        val changedShapes = unnamed.filter { shape ->
+            val written = accepted.plan.layouts[shape]?.let { encodeShape(it) }
+            val before = passed.accepted.plan.layouts[shape]?.let { encodeShape(it) }
+
+            written != before
+        }
+        val changedType = listOfNotNull("type".takeIf { accepted.plan.type != passed.accepted.plan.type })
+        val changed = changedShapes.map { it.word } + changedType
+
         if (changed.isNotEmpty()) {
             return MendGuard(
                 word = "changedOthers",
@@ -293,28 +402,43 @@ class LayoutRepair(
             is LookFailed -> result.sentence
             is LookRateLimited -> "$provider returned HTTP 429"
         }
-        if (result is LookRateLimited) plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
-        val message = if (failure == null) "$provider looked at layout $index in $seconds s." else "$provider did not look at layout $index after $seconds s: $failure"
+
+        if (result is LookRateLimited) {
+            plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
+        }
+
+        val message = if (failure == null) {
+            "$provider looked at layout $index in $seconds s."
+        } else {
+            "$provider did not look at layout $index after $seconds s: $failure"
+        }
         calls.emitProviderCall(
-            jobContext,
-            message,
-            looker.id,
-            looker.model,
-            0,
-            attempt,
-            ms,
+            jobContext = jobContext,
+            message = message,
+            provider = looker.id,
+            model = looker.model,
+            index = 0,
+            attempt = attempt,
+            ms = ms,
             schemaDropped = false,
-            failure,
-            result.facts,
-            "look",
-            renders.size,
-            looker.thinkingLevel
+            failure = failure,
+            facts = result.facts,
+            kind = "look",
+            pictures = renders.size,
+            thinking = looker.thinkingLevel
         ) { put("layout", index) }
+
         val seen = (result as? LookFound)?.findings.orEmpty()
         val answer = when (result) {
             is LookClean -> buildJsonObject { put("faults", JsonArray(emptyList())) }.toString()
             is LookFound -> buildJsonObject {
-                put("faults", JsonArray(result.findings.map { buildJsonObject { put("picture", it.picture); put("fault", it.fault.word) } }))
+                val shown = result.findings.map {
+                    buildJsonObject {
+                        put("picture", it.picture)
+                        put("fault", it.fault.word)
+                    }
+                }
+                put("faults", JsonArray(shown))
             }.toString()
             else -> ""
         }
@@ -325,24 +449,37 @@ class LayoutRepair(
             is LookFailed -> "failed"
             is LookRateLimited -> "limited"
         }
-        val problems = if (result is LookFound) seen.map { lookRepairSentence(it.fault, renders[it.picture - 1].shape, renders[it.picture - 1].size) } else listOfNotNull(failure)
+        val problems = if (result is LookFound) {
+            seen.map {
+                val render = renders[it.picture - 1]
+
+                lookRepairSentence(it.fault, render.shape, render.size)
+            }
+        } else {
+            listOfNotNull(failure)
+        }
+
         val secrets = secretSource.secretValues()
+        val file = LayoutAnswerFile(
+            promptVersion = LOOK_PROMPT_VERSION,
+            provider = looker.id,
+            model = looker.model,
+            userPrompt = redactSecrets(lookPrompt(renders.map { it.size }), secrets),
+            answer = redactSecrets(answer, secrets),
+            outcome = outcome,
+            problems = problems.map { redactSecrets(it, secrets) }.take(MAX_REASONS),
+            schemaMode = "jsonOnly",
+            schemaRefusal = null,
+            kind = "look",
+            pictures = renders.map { it.picture.label },
+            thinkingLevel = looker.thinkingLevel
+        )
+
         layouts.writeAnswer(
-            jobContext.jobId, index, attempt,
-            LayoutAnswerFile(
-                LOOK_PROMPT_VERSION,
-                looker.id,
-                looker.model,
-                redactSecrets(lookPrompt(renders.map { it.size }), secrets),
-                redactSecrets(answer, secrets),
-                outcome,
-                problems.map { redactSecrets(it, secrets) }.take(MAX_REASONS),
-                "jsonOnly",
-                null,
-                "look",
-                renders.map { it.picture.label },
-                looker.thinkingLevel
-            )
+            jobId = jobContext.jobId,
+            number = index,
+            attempt = attempt,
+            record = file
         )
     }
 
@@ -359,18 +496,33 @@ class LayoutRepair(
         sentence: String? = null
     ) {
         val message = lookedMessage(
-            index,
-            outcome,
-            faults.map { it.fault to it.render.format.name },
-            reason,
-            sentence,
-            lookFormats().size
+            index = index,
+            outcome = outcome,
+            faults = faults.map { it.fault to it.render.format.name },
+            reason = reason,
+            sentence = sentence,
+            sizes = lookFormats().size
         )
+
         jobContext.emit(
-            "layoutLooked", redactSecrets(message, secretSource.secretValues()), "ask",
-            buildJsonObject {
-                put("index", index); put("outcome", outcome)
-                put("faults", JsonArray(faults.map { buildJsonObject { put("fault", it.fault.word); put("shape", it.render.shape.word); put("size", it.render.format.id) } }))
+            type = "layoutLooked",
+            message = redactSecrets(message, secretSource.secretValues()),
+            stage = "ask",
+            data = buildJsonObject {
+                put("index", index)
+                put("outcome", outcome)
+                put(
+                    "faults",
+                    JsonArray(
+                        faults.map {
+                            buildJsonObject {
+                                put("fault", it.fault.word)
+                                put("shape", it.render.shape.word)
+                                put("size", it.render.format.id)
+                            }
+                        }
+                    )
+                )
                 if (reason != null) put("reason", reason)
             }
         )

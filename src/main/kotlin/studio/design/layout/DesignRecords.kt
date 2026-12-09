@@ -160,7 +160,14 @@ internal class Kept(
 /** The studio's corrections and the fill, which the judging calls: a test may put its own in their place. */
 internal class Corrections(
     val plan: (LayoutPlan) -> CorrectedPlan = ::mendPlan,
-    val pictures: (AcceptedPlan, List<Format>, CreativeContent, BrandTokens, FontRegistry, List<LabeledFacts>) -> MendedPlan? = ::mendPictures,
+    val pictures: (
+        AcceptedPlan,
+        List<Format>,
+        CreativeContent,
+        BrandTokens,
+        FontRegistry,
+        List<LabeledFacts>
+    ) -> MendedPlan? = ::mendPictures,
     val fill: (AcceptedPlan, WordsMeter?) -> FilledPlan = ::fillPlan,
     val airy: (LayoutPlan) -> List<String> = ::airyProblems,
     val smallHeadline: (AcceptedPlan, WordsMeter?) -> List<String> = ::smallHeadlineProblems

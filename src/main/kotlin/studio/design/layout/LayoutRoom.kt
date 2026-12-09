@@ -34,8 +34,11 @@ class RemovedDesign(
  * of an import or a taking. It names the design even when it was made for another brand: the studio has one user and
  * every brand is that person's own, so no one sees a name they could not already see.
  */
-fun removedSentence(removed: RemovedDesign): String =
-    "The oldest unused made design, ${shortText(removed.name, MAX_REMOVED_NAME)}, was removed to make room for a new one."
+fun removedSentence(removed: RemovedDesign): String {
+    val name = shortText(removed.name, MAX_REMOVED_NAME)
+
+    return "The oldest unused made design, $name, was removed to make room for a new one."
+}
 
 /**
  * The design to remove from [layouts] to make room, or null when none may go. In this order, the oldest first (then the
@@ -52,11 +55,15 @@ internal fun chooseForRemoval(
     keep: Set<String> = emptySet()
 ): MadeLayout? {
     val oldestFirst = compareBy<MadeLayout>({ createdInstant(it.provenance.createdAt) }, { it.id })
+
     fun oldestThatMayGo(status: LayoutStatus): MadeLayout? = layouts
         .filter { it.status == status && it.id !in keep }
         .sortedWith(oldestFirst)
         .firstOrNull { !inUse(it) && (status == LayoutStatus.REJECTED || !running(it)) }
-    return oldestThatMayGo(LayoutStatus.REJECTED) ?: oldestThatMayGo(LayoutStatus.CANDIDATE) ?: oldestThatMayGo(LayoutStatus.ACCEPTED)
+
+    return oldestThatMayGo(LayoutStatus.REJECTED)
+        ?: oldestThatMayGo(LayoutStatus.CANDIDATE)
+        ?: oldestThatMayGo(LayoutStatus.ACCEPTED)
 }
 
 /**
@@ -87,7 +94,9 @@ internal class LayoutRoom(
      * nothing, so it is a question about this moment (used before a job is queued and before a request is answered);
      * the answer that counts is [makeRoom]'s, under the lock.
      */
-    fun hasRoom(): Boolean = layouts.ids().let { it.size < MAX_MADE_LAYOUTS || choose(it, emptySet()) != null }
+    fun hasRoom(): Boolean = layouts.ids().let {
+        it.size < MAX_MADE_LAYOUTS || choose(ids = it, keep = emptySet()) != null
+    }
 
     /**
      * Removes designs until the folder holds fewer than [MAX_MADE_LAYOUTS] (one, when it holds exactly that many),
@@ -97,12 +106,15 @@ internal class LayoutRoom(
     fun makeRoom(keep: Set<String> = emptySet()): List<RemovedDesign>? {
         val removed = mutableListOf<RemovedDesign>()
         var ids = layouts.ids()
+
         while (ids.size >= MAX_MADE_LAYOUTS) {
             val choice = choose(ids, keep + removed.map { it.id }) ?: return null
             layouts.delete(choice.id)
+
             removed += RemovedDesign(choice.id, choice.name)
             ids = layouts.ids()
         }
+
         return removed
     }
 
@@ -116,22 +128,26 @@ internal class LayoutRoom(
         } catch (_: Exception) {
             null
         }
+
         origin?.takeIf { it.templateOverridden }?.templateId
     }.toSet()
 
     private fun choose(ids: List<String>, keep: Set<String>): MadeLayout? {
         val layouts = ids.mapNotNull { this.layouts.peek(it) }
         if (layouts.isEmpty()) return null
+
         val campaigns by lazy { this.campaigns.all() }
         val named by lazy { campaigns.map { it.templateId }.toSet() }
+
         // Only an accepted design can be chosen for a creative by hand (templateFor), so the creatives are read only
         // when the choice reaches the accepted ones.
         val overridden by lazy { campaigns.flatMap { overriddenDesigns(it) }.toSet() }
+
         return chooseForRemoval(
-            layouts,
+            layouts = layouts,
             inUse = { it.id in named || (it.status == LayoutStatus.ACCEPTED && it.id in overridden) },
             running = { layout -> layout.provenance.jobId?.let(jobRunner::isActive) == true },
-            keep
+            keep = keep
         )
     }
 }

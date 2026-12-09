@@ -52,7 +52,13 @@ class ProviderCalls(
      * events, and a 429 or a cancelled job stopping every later request.
      */
     internal fun locating(jobContext: JobContext, plan: DesignPlan): PictureLocating? =
-        plan.locator?.let { locator -> PictureLocating(locator, { locateCall(jobContext, plan, locator, it) }, { plan.rateLimited != null || jobContext.isCancelled }) }
+        plan.locator?.let { locator ->
+            PictureLocating(
+                locator,
+                { call -> locateCall(jobContext, plan, locator, call) },
+                { plan.rateLimited != null || jobContext.isCancelled }
+            )
+        }
 
     /**
      * One request to the locator, reported with a providerCall event of the kind "locate" (the writer's fields from the
@@ -71,31 +77,40 @@ class ProviderCalls(
             is SubjectFailed -> location.sentence
             is SubjectRateLimited -> "$provider returned HTTP 429"
         }
-        if (location is SubjectRateLimited) plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
+
+        if (location is SubjectRateLimited) {
+            plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
+        }
+
         val message = when (location) {
             is SubjectFound -> "$provider located the product in picture ${call.number} in $seconds s."
             is SubjectNotFound -> "$provider did not find the product in picture ${call.number} ($seconds s)."
             else -> "$provider did not locate the product in picture ${call.number} after $seconds s: $failure"
         }
+
         emitProviderCall(
-            jobContext,
-            message,
-            locator.id,
-            locator.model,
-            0,
-            1,
-            call.ms,
+            jobContext = jobContext,
+            message = message,
+            provider = locator.id,
+            model = locator.model,
+            index = 0,
+            attempt = 1,
+            ms = call.ms,
             schemaDropped = false,
-            failure,
-            location.facts,
-            "locate",
-            1,
-            locator.thinkingLevel
+            failure = failure,
+            facts = location.facts,
+            kind = "locate",
+            pictures = 1,
+            thinking = locator.thinkingLevel
         ) { put("product", call.number) }
     }
 
     /** True for a call the provider answered with 429, also when its schema had been dropped before it. */
-    internal fun isRateLimited(failure: Exception): Boolean = ((failure as? SchemaDroppedFailure)?.original ?: failure) is RateLimitedFailure
+    internal fun isRateLimited(failure: Exception): Boolean {
+        val original = (failure as? SchemaDroppedFailure)?.original ?: failure
+
+        return original is RateLimitedFailure
+    }
 
     /** One call, reported with a providerCall event that holds its measured time, whether it came back or not. */
     internal suspend fun call(
@@ -111,40 +126,47 @@ class ProviderCalls(
     ): LayoutReply {
         val started = TimeSource.Monotonic.markNow()
         try {
-            val reply = plan.writer.write(planSystemPrompt(), prompt, pictures, thinking)
-            providerCall(
-                jobContext,
-                plan,
-                index,
-                attempt,
-                started.elapsedNow().inWholeMilliseconds,
-                reply.schemaDropped,
-                null,
-                reply.facts,
-                kind,
-                pictures.size,
-                thinking,
-                layout
+            val reply = plan.writer.write(
+                system = planSystemPrompt(),
+                prompt = prompt,
+                pictures = pictures,
+                thinking = thinking
             )
+            providerCall(
+                jobContext = jobContext,
+                plan = plan,
+                index = index,
+                attempt = attempt,
+                ms = started.elapsedNow().inWholeMilliseconds,
+                schemaDropped = reply.schemaDropped,
+                failure = null,
+                facts = reply.facts,
+                kind = kind,
+                pictures = pictures.size,
+                thinking = thinking,
+                layout = layout
+            )
+
             return reply
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             val facts = LayoutCallFacts(schemaRefusal = (e as? SchemaDroppedFailure)?.schemaRefusal)
             providerCall(
-                jobContext,
-                plan,
-                index,
-                attempt,
-                started.elapsedNow().inWholeMilliseconds,
-                e is SchemaDroppedFailure,
-                failureSentence(plan.writer, e),
-                facts,
-                kind,
-                pictures.size,
-                thinking,
-                layout
+                jobContext = jobContext,
+                plan = plan,
+                index = index,
+                attempt = attempt,
+                ms = started.elapsedNow().inWholeMilliseconds,
+                schemaDropped = e is SchemaDroppedFailure,
+                failure = failureSentence(plan.writer, e),
+                facts = facts,
+                kind = kind,
+                pictures = pictures.size,
+                thinking = thinking,
+                layout = layout
             )
+
             throw e
         }
     }
@@ -164,21 +186,26 @@ class ProviderCalls(
         layout: Int? = null
     ) {
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
-        val message = if (failure == null) "Gemini returned a layout in $seconds s." else "Gemini did not return a layout after $seconds s: $failure"
+        val message = if (failure == null) {
+            "Gemini returned a layout in $seconds s."
+        } else {
+            "Gemini did not return a layout after $seconds s: $failure"
+        }
+
         emitProviderCall(
-            jobContext,
-            message,
-            plan.writer.id,
-            plan.writer.model,
-            index,
-            attempt,
-            ms,
-            schemaDropped,
-            failure,
-            facts,
-            kind,
-            pictures,
-            thinking
+            jobContext = jobContext,
+            message = message,
+            provider = plan.writer.id,
+            model = plan.writer.model,
+            index = index,
+            attempt = attempt,
+            ms = ms,
+            schemaDropped = schemaDropped,
+            failure = failure,
+            facts = facts,
+            kind = kind,
+            pictures = pictures,
+            thinking = thinking
         ) { layout?.let { put("layout", it) } }
     }
 
@@ -203,14 +230,19 @@ class ProviderCalls(
         more: JsonObjectBuilder.() -> Unit = {}
     ) {
         jobContext.emit(
-            "providerCall", message, null,
-            buildJsonObject {
-                put("provider", provider); put("model", model); put("purpose", "layout"); put("index", index); put(
-                    "attempt",
-                    attempt
-                )
-                put("ms", ms); put("ok", failure == null)
-                put("kind", kind); put("pictures", pictures)
+            type = "providerCall",
+            message = message,
+            stage = null,
+            data = buildJsonObject {
+                put("provider", provider)
+                put("model", model)
+                put("purpose", "layout")
+                put("index", index)
+                put("attempt", attempt)
+                put("ms", ms)
+                put("ok", failure == null)
+                put("kind", kind)
+                put("pictures", pictures)
                 more()
                 thinking?.let { put("thinkingLevel", it) }
                 if (schemaDropped) put("schemaMode", "jsonOnly")
@@ -230,8 +262,11 @@ class ProviderCalls(
      * characters with no link; it is a third party's text, so the configured keys are removed from it here like from
      * all that a job shows, and it is cut again in case that made it longer.
      */
-    private fun refusalShown(message: String?): String? =
-        message?.let { redactSecrets(it, secretSource.secretValues()).take(MAX_QUOTED_CHARACTERS).dropLastWhile { c -> c.isHighSurrogate() } }
+    private fun refusalShown(message: String?): String? = message?.let {
+        val redacted = redactSecrets(it, secretSource.secretValues())
+
+        redacted.take(MAX_QUOTED_CHARACTERS).dropLastWhile { c -> c.isHighSurrogate() }
+    }
 
     /**
      * What a person may be told of a failed call: the status line and the service's own reason, or what kind of failure
@@ -241,10 +276,19 @@ class ProviderCalls(
         // A call that failed after its schema was dropped is told as the failure it came to.
         val e = (failure as? SchemaDroppedFailure)?.original ?: failure
         val known = e is ImageGenerationException || e is IOException
-        if (known) return providerFailureMessage(providerName(writer), e, secretSource.secretValues(), "a layout")
+        if (known) {
+            return providerFailureMessage(
+                providerId = providerName(writer),
+                e = e,
+                secrets = secretSource.secretValues(),
+                what = "a layout"
+            )
+        }
+
         // Only the kind of failure is logged: the message of an unexpected exception may hold what a provider or a
         // transport echoed, a key among it.
         serverLog.error("A layout call failed with an unexpected ${e.javaClass.name}.")
+
         return "${providerName(writer)} could not make a layout."
     }
 
@@ -262,10 +306,15 @@ class ProviderCalls(
             is LayoutDeclined, is LayoutNone -> ""
         }
         val secrets = secretSource.secretValues()
+
         // A value that the text writes with JSON unicode escapes is not in it as it stands: the file and the repair
         // hold the plan as it reads, or else the text with its escapes read (an answer that is no plan, or was cut
         // off), with the value removed.
-        val shown = decodedPlanText(text)?.takeIf { holdsKey(it, secrets) } ?: escapesRead(text).takeIf { it != text && holdsKey(it, secrets) } ?: text
+        val decoded = decodedPlanText(text)?.takeIf { holdsKey(it, secrets) }
+        val shown = decoded
+            ?: escapesRead(text).takeIf { it != text && holdsKey(it, secrets) }
+            ?: text
+
         return redactSecrets(shown.take(MAX_PLAN_TEXT), secrets)
     }
 
@@ -286,13 +335,27 @@ class ProviderCalls(
         fitted: List<String> = emptyList()
     ) {
         val secrets = secretSource.secretValues()
+        val file = LayoutAnswerFile(
+            promptVersion = PROMPT_VERSION,
+            provider = plan.writer.id,
+            model = plan.writer.model,
+            userPrompt = redactSecrets(prompt, secrets),
+            answer = redactSecrets(answer, secrets),
+            outcome = outcome,
+            problems = problems.map { redactSecrets(it, secrets) }.take(MAX_REASONS),
+            schemaMode = if (schemaDropped) "jsonOnly" else "schema",
+            schemaRefusal = refusalShown(schemaRefusal),
+            kind = kind,
+            pictures = pictures.map { it.label },
+            thinkingLevel = thinking,
+            fitted = fitted
+        )
+
         layouts.writeAnswer(
-            jobContext.jobId, index, attempt,
-            LayoutAnswerFile(
-                PROMPT_VERSION, plan.writer.id, plan.writer.model, redactSecrets(prompt, secrets), redactSecrets(answer, secrets), outcome,
-                problems.map { redactSecrets(it, secrets) }.take(MAX_REASONS), if (schemaDropped) "jsonOnly" else "schema",
-                refusalShown(schemaRefusal), kind, pictures.map { it.label }, thinking, fitted
-            )
+            jobId = jobContext.jobId,
+            number = index,
+            attempt = attempt,
+            record = file
         )
     }
 }

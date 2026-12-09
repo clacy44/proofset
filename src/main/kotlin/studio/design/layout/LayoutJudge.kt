@@ -92,35 +92,57 @@ class LayoutJudge(
         val secrets = secretSource.secretValues()
         val text = when (reply) {
             is LayoutDeclined -> return Judged(
-                "declined",
-                "declined",
-                cleaned(listOf(reply.sentence)),
+                stage = "declined",
+                outcome = "declined",
+                problems = cleaned(listOf(reply.sentence)),
                 canRepair = false
             )
             is LayoutNone -> return Judged(
-                "declined",
-                "declined",
-                listOf("Gemini returned no layout."),
+                stage = "declined",
+                outcome = "declined",
+                problems = listOf("Gemini returned no layout."),
                 canRepair = false
             )
-            is LayoutCutOff -> return Judged("answer", "cutOff", listOf("The answer was cut off."), canRepair = true)
+            is LayoutCutOff -> return Judged(
+                stage = "answer",
+                outcome = "cutOff",
+                problems = listOf("The answer was cut off."),
+                canRepair = true
+            )
             is LayoutText -> reply.text
         }
+
         val gated = gateLayout(text, id, secrets)
         val answer = (decodePlan(text) as? PlanResult.Ok)?.value
         if (answer == null || (gated is PlanResult.Refused && answerRepeatsKey(text, secrets))) {
             // An answer that repeats a key is not sent back to the provider in a repair.
-            val problems = cleaned(
-                (gated as? PlanResult.Refused)?.problems.orEmpty().ifEmpty { listOf("The answer is not a plan.") }
-            )
+            val refused = (gated as? PlanResult.Refused)?.problems.orEmpty()
+            val problems = cleaned(refused.ifEmpty { listOf("The answer is not a plan.") })
             val read = answer != null
+
             return Judged(
-                if (read) "rules" else "answer", if (read) "refusedByRules" else "refusedAsAnswer", problems, canRepair = !answerRepeatsKey(text, secrets), faults = faultsOf(problems)
+                stage = if (read) "rules" else "answer",
+                outcome = if (read) "refusedByRules" else "refusedAsAnswer",
+                problems = problems,
+                canRepair = !answerRepeatsKey(text, secrets),
+                faults = faultsOf(problems)
             )
         }
+
         val merged = previous?.let { keepShapes(it.plan, answer, it.shapes) } ?: answer
         val (corrected, mends) = mended(merged)
-        return judgePlan(jobContext, plan, index, id, corrected, mends, concept, look, mendPicturesAllowed = true)
+
+        return judgePlan(
+            jobContext = jobContext,
+            plan = plan,
+            index = index,
+            id = id,
+            corrected = corrected,
+            mends = mends,
+            concept = concept,
+            look = look,
+            mendPicturesAllowed = true
+        )
     }
 
     /**
@@ -143,21 +165,25 @@ class LayoutJudge(
     private fun sameAsKnown(plan: DesignPlan, concept: PlanConcept?, accepted: AcceptedPlan): Judged? {
         // A revision that changes nothing is no answer to the direction; the reason can be mended, so it is asked again
         // once with it.
-        if (plan.sourceDigest != null && planDigest(accepted.plan) == plan.sourceDigest) return sameLayout(
-            SAME_LAYOUT_SENTENCE
-        )
+        if (plan.sourceDigest != null && planDigest(accepted.plan) == plan.sourceDigest) {
+            return sameLayout(SAME_LAYOUT_SENTENCE)
+        }
+
         // The worked example is the studio's design of the family, the one the request showed: an answer that is it is
         // not a new composition.
-        if (concept != null && workedPlanFor(concept)?.let { planDigest(it) } == planDigest(accepted.plan)) return sameLayout(SAME_AS_EXAMPLE_SENTENCE)
+        if (concept != null && workedPlanFor(concept)?.let { planDigest(it) } == planDigest(accepted.plan)) {
+            return sameLayout(SAME_AS_EXAMPLE_SENTENCE)
+        }
+
         return null
     }
 
     private fun sameLayout(sentence: String) = Judged(
-        "rules",
-        "refusedAsSame",
-        listOf(sentence),
+        stage = "rules",
+        outcome = "refusedAsSame",
+        problems = listOf(sentence),
         canRepair = true,
-        faults = listOf(Fault(null, sentence))
+        faults = listOf(Fault(shape = null, sentence = sentence))
     )
 
     /**
@@ -182,13 +208,14 @@ class LayoutJudge(
     ): Judged {
         if (answerRepeatsKey(encodePlan(corrected), secretSource.secretValues())) {
             return Judged(
-                "rules",
-                "refusedByRules",
-                listOf(KEY_SENTENCE),
+                stage = "rules",
+                outcome = "refusedByRules",
+                problems = listOf(KEY_SENTENCE),
                 canRepair = false,
-                faults = listOf(Fault(null, KEY_SENTENCE))
+                faults = listOf(Fault(shape = null, sentence = KEY_SENTENCE))
             )
         }
+
         val rules = rulesFaults(corrected)
         val compiled = try {
             compilePlan(corrected, id)
@@ -200,13 +227,25 @@ class LayoutJudge(
         val accepted = (compiled as? PlanResult.Ok)?.let { AcceptedPlan(corrected, it.value) }
         val ruleFaults = buildList {
             addAll(rules)
-            faultsOf((compiled as? PlanResult.Refused)?.problems.orEmpty()).filterTo(this) { fault -> rules.none { it.sentence == fault.sentence } }
-            addAll(listOfNotNull(Fault(null, "The plan could not be turned into a template.").takeIf { compiled == null }))
+
+            val refused = (compiled as? PlanResult.Refused)?.problems.orEmpty()
+            faultsOf(refused).filterTo(this) { fault -> rules.none { it.sentence == fault.sentence } }
+
+            val unmade = Fault(shape = null, sentence = "The plan could not be turned into a template.")
+            addAll(listOfNotNull(unmade.takeIf { compiled == null }))
         }
-        if (accepted != null && ruleFaults.isEmpty()) sameAsKnown(plan, concept, accepted)?.let { return it.copy(mends = mends, corrected = corrected) }
+        if (accepted != null && ruleFaults.isEmpty()) {
+            sameAsKnown(plan, concept, accepted)?.let { return it.copy(mends = mends, corrected = corrected) }
+        }
+
         // The concept is the candidate's own family, the color its words sit on, its motif and its ground: an answer
         // that leaves it makes three candidates one design.
-        val conceptFaults = concept?.let { faultsOf(conceptProblems(corrected, it) + directionProblems(corrected, it) + systemProblems(corrected, it)) }.orEmpty()
+        val conceptFaults = concept?.let {
+            faultsOf(
+                conceptProblems(corrected, it) + directionProblems(corrected, it) + systemProblems(corrected, it)
+            )
+        }.orEmpty()
+
         // The picture rules need the photograph, which a stored layout does not know, so only the designer runs them
         // (never the gate or the proof). Zoom and focus of a pack shot's window are arithmetic, so the studio sets them
         // first (fitPlan): the plan that is proved and stored is the fitted one.
@@ -217,22 +256,53 @@ class LayoutJudge(
         var filledMends = emptyList<Mend>()
         if (accepted != null && look != null) {
             val clean = ruleFaults.isEmpty() && conceptFaults.isEmpty()
+
             // The fill (PlanFill.kt) mends the size of what the plan has, once the written rules and the concept have
             // nothing to say; it stands only when it adds no fault.
             val filled = if (clean) filledJudgment(plan, accepted, look, concept, conceptFaults) else null
-            val judged = filled?.judgment ?: if (clean) judgePictures(plan, accepted, look) else judgedPictures(plan, accepted, look)
+            val judged = filled?.judgment ?: if (clean) {
+                judgePictures(plan, accepted, look)
+            } else {
+                judgedPictures(plan, accepted, look)
+            }
             filledMends = filled?.mends.orEmpty()
             picturesRan = judged != null
-            judged?.let { proving = it.accepted; fitted = it.fitted; pictureFaults = faultsOf(it.problems) }
+            judged?.let {
+                proving = it.accepted
+                fitted = it.fitted
+                pictureFaults = faultsOf(it.problems)
+            }
+
             // Only the designer asks what a plan leaves empty (never checkPlan, so a stored plan still passes): the
             // engine has mended the size, the model is asked about composition.
             if (clean) proving?.let { pictureFaults = pictureFaults + faultsOf(design.corrections.airy(it.plan)) }
+
             // The same for what the plan's division of the frame costs the headline: the fill cannot widen a column
             // that the picture beside it bounds, so the model is told, by measurement.
-            if (clean) proving?.let { pictureFaults = pictureFaults + faultsOf(design.corrections.smallHeadline(it, plan.context.proof.let { p -> campaignMeter(design.formatsOf(plan), p.copy, p.tokens, p.fonts) })) }
+            if (clean) {
+                proving?.let {
+                    val proofOf = plan.context.proof
+                    val meter = campaignMeter(
+                        formats = design.formatsOf(plan),
+                        copy = proofOf.copy,
+                        tokens = proofOf.tokens,
+                        fonts = proofOf.fonts
+                    )
+
+                    pictureFaults = pictureFaults + faultsOf(design.corrections.smallHeadline(it, meter))
+                }
+            }
         }
+
         val allMends = mends + filledMends
-        val proof = proving?.let { proveAnswer(jobContext, plan, index, it) }
+        val proof = proving?.let {
+            proveAnswer(
+                jobContext = jobContext,
+                plan = plan,
+                index = index,
+                accepted = it
+            )
+        }
         val secrets = secretSource.secretValues()
         val faults = buildList {
             addAll(ruleFaults)
@@ -240,28 +310,31 @@ class LayoutJudge(
             addAll(pictureFaults)
             proof?.faults.orEmpty().mapTo(this) { Fault(it.shape, it.sentence) }
         }.map { Fault(it.shape, redactSecrets(it.sentence, secrets)) }
-        if (mendPicturesAllowed && pictureFaults.isNotEmpty() && ruleFaults.isEmpty() && proving != null && look != null) {
+
+        val mendable = mendPicturesAllowed && pictureFaults.isNotEmpty() && ruleFaults.isEmpty()
+        if (mendable && proving != null && look != null) {
             mendedPictures(plan, proving, look)?.let { mendedPlan ->
                 val again = judgePlan(
-                    jobContext,
-                    plan,
-                    index,
-                    id,
-                    mendedPlan.accepted.plan,
-                    allMends + mendedPlan.mends,
-                    concept,
-                    look,
+                    jobContext = jobContext,
+                    plan = plan,
+                    index = index,
+                    id = id,
+                    corrected = mendedPlan.accepted.plan,
+                    mends = allMends + mendedPlan.mends,
+                    concept = concept,
+                    look = look,
                     mendPicturesAllowed = false
                 )
                 val known = faults.map { it.sentence }.toSet()
                 if (again.faults.all { it.sentence in known }) return again
             }
         }
+
         if (faults.isEmpty() && proving != null && picturesRan) {
             return Judged(
-                "proof",
-                "accepted",
-                emptyList(),
+                stage = "proof",
+                outcome = "accepted",
+                problems = emptyList(),
                 canRepair = false,
                 accepted = proving,
                 proof = proof,
@@ -270,16 +343,18 @@ class LayoutJudge(
                 corrected = corrected
             )
         }
+
         val (stage, outcome) = when {
             ruleFaults.isNotEmpty() -> "rules" to "refusedByRules"
             conceptFaults.isNotEmpty() -> "concept" to "refusedByConcept"
             pictureFaults.isNotEmpty() -> "picture" to "refusedByPicture"
             else -> "proof" to "refusedByProof"
         }
+
         return Judged(
-            stage,
-            outcome,
-            spreadFaults(faults, MAX_REASONS, MAX_REASONS).map { it.sentence },
+            stage = stage,
+            outcome = outcome,
+            problems = spreadFaults(faults, MAX_REASONS, MAX_REASONS).map { it.sentence },
             canRepair = true,
             fitted = fitted,
             pictureProblems = pictureFaults.map { redactSecrets(it.sentence, secrets) },
@@ -309,43 +384,59 @@ class LayoutJudge(
         concept: PlanConcept?,
         conceptFaults: List<Fault>
     ): FilledJudgment? = try {
-        val proofOf0 = plan.context.proof
+        val proofOf = plan.context.proof
         val filled = design.corrections.fill(
             accepted,
-            campaignMeter(design.formatsOf(plan), proofOf0.copy, proofOf0.tokens, proofOf0.fonts, look.labeled)
+            campaignMeter(
+                formats = design.formatsOf(plan),
+                copy = proofOf.copy,
+                tokens = proofOf.tokens,
+                fonts = proofOf.fonts,
+                pictures = look.labeled
+            )
         )
         val kept = conceptFaults.map { it.sentence }.toSet()
+        val filledPlan = filled.accepted.plan
         val conceptAgain = buildList {
-            addAll(concept?.let { faultsOf(conceptProblems(filled.accepted.plan, it) + directionProblems(filled.accepted.plan, it) + systemProblems(filled.accepted.plan, it)) }.orEmpty())
+            addAll(
+                concept?.let {
+                    val problems = conceptProblems(filledPlan, it) + directionProblems(filledPlan, it)
+
+                    faultsOf(problems + systemProblems(filledPlan, it))
+                }.orEmpty()
+            )
         }
         if (filled.mends.isEmpty() || conceptAgain.any { it.sentence !in kept }) {
             null
         } else {
             val judged = judgePictures(plan, filled.accepted, look)
             val formats = design.formatsOf(plan)
-            val proofOf = plan.context.proof
             val content = plan.context.marketContent
             val before = judgePictures(plan, accepted, look)
             val faultsBefore = pictureFindings(
-                before.accepted.template,
-                formats,
-                content,
-                proofOf.tokens,
-                proofOf.fonts,
-                look.labeled
+                template = before.accepted.template,
+                formats = formats,
+                content = content,
+                tokens = proofOf.tokens,
+                fonts = proofOf.fonts,
+                pictures = look.labeled
             ).map { it.shape to it.kind }.toSet()
             val faultsAfter = pictureFindings(
-                judged.accepted.template,
-                formats,
-                content,
-                proofOf.tokens,
-                proofOf.fonts,
-                look.labeled
+                template = judged.accepted.template,
+                formats = formats,
+                content = content,
+                tokens = proofOf.tokens,
+                fonts = proofOf.fonts,
+                pictures = look.labeled
             ).map { it.shape to it.kind }.toSet()
+
             // A size that has to leave out a line, or squeeze one, that it kept before the fill is a worse plan,
             // whatever the picture rules say.
             val leftOut = leftOutOf(accepted.template, formats, plan)
-            if (faultsBefore.containsAll(faultsAfter) && leftOut.containsAll(leftOutOf(judged.accepted.template, formats, plan))) FilledJudgment(judged, filled.mends) else null
+            val noWorse = faultsBefore.containsAll(faultsAfter) &&
+                leftOut.containsAll(leftOutOf(judged.accepted.template, formats, plan))
+
+            if (noWorse) FilledJudgment(judged, filled.mends) else null
         }
     } catch (e: CancellationException) {
         throw e
@@ -359,23 +450,45 @@ class LayoutJudge(
      */
     private fun leftOutOf(template: Template, formats: List<Format>, plan: DesignPlan): Set<String> {
         val proofOf = plan.context.proof
+
         return formats.flatMap { format ->
-            when (val built = buildDocument(template, format, plan.context.marketContent, proofOf.tokens, proofOf.fonts)) {
-                is BuildResult.Built -> built.document.origin?.let { origin -> origin.dropped.map { "${format.id} left out ${it.slot}" } + origin.squeezed.map { "${format.id} squeezed ${it.slot}" } }.orEmpty()
+            val built = buildDocument(
+                template = template,
+                format = format,
+                content = plan.context.marketContent,
+                tokens = proofOf.tokens,
+                fonts = proofOf.fonts
+            )
+
+            when (built) {
+                is BuildResult.Built -> built.document.origin?.let { origin ->
+                    val dropped = origin.dropped.map { "${format.id} left out ${it.slot}" }
+
+                    dropped + origin.squeezed.map { "${format.id} squeezed ${it.slot}" }
+                }.orEmpty()
                 else -> listOf("${format.id} does not build")
             }
         }.toSet()
     }
 
     /** The proof of [accepted] on every size of the job, told with a stageStarted event of the stage "prove". */
-    private suspend fun proveAnswer(jobContext: JobContext, plan: DesignPlan, index: Int, accepted: AcceptedPlan): PlanProof {
+    private suspend fun proveAnswer(
+        jobContext: JobContext,
+        plan: DesignPlan,
+        index: Int,
+        accepted: AcceptedPlan
+    ): PlanProof {
         val sizes = design.formatsOf(plan).size
         jobContext.emit(
-            "stageStarted",
-            "Checking layout $index on $sizes sizes.",
-            "prove",
-            buildJsonObject { put("index", index); put("sizes", sizes) }
+            type = "stageStarted",
+            message = "Checking layout $index on $sizes sizes.",
+            stage = "prove",
+            data = buildJsonObject {
+                put("index", index)
+                put("sizes", sizes)
+            }
         )
+
         return layoutLibrary.prove(accepted, plan.context)
     }
 
@@ -407,15 +520,23 @@ class LayoutJudge(
     private fun judgePictures(plan: DesignPlan, accepted: AcceptedPlan, look: DesignLook): PictureJudgment {
         val formats = design.formatsOf(plan)
         val proofOf = plan.context.proof
-        val fit = fitPlan(accepted, formats, plan.context.marketContent, proofOf.tokens, proofOf.fonts, look.labeled)
-        val problems = pictureProblems(
-            fit.accepted.template,
-            formats,
-            plan.context.marketContent,
-            proofOf.tokens,
-            proofOf.fonts,
-            look.labeled
+        val fit = fitPlan(
+            accepted = accepted,
+            formats = formats,
+            content = plan.context.marketContent,
+            tokens = proofOf.tokens,
+            fonts = proofOf.fonts,
+            pictures = look.labeled
         )
+        val problems = pictureProblems(
+            template = fit.accepted.template,
+            formats = formats,
+            content = plan.context.marketContent,
+            tokens = proofOf.tokens,
+            fonts = proofOf.fonts,
+            pictures = look.labeled
+        )
+
         return PictureJudgment(fit.accepted, fit.shapes.map { it.word }, problems)
     }
 

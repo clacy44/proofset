@@ -28,8 +28,11 @@ fun layoutModelId(app: StudioApp): String? = app.providerService.layoutModelId()
 fun layoutUnavailableNote(app: StudioApp): String = app.providerService.layoutUnavailableNote()
 
 /** What is wrong with the thinking setting, in a sentence. */
-fun layoutThinkingNote(): String =
-    "The setting $LAYOUT_THINKING_SETTING must be one of ${LAYOUT_THINKING_LEVELS.dropLast(1).joinToString(", ")} or ${LAYOUT_THINKING_LEVELS.last()}."
+fun layoutThinkingNote(): String {
+    val levels = LAYOUT_THINKING_LEVELS.dropLast(1).joinToString(", ")
+
+    return "The setting $LAYOUT_THINKING_SETTING must be one of $levels or ${LAYOUT_THINKING_LEVELS.last()}."
+}
 
 /**
  * The setting that says whether, and how, the studio looks at a design that passed every check before it saves it: "on"
