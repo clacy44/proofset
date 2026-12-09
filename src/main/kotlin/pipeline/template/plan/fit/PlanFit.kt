@@ -56,11 +56,11 @@ internal const val EPSILON = 1e-9
  * template (PlanCompiler.kt), as PlanFitTest checks.
  */
 internal fun cropOf(focus: PictureFocus, zoom: Int): Crop = when (focus) {
-    PictureFocus.CENTER -> Crop(0.5, 0.5, zoom / 100.0)
-    PictureFocus.TOP -> Crop(0.5, 0.3, zoom / 100.0)
-    PictureFocus.BOTTOM -> Crop(0.5, 0.7, zoom / 100.0)
-    PictureFocus.LEFT -> Crop(0.3, 0.5, zoom / 100.0)
-    PictureFocus.RIGHT -> Crop(0.7, 0.5, zoom / 100.0)
+    PictureFocus.CENTER -> Crop(focusX = 0.5, focusY = 0.5, zoom = zoom / 100.0)
+    PictureFocus.TOP -> Crop(focusX = 0.5, focusY = 0.3, zoom = zoom / 100.0)
+    PictureFocus.BOTTOM -> Crop(focusX = 0.5, focusY = 0.7, zoom = zoom / 100.0)
+    PictureFocus.LEFT -> Crop(focusX = 0.3, focusY = 0.5, zoom = zoom / 100.0)
+    PictureFocus.RIGHT -> Crop(focusX = 0.7, focusY = 0.5, zoom = zoom / 100.0)
 }
 
 /**
@@ -113,22 +113,61 @@ internal fun bestFit(
     allowed: (PictureFocus, Int) -> Boolean = { _, _ -> true }
 ): FitChoice? {
     if (windows.isEmpty() || pictures.isEmpty()) return null
-    val grid = PictureFocus.entries.flatMap { focus -> (MIN_ZOOM..MAX_ZOOM step FIT_ZOOM_STEP).map { FocusZoom(focus, it) } }
-    val trials = (listOfNotNull(own) + grid).distinct().map { (focus, zoom) ->
-        val crop = cropOf(focus, zoom)
-        Trial(focus, zoom, FocusZoom(focus, zoom) == own, windows.flatMap { w -> pictures.map { p -> Placed(w, p, measureHero(w, p, crop, alone = true, sampled = false)) } })
-    }.filter { trial -> trial.placed.all { it.measure.cut <= EPSILON } }.filter { allowed(it.focus, it.zoom) }
-    fun winner(margin: Double, accepts: (Trial) -> Boolean): Trial? = trials.filter { trial -> trial.placed.all { (it.measure.margin ?: 1.0) >= margin - EPSILON } }
-        .sortedWith(compareBy({ -(it.size * 1e9).roundToLong() }, { if (it.own) 0 else 1 }, { it.zoom }, { it.focus.ordinal }))
-        .firstOrNull { insideMasks(it, clear = margin) && accepts(it) }
+
+    val grid = PictureFocus.entries.flatMap { focus ->
+        (MIN_ZOOM..MAX_ZOOM step FIT_ZOOM_STEP).map { FocusZoom(focus, it) }
+    }
+    val trials = (listOfNotNull(own) + grid)
+        .distinct()
+        .map { (focus, zoom) ->
+            val crop = cropOf(focus, zoom)
+            val isOwn = FocusZoom(focus, zoom) == own
+            val placed = windows.flatMap { window ->
+                pictures.map { picture ->
+                    val measure = measureHero(
+                        heroWindow = window,
+                        picture = picture,
+                        crop = crop,
+                        alone = true,
+                        sampled = false
+                    )
+                    Placed(window, picture, measure)
+                }
+            }
+
+            Trial(focus = focus, zoom = zoom, own = isOwn, placed = placed)
+        }
+        .filter { trial -> trial.placed.all { it.measure.cut <= EPSILON } }
+        .filter { allowed(it.focus, it.zoom) }
+
+    fun winner(margin: Double, accepts: (Trial) -> Boolean): Trial? {
+        val clearEnough = trials.filter { trial -> trial.placed.all { (it.measure.margin ?: 1.0) >= margin - EPSILON } }
+        val largestSize = { trial: Trial -> -(trial.size * 1e9).roundToLong() }
+        val ownFirst = { trial: Trial -> if (trial.own) 0 else 1 }
+        val lowerZoom = { trial: Trial -> trial.zoom }
+        val focusOrder = { trial: Trial -> trial.focus.ordinal }
+
+        return clearEnough
+            .sortedWith(compareBy(largestSize, ownFirst, lowerZoom, focusOrder))
+            .firstOrNull { insideMasks(it, clear = margin) && accepts(it) }
+    }
+
     fun choice(accepts: (Trial) -> Boolean): Trial? {
         val clear = winner(PICTURE_FIT_MARGIN, accepts)
-        return if (clear != null && clear.size >= floor - EPSILON) clear else winner(PICTURE_MIN_MARGIN, accepts) ?: clear
+        val largeEnough = clear != null && clear.size >= floor - EPSILON
+        return if (largeEnough) clear else winner(PICTURE_MIN_MARGIN, accepts) ?: clear
     }
+
     val covered = mutableMapOf<Trial, Boolean>()
-    val clearOfPanels = { trial: Trial -> trial.size >= floor - EPSILON && !covered.getOrPut(trial) { coversTooMuch(windows, pictures, trial.focus, trial.zoom) } }
+    val clearOfPanels = { trial: Trial ->
+        val largeEnough = trial.size >= floor - EPSILON
+        largeEnough && !covered.getOrPut(trial) {
+            coversTooMuch(windows = windows, pictures = pictures, focus = trial.focus, zoom = trial.zoom)
+        }
+    }
     val clear = if (windows.any { it.over.isNotEmpty() }) choice(clearOfPanels) else null
     val chosen = clear ?: choice { true }
+
     return chosen?.let { FitChoice(it.focus, it.zoom, it.size) }
 }
 
@@ -141,27 +180,40 @@ internal fun bestFit(
  */
 private fun insideMasks(trial: Trial, clear: Double): Boolean = trial.placed.all { placed ->
     val mask = placed.window.mask ?: return@all true
-    val d = placed.measure.drawn
-    val w = placed.window.window
+
+    val drawn = placed.measure.drawn
+    val window = placed.window.window
     val board = placed.window.artboard
     val grows = clear >= PICTURE_FIT_MARGIN - EPSILON
-    val left = if (grows && w.x > board.x + EDGE_TOLERANCE) PICTURE_FIT_MARGIN * w.width else 0.0
-    val right = if (grows && w.x + w.width < board.x + board.width - EDGE_TOLERANCE) PICTURE_FIT_MARGIN * w.width else 0.0
-    val top = if (grows && w.y > board.y + EDGE_TOLERANCE) PICTURE_FIT_MARGIN * w.height else 0.0
-    val bottom = if (grows && w.y + w.height < board.y + board.height - EDGE_TOLERANCE) PICTURE_FIT_MARGIN * w.height else 0.0
+    val growsLeft = grows && window.x > board.x + EDGE_TOLERANCE
+    val growsRight = grows && window.x + window.width < board.x + board.width - EDGE_TOLERANCE
+    val growsTop = grows && window.y > board.y + EDGE_TOLERANCE
+    val growsBottom = grows && window.y + window.height < board.y + board.height - EDGE_TOLERANCE
+    val left = if (growsLeft) PICTURE_FIT_MARGIN * window.width else 0.0
+    val right = if (growsRight) PICTURE_FIT_MARGIN * window.width else 0.0
+    val top = if (growsTop) PICTURE_FIT_MARGIN * window.height else 0.0
+    val bottom = if (growsBottom) PICTURE_FIT_MARGIN * window.height else 0.0
+
     val corners = listOf(
-        Point2D.Double(d.x, d.y),
-        Point2D.Double(d.x + d.width, d.y),
-        Point2D.Double(d.x, d.y + d.height),
-        Point2D.Double(d.x + d.width, d.y + d.height)
+        Point2D.Double(drawn.x, drawn.y),
+        Point2D.Double(drawn.x + drawn.width, drawn.y),
+        Point2D.Double(drawn.x, drawn.y + drawn.height),
+        Point2D.Double(drawn.x + drawn.width, drawn.y + drawn.height)
     )
     val grown = listOf(
-        Point2D.Double(d.x - left, d.y - top),
-        Point2D.Double(d.x + d.width + right, d.y - top),
-        Point2D.Double(d.x - left, d.y + d.height + bottom),
-        Point2D.Double(d.x + d.width + right, d.y + d.height + bottom)
+        Point2D.Double(drawn.x - left, drawn.y - top),
+        Point2D.Double(drawn.x + drawn.width + right, drawn.y - top),
+        Point2D.Double(drawn.x - left, drawn.y + drawn.height + bottom),
+        Point2D.Double(drawn.x + drawn.width + right, drawn.y + drawn.height + bottom)
     )
-    (corners + grown).all { mask.contains(it) } && measureHero(placed.window, placed.picture, cropOf(trial.focus, trial.zoom), alone = true).masked <= 0.0
+    val cornersInside = (corners + grown).all { mask.contains(it) }
+
+    cornersInside && measureHero(
+        heroWindow = placed.window,
+        picture = placed.picture,
+        crop = cropOf(trial.focus, trial.zoom),
+        alone = true
+    ).masked <= 0.0
 }
 
 /**
@@ -175,7 +227,13 @@ private fun coversTooMuch(
     zoom: Int
 ): Boolean {
     val crop = cropOf(focus, zoom)
-    return windows.any { w -> pictures.any { p -> measureHero(w, p, crop, alone = true).covered > PICTURE_MAX_COVERED } }
+
+    return windows.any { window ->
+        pictures.any { picture ->
+            val measure = measureHero(heroWindow = window, picture = picture, crop = crop, alone = true)
+            measure.covered > PICTURE_MAX_COVERED
+        }
+    }
 }
 
 /**
@@ -209,33 +267,55 @@ fun fitPlan(
     val packShots = pictures.filter { it.facts.measured }
     val located = pictures.filter { it.facts.located }
     val scenes = if (packShots.isEmpty()) located else emptyList()
-    if (packShots.isEmpty() && scenes.isEmpty()) return FittedPlan(accepted, emptyList())
+    if (packShots.isEmpty() && scenes.isEmpty()) return FittedPlan(accepted = accepted, shapes = emptyList())
+
     val padded = paddedScenes(located)
     val changes = mutableMapOf<AspectClass, Picture>()
     for (shape in planShapes) {
         val picture = accepted.plan.layouts[shape]?.picture ?: continue
-        val windows = heroWindowsOf(accepted.template, shape, formats, content, tokens, fonts, pictures)
+        val windows = heroWindowsOf(
+            template = accepted.template,
+            shape = shape,
+            formats = formats,
+            content = content,
+            tokens = tokens,
+            fonts = fonts,
+            pictures = pictures
+        )
         val own = FocusZoom(picture.focus, picture.zoom)
         if (scenes.isNotEmpty()) {
             val chosen = sceneFit(windows, scenes, own) ?: continue
             if (chosen != own) changes[shape] = picture.copy(focus = chosen.focus, zoom = chosen.zoom)
             continue
         }
+
         // A located scene is drawn in the same window with the same crop: only a pair that keeps its product whole and
         // uncovered is a candidate.
-        val best = (
-            if (located.isEmpty()) bestFit(windows, packShots, own, sizeFloor(shape))
-            else bestFit(windows, packShots, own, sizeFloor(shape)) { focus, zoom -> sceneProductShown(windows, located, padded, focus, zoom) }
-        ) ?: continue
+        val floor = sizeFloor(shape)
+        val fit = if (located.isEmpty()) {
+            bestFit(windows = windows, pictures = packShots, own = own, floor = floor)
+        } else {
+            bestFit(windows = windows, pictures = packShots, own = own, floor = floor) { focus, zoom ->
+                sceneProductShown(windows = windows, scenes = located, padded = padded, focus = focus, zoom = zoom)
+            }
+        }
+        val best = fit ?: continue
         if (best.focus == picture.focus && best.zoom == picture.zoom) continue
-        if (coversTooMuch(windows, packShots, best.focus, best.zoom) && !coversTooMuch(windows, packShots, picture.focus, picture.zoom)) continue
+
+        val covers = { focus: PictureFocus, zoom: Int ->
+            coversTooMuch(windows = windows, pictures = packShots, focus = focus, zoom = zoom)
+        }
+        if (covers(best.focus, best.zoom) && !covers(picture.focus, picture.zoom)) continue
+
         changes[shape] = picture.copy(focus = best.focus, zoom = best.zoom)
     }
-    if (changes.isEmpty()) return FittedPlan(accepted, emptyList())
+    if (changes.isEmpty()) return FittedPlan(accepted = accepted, shapes = emptyList())
+
     val plan = accepted.plan.withPictures(changes)
+
     return when (val compiled = compilePlan(plan, accepted.template.id)) {
         is PlanResult.Ok -> FittedPlan(AcceptedPlan(plan, compiled.value), changes.keys.toList())
-        is PlanResult.Refused -> FittedPlan(accepted, emptyList())
+        is PlanResult.Refused -> FittedPlan(accepted = accepted, shapes = emptyList())
     }
 }
 

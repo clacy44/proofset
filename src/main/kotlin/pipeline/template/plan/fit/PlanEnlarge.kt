@@ -61,22 +61,22 @@ internal class PictureJob(
 
     /** The faults the picture rules find in [template] in [sizes] (every size of the job when none is given). */
     fun findings(template: Template, sizes: List<Format> = formats): List<Finding> = pictureFindings(
-        template,
-        sizes,
-        content,
-        tokens,
-        fonts,
-        pictures
+        template = template,
+        formats = sizes,
+        content = content,
+        tokens = tokens,
+        fonts = fonts,
+        pictures = pictures
     )
 
     /** [accepted] with zoom and focus fitted again for [sizes] (every size of the job when none is given). */
     fun fitted(accepted: AcceptedPlan, sizes: List<Format> = formats): AcceptedPlan = fitPlan(
-        accepted,
-        sizes,
-        content,
-        tokens,
-        fonts,
-        pictures
+        accepted = accepted,
+        formats = sizes,
+        content = content,
+        tokens = tokens,
+        fonts = fonts,
+        pictures = pictures
     ).accepted
 }
 
@@ -102,9 +102,23 @@ fun enlargeToSizeFloor(
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)
     if (findings.isEmpty() || findings.any { it.kind != Kind.SIZE }) return null
-    val growth = findings.map { it.shape }.distinct().map { shape -> enlargedWindow(job, accepted, shape, Side.entries.toSet()) { it.isEmpty() } ?: return null }
-    val plan = accepted.plan.withPictures(growth.associate { it.shape to checkNotNull(accepted.plan.layouts[it.shape]?.picture).copy(area = it.after) })
+
+    val shapes = findings
+        .map { it.shape }
+        .distinct()
+    val allSides = Side.entries.toSet()
+    val growth = shapes.map { shape ->
+        val window = enlargedWindow(job = job, accepted = accepted, shape = shape, sides = allSides) { it.isEmpty() }
+        window ?: return null
+    }
+
+    val grownPictures = growth.associate { window ->
+        val picture = checkNotNull(accepted.plan.layouts[window.shape]?.picture)
+        window.shape to picture.copy(area = window.after)
+    }
+    val plan = accepted.plan.withPictures(grownPictures)
     val enlarged = acceptedOrNull(plan, accepted) ?: return null
+
     return EnlargedPlan(job.fitted(enlarged), growth)
 }
 
@@ -122,15 +136,19 @@ internal fun enlargedWindow(
 ): WindowGrowth? {
     val layout = accepted.plan.layouts[shape] ?: return null
     val picture = layout.picture ?: return null
+
     val sizes = job.sizesOf(shape)
     val room = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
     var area = picture.area
     repeat(GRID) {
         area = area.grownInto(room, sides) ?: return null
-        val trial = acceptedOrNull(accepted.plan.withPictures(mapOf(shape to picture.copy(area = area))), accepted) ?: return null
+
+        val trialPlan = accepted.plan.withPictures(mapOf(shape to picture.copy(area = area)))
+        val trial = acceptedOrNull(trialPlan, accepted) ?: return null
         val fitted = job.fitted(trial, sizes)
         if (settled(job.findings(fitted.template, sizes))) return WindowGrowth(shape, picture.area, area)
     }
+
     return null
 }
 
@@ -139,6 +157,7 @@ internal fun enlargedWindow(
  */
 internal fun acceptedOrNull(plan: LayoutPlan, like: AcceptedPlan): AcceptedPlan? {
     if (checkPlan(plan).isNotEmpty()) return null
+
     return (compilePlan(plan, like.template.id) as? PlanResult.Ok)?.let { AcceptedPlan(plan, it.value) }
 }
 
@@ -152,9 +171,19 @@ internal fun Area.grownInto(room: List<Area>, sides: Set<Side>): Area? {
     fun grow(side: Side, strip: Area, change: (Area) -> Area) {
         if (side in sides && room.none { it.shares(strip) }) next = change(next)
     }
-    if (next.x > 0) grow(Side.LEFT, Area(next.x - 1, next.y, 1, next.h)) { it.copy(x = it.x - 1, w = it.w + 1) }
-    if (next.x + next.w < GRID) grow(Side.RIGHT, Area(next.x + next.w, next.y, 1, next.h)) { it.copy(w = it.w + 1) }
-    if (next.y > 0) grow(Side.TOP, Area(next.x, next.y - 1, next.w, 1)) { it.copy(y = it.y - 1, h = it.h + 1) }
-    if (next.y + next.h < GRID) grow(Side.BOTTOM, Area(next.x, next.y + next.h, next.w, 1)) { it.copy(h = it.h + 1) }
+
+    if (next.x > 0) {
+        grow(Side.LEFT, Area(x = next.x - 1, y = next.y, w = 1, h = next.h)) { it.copy(x = it.x - 1, w = it.w + 1) }
+    }
+    if (next.x + next.w < GRID) {
+        grow(Side.RIGHT, Area(x = next.x + next.w, y = next.y, w = 1, h = next.h)) { it.copy(w = it.w + 1) }
+    }
+    if (next.y > 0) {
+        grow(Side.TOP, Area(x = next.x, y = next.y - 1, w = next.w, h = 1)) { it.copy(y = it.y - 1, h = it.h + 1) }
+    }
+    if (next.y + next.h < GRID) {
+        grow(Side.BOTTOM, Area(x = next.x, y = next.y + next.h, w = next.w, h = 1)) { it.copy(h = it.h + 1) }
+    }
+
     return next.takeIf { it != this }
 }

@@ -12,6 +12,7 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.Cells
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.logoCells
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
+import java.util.Locale
 
 /** The font size, in pixels, that two readings of a headline may differ by and be called the same. */
 internal const val HEADLINE_TOLERANCE = 0.01
@@ -56,11 +57,11 @@ internal const val HEADLINE_FLOOR = 0.80
  * would never be wider than any legal area.
  */
 internal val referenceWords: Map<AspectClass, Cells> = mapOf(
-    AspectClass.SQUARE to Cells(7, 6),
-    AspectClass.PORTRAIT to Cells(10, 5),
-    AspectClass.TALL to Cells(10, 5),
-    AspectClass.LANDSCAPE to Cells(6, 8),
-    AspectClass.SKYSCRAPER to Cells(12, 5)
+    AspectClass.SQUARE to Cells(cols = 7, rows = 6),
+    AspectClass.PORTRAIT to Cells(cols = 10, rows = 5),
+    AspectClass.TALL to Cells(cols = 10, rows = 5),
+    AspectClass.LANDSCAPE to Cells(cols = 6, rows = 8),
+    AspectClass.SKYSCRAPER to Cells(cols = 12, rows = 5)
 )
 
 /** The law of [shape] as a share of the shorter side, or null where there is none (the skyscraper). */
@@ -92,6 +93,7 @@ internal class HeadlineReach(
 internal fun holdsReferenceBySize(plan: LayoutPlan, shape: AspectClass): Boolean {
     val area = plan.layouts[shape]?.text?.area ?: return true
     val reference = referenceWords[shape] ?: return true
+
     return area.w >= reference.cols && area.h >= reference.rows
 }
 
@@ -105,8 +107,10 @@ internal fun logoRowsTaken(plan: LayoutPlan, shape: AspectClass): Int {
     val layout = plan.layouts[shape] ?: return 0
     val area = layout.text.area
     val logo = logoCells(plan.type, shape, layout.logo) ?: return 0
+
     val sideways = area.x < logo.x + logo.w && logo.x < area.x + area.w
     val reaches = area.y < logo.y + logo.h && logo.y < area.y + area.h
+
     return if (sideways && reaches) minOf(area.h, logo.y + logo.h - area.y) else 0
 }
 
@@ -117,6 +121,7 @@ internal fun logoRowsTaken(plan: LayoutPlan, shape: AspectClass): Int {
 internal fun holdsReference(plan: LayoutPlan, shape: AspectClass): Boolean {
     val area = plan.layouts[shape]?.text?.area ?: return true
     val reference = referenceWords[shape] ?: return true
+
     return area.w >= reference.cols && area.h - logoRowsTaken(plan, shape) >= reference.rows
 }
 
@@ -141,20 +146,21 @@ internal fun referenceCopy(
     y: Int
 ): AcceptedPlan? {
     val layout = accepted.plan.layouts[shape] ?: return null
+
+    val area = Area(
+        x = x.coerceIn(0, GRID - reference.cols),
+        y = y.coerceIn(0, GRID - reference.rows),
+        w = reference.cols,
+        h = reference.rows
+    )
     val bare = layout.copy(
         picture = null,
         panels = emptyList(),
-        text = layout.text.copy(
-            area = Area(
-                x.coerceIn(0, GRID - reference.cols),
-                y.coerceIn(0, GRID - reference.rows),
-                reference.cols,
-                reference.rows
-            )
-        ),
+        text = layout.text.copy(area = area),
         button = layout.button.copy(straddle = false)
     )
     val plan = accepted.plan.copy(layouts = accepted.plan.layouts.with(shape, bare))
+
     return (compilePlan(plan, accepted.template.id) as? PlanResult.Ok)?.let { AcceptedPlan(plan, it.value) }
 }
 
@@ -169,16 +175,34 @@ internal fun referenceCopy(
 internal fun headlineReaches(accepted: AcceptedPlan, shape: AspectClass, meter: WordsMeter): List<HeadlineReach> {
     val reference = referenceWords[shape] ?: return emptyList()
     if (accepted.plan.layouts[shape] == null) return emptyList()
+
     val best = mutableMapOf<String, Double>()
-    for (x in placementsAlong(reference.cols)) for (y in placementsAlong(reference.rows, setOf(2, 3))) {
-        val copy = referenceCopy(accepted, shape, reference, x, y) ?: continue
-        for (reading in meter.read(copy.template, shape)) if (reading.headline > (best[reading.key] ?: 0.0)) best[reading.key] = reading.headline
+    for (x in placementsAlong(reference.cols)) {
+        for (y in placementsAlong(reference.rows, setOf(2, 3))) {
+            val copy = referenceCopy(accepted, shape, reference, x, y) ?: continue
+
+            for (reading in meter.read(copy.template, shape)) {
+                if (reading.headline > (best[reading.key] ?: 0.0)) best[reading.key] = reading.headline
+            }
+        }
     }
+
     val law = headlineLawOf(shape)
+
     return meter.read(accepted.template, shape).mapNotNull { have ->
         val can = best[have.key] ?: return@mapNotNull null
         if (have.headline <= 0.0 || have.shortSide <= 0.0) return@mapNotNull null
-        HeadlineReach(shape, have.key, have.headline, can, if (law == null) can else minOf(can, law * have.shortSide), have.shortSide)
+
+        val target = if (law == null) can else minOf(can, law * have.shortSide)
+
+        HeadlineReach(
+            shape = shape,
+            key = have.key,
+            have = have.headline,
+            can = can,
+            target = target,
+            shortSide = have.shortSide
+        )
     }
 }
 
@@ -209,7 +233,8 @@ internal fun logoHeadlineSentence(reach: HeadlineReach, rows: Int): String {
 }
 
 private fun headlineFigures(reach: HeadlineReach): String {
-    fun share(pixels: Double) = "%.1f".format(java.util.Locale.ROOT, 100 * pixels / reach.shortSide)
+    fun share(pixels: Double) = "%.1f".format(Locale.ROOT, 100 * pixels / reach.shortSide)
+
     return "the headline is set at ${share(reach.have)}% of the short side at the ${reach.key.substringBefore('/')} size, and this copy can be set at ${share(reach.target)}%"
 }
 
@@ -223,9 +248,16 @@ private fun headlineFigures(reach: HeadlineReach): String {
  */
 internal fun smallHeadlineProblems(accepted: AcceptedPlan, meter: WordsMeter?): List<String> {
     if (meter == null) return emptyList()
+
     return planShapes.mapNotNull { shape ->
         if (holdsReference(accepted.plan, shape)) return@mapNotNull null
+
         val taken = logoRowsTaken(accepted.plan, shape)
-        worstHeadline(accepted, shape, meter)?.takeIf { it.ratio < HEADLINE_FLOOR }?.let { if (taken > 0 && holdsReferenceBySize(accepted.plan, shape)) logoHeadlineSentence(it, taken) else smallHeadlineSentence(it) }
+        val worst = worstHeadline(accepted, shape, meter)?.takeIf { it.ratio < HEADLINE_FLOOR }
+
+        worst?.let { reach ->
+            val aboutLogo = taken > 0 && holdsReferenceBySize(accepted.plan, shape)
+            if (aboutLogo) logoHeadlineSentence(reach, taken) else smallHeadlineSentence(reach)
+        }
     }
 }

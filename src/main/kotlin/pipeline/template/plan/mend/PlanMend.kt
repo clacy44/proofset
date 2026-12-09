@@ -60,7 +60,7 @@ internal const val MAX_MEND_CELLS = 2
 fun mendPlan(plan: LayoutPlan): CorrectedPlan {
     val (named, nameMends) = mendNames(plan)
     val shapes = planShapes.map { shape -> shape to mendShape(named, shape) }
-    val mends = nameMends + shapes.flatMap { it.second.mends }
+    val mends = nameMends + shapes.flatMap { (_, made) -> made.mends }
     if (mends.isEmpty()) return CorrectedPlan(plan = plan, mends = emptyList())
 
     val layouts = shapes.fold(named.layouts) { layouts, (shape, made) -> layouts.with(shape, made.layout) }
@@ -90,14 +90,26 @@ fun mendPictures(
 ): MendedPlan? {
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)
+
     var current = accepted
     val mends = mutableListOf<Mend>()
     for (shape in findings.map { it.shape }.distinct()) {
         val mine = findings.filter { it.shape == shape }
-        mendLayering(job, current, shape, mine)?.let { current = it.accepted; mends += it.mends }
-        mendPictureButton(job, current, shape, mine)?.let { current = it.accepted; mends += it.mends }
-        mendWindow(job, current, shape)?.let { current = it.accepted; mends += it.mends }
+
+        mendLayering(job = job, current = current, shape = shape, findings = mine)?.let { made ->
+            current = made.accepted
+            mends += made.mends
+        }
+        mendPictureButton(job = job, current = current, shape = shape, findings = mine)?.let { made ->
+            current = made.accepted
+            mends += made.mends
+        }
+        mendWindow(job, current, shape)?.let { made ->
+            current = made.accepted
+            mends += made.mends
+        }
     }
+
     return if (mends.isEmpty()) null else MendedPlan(job.fitted(current), mends)
 }
 
@@ -108,8 +120,21 @@ private fun mendNames(plan: LayoutPlan): CorrectedPlan {
     val name = plan.name.takeIf { it.length > MAX_NAME_LENGTH }?.let { cutAtWord(it, MAX_NAME_LENGTH) }
     val idea = plan.idea.takeIf { it.length > MAX_IDEA_LENGTH }?.let { cutAtWord(it, MAX_IDEA_LENGTH) }
     val mends = listOfNotNull(
-        name?.let { Mend(null, MendKind.NAME, "The name had ${plan.name.length} characters; it is cut at a word to \"$it\", which has ${it.length}.") },
-        idea?.let { Mend(null, MendKind.NAME, "The idea had ${plan.idea.length} characters; it is cut at a word to ${it.length}.") }
+        name?.let {
+            Mend(
+                shape = null,
+                kind = MendKind.NAME,
+                sentence = "The name had ${plan.name.length} characters; it is cut at a word to \"$it\", " +
+                    "which has ${it.length}."
+            )
+        },
+        idea?.let {
+            Mend(
+                shape = null,
+                kind = MendKind.NAME,
+                sentence = "The idea had ${plan.idea.length} characters; it is cut at a word to ${it.length}."
+            )
+        }
     )
 
     return CorrectedPlan(plan.copy(name = name ?: plan.name, idea = idea ?: plan.idea), mends)
@@ -122,8 +147,11 @@ private fun mendNames(plan: LayoutPlan): CorrectedPlan {
  */
 internal fun cutAtWord(text: String, max: Int): String {
     if (text.length <= max) return text
+
     val space = text.substring(0, max + 1).lastIndexOf(' ')
-    val cut = text.substring(0, if (space > 0) space else max)
+    val end = if (space > 0) space else max
+    val cut = text.substring(0, end)
+
     return cut.trimEnd { it.isWhitespace() || it in ",;:-&'" }.ifEmpty { cut.trim() }
 }
 
@@ -142,8 +170,9 @@ private fun mendShape(plan: LayoutPlan, shape: AspectClass): ShapeMend {
     val mends = mutableListOf<Mend>()
     val start = checkNotNull(plan.layouts[shape])
     val crossed = mendCrossings(shape, start, mends)
-    val covered = mendCover(plan, shape, crossed, mends)
+    val covered = mendCover(plan = plan, shape = shape, layout = crossed, mends = mends)
     val colored = mendButton(shape, covered, mends)
+
     return ShapeMend(colored, mends)
 }
 
@@ -160,6 +189,5 @@ internal fun PlanLayouts.with(shape: AspectClass, layout: ShapeLayout): PlanLayo
     AspectClass.WIDE, AspectClass.STRIP -> this
 }
 
-internal fun LayoutPlan.with(shape: AspectClass, layout: ShapeLayout): LayoutPlan = copy(
-    layouts = layouts.with(shape, layout)
-)
+internal fun LayoutPlan.with(shape: AspectClass, layout: ShapeLayout): LayoutPlan =
+    copy(layouts = layouts.with(shape, layout))

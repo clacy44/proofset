@@ -66,9 +66,11 @@ fun campaignMeter(
     val layout = template.layouts[shape]
     val stack = layout?.stacks?.firstOrNull { stack -> stack.items.any { it.slot == "headline" } }
     val slots = stack?.items?.map { it.slot }?.toSet().orEmpty()
+
     formats.filter { layoutClassOf(it) == shape }.flatMap { format ->
         copy.map { (locale, content) ->
             val key = "${format.id}/$locale"
+
             when (val built = buildDocument(template, format, content, tokens, fonts)) {
                 is BuildResult.Built -> {
                     val layers = built.document.layers
@@ -76,29 +78,73 @@ fun campaignMeter(
                     val top = words.minOfOrNull { it.y }
                     val bottom = words.maxOfOrNull { it.y + it.height }
                     val rows = if (top == null || bottom == null) 0.0 else (bottom - top) / (format.height / GRID.toDouble())
-                    val headline = layers.filterIsInstance<Layer.Text>().firstOrNull { it.slot == "headline" }?.fontSize ?: 0.0
+                    val headlineText = layers.filterIsInstance<Layer.Text>().firstOrNull { it.slot == "headline" }
+                    val headline = headlineText?.fontSize ?: 0.0
+
                     val origin = built.document.origin
-                    val leftOut = origin?.dropped?.map { "left out ${it.slot}" }.orEmpty() + origin?.squeezed?.map { "squeezed ${it.slot}" }.orEmpty()
+                    val dropped = origin?.dropped?.map { "left out ${it.slot}" }.orEmpty()
+                    val squeezed = origin?.squeezed?.map { "squeezed ${it.slot}" }.orEmpty()
+                    val leftOut = dropped + squeezed
+
                     val images = layers.filterIsInstance<Layer.Image>()
                     val product = images.filter { it.slot == "product" }
                     val drawn = product.ifEmpty { images.filter { it.slot == "hero" || it.slot == "backdrop" } }
-                    val seen = drawn.sumOf { (minOf(it.x + it.width, format.width.toDouble()) - maxOf(it.x, 0.0)).coerceAtLeast(0.0) * (minOf(it.y + it.height, format.height.toDouble()) - maxOf(it.y, 0.0)).coerceAtLeast(0.0) }
-                    val cut = if (measured.isEmpty() || content.product != null) 0.0 else {
-                        val shown = if (content.hero == measured.first().asset) built.document else (buildDocument(template, format, content.copy(hero = measured.first().asset), tokens, fonts) as? BuildResult.Built)?.document
-                        val window = shown?.let { heroWindowOf(it, shape, key, layoutArtboardOf(template, format)) }
-                        if (window == null) 0.0 else measured.maxOf { measureHero(window, it, window.crop, measured.size == 1, sampled = false).cut }
+                    val seen = drawn.sumOf { image ->
+                        val imageRight = minOf(image.x + image.width, format.width.toDouble())
+                        val visibleWidth = (imageRight - maxOf(image.x, 0.0)).coerceAtLeast(0.0)
+                        val imageBottom = minOf(image.y + image.height, format.height.toDouble())
+                        val visibleHeight = (imageBottom - maxOf(image.y, 0.0)).coerceAtLeast(0.0)
+                        visibleWidth * visibleHeight
                     }
+
+                    val cut = if (measured.isEmpty() || content.product != null) {
+                        0.0
+                    } else {
+                        val heroAsset = measured.first().asset
+                        val shown = if (content.hero == heroAsset) {
+                            built.document
+                        } else {
+                            val rebuilt = buildDocument(
+                                template = template,
+                                format = format,
+                                content = content.copy(hero = heroAsset),
+                                tokens = tokens,
+                                fonts = fonts
+                            )
+                            (rebuilt as? BuildResult.Built)?.document
+                        }
+                        val window = shown?.let { document ->
+                            val artboard = layoutArtboardOf(template, format)
+                            heroWindowOf(document = document, shape = shape, where = key, artboard = artboard)
+                        }
+
+                        if (window == null) {
+                            0.0
+                        } else {
+                            measured.maxOf { picture ->
+                                measureHero(
+                                    heroWindow = window,
+                                    picture = picture,
+                                    crop = window.crop,
+                                    alone = measured.size == 1,
+                                    sampled = false
+                                ).cut
+                            }
+                        }
+                    }
+
                     WordsReading(
-                        key,
-                        headline,
-                        rows,
-                        leftOut.toSet(),
-                        seen / (format.width.toDouble() * format.height),
-                        minOf(format.width, format.height).toDouble(),
-                        cut
+                        key = key,
+                        headline = headline,
+                        rows = rows,
+                        leftOut = leftOut.toSet(),
+                        subject = seen / (format.width.toDouble() * format.height),
+                        shortSide = minOf(format.width, format.height).toDouble(),
+                        cut = cut
                     )
                 }
-                else -> WordsReading(key, 0.0, 0.0, setOf("does not build"))
+
+                else -> WordsReading(key = key, headline = 0.0, rows = 0.0, leftOut = setOf("does not build"))
             }
         }
     }
@@ -110,23 +156,32 @@ fun campaignMeter(
  */
 internal fun worsened(before: List<WordsReading>, now: List<WordsReading>): String? {
     for (was in before) {
-        val now1 = now.firstOrNull { it.key == was.key } ?: return "${was.key} is no longer built"
-        if (now1.headline < was.headline - HEADLINE_TOLERANCE) return "the headline would be smaller at ${was.key}"
-        val added = now1.leftOut - was.leftOut
+        val reading = now.firstOrNull { it.key == was.key } ?: return "${was.key} is no longer built"
+        if (reading.headline < was.headline - HEADLINE_TOLERANCE) return "the headline would be smaller at ${was.key}"
+
+        val added = reading.leftOut - was.leftOut
         if (added.isNotEmpty()) return "${was.key} would have ${added.first()}"
-        if (now1.subject < was.subject * (1 - SUBJECT_TOLERANCE)) return "the picture would be drawn smaller at ${was.key}"
-        if (now1.cut > was.cut + CUT_TOLERANCE) return "the picture would cut more of the product at ${was.key}"
+
+        if (reading.subject < was.subject * (1 - SUBJECT_TOLERANCE)) {
+            return "the picture would be drawn smaller at ${was.key}"
+        }
+        if (reading.cut > was.cut + CUT_TOLERANCE) return "the picture would cut more of the product at ${was.key}"
     }
+
     return null
 }
 
 /** True when the headline is larger at some size in [now] than in [before]. */
-internal fun headlineLarger(before: List<WordsReading>, now: List<WordsReading>): Boolean =
-    now.any { n -> before.firstOrNull { it.key == n.key }?.let { n.headline > it.headline + HEADLINE_TOLERANCE } == true }
+internal fun headlineLarger(before: List<WordsReading>, now: List<WordsReading>): Boolean = now.any { reading ->
+    val earlier = before.firstOrNull { it.key == reading.key }
+    earlier?.let { reading.headline > it.headline + HEADLINE_TOLERANCE } == true
+}
 
 /** True when the picture's subject is drawn larger at some size in [now] than in [before]. */
-internal fun subjectLarger(before: List<WordsReading>, now: List<WordsReading>): Boolean =
-    now.any { n -> before.firstOrNull { it.key == n.key }?.let { n.subject > it.subject * (1 + SUBJECT_TOLERANCE) } == true }
+internal fun subjectLarger(before: List<WordsReading>, now: List<WordsReading>): Boolean = now.any { reading ->
+    val earlier = before.firstOrNull { it.key == reading.key }
+    earlier?.let { reading.subject > it.subject * (1 + SUBJECT_TOLERANCE) } == true
+}
 
 /**
  * The share of the product's width or height that the cut may grow by and be called the same: under a pixel or two of

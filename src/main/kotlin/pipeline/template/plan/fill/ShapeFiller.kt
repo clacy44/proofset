@@ -42,6 +42,7 @@ internal class ShapeFiller(
 
     fun run() {
         if (meter != null) return runMeasured(meter)
+
         legalToEdge()
         if (shape == AspectClass.SQUARE || shape == AspectClass.LANDSCAPE) {
             growWords()
@@ -51,7 +52,28 @@ internal class ShapeFiller(
             growWords()
             growPicture()
         }
+
         meet()
+    }
+
+    /** The sentence that says what the fill did in this shape. */
+    fun sentence(): String {
+        val parts = mutableListOf<String>()
+        if (layout.legal.area != first.legal.area) {
+            parts += "the legal line moved from row ${first.legal.area.y} to row ${layout.legal.area.y}"
+        }
+
+        val before = first.text.area
+        val after = layout.text.area
+        if (before != after) parts += "the words went from ${before.w} by ${before.h} to ${after.w} by ${after.h} cells"
+
+        val picture = first.picture?.area
+        val grown = layout.picture?.area
+        if (picture != null && grown != null && picture != grown) {
+            parts += "the picture grew from ${picture.visibleCells()} to ${grown.visibleCells()} cells"
+        }
+
+        return "${shape.word}: the studio filled the free room: " + parts.joinToString("; ") + "."
     }
 
     /**
@@ -62,6 +84,7 @@ internal class ShapeFiller(
         val baseline = meter.read(start.template, shape)
         reading = baseline
         legalToEdge()
+
         val stacked = shape != AspectClass.SQUARE && shape != AspectClass.LANDSCAPE
         if (stacked) growPictureMeasured()
         growWordsMeasured()
@@ -69,24 +92,12 @@ internal class ShapeFiller(
         trimWords()
         growPictureMeasured()
         meet()
+
         val reason = worsened(baseline, meter.read(accepted.template, shape))
         if (reason != null) {
             refusals += FillRefusal(shape, FillStep.TRIM, "the fill is not kept in this shape: $reason")
             accepted = start
         }
-    }
-
-    /** The sentence that says what the fill did in this shape. */
-    fun sentence(): String {
-        val parts = mutableListOf<String>()
-        if (layout.legal.area != first.legal.area) parts += "the legal line moved from row ${first.legal.area.y} to row ${layout.legal.area.y}"
-        val before = first.text.area
-        val after = layout.text.area
-        if (before != after) parts += "the words went from ${before.w} by ${before.h} to ${after.w} by ${after.h} cells"
-        val picture = first.picture?.area
-        val grown = layout.picture?.area
-        if (picture != null && grown != null && picture != grown) parts += "the picture grew from ${picture.visibleCells()} to ${grown.visibleCells()} cells"
-        return "${shape.word}: the studio filled the free room: " + parts.joinToString("; ") + "."
     }
 
     /**
@@ -100,11 +111,13 @@ internal class ShapeFiller(
             refusals += FillRefusal(shape, step, problems.first())
             return false
         }
+
         val made = acceptedOrNull(plan, accepted)
         if (made == null) {
             refusals += FillRefusal(shape, step, "the plan does not compile")
             return false
         }
+
         if (meter != null && check != Check.RULES) {
             val now = meter.read(made.template, shape)
             val worse = worsened(reading, now)
@@ -112,10 +125,12 @@ internal class ShapeFiller(
                 refusals += FillRefusal(shape, step, worse)
                 return false
             }
+
             if (check == Check.BENEFIT && !headlineLarger(reading, now)) {
                 refusals += FillRefusal(shape, step, "the headline comes out no larger at any size")
                 return false
             }
+
             if (check == Check.PICTURE && !subjectLarger(reading, now)) {
                 refusals += FillRefusal(
                     shape,
@@ -124,9 +139,11 @@ internal class ShapeFiller(
                 )
                 return false
             }
+
             reading = now
         }
         accepted = made
+
         return true
     }
 
@@ -149,7 +166,9 @@ internal class ShapeFiller(
                 return true
             }
         }
+
         while (refusals.size > mark + 1) refusals.removeAt(refusals.lastIndex)
+
         return false
     }
 
@@ -172,20 +191,23 @@ internal class ShapeFiller(
             ((legal.y >= text.bottom && legal.bottom <= picture.y) || (legal.y >= picture.bottom && legal.bottom <= text.y))
         val below = legal.y >= text.bottom
         if (!between && !below) return
+
         val candidates = if (between) listOf(GRID - legal.h, 0) else (GRID - legal.h downTo legal.y + 1).toList()
+
         // The logo's corner is no place for the legal line either: the engine would leave the line out.
         val logo = logoCells(accepted.plan.type, shape, layout.logo)
         val free = candidates.filter { y ->
-            val there = Area(legal.x, y, legal.w, legal.h)
+            val there = Area(x = legal.x, y = y, w = legal.w, h = legal.h)
             y != legal.y && isFree(there, layout.legal.area) && logo?.shares(there) != true
         }
         if (free.isEmpty()) {
             refusals += FillRefusal(shape, FillStep.LEGAL, "no row at the frame's edge is free of the picture, the words, the button, the badge and the logo's corner")
             return
         }
+
         takeFirst(
-            free.map { y -> layout.copy(legal = layout.legal.copy(area = legal.copy(y = y))) },
-            FillStep.LEGAL,
+            options = free.map { y -> layout.copy(legal = layout.legal.copy(area = legal.copy(y = y))) },
+            step = FillStep.LEGAL,
             ranked = true,
             check = Check.NO_WORSE
         )
@@ -199,13 +221,14 @@ internal class ShapeFiller(
     private fun growWords() {
         repeat(GRID) {
             val text = layout.text.area
-            val below = Area(text.x, text.bottom, text.w, 1)
-            val above = Area(text.x, text.y - 1, text.w, 1)
+            val below = Area(x = text.x, y = text.bottom, w = text.w, h = 1)
+            val above = Area(x = text.x, y = text.y - 1, w = text.w, h = 1)
             val options = buildList {
                 if (text.bottom < GRID && isFree(below, layout.text.area)) add(text.copy(h = text.h + 1))
                 if (text.y > 0 && isFree(above, layout.text.area)) add(text.copy(y = text.y - 1, h = text.h + 1))
             }
-            if (!takeFirst(options.map { layout.copy(text = layout.text.copy(area = it)) }, FillStep.WORDS)) return
+            val candidates = options.map { layout.copy(text = layout.text.copy(area = it)) }
+            if (!takeFirst(candidates, FillStep.WORDS)) return
         }
     }
 
@@ -217,21 +240,18 @@ internal class ShapeFiller(
     private fun growWordsMeasured() {
         repeat(2 * GRID) {
             val text = layout.text.area
+            val below = Area(x = text.x, y = text.bottom, w = text.w, h = 1)
+            val above = Area(x = text.x, y = text.y - 1, w = text.w, h = 1)
+            val rightOf = Area(x = text.right, y = text.y, w = 1, h = text.h)
+            val leftOf = Area(x = text.x - 1, y = text.y, w = 1, h = text.h)
             val options = buildList {
-                if (text.bottom < GRID && isFree(Area(text.x, text.bottom, text.w, 1), layout.text.area)) add(
-                    text.copy(h = text.h + 1)
-                )
-                if (text.y > 0 && isFree(Area(text.x, text.y - 1, text.w, 1), layout.text.area)) add(
-                    text.copy(y = text.y - 1, h = text.h + 1)
-                )
-                if (text.right < GRID && isFree(Area(text.right, text.y, 1, text.h), layout.text.area)) add(
-                    text.copy(w = text.w + 1)
-                )
-                if (text.x > 0 && isFree(Area(text.x - 1, text.y, 1, text.h), layout.text.area)) add(
-                    text.copy(x = text.x - 1, w = text.w + 1)
-                )
+                if (text.bottom < GRID && isFree(below, layout.text.area)) add(text.copy(h = text.h + 1))
+                if (text.y > 0 && isFree(above, layout.text.area)) add(text.copy(y = text.y - 1, h = text.h + 1))
+                if (text.right < GRID && isFree(rightOf, layout.text.area)) add(text.copy(w = text.w + 1))
+                if (text.x > 0 && isFree(leftOf, layout.text.area)) add(text.copy(x = text.x - 1, w = text.w + 1))
             }
-            if (!takeFirst(options.map { layout.copy(text = layout.text.copy(area = it)) }, FillStep.WORDS, check = Check.BENEFIT)) return
+            val candidates = options.map { layout.copy(text = layout.text.copy(area = it)) }
+            if (!takeFirst(candidates, FillStep.WORDS, check = Check.BENEFIT)) return
         }
     }
 
@@ -254,18 +274,24 @@ internal class ShapeFiller(
                 else -> return
             }
             val smaller = cut.of(text) ?: return
+
             val gap = cut.gapBetween(picture, text)
+            val others = listOfNotNull(layout.legal.area, layout.button.area, layout.badge?.area)
             var legal = layout.legal
-            if (gap != null && listOfNotNull(layout.legal.area, layout.button.area, layout.badge?.area).any { it.shares(gap) }) {
+            if (gap != null && others.any { it.shares(gap) }) {
                 // The legal line between the two stays against the words, so it follows the cut; the button or the
                 // badge between them cannot move.
-                val followed = cut.followed(layout.legal.area, text).takeIf { layout.button.area?.shares(gap) != true && layout.badge?.area?.shares(gap) != true }
+                val buttonOnGap = layout.button.area?.shares(gap) == true
+                val badgeOnGap = layout.badge?.area?.shares(gap) == true
+                val followed = cut.followed(layout.legal.area, text).takeIf { !buttonOnGap && !badgeOnGap }
                 if (followed == null) {
                     refusals += FillRefusal(shape, FillStep.TRIM, "the legal line, the button or the badge lies between the words and the picture, so the rows the words do not use cannot go to the picture")
                     return
                 }
+
                 legal = legal.copy(area = followed)
             }
+
             val next = layout.copy(
                 text = layout.text.copy(area = smaller),
                 legal = legal,
@@ -286,23 +312,32 @@ internal class ShapeFiller(
         val picture = layout.picture?.area ?: return
         val text = layout.text.area
         val cut = facingOf(picture, text) ?: return
+
         // The rows the words leave are the picture's only where nothing stands between the two: a legal line, a button
         // or the badge there takes them instead (trimWords hands those on).
         val gap = when (cut) {
-            Facing.TOP -> Area(0, picture.bottom, GRID, text.y - picture.bottom)
-            Facing.BOTTOM -> Area(0, text.bottom, GRID, picture.y - text.bottom)
-            Facing.LEFT -> Area(picture.right, 0, text.x - picture.right, GRID)
-            Facing.RIGHT -> Area(text.right, 0, picture.x - text.right, GRID)
+            Facing.TOP -> Area(x = 0, y = picture.bottom, w = GRID, h = text.y - picture.bottom)
+            Facing.BOTTOM -> Area(x = 0, y = text.bottom, w = GRID, h = picture.y - text.bottom)
+            Facing.LEFT -> Area(x = picture.right, y = 0, w = text.x - picture.right, h = GRID)
+            Facing.RIGHT -> Area(x = text.right, y = 0, w = picture.x - text.right, h = GRID)
         }
-        if (gap.w > 0 && gap.h > 0 && listOfNotNull(layout.legal.area, layout.button.area, layout.badge?.area).any { it.shares(gap) }) return
+        val others = listOfNotNull(layout.legal.area, layout.button.area, layout.badge?.area)
+        if (gap.w > 0 && gap.h > 0 && others.any { it.shares(gap) }) return
+
         var room = 0
         while (room < GRID && cut.awayStrip(text, room + 1)?.let { isFree(it, layout.text.area) } == true) room++
         if (room == 0) return
+
         val options = (room downTo 1).flatMap { k ->
             val moved = cut.slid(text, k)
             listOf(true, false, null).mapNotNull { mode ->
-                val panels = if (mode == null) layout.panels else slidPanels(cut, text, moved, k, trimNear = mode)
-                layout.copy(text = layout.text.copy(area = moved), panels = panels).takeIf { mode != null || it.panels == layout.panels }
+                val panels = if (mode == null) {
+                    layout.panels
+                } else {
+                    slidPanels(cut = cut, text = text, moved = moved, k = k, trimNear = mode)
+                }
+                val slid = layout.copy(text = layout.text.copy(area = moved), panels = panels)
+                slid.takeIf { mode != null || it.panels == layout.panels }
             }
         }
         takeFirst(options, FillStep.TRIM, check = Check.NO_WORSE)
@@ -313,11 +348,14 @@ internal class ShapeFiller(
      * cut by [k] from the side of the picture where it hugged the words.
      */
     private fun slidPanels(cut: Facing, text: Area, moved: Area, k: Int, trimNear: Boolean): List<Panel> = layout.panels.map { panel ->
-        val ground = (panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED) && panel.opacity == MAX_OPACITY && panel.color != Role.SECONDARY
+        val shapedAsGround = panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED
+        val ground = shapedAsGround && panel.opacity == MAX_OPACITY && panel.color != Role.SECONDARY
         if (!ground || !panel.area.holdsAll(text)) return@map panel
+
         var area = panel.area
         if (trimNear && cut.hugs(area, text)) repeat(k) { area = cut.of(area) ?: area }
         if (!area.holdsAll(moved)) area = cut.grownToHold(area, moved)
+
         panel.copy(area = area)
     }
 
@@ -328,6 +366,7 @@ internal class ShapeFiller(
     private fun facingOf(picture: Area, text: Area): Facing? {
         val sharesColumns = text.x < picture.right && picture.x < text.right
         val sharesRows = text.y < picture.bottom && picture.y < text.bottom
+
         return when {
             sharesColumns && !sharesRows -> if (picture.y < text.y) Facing.TOP else Facing.BOTTOM
             sharesRows && !sharesColumns -> if (picture.x < text.x) Facing.LEFT else Facing.RIGHT
@@ -340,14 +379,17 @@ internal class ShapeFiller(
      * clear of every other area.
      */
     private fun trimmedPanels(cut: Facing, text: Area): List<Panel> = layout.panels.map { panel ->
-        val ground = (panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED) && panel.opacity == MAX_OPACITY && panel.color != Role.SECONDARY
+        val shapedAsGround = panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED
+        val ground = shapedAsGround && panel.opacity == MAX_OPACITY && panel.color != Role.SECONDARY
         if (!ground || !panel.area.holdsAll(text) || !cut.hugs(panel.area, text)) return@map panel
+
         val strip = cut.stripOf(panel.area)
         val others = listOfNotNull(layout.legal.area, layout.button.area, layout.badge?.area)
         if (others.any { it.shares(strip) }) {
             refusals += FillRefusal(shape, FillStep.TRIM, "a panel that is the ground of the words also holds the legal line, the button or the badge, so it is not cut with the words")
             return@map panel
         }
+
         panel.copy(area = cut.of(panel.area) ?: panel.area)
     }
 
@@ -366,9 +408,13 @@ internal class ShapeFiller(
     private fun growPictureMeasured() {
         val mark = refusals.size
         growPicture(Check.PICTURE)
+
         // A refusal that says only that the step drew the picture no larger is not kept: the second pass takes those
         // steps where it can.
-        for (i in refusals.lastIndex downTo mark) if (refusals[i].step == FillStep.PICTURE && refusals[i].reason.startsWith(NO_LARGER)) refusals.removeAt(i)
+        for (i in refusals.lastIndex downTo mark) {
+            val noLarger = refusals[i].step == FillStep.PICTURE && refusals[i].reason.startsWith(NO_LARGER)
+            if (noLarger) refusals.removeAt(i)
+        }
         growPicture(Check.NO_WORSE)
     }
 
@@ -380,13 +426,18 @@ internal class ShapeFiller(
         while (true) {
             val picture = layout.picture ?: return
             if (picture.area.visibleCells() >= PICTURE_FILL_CELLS) return
+
             val room = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
-            val steps = listOfNotNull(picture.area.grownInto(room, Side.entries.toSet())) + Side.entries.mapNotNull { picture.area.grownInto(room, setOf(it)) }
+            val everySide = picture.area.grownInto(room, Side.entries.toSet())
+            val oneSide = Side.entries.mapNotNull { picture.area.grownInto(room, setOf(it)) }
+            val steps = listOfNotNull(everySide) + oneSide
             if (steps.isEmpty()) {
                 refusals += FillRefusal(shape, FillStep.PICTURE, "no free room beside the picture: the words, the legal line, the button or the badge lie next to it, or it reaches the edges")
                 return
             }
-            if (!takeFirst(steps.map { layout.copy(picture = picture.copy(area = it)) }, FillStep.PICTURE, check = check)) return
+
+            val candidates = steps.map { layout.copy(picture = picture.copy(area = it)) }
+            if (!takeFirst(candidates, FillStep.PICTURE, check = check)) return
         }
     }
 
@@ -399,11 +450,18 @@ internal class ShapeFiller(
             val picture = layout.picture ?: return
             val text = layout.text.area
             val byPicture = stepToward(picture.area, text) ?: return
-            if (isFree(byPicture.strip, picture.area) && takeFirst(listOf(layout.copy(picture = picture.copy(area = byPicture.larger))), FillStep.MEET, check = onlyIfNoWorse)) return@repeat
+
+            val widerPicture = layout.copy(picture = picture.copy(area = byPicture.larger))
+            val pictureTaken = isFree(byPicture.strip, picture.area) &&
+                takeFirst(listOf(widerPicture), FillStep.MEET, check = onlyIfNoWorse)
+            if (pictureTaken) return@repeat
+
             // The measured fill gave these rows back to the picture on purpose, so the words do not take them again.
             if (meter != null) return
+
             val byWords = stepToward(text, picture.area)
-            val taken = byWords != null && isFree(byWords.strip, layout.text.area) && takeFirst(listOf(layout.copy(text = layout.text.copy(area = byWords.larger))), FillStep.MEET)
+            val taken = byWords != null && isFree(byWords.strip, layout.text.area) &&
+                takeFirst(listOf(layout.copy(text = layout.text.copy(area = byWords.larger))), FillStep.MEET)
             if (!taken) return
         }
     }
@@ -423,10 +481,10 @@ private enum class Facing {
 
     /** The strip of [area] that [of] takes away. */
     fun stripOf(area: Area): Area = when (this) {
-        TOP -> Area(area.x, area.y, area.w, 1)
-        BOTTOM -> Area(area.x, area.bottom - 1, area.w, 1)
-        LEFT -> Area(area.x, area.y, 1, area.h)
-        RIGHT -> Area(area.right - 1, area.y, 1, area.h)
+        TOP -> Area(x = area.x, y = area.y, w = area.w, h = 1)
+        BOTTOM -> Area(x = area.x, y = area.bottom - 1, w = area.w, h = 1)
+        LEFT -> Area(x = area.x, y = area.y, w = 1, h = area.h)
+        RIGHT -> Area(x = area.right - 1, y = area.y, w = 1, h = area.h)
     }
 
     /** [area] moved [k] cells away from the picture that faces this side. */
@@ -442,18 +500,24 @@ private enum class Facing {
      * the grid.
      */
     fun awayStrip(area: Area, n: Int): Area? = when (this) {
-        TOP -> Area(area.x, area.bottom + n - 1, area.w, 1)
-        BOTTOM -> Area(area.x, area.y - n, area.w, 1)
-        LEFT -> Area(area.right + n - 1, area.y, 1, area.h)
-        RIGHT -> Area(area.x - n, area.y, 1, area.h)
+        TOP -> Area(x = area.x, y = area.bottom + n - 1, w = area.w, h = 1)
+        BOTTOM -> Area(x = area.x, y = area.y - n, w = area.w, h = 1)
+        LEFT -> Area(x = area.right + n - 1, y = area.y, w = 1, h = area.h)
+        RIGHT -> Area(x = area.x - n, y = area.y, w = 1, h = area.h)
     }.takeIf { it.x >= 0 && it.y >= 0 && it.right <= GRID && it.bottom <= GRID }
 
     /** [panel] grown on the side away from the picture until it holds [moved]. */
     fun grownToHold(panel: Area, moved: Area): Area = when (this) {
         TOP -> panel.copy(h = maxOf(panel.h, moved.bottom - panel.y))
-        BOTTOM -> maxOf(panel.bottom, moved.bottom).let { bottom -> panel.copy(y = minOf(panel.y, moved.y), h = bottom - minOf(panel.y, moved.y)) }
+        BOTTOM -> {
+            val top = minOf(panel.y, moved.y)
+            panel.copy(y = top, h = maxOf(panel.bottom, moved.bottom) - top)
+        }
         LEFT -> panel.copy(w = maxOf(panel.w, moved.right - panel.x))
-        RIGHT -> maxOf(panel.right, moved.right).let { right -> panel.copy(x = minOf(panel.x, moved.x), w = right - minOf(panel.x, moved.x)) }
+        RIGHT -> {
+            val left = minOf(panel.x, moved.x)
+            panel.copy(x = left, w = maxOf(panel.right, moved.right) - left)
+        }
     }
 
     /**
@@ -472,10 +536,10 @@ private enum class Facing {
      * null when none do (the two touch or overlap there).
      */
     fun gapBetween(picture: Area, text: Area): Area? = when (this) {
-        TOP -> Area(picture.x, picture.bottom, picture.w, text.y - picture.bottom)
-        BOTTOM -> Area(picture.x, text.bottom, picture.w, picture.y - text.bottom)
-        LEFT -> Area(picture.right, picture.y, text.x - picture.right, picture.h)
-        RIGHT -> Area(text.right, picture.y, picture.x - text.right, picture.h)
+        TOP -> Area(x = picture.x, y = picture.bottom, w = picture.w, h = text.y - picture.bottom)
+        BOTTOM -> Area(x = picture.x, y = text.bottom, w = picture.w, h = picture.y - text.bottom)
+        LEFT -> Area(x = picture.right, y = picture.y, w = text.x - picture.right, h = picture.h)
+        RIGHT -> Area(x = text.right, y = picture.y, w = picture.x - text.right, h = picture.h)
     }.takeIf { it.w > 0 && it.h > 0 }
 
     /**

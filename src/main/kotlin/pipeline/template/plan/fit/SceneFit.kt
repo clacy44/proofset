@@ -25,7 +25,8 @@ private fun paddedFacts(facts: PictureFacts): PictureFacts {
     val y0 = max(0.0, box.y - SCENE_BOX_MARGIN * box.h)
     val x1 = min(1.0, box.x + box.w + SCENE_BOX_MARGIN * box.w)
     val y1 = min(1.0, box.y + box.h + SCENE_BOX_MARGIN * box.h)
-    return facts.copy(subject = Frac(x0, y0, x1 - x0, y1 - y0))
+
+    return facts.copy(subject = Frac(x = x0, y = y0, w = x1 - x0, h = y1 - y0))
 }
 
 /**
@@ -40,7 +41,11 @@ internal fun paddedScenes(scenes: List<LabeledFacts>): List<LabeledFacts> = scen
  */
 private fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
     val at = cropOf(own, MIN_ZOOM)
-    fun distance(focus: PictureFocus) = cropOf(focus, MIN_ZOOM).let { hypot(it.focusX - at.focusX, it.focusY - at.focusY) }
+    fun distance(focus: PictureFocus): Double {
+        val crop = cropOf(focus, MIN_ZOOM)
+        return hypot(crop.focusX - at.focusX, crop.focusY - at.focusY)
+    }
+
     return PictureFocus.entries.sortedWith(compareBy({ distance(it) }, { it.ordinal }))
 }
 
@@ -56,10 +61,23 @@ internal fun sceneProductShown(
     zoom: Int
 ): Boolean {
     val crop = cropOf(focus, zoom)
-    return windows.all { w ->
-        scenes.indices.all { i ->
-            measureHero(w, padded[i], crop, alone = true, sampled = false).cut <= EPSILON &&
-                measureHero(w, scenes[i], crop, alone = true).let { it.masked <= 0.0 && it.covered <= PICTURE_MAX_COVERED }
+
+    return windows.all { window ->
+        scenes.indices.all { index ->
+            val paddedHero = measureHero(
+                heroWindow = window,
+                picture = padded[index],
+                crop = crop,
+                alone = true,
+                sampled = false
+            )
+
+            paddedHero.cut <= EPSILON && measureHero(
+                heroWindow = window,
+                picture = scenes[index],
+                crop = crop,
+                alone = true
+            ).let { it.masked <= 0.0 && it.covered <= PICTURE_MAX_COVERED }
         }
     }
 }
@@ -83,9 +101,15 @@ internal fun sceneFit(
     own: FocusZoom
 ): FocusZoom? {
     if (windows.isEmpty() || scenes.isEmpty()) return null
+
     val padded = paddedScenes(scenes)
-    val lower = generateSequence(own.zoom - (if (own.zoom % FIT_ZOOM_STEP == 0) FIT_ZOOM_STEP else own.zoom % FIT_ZOOM_STEP)) { it - FIT_ZOOM_STEP }.takeWhile { it >= MIN_ZOOM }
+    val stepDown = if (own.zoom % FIT_ZOOM_STEP == 0) FIT_ZOOM_STEP else own.zoom % FIT_ZOOM_STEP
+    val lower = generateSequence(own.zoom - stepDown) { it - FIT_ZOOM_STEP }.takeWhile { it >= MIN_ZOOM }
     val zooms = listOf(own.zoom) + lower
     val focuses = nearestFocuses(own.focus)
-    return zooms.firstNotNullOfOrNull { zoom -> focuses.firstOrNull { focus -> sceneProductShown(windows, scenes, padded, focus, zoom) }?.let { FocusZoom(it, zoom) } }
+
+    return zooms.firstNotNullOfOrNull { zoom ->
+        val shown = focuses.firstOrNull { focus -> sceneProductShown(windows, scenes, padded, focus, zoom) }
+        shown?.let { FocusZoom(it, zoom) }
+    }
 }

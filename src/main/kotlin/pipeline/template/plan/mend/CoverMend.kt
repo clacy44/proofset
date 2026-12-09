@@ -26,11 +26,8 @@ private val coverFault = Regex("picture: .*cover \\d+ percent of it")
  * True when the rules, run on [layout] as the shape [shape] of [plan], say that the panels over the picture cover more
  * of it than they allow.
  */
-private fun coversTooMuch(plan: LayoutPlan, shape: AspectClass, layout: ShapeLayout): Boolean = shapeProblems(
-    plan,
-    shape,
-    layout
-).any { coverFault.containsMatchIn(it) }
+private fun coversTooMuch(plan: LayoutPlan, shape: AspectClass, layout: ShapeLayout): Boolean =
+    shapeProblems(plan, shape, layout).any { coverFault.containsMatchIn(it) }
 
 /**
  * The sentences the written rules give for the shape [shape] when [layout] is its layout in [plan]. The other shapes
@@ -39,6 +36,7 @@ private fun coversTooMuch(plan: LayoutPlan, shape: AspectClass, layout: ShapeLay
  */
 private fun shapeProblems(plan: LayoutPlan, shape: AspectClass, layout: ShapeLayout): List<String> {
     val clean = builtInPlan(plan.type.name.lowercase()) ?: return emptyList()
+
     return checkPlan(clean.with(shape, layout)).filter { it.startsWith(shape.word + " ") }
 }
 
@@ -55,35 +53,52 @@ internal fun mendCover(
 ): ShapeLayout {
     val picture = layout.picture ?: return layout
     if (!coversTooMuch(plan, shape, layout)) return layout
+
     val words = wordAreas(layout)
-    val candidates = layout.panels.withIndex().filter { (_, panel) ->
-        panel.overPicture && !panel.shape.isMark && !panel.shape.isLine && panel.opacity >= MIN_COVER_OPACITY && words.none { panel.area.shares(it.area) }
-    }.sortedByDescending { (_, panel) -> coveredCells(panel, picture.area) }
+    val candidates = layout.panels
+        .withIndex()
+        .filter { (_, panel) ->
+            val overPicture = panel.overPicture && !panel.shape.isMark && !panel.shape.isLine
+            overPicture && panel.opacity >= MIN_COVER_OPACITY && words.none { panel.area.shares(it.area) }
+        }
+        .sortedByDescending { (_, panel) -> coveredCells(panel, picture.area) }
+
     var trial = layout
     val moved = mutableListOf<Int>()
     for ((index, _) in candidates) {
-        trial = trial.copy(panels = trial.panels.mapIndexed { i, panel -> if (i == index) panel.copy(overPicture = false) else panel })
+        val behind = trial.panels.mapIndexed { i, panel -> if (i == index) panel.copy(overPicture = false) else panel }
+        trial = trial.copy(panels = behind)
         moved += index + 1
+
         if (!coversTooMuch(plan, shape, trial)) {
             mends += moved.map { Mend(shape, MendKind.DECOR_OVER_PICTURE, "${shape.word}: panel $it now lies behind the picture, so the panels over the picture cover no more than half of it.") }
             return trial
         }
     }
+
     return layout
 }
 
 /** How many cells of [picture] the panel covers as the cover rule counts them. */
-private fun coveredCells(panel: Panel, picture: Area): Int =
-    (0 until GRID).sumOf { y -> (0 until GRID).count { x -> Area(x, y, 1, 1).let { picture.shares(it) && panel.coversCell(it) } } }
+private fun coveredCells(panel: Panel, picture: Area): Int = (0 until GRID).sumOf { y ->
+    (0 until GRID).count { x ->
+        val cell = Area(x = x, y = y, w = 1, h = 1)
+        picture.shares(cell) && panel.coversCell(cell)
+    }
+}
 
 // The button.
 
 /** [layout] with its button drawn in the other color when it is drawn in the color it sits on. */
 internal fun mendButton(shape: AspectClass, layout: ShapeLayout, mends: MutableList<Mend>): ShapeLayout {
-    val under = underArea(shape.word, "button area", layout, layout.button.area ?: layout.text.area) as? Under.Color ?: return layout
+    val area = layout.button.area ?: layout.text.area
+    val underButton = underArea(where = shape.word, what = "button area", layout = layout, area = area)
+    val under = underButton as? Under.Color ?: return layout
     val color = layout.button.color
     if (under.role.name != color.name) return layout
+
     val other = if (color == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
     mends += Mend(shape, MendKind.BUTTON_COLOR, "${shape.word}: the button was ${color.name.lowercase()}, the color it sits on; it is now ${other.name.lowercase()}.")
+
     return layout.copy(button = layout.button.copy(color = other))
 }

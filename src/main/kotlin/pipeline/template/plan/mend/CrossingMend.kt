@@ -19,10 +19,14 @@ private val crossesIt = Regex(": panel (\\d+) crosses it")
  * The word areas of [layout] that a panel crosses, each with the number of the panel the rules name (the topmost one
  * that touches it).
  */
-private fun crossings(shape: AspectClass, layout: ShapeLayout): List<Pair<WordArea, Int>> = wordAreas(layout).mapNotNull { word ->
-    val sentence = (underArea(shape.word, word.what, layout, word.area) as? Under.Problem)?.sentence ?: return@mapNotNull null
-    crossesIt.find(sentence)?.groupValues?.get(1)?.toInt()?.let { word to it }
-}
+private fun crossings(shape: AspectClass, layout: ShapeLayout): List<Pair<WordArea, Int>> =
+    wordAreas(layout).mapNotNull { word ->
+        val under = underArea(where = shape.word, what = word.what, layout = layout, area = word.area)
+        val sentence = (under as? Under.Problem)?.sentence ?: return@mapNotNull null
+        val match = crossesIt.find(sentence) ?: return@mapNotNull null
+
+        word to match.groupValues[1].toInt()
+    }
 
 /**
  * [start] with the panels that cross a word area mended where they can be; each panel is tried once, and one that a
@@ -32,10 +36,18 @@ internal fun mendCrossings(shape: AspectClass, start: ShapeLayout, mends: Mutabl
     var layout = start
     val tried = mutableListOf<Panel>()
     repeat(2 * MAX_PANELS) {
-        val (word, number) = crossings(shape, layout).firstOrNull { (_, n) -> tried.none { it === layout.panels[n - 1] } } ?: return layout
+        val untried = crossings(shape, layout).firstOrNull { (_, panelNumber) ->
+            tried.none { it === layout.panels[panelNumber - 1] }
+        }
+        val (word, number) = untried ?: return layout
         tried += layout.panels[number - 1]
-        mendCrossing(shape, layout, number, word)?.let { layout = it.layout; mends += Mend(shape, MendKind.DECOR_CROSSES_WORDS, it.sentence) }
+
+        mendCrossing(shape, layout, number, word)?.let { made ->
+            layout = made.layout
+            mends += Mend(shape, MendKind.DECOR_CROSSES_WORDS, made.sentence)
+        }
     }
+
     return layout
 }
 
@@ -56,8 +68,15 @@ private class Made(
 private fun mendCrossing(shape: AspectClass, layout: ShapeLayout, number: Int, word: WordArea): Made? {
     val panel = layout.panels[number - 1]
     if (wordAreas(layout).any { panel.area.holds(it.area) }) return null
+
     val before = underFaults(shape, layout)
-    val settles = { made: Made -> crossings(shape, made.layout).none { (_, n) -> made.layout.panels[n - 1] === made.panel } && before.containsAll(underFaults(shape, made.layout)) }
+    val settles = { made: Made ->
+        val crossesNone = crossings(shape, made.layout).none { (_, panelNumber) ->
+            made.layout.panels[panelNumber - 1] === made.panel
+        }
+        crossesNone && before.containsAll(underFaults(shape, made.layout))
+    }
+
     return behindHolder(shape, layout, number, word)?.takeIf(settles) ?: trimmed(shape, layout, number, settles)
 }
 
@@ -67,24 +86,26 @@ private fun mendCrossing(shape: AspectClass, layout: ShapeLayout, number: Int, w
  */
 private fun behindHolder(shape: AspectClass, layout: ShapeLayout, number: Int, word: WordArea): Made? {
     val panel = layout.panels[number - 1]
-    val holder = layout.panels
+    val holders = layout.panels
         .withIndex()
         .filter { (i, other) -> i != number - 1 && other.isPlain() && other.area.holds(word.area) }
-        .maxWithOrNull(compareBy({ it.value.overPicture }, { it.index })) ?: return null
+    val holder = holders.maxWithOrNull(compareBy({ it.value.overPicture }, { it.index })) ?: return null
+
     val rest = layout.panels.filterIndexed { i, _ -> i != number - 1 }
     val at = rest.indexOfFirst { it === holder.value }
     val moved = panel.copy(overPicture = holder.value.overPicture)
-    val layer = if (moved.overPicture == panel.overPicture) "" else ", drawn ${if (moved.overPicture) "over" else "behind"} the picture as that panel is,"
+    val side = if (moved.overPicture) "over" else "behind"
+    val layer = if (moved.overPicture == panel.overPicture) "" else ", drawn $side the picture as that panel is,"
     val holding = holder.index + 1
-    return Made(
-        layout.copy(panels = buildList {
-            addAll(rest.take(at))
-            add(moved)
-            addAll(rest.drop(at))
-        }),
-        "${shape.word}: panel $number crossed the ${word.what}, which panel $holding already holds; it is now listed just before panel $holding$layer so that it passes behind it.",
-        moved
-    )
+    val reordered = buildList {
+        addAll(rest.take(at))
+        add(moved)
+        addAll(rest.drop(at))
+    }
+    val sentence = "${shape.word}: panel $number crossed the ${word.what}, which panel $holding already holds; " +
+        "it is now listed just before panel $holding$layer so that it passes behind it."
+
+    return Made(layout.copy(panels = reordered), sentence, moved)
 }
 
 /** The sides of a panel that may be trimmed to keep off the words. */
@@ -97,9 +118,9 @@ private class Cut(
 ) {
     /** The area with [edge] moved in by [cells]; it may have no width or height left. */
     fun trim(area: Area): Area = when (edge) {
-        Edge.LEFT -> Area(area.x + cells, area.y, area.w - cells, area.h)
+        Edge.LEFT -> Area(x = area.x + cells, y = area.y, w = area.w - cells, h = area.h)
         Edge.RIGHT -> area.copy(w = area.w - cells)
-        Edge.TOP -> Area(area.x, area.y + cells, area.w, area.h - cells)
+        Edge.TOP -> Area(x = area.x, y = area.y + cells, w = area.w, h = area.h - cells)
         Edge.BOTTOM -> area.copy(h = area.h - cells)
     }
 
@@ -130,6 +151,7 @@ private fun depth(edge: Edge, area: Area, word: Area): Int? = when (edge) {
 private fun cutsFor(area: Area, words: List<Area>): List<Cut> {
     val shared = words.filter { area.shares(it) }
     if (shared.isEmpty()) return emptyList()
+
     return Edge.entries.mapNotNull { edge ->
         val deepest = shared.maxOf { depth(edge, area, it) ?: return@mapNotNull null }
         Cut(edge, deepest).takeIf { it.cells in 1..MAX_MEND_CELLS }
@@ -145,12 +167,18 @@ private fun trimmed(shape: AspectClass, layout: ShapeLayout, number: Int, settle
     val panel = layout.panels[number - 1]
     for (cut in cutsFor(panel.area, wordAreas(layout).map { it.area })) {
         val trim = cut.trim(panel.area)
-        val trimOk = trim.w >= 1 && trim.h >= 1 && (bandProblem(shape, number, panel) != null || bandProblem(shape, number, panel.copy(area = trim)) == null)
+        val trimmedPanel = panel.copy(area = trim)
+        val fits = trim.w >= 1 && trim.h >= 1
+        val trimOk = fits &&
+            (bandProblem(shape, number, panel) != null || bandProblem(shape, number, trimmedPanel) == null)
         val area = if (trimOk) trim else cut.move(panel.area)
         if (!inPanelRange(area)) continue
+
         val changed = panel.copy(area = area)
         if (wordAreas(layout).any { changed.area.shares(it.area) }) continue
-        val candidate = layout.copy(panels = layout.panels.mapIndexed { i, other -> if (i == number - 1) changed else other })
+
+        val replaced = layout.panels.mapIndexed { index, other -> if (index == number - 1) changed else other }
+        val candidate = layout.copy(panels = replaced)
         val how = if (trimOk) "its ${cut.edge.name.lowercase()} edge is moved in by ${cells(cut.cells)}" else "it is moved ${cells(cut.cells)} away from them, because trimming it would leave nothing of it or break its band rule"
         val made = Made(
             candidate,
@@ -159,5 +187,6 @@ private fun trimmed(shape: AspectClass, layout: ShapeLayout, number: Int, settle
         )
         if (settles(made)) return made
     }
+
     return null
 }

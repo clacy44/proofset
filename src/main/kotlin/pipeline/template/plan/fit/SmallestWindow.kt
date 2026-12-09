@@ -28,7 +28,7 @@ private enum class Frame(
     NONE("no mask"),
     ARCH("an arch"),
     OVAL("an oval"),
-    CIRCLE("a circle"),
+    CIRCLE("a circle")
 }
 
 /**
@@ -49,34 +49,46 @@ private fun cellWindows(
         val built = layoutFormatOf(format)
         val width = built.width.toDouble()
         val height = built.height.toDouble()
+
         // The measures read the window against the part of the artboard the layout is built for, which is the virtual
         // frame for a size with a safe area of its own.
         val shiftY = (format.safeArea?.top ?: 0.0).takeIf { built !== format } ?: 0.0
-        val artboard = Box(0.0, shiftY, width, height)
+        val artboard = Box(x = 0.0, y = shiftY, width = width, height = height)
         val area = Box(
-            (GRID - cols) / 2.0 * width / GRID,
-            shiftY + (GRID - rows) / 2.0 * height / GRID,
-            cols * width / GRID,
-            rows * height / GRID
+            x = (GRID - cols) / 2.0 * width / GRID,
+            y = shiftY + (GRID - rows) / 2.0 * height / GRID,
+            width = cols * width / GRID,
+            height = rows * height / GRID
         )
+
         // A circle window is the largest square that fits in its area, in the middle of it, as the compiler lays it
         // (PlanCompiler.kt).
         val side = min(area.width, area.height)
-        val window = if (frame == Frame.CIRCLE) Box(area.x + (area.width - side) / 2, area.y + (area.height - side) / 2, side, side) else area
+        val window = if (frame == Frame.CIRCLE) {
+            Box(
+                x = area.x + (area.width - side) / 2,
+                y = area.y + (area.height - side) / 2,
+                width = side,
+                height = side
+            )
+        } else {
+            area
+        }
         val kind = when (frame) {
             Frame.NONE -> null
             Frame.ARCH -> ShapeKind.ARCH
             Frame.OVAL, Frame.CIRCLE -> ShapeKind.ELLIPSE
         }
+
         HeroWindow(
-            shape,
-            "${format.name} ${format.width}x${format.height}",
-            window,
-            artboard,
-            kind?.let { shapePath(it, window, 0.0, emptyList()) },
-            null,
-            Crop(),
-            emptyList()
+            shape = shape,
+            where = "${format.name} ${format.width}x${format.height}",
+            window = window,
+            artboard = artboard,
+            mask = kind?.let { shapePath(kind = it, box = window, cornerRadius = 0.0, points = emptyList()) },
+            maskWord = null,
+            crop = Crop(),
+            over = emptyList()
         )
     }
 
@@ -99,16 +111,16 @@ private fun smallestWindow(
     frame: Frame,
     formats: List<Format>
 ): WindowCells? {
-    val picture = listOf(LabeledFacts("the product", "", facts))
+    val picture = listOf(LabeledFacts(label = "the product", asset = "", facts = facts))
     val floor = sizeFloor(shape)
     val windows = (2..GRID).flatMap { cols -> (2..GRID).map { rows -> WindowCells(cols, rows) } }
         .sortedWith(compareBy({ it.columns * it.rows }, { max(it.columns, it.rows) }, { it.columns }))
-    return windows.firstOrNull { (cols, rows) -> bestFit(
-        cellWindows(formats, shape, cols, rows, frame),
-        picture,
-        null,
-        floor
-    )?.let { it.size >= floor - EPSILON } == true }
+
+    return windows.firstOrNull { (cols, rows) ->
+        val candidate = cellWindows(formats, shape, cols, rows, frame)
+        val fit = bestFit(windows = candidate, pictures = picture, own = null, floor = floor)
+        fit?.let { it.size >= floor - EPSILON } == true
+    }
 }
 
 /**
@@ -119,19 +131,23 @@ private fun smallestWindow(
  */
 fun smallestWindowSentence(facts: PictureFacts, shape: AspectClass, formats: List<Format> = builtInFormats()): String? {
     if (!facts.measured) return null
-    val found = Frame.entries.map { it to smallestWindow(facts, shape, it, formats) }
+
+    val found = Frame.entries.map { frame -> frame to smallestWindow(facts, shape, frame, formats) }
     val reached = found.mapNotNull { (frame, size) -> size?.let { frame to it } }
     if (reached.isEmpty()) return null
-    val groups = reached.groupBy({ it.second }, { it.first.phrase })
+
+    val groups = reached.groupBy({ (_, size) -> size }, { (frame, _) -> frame.phrase })
     val parts = if (groups.size == 1 && reached.size == Frame.entries.size) {
         listOf("${groups.keys.single().columns} by ${groups.keys.single().rows} with or without a mask")
     } else {
         groups.map { (size, phrases) -> "${size.columns} by ${size.rows} with ${phrases.joinToString(" or ")}" }
     }
     val list = if (parts.size == 1) parts.single() else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
-    val missing = found.filter { it.second == null }.joinToString(" or ") { it.first.phrase }
-    return "${shape.word}: the smallest window that draws the product at the least size of ${percent(sizeFloor(shape))}% of the artboard is, in cells (width by height), $list" +
-        (if (missing.isEmpty()) "." else "; no window with $missing reaches it.")
+    val missing = found.filter { (_, size) -> size == null }.joinToString(" or ") { (frame, _) -> frame.phrase }
+    val ending = if (missing.isEmpty()) "." else "; no window with $missing reaches it."
+
+    return "${shape.word}: the smallest window that draws the product at the least size of " +
+        "${percent(sizeFloor(shape))}% of the artboard is, in cells (width by height), $list" + ending
 }
 
 /**
@@ -146,7 +162,11 @@ fun smallestWindowSentences(
 ): List<String> {
     val shapes = planShapes.filter { shape -> problems.any { it.startsWith(shape.word + " ") } }
     val packShots = pictures.filter { it.facts.measured }
+
     return packShots.flatMap { picture ->
-        shapes.mapNotNull { shape -> smallestWindowSentence(picture.facts, shape, formats)?.let { if (packShots.size == 1) it else "${picture.label}: $it" } }
+        shapes.mapNotNull { shape ->
+            val sentence = smallestWindowSentence(picture.facts, shape, formats)
+            sentence?.let { if (packShots.size == 1) it else "${picture.label}: $it" }
+        }
     }
 }

@@ -72,16 +72,28 @@ fun fillPlan(accepted: AcceptedPlan, meter: WordsMeter? = null): FilledPlan {
         val filler = ShapeFiller(current, shape, meter)
         filler.run()
         refusals += filler.refusals
+
         if (filler.changed) {
             current = filler.accepted
             mends += Mend(shape, MendKind.FILL, filler.sentence())
         }
     }
-    return FilledPlan(current, mends.mapNotNull { it.shape }, mends, refusals.distinct())
+
+    return FilledPlan(
+        accepted = current,
+        shapes = mends.mapNotNull { it.shape },
+        mends = mends,
+        refusals = refusals.distinct()
+    )
 }
 
 /** The cells of this area that lie on the artboard. */
-internal fun Area.visibleCells(): Int = (minOf(x + w, GRID) - maxOf(x, 0)).coerceAtLeast(0) * (minOf(y + h, GRID) - maxOf(y, 0)).coerceAtLeast(0)
+internal fun Area.visibleCells(): Int {
+    val columns = (minOf(x + w, GRID) - maxOf(x, 0)).coerceAtLeast(0)
+    val rows = (minOf(y + h, GRID) - maxOf(y, 0)).coerceAtLeast(0)
+
+    return columns * rows
+}
 
 internal val Area.bottom: Int get() = y + h
 
@@ -102,7 +114,15 @@ internal fun areasOf(layout: ShapeLayout): List<Area> = listOfNotNull(
 /** The cells of the grid that lie in none of [layout]'s areas: (column, row) pairs. */
 internal fun freeCells(layout: ShapeLayout): List<Pair<Int, Int>> {
     val areas = areasOf(layout)
-    return (0 until GRID).flatMap { row -> (0 until GRID).map { col -> col to row } }.filter { (col, row) -> areas.none { col >= it.x && col < it.right && row >= it.y && row < it.bottom } }
+    val cells = (0 until GRID).flatMap { row -> (0 until GRID).map { col -> col to row } }
+
+    return cells.filter { (col, row) ->
+        areas.none { area ->
+            val inColumns = col >= area.x && col < area.right
+            val inRows = row >= area.y && row < area.bottom
+            inColumns && inRows
+        }
+    }
 }
 
 /**
@@ -115,14 +135,16 @@ fun airyProblems(plan: LayoutPlan): List<String> = planShapes.mapNotNull { shape
     val layout = plan.layouts[shape] ?: return@mapNotNull null
     val free = freeCells(layout)
     if (free.size <= AIRY_CELLS) return@mapNotNull null
+
     val percent = (free.size * 100.0 / (GRID * GRID)).roundToInt()
-    val rows = longestRun((0 until GRID).filter { row -> free.count { it.second == row } == GRID })
-    val columns = longestRun((0 until GRID).filter { col -> free.count { it.first == col } == GRID })
+    val rows = longestRun((0 until GRID).filter { row -> free.count { (_, freeRow) -> freeRow == row } == GRID })
+    val columns = longestRun((0 until GRID).filter { col -> free.count { (freeCol, _) -> freeCol == col } == GRID })
     val where = when {
         rows != null -> "; " + runWords("rows", rows) + " empty"
         columns != null -> "; " + runWords("columns", columns) + " empty"
         else -> ""
     }
+
     "${shape.word}: $percent% of the grid holds nothing$where: give them to the picture or the words."
 }
 
@@ -130,18 +152,22 @@ fun airyProblems(plan: LayoutPlan): List<String> = planShapes.mapNotNull { shape
 private fun longestRun(values: List<Int>): IntRange? {
     var best: IntRange? = null
     var start: Int? = null
-    for ((i, v) in values.withIndex()) {
-        if (start == null) start = v
-        if (i == values.lastIndex || values[i + 1] != v + 1) {
-            val run = start..v
+
+    for ((index, value) in values.withIndex()) {
+        if (start == null) start = value
+
+        if (index == values.lastIndex || values[index + 1] != value + 1) {
+            val run = start..value
             if (best == null || run.count() > best.count()) best = run
             start = null
         }
     }
+
     return best
 }
 
-private fun runWords(what: String, run: IntRange): String = if (run.first == run.last) "${what.removeSuffix("s")} ${run.first} is" else "$what ${run.first} to ${run.last} are"
+private fun runWords(what: String, run: IntRange): String =
+    if (run.first == run.last) "${what.removeSuffix("s")} ${run.first} is" else "$what ${run.first} to ${run.last} are"
 
 /** True when this area holds the whole of [other]. */
 internal fun Area.holdsAll(other: Area) = x <= other.x && y <= other.y && right >= other.right && bottom >= other.bottom
@@ -163,22 +189,22 @@ internal fun stepToward(area: Area, other: Area): AreaStep? {
     return when {
         sharesColumns && other.y - area.bottom >= 2 -> AreaStep(
             area.copy(h = area.h + 1),
-            Area(area.x, area.bottom, area.w, 1)
+            Area(x = area.x, y = area.bottom, w = area.w, h = 1)
         )
 
         sharesColumns && area.y - other.bottom >= 2 -> AreaStep(
             area.copy(y = area.y - 1, h = area.h + 1),
-            Area(area.x, area.y - 1, area.w, 1)
+            Area(x = area.x, y = area.y - 1, w = area.w, h = 1)
         )
 
         sharesRows && other.x - area.right >= 2 -> AreaStep(
             area.copy(w = area.w + 1),
-            Area(area.right, area.y, 1, area.h)
+            Area(x = area.right, y = area.y, w = 1, h = area.h)
         )
 
         sharesRows && area.x - other.right >= 2 -> AreaStep(
             area.copy(x = area.x - 1, w = area.w + 1),
-            Area(area.x - 1, area.y, 1, area.h)
+            Area(x = area.x - 1, y = area.y, w = 1, h = area.h)
         )
 
         else -> null

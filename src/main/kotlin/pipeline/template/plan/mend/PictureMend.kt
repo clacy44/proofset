@@ -49,26 +49,41 @@ internal fun mendLayering(
     val faults = findings.filter { it.kind == Kind.COVER || it.kind == Kind.LINE }
     val layout = current.plan.layouts[shape]
     if (faults.isEmpty() || layout == null) return null
-    val named = faults.mapNotNull { panelOfFinding.find(it.sentence)?.groupValues?.get(1)?.toInt() }
+
+    val named = faults.mapNotNull { fault ->
+        val match = panelOfFinding.find(fault.sentence)
+        val number = match?.groupValues?.get(1)
+        number?.toInt()
+    }
     val words = wordAreas(layout)
-    val candidates = layout.panels.withIndex().filter { (_, panel) ->
-        panel.overPicture && !panel.shape.isMark && (panel.shape.isLine || panel.opacity >= MIN_COVER_OPACITY) && words.none { panel.area.shares(it.area) }
-    }.sortedBy { (i, _) -> if (i + 1 in named) 0 else 1 }
+    val candidates = layout.panels
+        .withIndex()
+        .filter { (_, panel) ->
+            val overPicture = panel.overPicture && !panel.shape.isMark
+            val covers = panel.shape.isLine || panel.opacity >= MIN_COVER_OPACITY
+            overPicture && covers && words.none { panel.area.shares(it.area) }
+        }
+        .sortedBy { (i, _) -> if (i + 1 in named) 0 else 1 }
     val kinds = findings.map { it.kind }.toSet()
     val sizes = job.sizesOf(shape)
+
     var trial: ShapeLayout = layout
     val moved = mutableListOf<Int>()
     for ((index, _) in candidates) {
-        trial = trial.copy(panels = trial.panels.mapIndexed { i, panel -> if (i == index) panel.copy(overPicture = false) else panel })
+        val behind = trial.panels.mapIndexed { i, panel -> if (i == index) panel.copy(overPicture = false) else panel }
+        trial = trial.copy(panels = behind)
         moved += index + 1
+
         val accepted = acceptedOrNull(current.plan.with(shape, trial), current) ?: return null
         val fitted = job.fitted(accepted, sizes)
         val after = job.findings(fitted.template, sizes)
-        if (after.none { it.kind == Kind.COVER || it.kind == Kind.LINE } && after.all { it.kind in kinds }) {
+        val coverGone = after.none { it.kind == Kind.COVER || it.kind == Kind.LINE }
+        if (coverGone && after.all { it.kind in kinds }) {
             val mends = moved.map { Mend(shape, MendKind.DECOR_OVER_PICTURE, "${shape.word}: panel $it now lies behind the picture, so it no longer covers the product or crosses it with a line.") }
             return PictureMend(fitted, mends)
         }
     }
+
     return null
 }
 
@@ -86,15 +101,20 @@ internal fun mendPictureButton(
 ): PictureMend? {
     val layout = current.plan.layouts[shape]
     if (findings.none { it.kind == Kind.BUTTON } || layout == null) return null
+
     val color = layout.button.color
     val other = if (color == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
-    val accepted = acceptedOrNull(current.plan.with(shape, layout.copy(button = layout.button.copy(color = other))), current) ?: return null
+    val recolored = layout.copy(button = layout.button.copy(color = other))
+    val accepted = acceptedOrNull(current.plan.with(shape, recolored), current) ?: return null
+
     val sizes = job.sizesOf(shape)
     val fitted = job.fitted(accepted, sizes)
     val kinds = findings.map { it.kind }.toSet()
     val after = job.findings(fitted.template, sizes)
     if (after.any { it.kind == Kind.BUTTON || it.kind !in kinds }) return null
+
     val sentence = "${shape.word}: the button was ${color.name.lowercase()}, too near the color under it to be seen as a button; it is now ${other.name.lowercase()}."
+
     return PictureMend(fitted, listOf(Mend(shape, MendKind.BUTTON_COLOR, sentence)))
 }
 
@@ -111,28 +131,40 @@ private const val CUT_SIDE_SHARE = 0.005
  */
 private fun namedSides(job: PictureJob, accepted: AcceptedPlan, shape: AspectClass, kinds: Set<Kind>): Set<Side> {
     if (Kind.SIZE in kinds) return Side.entries.toSet()
+
     val heroes = measurePictureRules(
-        accepted.template,
-        job.sizesOf(shape),
-        job.content,
-        job.tokens,
-        job.fonts,
-        job.pictures
+        template = accepted.template,
+        formats = job.sizesOf(shape),
+        content = job.content,
+        tokens = job.tokens,
+        fonts = job.fonts,
+        pictures = job.pictures
     ).heroes
-    return heroes.flatMap { m ->
+
+    return heroes.flatMap { measure ->
         when {
-            Kind.CUT in kinds && m.cut > PICTURE_MAX_CUT -> {
-                val named = listOf(
-                    Side.LEFT to m.cutLeft,
-                    Side.RIGHT to m.cutRight,
-                    Side.TOP to m.cutTop,
-                    Side.BOTTOM to m.cutBottom
-                ).filter { it.second > CUT_SIDE_SHARE }.map { it.first }
+            Kind.CUT in kinds && measure.cut > PICTURE_MAX_CUT -> {
+                val shares = listOf(
+                    Side.LEFT to measure.cutLeft,
+                    Side.RIGHT to measure.cutRight,
+                    Side.TOP to measure.cutTop,
+                    Side.BOTTOM to measure.cutBottom
+                )
+                val named = shares
+                    .filter { (_, share) -> share > CUT_SIDE_SHARE }
+                    .map { (side, _) -> side }
                 named.ifEmpty {
-                    if (m.cutHigh >= m.cutWide) listOf(if (m.cutTop > m.cutBottom) Side.TOP else Side.BOTTOM) else listOf(if (m.cutLeft > m.cutRight) Side.LEFT else Side.RIGHT)
+                    if (measure.cutHigh >= measure.cutWide) {
+                        listOf(if (measure.cutTop > measure.cutBottom) Side.TOP else Side.BOTTOM)
+                    } else {
+                        listOf(if (measure.cutLeft > measure.cutRight) Side.LEFT else Side.RIGHT)
+                    }
                 }
             }
-            Kind.MARGIN in kinds && m.cut <= PICTURE_MAX_CUT && (m.margin ?: 1.0) < PICTURE_MIN_MARGIN -> listOfNotNull(m.marginSide?.let { Side.valueOf(it.uppercase()) })
+
+            Kind.MARGIN in kinds && measure.cut <= PICTURE_MAX_CUT && (measure.margin ?: 1.0) < PICTURE_MIN_MARGIN ->
+                listOfNotNull(measure.marginSide?.let { Side.valueOf(it.uppercase()) })
+
             else -> emptyList()
         }
     }.toSet()
@@ -159,15 +191,24 @@ internal fun mendWindow(job: PictureJob, current: AcceptedPlan, shape: AspectCla
     val layout = current.plan.layouts[shape]
     val picture = layout?.picture
     if (targeted.isEmpty() || picture == null) return null
-    val sides = namedSides(job, current, shape, targeted).takeIf { it.isNotEmpty() } ?: return null
-    val growth = enlargedWindow(job, current, shape, sides) { after -> after.none { it.kind in windowKinds } && after.all { it.kind in kinds } } ?: return null
-    val accepted = acceptedOrNull(current.plan.withPictures(mapOf(shape to picture.copy(area = growth.after))), current) ?: return null
+
+    val named = namedSides(job = job, accepted = current, shape = shape, kinds = targeted)
+    val sides = named.takeIf { it.isNotEmpty() } ?: return null
+    val enlarged = enlargedWindow(job = job, accepted = current, shape = shape, sides = sides) { after ->
+        after.none { it.kind in windowKinds } && after.all { it.kind in kinds }
+    }
+    val growth = enlarged ?: return null
+    val grown = current.plan.withPictures(mapOf(shape to picture.copy(area = growth.after)))
+    val accepted = acceptedOrNull(grown, current) ?: return null
+
     val kind = when {
         Kind.SIZE in targeted -> MendKind.WINDOW_SIZE
         Kind.CUT in targeted -> MendKind.WINDOW_CUT
         else -> MendKind.WINDOW_MARGIN
     }
-    val sentence = "${shape.word}: the picture window grew from ${growth.before.w} by ${growth.before.h} cells to ${growth.after.w} by ${growth.after.h}, so the product " +
-        targeted.sortedBy { it.ordinal }.joinToString(" and ") { mended(it) } + "."
+    val mendedPhrases = targeted.sortedBy { it.ordinal }.joinToString(" and ") { mended(it) }
+    val sentence = "${shape.word}: the picture window grew from ${growth.before.w} by ${growth.before.h} cells " +
+        "to ${growth.after.w} by ${growth.after.h}, so the product $mendedPhrases."
+
     return PictureMend(job.fitted(accepted, sizes), listOf(Mend(shape, kind, sentence)))
 }
