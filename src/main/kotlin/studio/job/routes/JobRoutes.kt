@@ -39,16 +39,25 @@ fun Route.jobRoutes(app: StudioApp) {
     }
 
     route("/jobs/{jobId}") {
-        get { call.respond(runner.find(requireJobId(call.parameters["jobId"])) ?: throw notFound("There is no such job.")) }
+        get {
+            val job = runner.find(requireJobId(call.parameters["jobId"])) ?: throw notFound("There is no such job.")
+            call.respond(job)
+        }
 
         post("/cancel") { call.respond(runner.cancel(requireJobId(call.parameters["jobId"]))) }
 
         get("/events") {
             val jobId = requireJobId(call.parameters["jobId"])
             if (runner.find(jobId) == null) throw notFound("There is no such job.")
+
             // The id of the last event the client holds, as the browser sends it on a reconnect; anything else means
             // "from the start".
-            val after = call.request.headers["Last-Event-ID"]?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+            val after = call.request.headers["Last-Event-ID"]
+                ?.trim()
+                ?.toIntOrNull()
+                ?.coerceAtLeast(0)
+                ?: 0
+
             call.response.header("Cache-Control", "no-cache")
             call.response.header("X-Accel-Buffering", "no")
             call.respondTextWriter(ContentType.Text.EventStream) {
@@ -56,11 +65,15 @@ fun Route.jobRoutes(app: StudioApp) {
                 flush()
                 runner.watch(jobId, after) { item ->
                     when (item) {
-                        is StreamItem.Event -> write("id: ${item.event.seq}\nevent: ${item.event.type}\ndata: ${studioJson.encodeToString(item.event)}\n\n")
+                        is StreamItem.Event -> {
+                            val data = studioJson.encodeToString(item.event)
+                            write("id: ${item.event.seq}\nevent: ${item.event.type}\ndata: $data\n\n")
+                        }
                         StreamItem.KeepAlive -> write(": keep-alive\n\n")
-                        is StreamItem.End -> write(
-                            "event: end\ndata: ${buildJsonObject { put("status", statusText(item.status)) }}\n\n"
-                        )
+                        is StreamItem.End -> {
+                            val data = buildJsonObject { put("status", statusText(item.status)) }
+                            write("event: end\ndata: $data\n\n")
+                        }
                     }
                     flush()
                 }

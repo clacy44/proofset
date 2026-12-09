@@ -49,7 +49,8 @@ fun redactSecrets(text: String, secrets: Collection<String>): String = redact(te
  * must not refuse what the rules allow.
  */
 fun holdsKey(text: String, secrets: Collection<String>): Boolean =
-    redact(text, secrets, refusing = true) != text || longRun.findAll(text).any { run -> run.value.any(Char::isDigit) && run.value.any(Char::isLetter) }
+    redact(text, secrets, refusing = true) != text ||
+        longRun.findAll(text).any { run -> run.value.any(Char::isDigit) && run.value.any(Char::isLetter) }
 
 /**
  * [text] with only the configured values removed: every one of [secrets] whole, and every piece of one of
@@ -65,11 +66,14 @@ fun redactConfigured(text: String, secrets: Collection<String>): String {
 private fun redact(text: String, secrets: Collection<String>, refusing: Boolean): String {
     val keys = secrets.map { it.trim() }.filter { it.length >= 4 }
     var cleaned = removeValues(text, keys)
+
     // Shapes BEFORE fragments: a provider that shows the configured key masked ("AIzaSy...wxyz") leaves a prefix that
     // the shape rule removes together with the mask and the last four characters; a fragment pass that ran first would
     // take the prefix away and leave the rest.
-    for (shape in if (refusing) refusingShapes else prefixShapes) cleaned = shape.replace(cleaned, "[key removed]")
+    val shapes = if (refusing) refusingShapes else prefixShapes
+    for (shape in shapes) cleaned = shape.replace(cleaned, "[key removed]")
     if (!refusing) cleaned = longRun.replace(cleaned, "[key removed]")
+
     return removeFragments(cleaned, keys)
 }
 
@@ -101,7 +105,9 @@ private fun removeFragments(text: String, secret: String): String {
         for (i in start until end) removed[i] = true
         start = end
     }
+
     if (removed.none { it }) return text
+
     val out = StringBuilder()
     var i = 0
     while (i < text.length) {
@@ -112,5 +118,6 @@ private fun removeFragments(text: String, secret: String): String {
             out.append(text[i++])
         }
     }
+
     return out.toString()
 }

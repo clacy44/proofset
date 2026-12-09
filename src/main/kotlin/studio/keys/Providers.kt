@@ -9,9 +9,15 @@ import io.github.clacy44.creative.studio.keys.model.ProviderInfo
  * A provider id of a request ("gemini", "openai", "placeholder") as the pipeline's own [GeneratorName]; anything else
  * is a 400.
  */
-fun parseProvider(value: String, field: String = "provider"): GeneratorName =
-    GeneratorName.entries.firstOrNull { it.flag == value }
-        ?: throw badRequest("The \"$field\" must be one of ${GeneratorName.entries.joinToString(", ") { it.flag }}, but is \"${value.take(40)}\".")
+fun parseProvider(value: String, field: String = "provider"): GeneratorName {
+    val found = GeneratorName.entries.firstOrNull { it.flag == value }
+    if (found == null) {
+        val names = GeneratorName.entries.joinToString(", ") { it.flag }
+        throw badRequest("The \"$field\" must be one of $names, but is \"${value.take(40)}\".")
+    }
+
+    return found
+}
 
 internal fun isSet(key: String?) = !key.isNullOrBlank()
 

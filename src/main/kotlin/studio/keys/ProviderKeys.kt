@@ -38,7 +38,8 @@ fun keyProblem(value: String): String? = when {
     value.isBlank() -> "Paste the key first."
     value.any { it.code !in 0x21..0x7E || it == '"' || it == '\'' } ->
         "A key has no spaces, quotes or invisible characters, but this one has one, often from copying it. Paste it again."
-    value.length !in MIN_KEY_LENGTH..MAX_KEY_LENGTH -> "A key is $MIN_KEY_LENGTH to $MAX_KEY_LENGTH characters long, but this one has ${value.length}."
+    value.length !in MIN_KEY_LENGTH..MAX_KEY_LENGTH ->
+        "A key is $MIN_KEY_LENGTH to $MAX_KEY_LENGTH characters long, but this one has ${value.length}."
     else -> null
 }
 

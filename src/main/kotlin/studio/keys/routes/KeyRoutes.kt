@@ -11,7 +11,6 @@ import io.github.clacy44.creative.studio.keys.KeyLock
 import io.github.clacy44.creative.studio.keys.NO_PROBE_SENTENCE
 import io.github.clacy44.creative.studio.keys.ProviderKey
 import io.github.clacy44.creative.studio.keys.checkKey
-import io.github.clacy44.creative.studio.keys.keyLockOf
 import io.github.clacy44.creative.studio.keys.keyProblem
 import io.github.clacy44.creative.studio.keys.model.KeySettingsView
 import io.github.clacy44.creative.studio.keys.model.KeySource
@@ -57,27 +56,39 @@ private val KeyRouteGuard = createRouteScopedPlugin("KeyRouteGuard") {
             throw badRequest("These routes take no query string.")
         }
         if (call.request.httpMethod in safeMethods) return@onCall
+
         val origin = call.request.headers[HttpHeaders.Origin]
         @Suppress("HttpUrlsUsage") // The Host header is the studio's own loopback address, served without TLS.
         val ownOrigin = "http://" + call.request.headers[HttpHeaders.Host]
-        if (origin != null && !origin.equals(ownOrigin, ignoreCase = true)) throw refusal(
-            HttpStatusCode.Forbidden,
-            "forbidden",
-            "Keys can be changed only from the studio's own pages."
-        )
+        if (origin != null && !origin.equals(ownOrigin, ignoreCase = true)) {
+            throw refusal(
+                HttpStatusCode.Forbidden,
+                "forbidden",
+                "Keys can be changed only from the studio's own pages."
+            )
+        }
+
         val fetchSite = call.request.headers["Sec-Fetch-Site"]?.trim()?.lowercase()
-        if (fetchSite != null && fetchSite != "same-origin") throw refusal(
-            HttpStatusCode.Forbidden,
-            "forbidden",
-            "Keys can be changed only from the studio's own pages."
-        )
+        if (fetchSite != null && fetchSite != "same-origin") {
+            throw refusal(
+                HttpStatusCode.Forbidden,
+                "forbidden",
+                "Keys can be changed only from the studio's own pages."
+            )
+        }
     }
 }
 
 /** The provider named by the route, or 404 with a sentence that does not repeat what the address said. */
-private fun ApplicationCall.provider(): ProviderKey =
-    providerKeyOf(parameters["provider"].orEmpty())
-        ?: throw notFound("There is no such provider. Keys can be set for " + ProviderKey.entries.joinToString(" and ") { it.id } + ".")
+private fun ApplicationCall.provider(): ProviderKey {
+    val found = providerKeyOf(parameters["provider"].orEmpty())
+    if (found == null) {
+        val names = ProviderKey.entries.joinToString(" and ") { it.id }
+        throw notFound("There is no such provider. Keys can be set for $names.")
+    }
+
+    return found
+}
 
 /**
  * The view of [key] as the studio can give it: the store's, or for a studio with no store the settings it was built
@@ -86,10 +97,20 @@ private fun ApplicationCall.provider(): ProviderKey =
 private fun StudioApp.viewOf(key: ProviderKey, lock: KeyLock?): ProviderKeyView {
     val store = keyStore
     if (store != null) return store.view(key, lock?.sentence)
-    val value = setting(key.setting)
+
+    val value = providerService.setting(key.setting)
+
     return ProviderKeyView(
-        provider = key.id, name = key.label, setting = key.setting, configured = !value.isNullOrBlank(), usable = usableKey(value),
-        source = if (value.isNullOrBlank()) KeySource.NONE else KeySource.ENVIRONMENT, editable = false, lockedReason = lock?.sentence, fileAlsoHolds = false, version = 0
+        provider = key.id,
+        name = key.label,
+        setting = key.setting,
+        configured = !value.isNullOrBlank(),
+        usable = usableKey(value),
+        source = if (value.isNullOrBlank()) KeySource.NONE else KeySource.ENVIRONMENT,
+        editable = false,
+        lockedReason = lock?.sentence,
+        fileAlsoHolds = false,
+        version = 0
     )
 }
 
@@ -99,11 +120,10 @@ private fun StudioApp.viewOf(key: ProviderKey, lock: KeyLock?): ProviderKeyView 
  */
 private suspend fun ApplicationCall.typedKey(): String {
     val contentType = request.contentType().withoutParameters()
-    if (contentType != ContentType.Application.Json) throw refusal(
-        HttpStatusCode.UnsupportedMediaType,
-        "unsupported_media",
-        "The key must be sent as JSON."
-    )
+    if (contentType != ContentType.Application.Json) {
+        throw refusal(HttpStatusCode.UnsupportedMediaType, "unsupported_media", "The key must be sent as JSON.")
+    }
+
     val text = receiveLimitedText()
     val body = try {
         studioJson.decodeFromString(SaveKeyRequest.serializer(), text)
@@ -111,6 +131,7 @@ private suspend fun ApplicationCall.typedKey(): String {
         throw badRequest("The request body must be {\"key\": \"…\"} with the key as text.")
     }
     keyProblem(body.key)?.let { throw badRequest(it) }
+
     return body.key
 }
 
@@ -129,7 +150,7 @@ fun Route.keyRoutes(app: StudioApp) {
         install(KeyRouteGuard)
 
         get {
-            val lock = keyLockOf(app)
+            val lock = app.providerService.keyLockOf(app.workspace.root, app.config)
             call.respond(KeySettingsView(ProviderKey.entries.map { app.viewOf(it, lock) }))
         }
 
@@ -137,27 +158,25 @@ fun Route.keyRoutes(app: StudioApp) {
             put {
                 val key = call.provider()
                 val value = call.typedKey()
-                refuseWhenLocked(keyLockOf(app))
-                call.respond(
-                    checkNotNull(app.keyStore) { "a lock was not raised for a studio with no key store" }.save(
-                        key,
-                        value
-                    )
-                )
+                refuseWhenLocked(app.providerService.keyLockOf(app.workspace.root, app.config))
+
+                val store = checkNotNull(app.keyStore) { "a lock was not raised for a studio with no key store" }
+                call.respond(store.save(key, value))
             }
 
             delete {
                 val key = call.provider()
-                refuseWhenLocked(keyLockOf(app))
-                call.respond(
-                    checkNotNull(app.keyStore) { "a lock was not raised for a studio with no key store" }.remove(key)
-                )
+                refuseWhenLocked(app.providerService.keyLockOf(app.workspace.root, app.config))
+
+                val store = checkNotNull(app.keyStore) { "a lock was not raised for a studio with no key store" }
+                call.respond(store.remove(key))
             }
 
             post("check") {
                 val key = call.provider()
                 val store = app.keyStore ?: throw conflict("provider_unavailable", NO_PROBE_SENTENCE)
-                call.respond(checkKey(store, key, app.secretValues()))
+
+                call.respond(checkKey(store, key, app.providerService.secretValues()))
             }
         }
 

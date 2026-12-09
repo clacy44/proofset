@@ -19,9 +19,11 @@ import io.github.clacy44.creative.studio.document.store.DocumentStore
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.production.toBrief
+import io.github.clacy44.creative.studio.review.BrandStamp
 import io.github.clacy44.creative.studio.review.CreativeState
 import io.github.clacy44.creative.studio.review.brandStampOf
 import io.github.clacy44.creative.studio.review.countsFor
+import io.github.clacy44.creative.studio.review.model.Approval
 import io.github.clacy44.creative.studio.review.store.ReviewStore
 import io.github.clacy44.creative.studio.workspace.UnsafePathException
 
@@ -52,7 +54,10 @@ class CampaignViews(
     /** Products x formats x locales, in that order of nesting. */
     fun expectedKeys(campaign: Campaign): List<DocKey> {
         val locales = locales(campaign)
-        return campaign.brief.products.flatMap { p -> campaign.formatIds.flatMap { f -> locales.map { l -> DocKey(p.id, f, l) } } }
+
+        return campaign.brief.products.flatMap { product ->
+            campaign.formatIds.flatMap { formatId -> locales.map { locale -> DocKey(product.id, formatId, locale) } }
+        }
     }
 
     /**
@@ -66,7 +71,16 @@ class CampaignViews(
         // The sentences and their fields are produced together, once: briefProblems is the messages of briefIssues.
         val issues = briefIssues(campaign)
         val (counts, status) = progress(campaign, issues)
-        return CampaignView(campaign, status, locales(campaign), issues.map { it.message }, counts, issues, heroesOf(campaign))
+
+        return CampaignView(
+            campaign = campaign,
+            status = status,
+            locales = locales(campaign),
+            briefProblems = issues.map { it.message },
+            counts = counts,
+            briefIssues = issues,
+            heroes = heroesOf(campaign)
+        )
     }
 
     /**
@@ -89,7 +103,11 @@ class CampaignViews(
         val chosen = media?.heroAssetId?.let(assets::get)
         // A product shown as a product and a backdrop has its picture in the cut-out, whether or not a photograph was
         // ever chosen for it.
-        val asset = chosen?.takeIf { !it.provenance.placeholder } ?: assets.splitPictures(media)?.let { assets.get(it.product.asset) } ?: chosen ?: return HeroState.NONE
+        val asset = chosen?.takeIf { !it.provenance.placeholder }
+            ?: assets.splitPictures(media)?.let { assets.get(it.product.asset) }
+            ?: chosen
+            ?: return HeroState.NONE
+
         return when {
             asset.provenance.placeholder -> HeroState.STAND_IN
             asset.provenance.origin == AssetOrigin.GENERATED -> HeroState.GENERATED
@@ -98,22 +116,23 @@ class CampaignViews(
     }
 
     /** The counts of [campaign] as they are now (what its status and band are made from). */
-    fun counts(campaign: Campaign): Counts = progress(campaign, emptyList()).counts
+    fun counts(campaign: Campaign): Counts = progress(campaign = campaign, problems = emptyList()).counts
 
     fun summary(campaign: Campaign): CampaignSummary {
         val (counts, status) = progress(campaign, briefIssues(campaign))
         val brandName = brands.readBrand(campaign.brandId)?.name ?: campaign.brandId
+
         return CampaignSummary(
-            campaign.id,
-            campaign.name,
-            campaign.brandId,
-            brandName,
-            status,
-            campaign.archived,
-            campaign.seeded,
-            campaign.updatedAt,
-            coverKey(campaign),
-            counts
+            id = campaign.id,
+            name = campaign.name,
+            brandId = campaign.brandId,
+            brandName = brandName,
+            status = status,
+            archived = campaign.archived,
+            seeded = campaign.seeded,
+            updatedAt = campaign.updatedAt,
+            coverKey = coverKey(campaign),
+            counts = counts
         )
     }
 
@@ -122,8 +141,10 @@ class CampaignViews(
      * exists.
      */
     private fun coverKey(campaign: Campaign): String? {
-        val existing = expectedKeys(campaign).filter { safely(false) { documents.exists(campaign.id, it) } }
-        return (existing.firstOrNull { it.formatId == "social-square" } ?: existing.firstOrNull())?.toString()
+        val existing = expectedKeys(campaign).filter { safely(fallback = false) { documents.exists(campaign.id, it) } }
+        val square = existing.firstOrNull { it.formatId == "social-square" }
+
+        return (square ?: existing.firstOrNull())?.toString()
     }
 
     /**
@@ -147,38 +168,67 @@ class CampaignViews(
         val failures = documents.failures(campaign.id)
         val approvals = reviews.approvals(campaign.id)
         val brandStamp = brandStampOf(brands, campaign.brandId)
-        var built = 0
-        var failed = 0
-        var blocking = 0
-        var warnings = 0
-        var approved = 0
-        var reviewed = 0
-        for (key in expected) {
-            val text = key.toString()
-            // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval
-            // count for nothing.
-            val stamp = safely(null) { documents.stamp(campaign.id, key) }
-            if (isFailedCell(built = stamp != null, failure = failures[text])) failed++
-            if (stamp == null) continue
-            built++
-            val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
-            val review = safely(null) { reviews.readReview(campaign.id, key) }
-            if (review.countsFor(now)) {
-                reviewed++
-                if (review!!.worst == Status.BLOCKING) blocking++
-                if (review.worst == Status.WARNING) warnings++
-            }
-            if (approvals[text].countsFor(now)) approved++
+        val cells = expected.map { key ->
+            cellOf(
+                campaign = campaign,
+                key = key,
+                failure = failures[key.toString()],
+                approval = approvals[key.toString()],
+                brandStamp = brandStamp
+            )
         }
-        val counts = Counts(expected.size, built, failed, blocking, warnings, approved, reviewed)
+
+        val counts = Counts(
+            expected = expected.size,
+            documents = cells.count { it.built },
+            failed = cells.count { it.failed },
+            blocking = cells.count { it.worst == Status.BLOCKING },
+            warnings = cells.count { it.worst == Status.WARNING },
+            approved = cells.count { it.approved },
+            reviewed = cells.count { it.reviewed }
+        )
         val status = when {
             campaign.archived -> CampaignStatus.ARCHIVED
             problems.isNotEmpty() -> CampaignStatus.DRAFT
             documents.keys(campaign.id).isEmpty() -> CampaignStatus.READY
-            expected.isNotEmpty() && approved == expected.size -> CampaignStatus.APPROVED
+            expected.isNotEmpty() && counts.approved == expected.size -> CampaignStatus.APPROVED
             else -> CampaignStatus.IN_PRODUCTION
         }
 
         return Progress(counts, status)
     }
+
+    /** What the expected creative [key] adds to the counts of [campaign]; it reads the document and its review once. */
+    private fun cellOf(
+        campaign: Campaign,
+        key: DocKey,
+        failure: LayoutFailure?,
+        approval: Approval?,
+        brandStamp: BrandStamp?
+    ): Cell {
+        // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval
+        // count for nothing.
+        val stamp = safely(fallback = null) { documents.stamp(campaign.id, key) }
+        if (stamp == null) return Cell(built = false, failed = isFailedCell(built = false, failure = failure))
+
+        val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
+        val review = safely(fallback = null) { reviews.readReview(campaign.id, key) }?.takeIf { it.countsFor(now) }
+
+        return Cell(
+            built = true,
+            failed = isFailedCell(built = true, failure = failure),
+            reviewed = review != null,
+            worst = review?.worst,
+            approved = approval.countsFor(now)
+        )
+    }
 }
+
+/** What one expected creative of a campaign adds to its [Counts]; [worst] is set only when its review counts. */
+private class Cell(
+    val built: Boolean,
+    val failed: Boolean,
+    val reviewed: Boolean = false,
+    val worst: Status? = null,
+    val approved: Boolean = false
+)

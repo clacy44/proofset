@@ -31,7 +31,10 @@ import kotlinx.serialization.json.Json
  * taken in.
  */
 class BrandStore(private val ws: Workspace) {
-    private val brandJson = Json { prettyPrint = true; encodeDefaults = true }
+    private val brandJson = Json {
+        prettyPrint = true
+        encodeDefaults = true
+    }
     private val studioPretty = Json(studioJson) { prettyPrint = true }
     private val pair = ReentrantLock()
 
@@ -53,6 +56,7 @@ class BrandStore(private val ws: Workspace) {
     fun readBrand(id: String): Brand? {
         val file = brandFile(id)
         if (!Files.isRegularFile(file)) return null
+
         return parseBrand(Files.readString(file))
     }
 
@@ -61,8 +65,6 @@ class BrandStore(private val ws: Workspace) {
 
     /** The pipeline's Brand from the text of a brand.json, read as the pipeline reads it. */
     fun parseBrand(text: String): Brand = Json.decodeFromString(Brand.serializer(), text)
-
-    private fun kitFile(id: String): Path = ws.resolve("brands", id, "kit.json")
 
     /**
      * The kit's kit.json as it is stored. Null when there is no such kit. A read never writes: a kit file with no
@@ -107,9 +109,16 @@ class BrandStore(private val ws: Workspace) {
     fun readPair(id: String): StoredKit? {
         val texts = consistently {
             val kit = kitFile(id)
-            if (!Files.isRegularFile(kit)) null else (if (Files.isRegularFile(brandFile(id))) Files.readString(brandFile(id)) else null) to Files.readString(kit)
+            if (!Files.isRegularFile(kit)) {
+                null
+            } else {
+                val brandText = if (Files.isRegularFile(brandFile(id))) Files.readString(brandFile(id)) else null
+                brandText to Files.readString(kit)
+            }
         } ?: return null
-        return StoredKit(texts.first, studioJson.decodeFromString(BrandKitMeta.serializer(), texts.second))
+        val (brandText, kitText) = texts
+
+        return StoredKit(brandText, studioJson.decodeFromString(BrandKitMeta.serializer(), kitText))
     }
 
     /**
@@ -118,7 +127,8 @@ class BrandStore(private val ws: Workspace) {
      * is written to load it. Waits for the gate without holding a thread (see [ImageGate.decodingOffThread]). Nothing
      * here holds the pair lock.
      */
-    suspend fun loadKit(id: String, brandText: String): BrandKit = ImageGate.decodingOffThread { loadBrandKit(brandText, ws.brandDir(id)) }
+    suspend fun loadKit(id: String, brandText: String): BrandKit =
+        ImageGate.decodingOffThread { loadBrandKit(brandText, ws.brandDir(id)) }
 
     /**
      * The text a brand.json would have for [brand]: what [write] stores, so that a candidate can be checked before it
@@ -133,8 +143,14 @@ class BrandStore(private val ws: Workspace) {
     fun write(id: String, brand: Brand, meta: BrandKitMeta) = consistently {
         // A kit always has an instance (the one it has, or a new one for a kit that is new) and a seal revision (the
         // one it says, else its revision).
-        val withInstance = if (meta.instance.isNotBlank()) meta else meta.copy(instance = ws.readJson<BrandKitMeta>(kitFile(id))?.instance?.takeIf { it.isNotBlank() } ?: newInstance())
+        val withInstance = if (meta.instance.isNotBlank()) {
+            meta
+        } else {
+            val storedInstance = ws.readJson<BrandKitMeta>(kitFile(id))?.instance?.takeIf { it.isNotBlank() }
+            meta.copy(instance = storedInstance ?: newInstance())
+        }
         val sealed = withInstance.copy(sealRevision = withInstance.seal)
+
         // One step: both go to the bucket, brand.json first, before either file on disk changes; a refusal puts back
         // what the bucket took.
         ws.writeAll(
@@ -153,6 +169,8 @@ class BrandStore(private val ws: Workspace) {
     fun installFont(id: String, source: Path) = ws.writeBytes(fontFile(id), Files.readAllBytes(source))
 
     fun delete(id: String) = ws.deleteTree(ws.brandDir(id))
+
+    private fun kitFile(id: String): Path = ws.resolve("brands", id, "kit.json")
 }
 
 /** A new kit instance: random, and never reused. */

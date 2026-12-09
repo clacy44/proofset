@@ -55,9 +55,10 @@ class KeyStore(
     val probe: KeyProbe?
 ) {
     /** What the start read: the settings file, then the environment over it. */
-    val start: Map<String, String> = file?.let { settingsFrom(it.path, environment) } ?: environment.filterValues { it.isNotBlank() }
+    val start: Map<String, String> = file?.let { settingsFrom(it.path, environment) }
+        ?: environment.filterValues { it.isNotBlank() }
 
-    private val state = AtomicReference(KeyState(start, emptyMap()))
+    private val state = AtomicReference(KeyState(settings = start, versions = emptyMap()))
     private val heldValues = CopyOnWriteArraySet(
         ProviderKey.entries.mapNotNull { start[it.setting] }.filter { it.isNotBlank() }
     )
@@ -74,7 +75,11 @@ class KeyStore(
     fun held(): List<String> = heldValues.toList()
 
     /** The key of [key] now and the version it has, read together. */
-    fun snapshotOf(key: ProviderKey): KeySnapshot = state.get().let { KeySnapshot(it.settings[key.setting], it.versions[key.id] ?: 0) }
+    fun snapshotOf(key: ProviderKey): KeySnapshot {
+        val now = state.get()
+
+        return KeySnapshot(now.settings[key.setting], now.versions[key.id] ?: 0)
+    }
 
     /** The number of changes made to the key of [key] since the start. */
     fun version(key: ProviderKey): Int = snapshotOf(key).version
@@ -90,19 +95,13 @@ class KeyStore(
     }
 
     /**
-     * True when the environment decides the key of [key] and the settings file holds one too, which is not used while
-     * the variable is set.
-     */
-    private fun fileAlsoHolds(key: ProviderKey): Boolean =
-        source(key) == KeySource.ENVIRONMENT && runCatching { file?.read()?.get(key.setting) }.getOrNull()?.isNotBlank() == true
-
-    /**
      * What the settings say of [key]: never the key itself. [lockedReason] says why the studio cannot change keys, when
      * it cannot.
      */
     fun view(key: ProviderKey, lockedReason: String? = null): ProviderKeyView {
         val snapshot = snapshotOf(key)
         val source = source(key)
+
         return ProviderKeyView(
             provider = key.id,
             name = key.label,
@@ -127,13 +126,20 @@ class KeyStore(
     suspend fun save(key: ProviderKey, value: String): ProviderKeyView {
         keyProblem(value)?.let { throw badRequest(it) }
         val target = writableFile(key)
+
         return writes.withLock {
             heldValues.add(value)
             withContext(NonCancellable) {
-                write(target, key, value, "saved")
+                write(
+                    target = target,
+                    key = key,
+                    value = value,
+                    done = "saved"
+                )
                 publish(key, value)
                 serverLog.info("The {} key was saved in the settings file.", key.label)
             }
+
             view(key)
         }
     }
@@ -141,14 +147,21 @@ class KeyStore(
     /** Removes the key of [key] from the settings file and from the current settings; the value stays in [held]. */
     suspend fun remove(key: ProviderKey): ProviderKeyView {
         val target = writableFile(key)
+
         return writes.withLock {
             withContext(NonCancellable) {
-                val changed = write(target, key, null, "removed")
+                val changed = write(
+                    target = target,
+                    key = key,
+                    value = null,
+                    done = "removed"
+                )
                 if (changed || current()[key.setting] != null) {
-                    publish(key, null)
+                    publish(key = key, value = null)
                     serverLog.info("The {} key was removed from the settings file.", key.label)
                 }
             }
+
             view(key)
         }
     }
@@ -165,6 +178,7 @@ class KeyStore(
                 "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset."
             )
         }
+
         return target
     }
 
@@ -176,17 +190,39 @@ class KeyStore(
         withContext(Dispatchers.IO) { target.write(key.setting, value) }
     } catch (e: KeyFileException) {
         serverLog.warn("The settings file could not be changed ({}).", e.reason)
-        if (e.notText) throw conflict("settings_file_unreadable", "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or remove the file, then try again.")
-        throw ApiException(HttpStatusCode.InternalServerError, "settings_not_saved", "The key could not be $done: Proofset's settings file could not be written. Nothing was changed.")
+
+        if (e.notText) {
+            throw conflict(
+                "settings_file_unreadable",
+                "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or remove the file, then try again."
+            )
+        }
+        throw ApiException(
+            HttpStatusCode.InternalServerError,
+            "settings_not_saved",
+            "The key could not be $done: Proofset's settings file could not be written. Nothing was changed."
+        )
     }
 
     /** Makes [value] (or none) the current key of [key] and counts the change. */
     private fun publish(key: ProviderKey, value: String?) {
         state.updateAndGet { old ->
-            KeyState(
-                if (value == null) old.settings - key.setting else old.settings + (key.setting to value),
-                old.versions + (key.id to (old.versions[key.id] ?: 0) + 1)
-            )
+            val settings = if (value == null) old.settings - key.setting else old.settings + (key.setting to value)
+            val versions = old.versions + (key.id to (old.versions[key.id] ?: 0) + 1)
+
+            KeyState(settings, versions)
         }
+    }
+
+    /**
+     * True when the environment decides the key of [key] and the settings file holds one too, which is not used while
+     * the variable is set.
+     */
+    private fun fileAlsoHolds(key: ProviderKey): Boolean {
+        if (source(key) != KeySource.ENVIRONMENT) return false
+
+        val saved = runCatching { file?.read()?.get(key.setting) }.getOrNull()
+
+        return saved?.isNotBlank() == true
     }
 }

@@ -73,8 +73,22 @@ class JobRunner(
     init {
         val reason = "The studio was restarted while this job was running."
         store.all().filter { it.status.isActive }.forEach { stale ->
-            val events = stale.events + JobEvent(stale.events.size + 1, nowIso(), "failed", null, reason)
-            store.put(stale.copy(status = JobStatus.FAILED, finishedAt = nowIso(), error = reason, events = events))
+            val events = stale.events + JobEvent(
+                seq = stale.events.size + 1,
+                at = nowIso(),
+                type = "failed",
+                stage = null,
+                message = reason
+            )
+
+            store.put(
+                stale.copy(
+                    status = JobStatus.FAILED,
+                    finishedAt = nowIso(),
+                    error = reason,
+                    events = events
+                )
+            )
         }
     }
 
@@ -85,14 +99,30 @@ class JobRunner(
     fun submit(kind: JobKind, campaignId: String, request: JsonObject, body: JobBody): Job {
         // The request is kept and served as it is read here, so it passes the same scrub as the events: whatever a
         // request quotes, no job holds a key or a folder of this machine.
-        val job = LiveJob(newId("job"), kind, campaignId, request.mapStrings(scrub), nowIso(), store, scrub)
+        val job = LiveJob(
+            id = newId("job"),
+            kind = kind,
+            campaignId = campaignId,
+            request = request.mapStrings(scrub),
+            createdAt = nowIso(),
+            store = store,
+            scrub = scrub
+        )
+
         // Refused before anything is written: the ninth job of the queue leaves no file behind.
         synchronized(admission) {
-            if (live.values.count { it.snapshot(withEvents = false).status.isActive } >= MAX_ACTIVE_JOBS) {
-                throw ApiException(HttpStatusCode.TooManyRequests, "busy", "The studio already has $MAX_ACTIVE_JOBS jobs queued or running. Wait for one to finish, or cancel one.")
+            val active = live.values.count { it.snapshot(withEvents = false).status.isActive }
+            if (active >= MAX_ACTIVE_JOBS) {
+                throw ApiException(
+                    HttpStatusCode.TooManyRequests,
+                    "busy",
+                    "The studio already has $MAX_ACTIVE_JOBS jobs queued or running. Wait for one to finish, or cancel one."
+                )
             }
+
             live[job.id] = job
         }
+
         try {
             job.queued()
         } catch (e: Throwable) {
@@ -101,36 +131,109 @@ class JobRunner(
             live.remove(job.id)
             throw e
         }
+
         val queued = job.snapshot()
-        job.coroutine = scope.launch(start = CoroutineStart.LAZY) { run(job, body) }.also { coroutine ->
-            // A job cancelled before its block ever ran never reaches the code in run(); this settles it.
-            coroutine.invokeOnCompletion { cause ->
-                try {
-                    when (cause) {
-                        null -> job.finish(JobStatus.SUCCEEDED)
-                        is CancellationException -> job.finish(JobStatus.CANCELLED)
-                        else -> job.finish(JobStatus.FAILED, error = clientMessage(cause))
-                    }
-                } catch (e: Exception) {
-                    // Not a storage error (those are kept in the job): the job still ends, as failed, unless it had
-                    // already ended.
-                    serverLog.error("The end of job {} could not be recorded.", job.id, e)
-                    job.finish(JobStatus.FAILED, error = SERVER_PROBLEM_SENTENCE)
-                } finally {
-                    retire(job)
+        val coroutine = scope.launch(start = CoroutineStart.LAZY) { run(job, body) }
+        // A job cancelled before its block ever ran never reaches the code in run(); this settles it.
+        coroutine.invokeOnCompletion { cause ->
+            try {
+                when (cause) {
+                    null -> job.finish(JobStatus.SUCCEEDED)
+                    is CancellationException -> job.finish(JobStatus.CANCELLED)
+                    else -> job.finish(JobStatus.FAILED, error = clientMessage(cause))
                 }
+            } catch (e: Exception) {
+                // Not a storage error (those are kept in the job): the job still ends, as failed, unless it had
+                // already ended.
+                serverLog.error("The end of job {} could not be recorded.", job.id, e)
+                job.finish(JobStatus.FAILED, error = SERVER_PROBLEM_SENTENCE)
+            } finally {
+                retire(job)
             }
-            coroutine.start()
         }
+        coroutine.start()
+        job.coroutine = coroutine
+
         return queued
     }
+
+    /**
+     * The job with its events: the live one while it runs, one that ended unsaved, else the stored file; null when
+     * there is none.
+     */
+    fun find(jobId: String): Job? {
+        val job = live[jobId] ?: endedJob(jobId)
+
+        return job?.snapshot() ?: store.get(jobId)
+    }
+
+    /**
+     * Cancels a job that is queued or running and returns it once it has stopped (waiting up to two seconds for a block
+     * that does not look at its cancellation). 404 for an unknown job, 409 job_finished for one that has ended.
+     */
+    suspend fun cancel(jobId: String): Job {
+        val job = live[jobId] ?: ended[jobId]
+        if (job == null) {
+            store.get(jobId) ?: throw notFound("There is no job $jobId.")
+            throw conflict("job_finished", "That job has already finished.")
+        }
+        if (!job.snapshot(withEvents = false).status.isActive) {
+            throw conflict("job_finished", "That job has already finished.")
+        }
+
+        job.cancelRequested = true
+        job.coroutine?.cancel()
+        withTimeoutOrNull(2_000.milliseconds) { job.coroutine?.join() }
+
+        return job.snapshot()
+    }
+
+    /**
+     * Sends [out] the recorded events after [afterSeq], then the live ones as they happen, a [StreamItem.KeepAlive]
+     * whenever [keepAliveMs] pass without news, and finally [StreamItem.End]. False when there is no such job. Returns
+     * when the job has ended or [out] fails.
+     */
+    suspend fun watch(jobId: String, afterSeq: Int, out: suspend (StreamItem) -> Unit): Boolean {
+        watchers.incrementAndGet()
+        try {
+            return watching(jobId, afterSeq, out)
+        } finally {
+            watchers.decrementAndGet()
+        }
+    }
+
+    /**
+     * True while the job [jobId] is queued or running. A job that is not live has finished, also one that ended unsaved
+     * (a restart ends the ones that were running), so no file is read.
+     */
+    fun isActive(jobId: String): Boolean {
+        val job = live[jobId] ?: return false
+
+        return job.snapshot(withEvents = false).status.isActive
+    }
+
+    /**
+     * The jobs of a campaign, newest first, as the files hold them except that a job held in memory (live, or ended
+     * with its file not yet saved) is given as it is there. The jobs held are taken before the files are read, so a job
+     * that ends and is saved in between is not read from an older file.
+     */
+    fun forCampaign(campaignId: String): List<Job> {
+        val held = ended.toMap() + live
+
+        return store.forCampaign(campaignId).map { held[it.id]?.snapshot() ?: it }
+    }
+
+    /** The jobs of a campaign that are queued or running, newest first. */
+    fun active(campaignId: String): List<Job> = forCampaign(campaignId).filter { it.status.isActive }
 
     private suspend fun run(job: LiveJob, body: JobBody) {
         permits.withPermit {
             if (!job.begin()) throw CancellationException("The job was cancelled before it started.")
+
             try {
                 val result = body(JobContext(job))
-                if (job.cancelRequested) job.finish(JobStatus.CANCELLED, result) else job.finish(JobStatus.SUCCEEDED, result)
+                val status = if (job.cancelRequested) JobStatus.CANCELLED else JobStatus.SUCCEEDED
+                job.finish(status, result)
             } catch (e: CancellationException) {
                 job.finish(JobStatus.CANCELLED)
                 throw e
@@ -155,6 +258,7 @@ class JobRunner(
     private fun endedJob(jobId: String): LiveJob? {
         val job = ended[jobId] ?: return null
         retrySave(job)
+
         return job
     }
 
@@ -164,6 +268,7 @@ class JobRunner(
      */
     private fun retrySave(job: LiveJob) {
         if (!job.retrying.compareAndSet(false, true)) return
+
         scope.launch {
             try {
                 if (job.saveEnded()) ended.remove(job.id, job)
@@ -173,84 +278,30 @@ class JobRunner(
         }
     }
 
-    /**
-     * The job with its events: the live one while it runs, one that ended unsaved, else the stored file; null when
-     * there is none.
-     */
-    fun find(jobId: String): Job? = (live[jobId] ?: endedJob(jobId))?.snapshot() ?: store.get(jobId)
-
-    /**
-     * Cancels a job that is queued or running and returns it once it has stopped (waiting up to two seconds for a block
-     * that does not look at its cancellation). 404 for an unknown job, 409 job_finished for one that has ended.
-     */
-    suspend fun cancel(jobId: String): Job {
-        val job = live[jobId] ?: ended[jobId]
-        if (job == null) {
-            store.get(jobId) ?: throw notFound("There is no job $jobId.")
-            throw conflict("job_finished", "That job has already finished.")
-        }
-        if (!job.snapshot(withEvents = false).status.isActive) throw conflict(
-            "job_finished",
-            "That job has already finished."
-        )
-        job.cancelRequested = true
-        job.coroutine?.cancel()
-        withTimeoutOrNull(2_000.milliseconds) { job.coroutine?.join() }
-        return job.snapshot()
-    }
-
-    /**
-     * Sends [out] the recorded events after [afterSeq], then the live ones as they happen, a [StreamItem.KeepAlive]
-     * whenever [keepAliveMs] pass without news, and finally [StreamItem.End]. False when there is no such job. Returns
-     * when the job has ended or [out] fails.
-     */
-    suspend fun watch(jobId: String, afterSeq: Int, out: suspend (StreamItem) -> Unit): Boolean {
-        watchers.incrementAndGet()
-        try {
-            return watching(jobId, afterSeq, out)
-        } finally {
-            watchers.decrementAndGet()
-        }
-    }
-
     private suspend fun watching(jobId: String, afterSeq: Int, out: suspend (StreamItem) -> Unit): Boolean {
         val job = live[jobId] ?: endedJob(jobId)
         if (job == null) {
             val stored = store.get(jobId) ?: return false
             stored.events.filter { it.seq > afterSeq }.forEach { out(StreamItem.Event(it)) }
             out(StreamItem.End(stored.status))
+
             return true
         }
+
         var sent = afterSeq
         while (true) {
             val (news, status, version) = job.read(sent)
-            news.forEach { out(StreamItem.Event(it)); sent = it.seq }
+            news.forEach {
+                out(StreamItem.Event(it))
+                sent = it.seq
+            }
             if (!status.isActive) {
                 out(StreamItem.End(status))
                 return true
             }
-            if (withTimeoutOrNull(keepAliveMs.milliseconds) { job.version.first { it != version } } == null) out(
-                StreamItem.KeepAlive
-            )
+
+            val changed = withTimeoutOrNull(keepAliveMs.milliseconds) { job.version.first { it != version } }
+            if (changed == null) out(StreamItem.KeepAlive)
         }
     }
-
-    /**
-     * True while the job [jobId] is queued or running. A job that is not live has finished, also one that ended unsaved
-     * (a restart ends the ones that were running), so no file is read.
-     */
-    fun isActive(jobId: String): Boolean = live[jobId]?.snapshot(withEvents = false)?.status?.isActive == true
-
-    /**
-     * The jobs of a campaign, newest first, as the files hold them except that a job held in memory (live, or ended
-     * with its file not yet saved) is given as it is there. The jobs held are taken before the files are read, so a job
-     * that ends and is saved in between is not read from an older file.
-     */
-    fun forCampaign(campaignId: String): List<Job> {
-        val held = ended.toMap() + live
-        return store.forCampaign(campaignId).map { held[it.id]?.snapshot() ?: it }
-    }
-
-    /** The jobs of a campaign that are queued or running, newest first. */
-    fun active(campaignId: String): List<Job> = forCampaign(campaignId).filter { it.status.isActive }
 }

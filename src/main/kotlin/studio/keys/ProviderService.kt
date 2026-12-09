@@ -56,6 +56,7 @@ class ProviderService(
         val openaiKey = setting(OPENAI_KEY_SETTING)
         val gemini = usableKey(geminiKey)
         val openai = usableKey(openaiKey)
+
         return listOf(
             ProviderInfo(
                 id = "gemini",
@@ -103,15 +104,20 @@ class ProviderService(
             val info = providers().first { it.id == name.flag }
             if (!info.available) throw conflict("provider_unavailable", info.note)
         }
+
         // No provider named: the first one /api/providers says is available (a key that can be sent in a header, not
         // merely a non-blank one),
         // else the placeholder; the same rule for the page that lists the providers and for the run.
-        val chosen = name ?: providers().firstOrNull { it.available && !it.isPlaceholder }
-            ?.let { info -> GeneratorName.entries.first { it.flag == info.id } } ?: GeneratorName.PLACEHOLDER
+        val chosen = name
+            ?: providers().firstOrNull { it.available && !it.isPlaceholder }
+                ?.let { info -> GeneratorName.entries.first { it.flag == info.id } }
+            ?: GeneratorName.PLACEHOLDER
+
         // One reading of the settings for the check and for the build: a key removed in between is a 409, never an
         // exception from the build.
         val snapshot = settingsNow()
         ProviderKey.entries.firstOrNull { it.id == chosen.flag }?.let { keyIn(snapshot, it) }
+
         return generatorFactory(chosen, snapshot)
     }
 
@@ -136,6 +142,7 @@ class ProviderService(
     fun subjectLocatorFor(): SubjectLocator? {
         val factory = subjectLocatorFactory ?: return null
         val model = layoutModelId() ?: return null
+
         return factory(keyNow(ProviderKey.GEMINI), model) { holdsKey(it, secretValues()) }
     }
 
@@ -148,6 +155,7 @@ class ProviderService(
         val model = layoutModelId() ?: throw conflict("provider_unavailable", layoutUnavailableNote())
         val factory = translatorFactory
             ?: throw conflict("provider_unavailable", "This studio was not set up to write translations.")
+
         return factory(keyNow(ProviderKey.GEMINI), model)
     }
 
@@ -162,6 +170,7 @@ class ProviderService(
         val factory = designLookerFactory ?: return null
         if (layoutLookMode() == LookMode.OFF) return null
         val model = layoutModelId() ?: return null
+
         return factory(keyNow(ProviderKey.GEMINI), model)
     }
 
@@ -173,10 +182,14 @@ class ProviderService(
      * saved here since, replaced or removed ones included), so that a message can have them removed. Never log or send
      * these.
      */
-    override fun secretValues(): List<String> =
-        (listOf(GEMINI_KEY_SETTING, OPENAI_KEY_SETTING).mapNotNull { settings[it] } + keyStore?.held().orEmpty())
+    override fun secretValues(): List<String> {
+        val atStart = listOf(GEMINI_KEY_SETTING, OPENAI_KEY_SETTING).mapNotNull { settings[it] }
+        val held = keyStore?.held().orEmpty()
+
+        return (atStart + held)
             .filter { it.isNotBlank() }
             .distinct()
+    }
 
     /**
      * The settings as they are now: the key store's current map when the studio has one, else the settings it was built
@@ -207,6 +220,7 @@ class ProviderService(
     fun layoutUnavailableNote(): String {
         val gemini = providers().first { it.id == "gemini" }
         if (!gemini.available) return gemini.note
+
         return "The setting $LAYOUT_MODEL_SETTING is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
     }
 
@@ -214,9 +228,11 @@ class ProviderService(
      * The thinking level that would be sent: the setting or the default; null when the setting is a word that is not a
      * level (a level is written as it is listed).
      */
-    fun layoutThinkingFor(): String? =
-        (setting(LAYOUT_THINKING_SETTING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_LAYOUT_THINKING)
-            .takeIf { it in LAYOUT_THINKING_LEVELS }
+    fun layoutThinkingFor(): String? {
+        val level = setting(LAYOUT_THINKING_SETTING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_LAYOUT_THINKING
+
+        return level.takeIf { it in LAYOUT_THINKING_LEVELS }
+    }
 
     /**
      * The look mode the setting says: the one place the default is decided. Absent or blank is on; the word is trimmed
@@ -224,6 +240,7 @@ class ProviderService(
      */
     fun layoutLookMode(): LookMode {
         val word = setting(LAYOUT_LOOK_SETTING).orEmpty().trim().lowercase()
+
         return when (word) {
             "", "on" -> LookMode.ON
             "record" -> LookMode.RECORD
@@ -235,10 +252,11 @@ class ProviderService(
      * True unless the setting $LAYOUT_PICTURE_SETTING says "off": whether the photographs of a campaign's products go
      * with the request.
      */
-    fun layoutPicturesOn(): Boolean = !setting(LAYOUT_PICTURE_SETTING)
-        .orEmpty()
-        .trim()
-        .equals("off", ignoreCase = true)
+    fun layoutPicturesOn(): Boolean {
+        val word = setting(LAYOUT_PICTURE_SETTING).orEmpty().trim()
+
+        return !word.equals("off", ignoreCase = true)
+    }
 
     /**
      * The providers note of a provider with no key: it points at Settings when the studio has a key store, else at the
@@ -257,6 +275,7 @@ class ProviderService(
     fun unusableNote(key: ProviderKey): String {
         val store = keyStore
             ?: return "Not available: the key in ${key.setting} contains a character a key cannot have (a space, a curly quote or an invisible character, often from copying it). Paste it again in the .env file and restart the studio."
+
         return if (store.source(key) == KeySource.ENVIRONMENT) {
             "Not available: the ${key.label} key in the environment variable ${key.setting} $UNUSABLE_CHARACTER. Correct the variable and restart Proofset."
         } else {
@@ -282,8 +301,10 @@ class ProviderService(
     internal fun keyIn(settings: Map<String, String>, key: ProviderKey): String {
         val value = settings[key.setting]
         if (value == null || !usableKey(value)) {
-            throw conflict("provider_unavailable", if (value.isNullOrBlank()) notSetNote(key) else unusableNote(key))
+            val note = if (value.isNullOrBlank()) notSetNote(key) else unusableNote(key)
+            throw conflict("provider_unavailable", note)
         }
+
         return value
     }
 
@@ -302,6 +323,7 @@ class ProviderService(
         val file = keyStore?.file ?: return KeyLock("keys_fixed", KEYS_FIXED_SENTENCE)
         val folders = listOfNotNull(workspaceRoot, config.workspace, config.examples, config.web)
         val unsafe = folders.any { folder -> isInside(file.path, folder) }
+
         return if (unsafe) KeyLock("settings_file_unsafe", SETTINGS_FILE_UNSAFE_SENTENCE) else null
     }
 
@@ -331,6 +353,9 @@ private fun realPathOf(path: Path): Path {
         existing.fileName?.let { below.addFirst(it) }
         existing = existing.parent
     }
-    val real = existing?.let { runCatching { it.toRealPath() }.getOrNull() } ?: return path.toAbsolutePath().normalize()
+
+    val resolvedExisting = existing?.let { runCatching { it.toRealPath() }.getOrNull() }
+    val real = resolvedExisting ?: return path.toAbsolutePath().normalize()
+
     return below.fold(real) { resolved, name -> resolved.resolve(name) }
 }

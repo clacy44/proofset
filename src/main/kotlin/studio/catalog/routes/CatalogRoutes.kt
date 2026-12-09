@@ -17,7 +17,6 @@ import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
 import io.github.clacy44.creative.studio.catalog.model.TemplateInfo
-import io.github.clacy44.creative.studio.keys.providers
 import io.github.clacy44.creative.studio.render.matches
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -46,7 +45,14 @@ class CatalogSources(
 )
 
 /** The template families the pipeline ships, straight from its template catalog (template/Templates.kt). */
-fun shippedTemplates(): List<TemplateInfo> = builtInTemplates().map { TemplateInfo(it.id, it.name, it.description, it.categories) }
+fun shippedTemplates(): List<TemplateInfo> = builtInTemplates().map { template ->
+    TemplateInfo(
+        id = template.id,
+        name = template.name,
+        description = template.description,
+        categories = template.categories
+    )
+}
 
 fun defaultCatalogSources() = CatalogSources(templates = ::shippedTemplates, fonts = { bundledFonts().families() })
 
@@ -78,6 +84,7 @@ fun Route.catalogRoutes(app: StudioApp) {
     // Only faces that exist are kept, and the weights are the ones /api/fonts lists, so this stays as small as the
     // bundled set.
     val servedFonts = ConcurrentHashMap<Pair<String, Int>, ServedFont>()
+
     // The standard designs, and with a campaign the accepted layouts made for its brand: a made layout belongs to the
     // brand it was made for.
     get("/templates") {
@@ -85,6 +92,7 @@ fun Route.catalogRoutes(app: StudioApp) {
         val made = campaignId?.let { app.layoutLibrary.acceptedTemplates(app.campaigns.require(it).brandId) }.orEmpty()
         call.respond(app.catalog.templates() + made)
     }
+
     get("/fonts") { call.respond(app.catalog.fonts()) }
 
     // The bundled face itself, so a page can draw a brand font choice in that font from the files the renderer draws
@@ -92,22 +100,35 @@ fun Route.catalogRoutes(app: StudioApp) {
     // served.
     get("/fonts/{family}/{weight}") {
         val family = call.parameters["family"].orEmpty()
-        if (family.length > MAX_FONT_FAMILY_LENGTH) throw badRequest(
-            "The font family must be at most $MAX_FONT_FAMILY_LENGTH characters."
-        )
-        val weight = call.parameters["weight"]?.takeIf { fontWeightPattern.matches(it) }?.toInt()?.takeIf { it in 1..1000 }
+        if (family.length > MAX_FONT_FAMILY_LENGTH) {
+            throw badRequest("The font family must be at most $MAX_FONT_FAMILY_LENGTH characters.")
+        }
+
+        val weight = call.parameters["weight"]
+            ?.takeIf { fontWeightPattern.matches(it) }
+            ?.toInt()
+            ?.takeIf { it in 1..1000 }
             ?: throw badRequest("The font weight must be a whole number from 1 to 1000.")
         val font = servedFonts[family to weight] ?: run {
-            val bytes = app.catalog.fontFile(family, weight) ?: throw notFound("There is no bundled font \"$family\" in weight $weight.")
+            val bytes = app.catalog.fontFile(family, weight)
+                ?: throw notFound("There is no bundled font \"$family\" in weight $weight.")
+
             ServedFont(bytes, fontEtag(bytes)).also { servedFonts[family to weight] = it }
         }
+
         val etag = font.etag
         call.response.header(HttpHeaders.ETag, etag)
         call.response.header(HttpHeaders.CacheControl, "public, max-age=86400")
+
         val seen = call.request.headers[HttpHeaders.IfNoneMatch]
-        if (seen != null && matches(seen, etag)) call.respond(HttpStatusCode.NotModified) else call.respondBytes(font.bytes, fontFileType)
+        if (seen != null && matches(seen, etag)) {
+            call.respond(HttpStatusCode.NotModified)
+        } else {
+            call.respondBytes(font.bytes, fontFileType)
+        }
     }
-    get("/providers") { call.respond(providers(app)) }
+
+    get("/providers") { call.respond(app.providerService.providers()) }
 
     route("/formats") {
         get { call.respond(app.formats.all()) }
@@ -116,31 +137,42 @@ fun Route.catalogRoutes(app: StudioApp) {
             val request = call.receiveBody<CreateFormatRequest>()
             val name = request.name.trim()
             if (name.isEmpty() || name.length > 80) throw badRequest("A format needs a name of 1 to 80 characters.")
+
             val id = "custom-${request.width}x${request.height}"
-            val format = Format(id, name, FormatGroup.CUSTOM, request.width, request.height, inDefaultSet = false)
+            val format = Format(
+                id = id,
+                name = name,
+                group = FormatGroup.CUSTOM,
+                width = request.width,
+                height = request.height,
+                inDefaultSet = false
+            )
             val problems = formatProblems(format)
             if (problems.isNotEmpty()) throw badRequest(problems.first())
-            if (app.formats.find(id) != null) throw conflict(
-                "conflict",
-                "A format of ${request.width} x ${request.height} px already exists."
-            )
+            if (app.formats.find(id) != null) {
+                throw conflict("conflict", "A format of ${request.width} x ${request.height} px already exists.")
+            }
+
             app.formats.add(format)
             call.respond(HttpStatusCode.Created, format)
         }
 
         delete("/{formatId}") {
             val id = call.slug("formatId")
-            if (app.formats.presets().any { it.id == id }) throw badRequest(
-                "\"$id\" is one of the built-in formats and cannot be deleted."
-            )
+            if (app.formats.presets().any { it.id == id }) {
+                throw badRequest("\"$id\" is one of the built-in formats and cannot be deleted.")
+            }
             if (app.formats.custom().none { it.id == id }) throw notFound("There is no custom format $id.")
+
             val users = app.campaigns.all().filter { id in it.formatIds }
             if (users.isNotEmpty()) {
                 throw conflict(
-                    "conflict", "That format is a deliverable of: ${users.joinToString { it.name }}.",
+                    "conflict",
+                    "That format is a deliverable of: ${users.joinToString { it.name }}.",
                     detailsOf("campaignIds", users.map { it.id })
                 )
             }
+
             app.formats.remove(id)
             call.respond(HttpStatusCode.NoContent)
         }

@@ -44,9 +44,9 @@ private fun buildBrand(
         val asset = app.assets.get(assetId)
         if (asset == null) {
             issues += InputProblem(
-                "logoAssets",
-                ProblemKind.UNKNOWN,
-                "the ${variant.key()} logo is asset $assetId, which does not exist",
+                field = "logoAssets",
+                kind = ProblemKind.UNKNOWN,
+                message = "the ${variant.key()} logo is asset $assetId, which does not exist",
                 key = variant.key()
             )
             null
@@ -55,17 +55,32 @@ private fun buildBrand(
         }
     }.toMap()
     val primary = logoPaths[LogoVariant.PRIMARY]
+
     if (meta.logoAssets[LogoVariant.PRIMARY] == null) {
         issues += InputProblem(
-            "logoAssets",
-            ProblemKind.BLANK,
-            "the brand kit needs a primary logo",
+            field = "logoAssets",
+            kind = ProblemKind.BLANK,
+            message = "the brand kit needs a primary logo",
             key = LogoVariant.PRIMARY.key()
         )
     }
-    listOf("packagingReferences" to meta.packagingReferences, "referenceImagery" to meta.referenceImagery).forEach { (field, assetIds) ->
-        assetIds.filter { app.assets.get(it) == null }.forEach { issues += InputProblem(field, ProblemKind.UNKNOWN, "reference asset $it does not exist", key = it) }
+
+    val references = listOf(
+        "packagingReferences" to meta.packagingReferences,
+        "referenceImagery" to meta.referenceImagery
+    )
+    references.forEach { (field, assetIds) ->
+        val missing = assetIds.filter { app.assets.get(it) == null }
+        missing.forEach { assetId ->
+            issues += InputProblem(
+                field = field,
+                kind = ProblemKind.UNKNOWN,
+                message = "reference asset $assetId does not exist",
+                key = assetId
+            )
+        }
     }
+
     val templates = app.catalog.templates().map { it.id }
     if (templates.isNotEmpty() && input.template !in templates) {
         issues += InputProblem(
@@ -74,7 +89,9 @@ private fun buildBrand(
             "template \"${input.template}\" is not one of: ${templates.joinToString()}"
         )
     }
+
     if (primary == null) return null
+
     return Brand(
         name = input.name,
         logo = primary,
@@ -87,8 +104,13 @@ private fun buildBrand(
         prohibitedWordsByLocale = input.prohibitedWordsByLocale,
         colors = input.colors,
         typography = input.typography,
-        logos = logoPaths.filterKeys { it != LogoVariant.PRIMARY }.mapKeys { it.key.name.lowercase() }.mapValues { it.value },
-        template = input.template, formats = input.formats, adCopy = input.adCopy
+        logos = logoPaths
+            .filterKeys { it != LogoVariant.PRIMARY }
+            .mapKeys { it.key.name.lowercase() }
+            .mapValues { it.value },
+        template = input.template,
+        formats = input.formats,
+        adCopy = input.adCopy
     )
 }
 
@@ -112,7 +134,13 @@ private fun defaultFontFile(app: StudioApp): Path = app.config.examples.resolve(
 
 private fun missingDefaultFont() = invalid(
     NOT_VALID,
-    listOf(InputProblem("", ProblemKind.UNKNOWN, "the default brand font $DEFAULT_FONT is missing from the studio's examples folder (fonts), so a kit with no font of its own cannot be made"))
+    listOf(
+        InputProblem(
+            field = "",
+            kind = ProblemKind.UNKNOWN,
+            message = "the default brand font $DEFAULT_FONT is missing from the studio's examples folder (fonts), so a kit with no font of its own cannot be made"
+        )
+    )
 )
 
 /**
@@ -127,12 +155,17 @@ internal fun checkedBrand(app: StudioApp, id: String, input: BrandInput, meta: B
     val brand = buildBrand(app, input, meta, issues)
     if (brand != null) {
         try {
-            selectFormats(null, brand, app.formats.all())
+            selectFormats(flag = null, brand = brand, all = app.formats.all())
         } catch (e: InvalidInputException) {
-            issues += if (e.issues.size == e.problems.size) e.issues else e.problems.map { InputProblem("formats", ProblemKind.UNKNOWN, it) }
+            issues += if (e.issues.size == e.problems.size) {
+                e.issues
+            } else {
+                e.problems.map { problem -> InputProblem("formats", ProblemKind.UNKNOWN, problem) }
+            }
         }
     }
     if (brand == null || issues.isNotEmpty()) throw invalid(NOT_VALID, issues)
+
     val ownFont = Files.isRegularFile(app.brands.fontFile(id))
     if (write) {
         if (!ownFont) {
@@ -142,6 +175,7 @@ internal fun checkedBrand(app: StudioApp, id: String, input: BrandInput, meta: B
     } else if (!ownFont && !Files.isRegularFile(defaultFontFile(app))) {
         throw missingDefaultFont()
     }
+
     try {
         loadBrandKit(app.brands.brandText(brand), app.brands.dir(id))
     } catch (e: InvalidInputException) {
@@ -149,11 +183,13 @@ internal fun checkedBrand(app: StudioApp, id: String, input: BrandInput, meta: B
         // be the whole story, so the refusal goes out with the problems rather than letting the save through on an
         // empty or short list.
         if (e.issues.size != e.problems.size) throw invalid(NOT_VALID, e.problems)
+
         // A check that writes nothing has no font of the kit's own to load when the save would have given it the
         // default one: only that one problem (the loader's "font") is left out then.
         val found = e.issues.filter { write || ownFont || it.field != "font" }
         if (found.isNotEmpty()) throw invalid(NOT_VALID, studioIssuesOf(found))
     }
+
     return brand
 }
 
@@ -163,7 +199,14 @@ internal fun checkedBrand(app: StudioApp, id: String, input: BrandInput, meta: B
  */
 internal fun saveBrand(app: StudioApp, id: String, input: BrandInput, meta: BrandKitMeta, create: Boolean) {
     try {
-        app.brands.write(id, checkedBrand(app, id, input, meta, write = true), meta)
+        val brand = checkedBrand(
+            app = app,
+            id = id,
+            input = input,
+            meta = meta,
+            write = true
+        )
+        app.brands.write(id, brand, meta)
     } catch (e: Exception) {
         if (create && Files.exists(app.brands.dir(id))) {
             try {
@@ -188,7 +231,15 @@ internal fun unchanged(
     current: BrandKitMeta
 ): Boolean {
     val stored = app.brands.readBrand(id)?.toInput() ?: return false
-    return stored == input && meta.copy(revision = current.revision, sealRevision = current.sealRevision, updatedAt = current.updatedAt) == current
+    if (stored != input) return false
+
+    val synced = meta.copy(
+        revision = current.revision,
+        sealRevision = current.sealRevision,
+        updatedAt = current.updatedAt
+    )
+
+    return synced == current
 }
 
 /** The [input] and the [logoAssets] of a brand kit save that reviews and approvals are sealed to. */
@@ -205,13 +256,24 @@ private data class SealedPart(
  * the defaults of a new campaign), and so are the kit's words and references. This is the one place that knows which
  * fields those are.
  */
-private fun sealedPart(
-    input: BrandInput,
-    logoAssets: Map<LogoVariant, String>
-): SealedPart =
-    SealedPart(input.copy(name = "", imageStyle = "", promptTemplate = "", template = "", formats = emptyList()), logoAssets)
+private fun sealedPart(input: BrandInput, logoAssets: Map<LogoVariant, String>): SealedPart {
+    val sealed = input.copy(
+        name = "",
+        imageStyle = "",
+        promptTemplate = "",
+        template = "",
+        formats = emptyList()
+    )
 
-internal fun lookOf(input: BrandInput) = BrandLook(input.textColor, input.accentColor, input.colors, input.typography)
+    return SealedPart(sealed, logoAssets)
+}
+
+internal fun lookOf(input: BrandInput) = BrandLook(
+    textColor = input.textColor,
+    accentColor = input.accentColor,
+    colors = input.colors,
+    typography = input.typography
+)
 
 /**
  * A save of a kit as the PUT sees it: the stored kit's meta and input (null when brand.json cannot be read), the meta
@@ -232,12 +294,20 @@ internal class PlannedSave(
 internal fun planSave(app: StudioApp, id: String, request: UpdateBrandRequest): PlannedSave {
     val current = app.brands.readMeta(id) ?: throw notFound("There is no brand kit $id.")
     if (request.baseRevision != current.revision) throw revisionConflictOf("brand kit", current.revision)
+
     val stored = app.brands.readBrand(id)?.toInput()
-    val resets = stored == null || sealedPart(request.brand, request.meta.logoAssets) != sealedPart(stored, current.logoAssets)
+    val resets = stored == null ||
+        sealedPart(request.brand, request.meta.logoAssets) != sealedPart(stored, current.logoAssets)
     val meta = request.meta.copy(
-        id = id, name = request.meta.name.ifBlank { request.brand.name }, revision = current.revision + 1, instance = current.instance,
-        createdAt = current.createdAt, updatedAt = nowIso(), sealRevision = if (resets) current.seal + 1 else current.seal
+        id = id,
+        name = request.meta.name.ifBlank { request.brand.name },
+        revision = current.revision + 1,
+        instance = current.instance,
+        createdAt = current.createdAt,
+        updatedAt = nowIso(),
+        sealRevision = if (resets) current.seal + 1 else current.seal
     )
+
     return PlannedSave(current, stored, meta, resets)
 }
 
@@ -246,7 +316,18 @@ internal fun planSave(app: StudioApp, id: String, request: UpdateBrandRequest): 
  * left out.
  */
 internal fun impactOf(app: StudioApp, brandId: String): List<BrandSaveImpact> =
-    app.campaigns.all().filter { it.brandId == brandId }.mapNotNull { campaign ->
-        val counts = app.campaignViews.counts(campaign)
-        if (counts.reviewed + counts.approved > 0) BrandSaveImpact(campaign.id, campaign.name, counts.reviewed, counts.approved) else null
-    }
+    app.campaigns.all()
+        .filter { it.brandId == brandId }
+        .mapNotNull { campaign ->
+            val counts = app.campaignViews.counts(campaign)
+            if (counts.reviewed + counts.approved > 0) {
+                BrandSaveImpact(
+                    campaignId = campaign.id,
+                    campaignName = campaign.name,
+                    reviewed = counts.reviewed,
+                    approved = counts.approved
+                )
+            } else {
+                null
+            }
+        }

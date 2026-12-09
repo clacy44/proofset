@@ -17,8 +17,7 @@ import kotlin.random.Random
 class KeyFileException(
     val notText: Boolean,
     val reason: String
-) :
-    Exception(if (notText) "the settings file is not UTF-8 text" else "the settings file could not be written")
+) : Exception(if (notText) "the settings file is not UTF-8 text" else "the settings file could not be written")
 
 /** The most bytes a settings file may have for the studio to change it. */
 private const val MAX_FILE_BYTES = 1024 * 1024
@@ -42,7 +41,8 @@ private fun linesOf(text: String): List<FileLine> {
         lines += FileLine(text.substring(start, match.range.first), match.value)
         start = match.range.last + 1
     }
-    if (start < text.length) lines += FileLine(text.substring(start), "")
+    if (start < text.length) lines += FileLine(text = text.substring(start), ending = "")
+
     return lines
 }
 
@@ -52,7 +52,11 @@ private fun linesOf(text: String): List<FileLine> {
  */
 private fun setsName(line: String, name: String): Boolean {
     val trimmed = line.trim()
-    return trimmed.isNotEmpty() && !trimmed.startsWith("#") && trimmed.contains("=") && trimmed.substringBefore("=").trim() == name
+
+    return trimmed.isNotEmpty() &&
+        !trimmed.startsWith("#") &&
+        trimmed.contains("=") &&
+        trimmed.substringBefore("=").trim() == name
 }
 
 /** The line break the file uses: a carriage return and a line feed when any line ends with them, else a line feed. */
@@ -75,11 +79,13 @@ private fun settingChanged(lines: List<FileLine>, name: String, value: String?):
             }
         }
     }
+
     if (value != null && !placed) {
         val ending = breakOf(lines)
         if (out.isNotEmpty() && out.last() != '\n' && out.last() != '\r') out.append(ending)
         out.append(name).append('=').append(value).append(ending)
     }
+
     return out.toString()
 }
 
@@ -109,13 +115,16 @@ class KeyFile(
         val text = currentText()
         val updated = settingChanged(linesOf(text), name, value)
         if (updated == text) return false
+
         replaceWith(name, value, updated.toByteArray(Charsets.UTF_8))
+
         return true
     }
 
     /** Removes the temporary files an interrupted write left beside the file; a file that cannot be removed is left. */
     fun removeStaleTemps() {
         val folder = path.parent?.takeIf { Files.isDirectory(it) } ?: return
+
         val stale = Regex(Regex.escape(path.fileName.toString()) + "\\.[0-9a-f]{8}\\.tmp")
         runCatching {
             Files.newDirectoryStream(folder).use { entries ->
@@ -130,17 +139,18 @@ class KeyFile(
      */
     private fun currentText(): String {
         if (!Files.exists(path)) return ""
+
         val bytes = try {
-            if (!Files.isRegularFile(path) || Files.size(path) > MAX_FILE_BYTES) throw KeyFileException(
-                true,
-                "NotPlainFile"
-            )
+            if (!Files.isRegularFile(path) || Files.size(path) > MAX_FILE_BYTES) {
+                throw KeyFileException(notText = true, reason = "NotPlainFile")
+            }
             Files.readAllBytes(path)
         } catch (e: KeyFileException) {
             throw e
         } catch (e: Exception) {
-            throw KeyFileException(false, e.javaClass.simpleName)
+            throw KeyFileException(notText = false, reason = e.javaClass.simpleName)
         }
+
         val decoder = Charsets.UTF_8
             .newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
@@ -148,9 +158,10 @@ class KeyFile(
         val text = try {
             decoder.decode(ByteBuffer.wrap(bytes)).toString()
         } catch (_: CharacterCodingException) {
-            throw KeyFileException(true, "NotUtf8")
+            throw KeyFileException(notText = true, reason = "NotUtf8")
         }
-        if (text.contains('\u0000')) throw KeyFileException(true, "NulCharacter")
+        if (text.contains('\u0000')) throw KeyFileException(notText = true, reason = "NulCharacter")
+
         return text
     }
 
@@ -159,20 +170,23 @@ class KeyFile(
      * the file and always removes the temporary file.
      */
     private fun replaceWith(name: String, value: String?, bytes: ByteArray) {
-        val temp = path.resolveSibling(
-            path.fileName.toString() + "." + Random.nextInt().toUInt().toString(16).padStart(8, '0') + ".tmp"
-        )
+        val suffix = Random.nextInt().toUInt().toString(16).padStart(8, '0')
+        val temp = path.resolveSibling(path.fileName.toString() + "." + suffix + ".tmp")
+
         try {
             Files.createDirectories(path.parent)
             createPrivate(temp)
             Files.write(temp, bytes)
-            val expected = readEnvFile(path).let { if (value == null) it - name else it + (name to value) }
-            if (readEnvFile(temp) != expected) throw KeyFileException(false, "ReadBackDiffers")
+
+            val onDisk = readEnvFile(path)
+            val expected = if (value == null) onDisk - name else onDisk + (name to value)
+            if (readEnvFile(temp) != expected) throw KeyFileException(notText = false, reason = "ReadBackDiffers")
+
             move(temp, path)
         } catch (e: KeyFileException) {
             throw e
         } catch (e: Exception) {
-            throw KeyFileException(false, e.javaClass.simpleName)
+            throw KeyFileException(notText = false, reason = e.javaClass.simpleName)
         } finally {
             runCatching { Files.deleteIfExists(temp) }
         }
@@ -187,7 +201,12 @@ class KeyFile(
             Files.createFile(temp)
             return
         }
-        val permissions = if (Files.exists(path)) Files.getPosixFilePermissions(path) else PosixFilePermissions.fromString("rw-------")
+
+        val permissions = if (Files.exists(path)) {
+            Files.getPosixFilePermissions(path)
+        } else {
+            PosixFilePermissions.fromString("rw-------")
+        }
         Files.createFile(temp, PosixFilePermissions.asFileAttribute(permissions))
     }
 }

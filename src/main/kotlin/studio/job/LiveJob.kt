@@ -60,16 +60,6 @@ class LiveJob internal constructor(
 
     fun snapshot(withEvents: Boolean = true): Job = synchronized(lock) { snapshotLocked(withEvents) }
 
-    private fun snapshotLocked(withEvents: Boolean) = Job(
-        id, kind, campaignId, status, request, createdAt, startedAt, finishedAt,
-        if (withEvents) events.toList() else emptyList(), result, error
-    )
-
-    private fun addLocked(type: String, message: String, stage: String? = null, data: JsonObject? = null) {
-        events += JobEvent(events.size + 1, nowIso(), type, stage, scrub(message), data?.mapStrings(scrub))
-        version.value += 1
-    }
-
     fun emit(type: String, message: String, stage: String?, data: JsonObject?) = synchronized(lock) {
         if (status.isActive) {
             addLocked(type, message, stage, data)
@@ -85,20 +75,24 @@ class LiveJob internal constructor(
     /** QUEUED to RUNNING; false when the job was cancelled while it waited. */
     internal fun begin(): Boolean = synchronized(lock) {
         if (status != JobStatus.QUEUED || cancelRequested) return false
+
         status = JobStatus.RUNNING
         startedAt = nowIso()
         addLocked("started", "The job started.")
         save()
+
         true
     }
 
     /** Ends the job once; later calls change nothing. The final event and the status appear together. */
     internal fun finish(to: JobStatus, result: JsonObject? = null, error: String? = null): Boolean = synchronized(lock) {
         if (!status.isActive) return false
+
         // Scrubbed before anything is changed, so a scrub that throws leaves the job active and the caller can still
         // end it.
         val scrubbedResult = result?.mapStrings(scrub)
         val scrubbedError = error?.let(scrub)
+
         status = to
         finishedAt = nowIso()
         this.result = scrubbedResult
@@ -109,27 +103,8 @@ class LiveJob internal constructor(
             else -> addLocked("failed", error ?: "The job failed.")
         }
         save()
+
         true
-    }
-
-    /**
-     * Writes the job's file. A save made while the job runs (an event, a status change) that the bucket refuses is not
-     * fatal to the job, which goes on in memory and is saved again at the next change; the first save, when the job is
-     * queued, is: a job that cannot be recorded is not started.
-     */
-    private fun save(required: Boolean = false) {
-        unsaved = true
-        try {
-            store.put(snapshotLocked(true))
-            unsaved = false
-        } catch (e: ObjectStoreException) {
-            if (required) throw e
-            logSaveFailure(e)
-        }
-    }
-
-    private fun logSaveFailure(e: Exception) {
-        serverLog.warn("The file of job {} could not be saved: {}", id, e.message)
     }
 
     /**
@@ -146,8 +121,10 @@ class LiveJob internal constructor(
         val snapshot = synchronized(lock) {
             if (status.isActive) return false
             if (!unsaved) return true
-            snapshotLocked(true)
+
+            snapshotLocked(withEvents = true)
         }
+
         try {
             store.put(snapshot)
         } catch (e: Exception) {
@@ -155,6 +132,7 @@ class LiveJob internal constructor(
             return false
         }
         synchronized(lock) { unsaved = false }
+
         return true
     }
 
@@ -167,5 +145,51 @@ class LiveJob internal constructor(
 
     internal fun read(after: Int): JobUpdate = synchronized(lock) {
         JobUpdate(events.filter { it.seq > after }, status, version.value)
+    }
+
+    private fun snapshotLocked(withEvents: Boolean) = Job(
+        id = id,
+        kind = kind,
+        campaignId = campaignId,
+        status = status,
+        request = request,
+        createdAt = createdAt,
+        startedAt = startedAt,
+        finishedAt = finishedAt,
+        events = if (withEvents) events.toList() else emptyList(),
+        result = result,
+        error = error
+    )
+
+    private fun addLocked(type: String, message: String, stage: String? = null, data: JsonObject? = null) {
+        events += JobEvent(
+            seq = events.size + 1,
+            at = nowIso(),
+            type = type,
+            stage = stage,
+            message = scrub(message),
+            data = data?.mapStrings(scrub)
+        )
+        version.value += 1
+    }
+
+    /**
+     * Writes the job's file. A save made while the job runs (an event, a status change) that the bucket refuses is not
+     * fatal to the job, which goes on in memory and is saved again at the next change; the first save, when the job is
+     * queued, is: a job that cannot be recorded is not started.
+     */
+    private fun save(required: Boolean = false) {
+        unsaved = true
+        try {
+            store.put(snapshotLocked(withEvents = true))
+            unsaved = false
+        } catch (e: ObjectStoreException) {
+            if (required) throw e
+            logSaveFailure(e)
+        }
+    }
+
+    private fun logSaveFailure(e: Exception) {
+        serverLog.warn("The file of job {} could not be saved: {}", id, e.message)
     }
 }

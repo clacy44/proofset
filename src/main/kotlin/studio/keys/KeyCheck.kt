@@ -43,10 +43,13 @@ suspend fun checkKey(store: KeyStore, key: ProviderKey, held: Collection<String>
     val snapshot = store.snapshotOf(key)
     val value = snapshot.value
     if (value.isNullOrBlank()) throw conflict("no_key", "There is no ${key.label} key to check. Save one first.")
-    if (!usableKey(value)) throw conflict(
-        "key_unusable",
-        "The ${key.label} key has a character a key cannot have, so it cannot be sent to check it. Replace it."
-    )
+    if (!usableKey(value)) {
+        throw conflict(
+            "key_unusable",
+            "The ${key.label} key has a character a key cannot have, so it cannot be sent to check it. Replace it."
+        )
+    }
+
     val verdict = verdictOf(probe, key, value)
     serverLog.info(
         "Checked the {} key: {}{}.",
@@ -54,7 +57,13 @@ suspend fun checkKey(store: KeyStore, key: ProviderKey, held: Collection<String>
         verdict.outcome.name.lowercase(),
         verdict.status?.let { " (HTTP $it)" }.orEmpty()
     )
-    return KeyCheckView(key.id, snapshot.version, verdict.outcome, redactSecrets(verdict.sentence, held))
+
+    return KeyCheckView(
+        provider = key.id,
+        version = snapshot.version,
+        outcome = verdict.outcome,
+        sentence = redactSecrets(verdict.sentence, held)
+    )
 }
 
 /**
@@ -63,6 +72,7 @@ suspend fun checkKey(store: KeyStore, key: ProviderKey, held: Collection<String>
  */
 private suspend fun verdictOf(probe: KeyProbe, key: ProviderKey, value: String): Verdict = try {
     val reply = withTimeoutOrNull(KEY_CHECK_TIMEOUT) { probe(key, value) }
+
     when {
         reply == null -> timedOut(key)
         reply.noReply -> unreached(key)
@@ -103,8 +113,12 @@ private fun unreadable(key: ProviderKey, status: Int? = null) =
 
 /** The verdict on a [reply] that has a status: accepted, refused, limited, or one that tells nothing. */
 private fun judged(key: ProviderKey, reply: KeyReply): Verdict {
-    if (reply.status == 200) return if (reply.listed) accepted(key) else unreadable(key, 200)
+    if (reply.status == 200) {
+        return if (reply.listed) accepted(key) else unreadable(key = key, status = 200)
+    }
+
     val code = reply.codeWord
+
     return when {
         refuses(key, reply) -> Verdict(
             KeyCheckOutcome.REFUSED,
@@ -112,10 +126,10 @@ private fun judged(key: ProviderKey, reply: KeyReply): Verdict {
             reply.status
         )
         reply.rateLimited -> Verdict(
-            KeyCheckOutcome.UNANSWERED,
-            "${key.label} is limiting this account right now (HTTP 429${code?.let { ", $it" }.orEmpty()}), " +
-                "so the key was not checked. It is saved.",
-            429
+            outcome = KeyCheckOutcome.UNANSWERED,
+            sentence = "${key.label} is limiting this account right now " +
+                "(HTTP 429${code?.let { ", $it" }.orEmpty()}), so the key was not checked. It is saved.",
+            status = 429
         )
         else -> Verdict(
             KeyCheckOutcome.UNANSWERED,
@@ -129,9 +143,10 @@ private fun judged(key: ProviderKey, reply: KeyReply): Verdict {
 /** The verdict for a provider that listed its models for the key: the key is accepted, and nothing was made. */
 private fun accepted(key: ProviderKey) =
     Verdict(
-        KeyCheckOutcome.ACCEPTED,
-        "${key.label} accepted this key. The check asked ${key.label} which models the key can use; nothing was made.",
-        200
+        outcome = KeyCheckOutcome.ACCEPTED,
+        sentence = "${key.label} accepted this key. " +
+            "The check asked ${key.label} which models the key can use; nothing was made.",
+        status = 200
     )
 
 /**

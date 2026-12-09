@@ -24,7 +24,12 @@ internal const val SERVER_PROBLEM_SENTENCE = "The job could not finish because o
 
 /** What a client may be told of an exception that ended a job. */
 internal fun clientMessage(e: Throwable): String = when (e) {
-    is ApiException, is JobFailure, is ImageGenerationException, is ObjectStoreException -> e.message?.lineSequence()?.first()?.takeIf { it.isNotBlank() } ?: "The job failed."
+    is ApiException, is JobFailure, is ImageGenerationException, is ObjectStoreException ->
+        e.message
+            ?.lineSequence()
+            ?.first()
+            ?.takeIf { it.isNotBlank() }
+            ?: "The job failed."
     else -> {
         serverLog.error("A job failed with an unexpected error.", e)
         SERVER_PROBLEM_SENTENCE
@@ -42,12 +47,8 @@ class JobContext internal constructor(private val live: LiveJob) {
      * Records one event (G.2: queued, started, stageStarted, creativeDone, ...) and sends it to everyone watching.
      * [message] is one plain sentence.
      */
-    fun emit(type: String, message: String, stage: String? = null, data: JsonObject? = null) = live.emit(
-        type,
-        message,
-        stage,
-        data
-    )
+    fun emit(type: String, message: String, stage: String? = null, data: JsonObject? = null) =
+        live.emit(type, message, stage, data)
 
     /** True once someone asked for the job to be cancelled; a block with no suspension points checks this itself. */
     val isCancelled: Boolean get() = live.cancelRequested

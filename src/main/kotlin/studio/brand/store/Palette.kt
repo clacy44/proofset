@@ -14,9 +14,11 @@ fun suggestPalette(image: BufferedImage, k: Int = 5): List<String> {
     var index = 0L
     while (index < total) {
         val argb = image.getRGB((index % image.width).toInt(), (index / image.width).toInt())
-        if ((argb ushr 24) >= 128) samples.add(intArrayOf((argb shr 16) and 0xFF, (argb shr 8) and 0xFF, argb and 0xFF))
+        val opaque = (argb ushr 24) >= 128
+        if (opaque) samples.add(intArrayOf((argb shr 16) and 0xFF, (argb shr 8) and 0xFF, argb and 0xFF))
         index += step
     }
+
     if (samples.isEmpty()) return emptyList()
 
     // k-means++ seeding with a fixed seed, then ten rounds of assign and move.
@@ -24,7 +26,7 @@ fun suggestPalette(image: BufferedImage, k: Int = 5): List<String> {
     val centers = ArrayList<DoubleArray>()
     centers.add(samples[random.nextInt(samples.size)].map { it.toDouble() }.toDoubleArray())
     while (centers.size < k) {
-        val distances = samples.map { s -> centers.minOf { c -> distance(s, c) } }
+        val distances = samples.map { sample -> centers.minOf { center -> distance(sample, center) } }
         val sum = distances.sum()
         if (sum == 0.0) break // every remaining pixel already equals a center
         var pick = random.nextDouble() * sum
@@ -38,29 +40,39 @@ fun suggestPalette(image: BufferedImage, k: Int = 5): List<String> {
         }
         centers.add(samples[chosen].map { it.toDouble() }.toDoubleArray())
     }
+
     val sizes = IntArray(centers.size)
     repeat(10) {
         val sums = Array(centers.size) { DoubleArray(3) }
         sizes.fill(0)
-        for (s in samples) {
-            val nearest = centers.indices.minByOrNull { distance(s, centers[it]) }!!
+        for (sample in samples) {
+            val nearest = centers.indices.minByOrNull { distance(sample, centers[it]) }!!
             sizes[nearest]++
-            for (channel in 0..2) sums[nearest][channel] += s[channel].toDouble()
+            for (channel in 0..2) sums[nearest][channel] += sample[channel].toDouble()
         }
-        for (c in centers.indices) if (sizes[c] > 0) for (channel in 0..2) centers[c][channel] = sums[c][channel] / sizes[c]
+        for (c in centers.indices) {
+            if (sizes[c] > 0) {
+                for (channel in 0..2) centers[c][channel] = sums[c][channel] / sizes[c]
+            }
+        }
     }
-    return centers.indices.filter { sizes[it] > 0 }.sortedByDescending { sizes[it] }.map { c ->
-        "#%02X%02X%02X".format(
-            centers[c][0].toInt().coerceIn(0, 255),
-            centers[c][1].toInt().coerceIn(0, 255),
-            centers[c][2].toInt().coerceIn(0, 255)
-        )
-    }
+
+    return centers.indices
+        .filter { sizes[it] > 0 }
+        .sortedByDescending { sizes[it] }
+        .map { c ->
+            "#%02X%02X%02X".format(
+                centers[c][0].toInt().coerceIn(0, 255),
+                centers[c][1].toInt().coerceIn(0, 255),
+                centers[c][2].toInt().coerceIn(0, 255)
+            )
+        }
 }
 
 private fun distance(a: IntArray, b: DoubleArray): Double {
     val dr = a[0] - b[0]
     val dg = a[1] - b[1]
     val db = a[2] - b[2]
+
     return dr * dr + dg * dg + db * db
 }
