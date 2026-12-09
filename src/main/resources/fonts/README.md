@@ -1,6 +1,6 @@
 # Bundled fonts
 
-Static TrueType files for the renderer (`render/Fonts.kt` reads `fonts.json`). Java2D cannot select an axis of a
+Static TrueType files for the renderer (`render/text/Fonts.kt` reads `fonts.json`). Java2D cannot select an axis of a
 variable font, so only static files are registered; a weight is always its own file, never a synthesized bold.
 Every family is licensed under the SIL Open Font License 1.1; the license text of each sits beside its files
 (`OFL-<family>.txt`).
