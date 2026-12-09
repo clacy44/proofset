@@ -29,6 +29,7 @@ object ImageGate {
     private fun <T> counted(block: () -> T): T {
         val now = active.incrementAndGet()
         highest.accumulateAndGet(now, ::maxOf)
+
         try {
             return block()
         } finally {
@@ -39,6 +40,7 @@ object ImageGate {
     // Blocking wait: called only on Dispatchers.IO or the start thread; coroutines elsewhere use decodingOffThread.
     fun <T> decoding(block: () -> T): T {
         runBlocking { permits.acquire() }
+
         try {
             return counted(block)
         } finally {
@@ -49,6 +51,7 @@ object ImageGate {
     /** Waits for a permit without holding a thread, then runs [block] on the IO dispatcher. */
     suspend fun <T> decodingOffThread(block: () -> T): T {
         permits.acquire()
+
         try {
             return withContext(Dispatchers.IO) { counted(block) }
         } finally {

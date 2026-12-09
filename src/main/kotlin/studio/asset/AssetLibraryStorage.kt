@@ -62,6 +62,7 @@ class AssetLibraryStorage(
             ?: throw IllegalArgumentException("The asset library stores only generated heroes; it cannot write \"$key\".")
         val productId = match.groupValues[1]
         val shape = shapeOfFolder.getValue(match.groupValues[2]).label
+
         val image = try {
             inspectImage(bytes)
         } catch (e: Exception) {
@@ -71,13 +72,29 @@ class AssetLibraryStorage(
                 e
             )
         }
+
         // The same rule as the hero stage: a reference photo went to the provider only when the generator can use one.
         val reference = campaign.media[productId]?.referenceAssetId?.takeIf { generator.usesReference }
         val provenance = Provenance(
-            origin = AssetOrigin.GENERATED, derivedFrom = listOfNotNull(reference), provider = generator.id, model = generator.model,
-            prompt = promptFor(productId, shape), shape = shape, jobId = jobId, pipelineKey = key, createdAt = nowIso()
+            origin = AssetOrigin.GENERATED,
+            derivedFrom = listOfNotNull(reference),
+            provider = generator.id,
+            model = generator.model,
+            prompt = promptFor(productId, shape),
+            shape = shape,
+            jobId = jobId,
+            pipelineKey = key,
+            createdAt = nowIso()
         )
-        val draft = AssetDraft("${productName(productId)} hero ($shape)", AssetKind.HERO, campaign.brandId, campaign.id, productId, fileName = key.substringAfter('/'))
+        val draft = AssetDraft(
+            name = "${productName(productId)} hero ($shape)",
+            kind = AssetKind.HERO,
+            brandId = campaign.brandId,
+            campaignId = campaign.id,
+            productId = productId,
+            fileName = key.substringAfter('/')
+        )
+
         store.create(draft, image, provenance)
     }
 
@@ -96,15 +113,32 @@ class AssetLibraryStorage(
      */
     fun placeholderAssetId(productId: String, shape: AspectRatio, hero: Hero): String {
         val prompt = promptFor(productId, shape.label)
-        store.all().firstOrNull {
-            it.brandId == campaign.brandId && it.provenance.placeholder && it.productId == productId && it.provenance.shape == shape.label && it.provenance.prompt == prompt
-        }?.let { return it.id }
+        val existing = store.all().firstOrNull {
+            it.brandId == campaign.brandId && it.provenance.placeholder && it.productId == productId &&
+                it.provenance.shape == shape.label && it.provenance.prompt == prompt
+        }
+        existing?.let { return it.id }
+
         val image = inspectImage(encodePng(hero.image))
         val provenance = Provenance(
-            origin = AssetOrigin.GENERATED, provider = generator.id, prompt = prompt, shape = shape.label, jobId = jobId, placeholder = true,
-            note = "A stand-in picture drawn by the placeholder generator; no provider was called.", createdAt = nowIso()
+            origin = AssetOrigin.GENERATED,
+            provider = generator.id,
+            prompt = prompt,
+            shape = shape.label,
+            jobId = jobId,
+            placeholder = true,
+            note = "A stand-in picture drawn by the placeholder generator; no provider was called.",
+            createdAt = nowIso()
         )
-        val draft = AssetDraft("${productName(productId)} placeholder hero (${shape.label})", AssetKind.HERO, campaign.brandId, campaign.id, productId, fileName = "placeholder-${shape.folder}.png")
+        val draft = AssetDraft(
+            name = "${productName(productId)} placeholder hero (${shape.label})",
+            kind = AssetKind.HERO,
+            brandId = campaign.brandId,
+            campaignId = campaign.id,
+            productId = productId,
+            fileName = "placeholder-${shape.folder}.png"
+        )
+
         return store.create(draft, image, provenance).id
     }
 
@@ -114,19 +148,31 @@ class AssetLibraryStorage(
      * The chosen hero when it is a real picture. A product shown as a product and a backdrop needs no photograph, so
      * its backdrop stands in and the run asks the provider for none; a stand-in hero is no hero.
      */
-    private fun heroOf(media: ProductMedia): Asset? =
-        media.heroAssetId?.let(store::get)?.takeIf { !it.provenance.placeholder } ?: store.splitPictures(media)?.backdropId?.let(store::get)
+    private fun heroOf(media: ProductMedia): Asset? {
+        val chosen = media.heroAssetId
+            ?.let(store::get)
+            ?.takeIf { !it.provenance.placeholder }
+
+        return chosen ?: store.splitPictures(media)
+            ?.backdropId
+            ?.let(store::get)
+    }
 
     private fun assetFor(key: String): Asset? {
         chosenName.matchEntire(key)?.let { m ->
             val (productId, role, extension) = m.destructured
             val media = campaign.media[productId] ?: return null
             val asset = (if (role == "hero") heroOf(media) else media.referenceAssetId?.let(store::get)) ?: return null
+
             return asset.takeIf { extensionOf(it.file.mediaType) == extension }
         }
+
         if (generatedName.matches(key)) {
-            return store.all().firstOrNull { it.brandId == campaign.brandId && it.status == AssetStatus.ACTIVE && it.provenance.pipelineKey == key }
+            return store.all().firstOrNull {
+                it.brandId == campaign.brandId && it.status == AssetStatus.ACTIVE && it.provenance.pipelineKey == key
+            }
         }
+
         return null
     }
 }

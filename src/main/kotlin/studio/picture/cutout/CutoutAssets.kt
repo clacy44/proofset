@@ -19,7 +19,9 @@ import javax.imageio.ImageIO
  */
 fun cutOutOriginal(bytes: ByteArray): CutOutcome {
     val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
-    return ImageGate.decoding { ImageIO.read(ByteArrayInputStream(bytes))?.let { cutOut(it) } } ?: throw invalid(unreadable, listOf(unreadable))
+    val outcome = ImageGate.decoding { ImageIO.read(ByteArrayInputStream(bytes))?.let { cutOut(it) } }
+
+    return outcome ?: throw invalid(unreadable, listOf(unreadable))
 }
 
 /**
@@ -43,7 +45,12 @@ fun derivedProvenance(source: Asset, note: String): Provenance {
             createdAt = nowIso()
         )
     } else {
-        Provenance(origin = AssetOrigin.DERIVED, derivedFrom = listOf(source.id), note = note, createdAt = nowIso())
+        Provenance(
+            origin = AssetOrigin.DERIVED,
+            derivedFrom = listOf(source.id),
+            note = note,
+            createdAt = nowIso()
+        )
     }
 }
 

@@ -34,21 +34,22 @@ fun Route.generationRoutes(app: StudioApp) {
                     "The \"withReference\" parameter must be true or false, but is \"${raw.take(20)}\"."
                 )
             }
-            call.respond(
-                app.heroGeneration.prompt(
-                    call.slug("campaignId"),
-                    productId,
-                    shape,
-                    withReference,
-                    query["purpose"],
-                    query["provider"]
-                )
+            val suggestion = app.heroGeneration.prompt(
+                campaignId = call.slug("campaignId"),
+                productId = productId,
+                shape = shape,
+                withReference = withReference,
+                purpose = query["purpose"],
+                provider = query["provider"]
             )
+
+            call.respond(suggestion)
         }
 
         post("/generations") {
             val campaignId = call.slug("campaignId")
             val request = call.receiveBody<GenerateHeroRequest>()
+
             call.respond(HttpStatusCode.Accepted, JobStarted(app.heroGeneration.start(campaignId, request).id))
         }
 
@@ -56,7 +57,8 @@ fun Route.generationRoutes(app: StudioApp) {
             val campaignId = call.slug("campaignId")
             val request = call.receiveBodyOr { ProduceRequest() }
             // the kit is loaded without a thread waiting for the decode gate; a missing or bad kit is reported by start
-            app.warmKit(campaignId)
+            app.computeGate.warmKit(campaignId)
+
             call.respond(HttpStatusCode.Accepted, JobStarted(app.pipelineRunner.start(campaignId, request).id))
         }
     }

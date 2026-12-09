@@ -79,8 +79,10 @@ class AssetStore(private val ws: Workspace) {
 
     private fun ensureLoaded() {
         if (loaded) return
+
         synchronized(this) {
             if (loaded) return
+
             childFolders(ws.resolve("assets")).forEach { dir ->
                 // One damaged asset.json must not hide the rest of the library; it is reported and skipped.
                 val asset = try {
@@ -96,11 +98,11 @@ class AssetStore(private val ws: Workspace) {
                 if (asset != null) index[asset.id] = asset
             }
             ws.readJson<StandInLedger>(ledger)?.let { standIns += it.sha256 }
+
             val judged = bringToStandInRule()
-            if (judged > 0) log.info(
-                "Marked {} picture(s) as stand-ins: the same bytes as, or made from, a stand-in.",
-                judged
-            )
+            if (judged > 0) {
+                log.info("Marked {} picture(s) as stand-ins: the same bytes as, or made from, a stand-in.", judged)
+            }
             loaded = true
         }
     }
@@ -113,16 +115,21 @@ class AssetStore(private val ws: Workspace) {
      */
     private fun bringToStandInRule(): Int {
         val before = standIns.size
-        index.values.filter { it.provenance.placeholder }.forEach { standIns += it.file.sha256 }
+        index.values
+            .filter { it.provenance.placeholder }
+            .forEach { standIns += it.file.sha256 }
+
         var flagged = 0
         var again = true
         while (again) {
             again = false
             for (asset in index.values.toList()) {
                 if (asset.provenance.placeholder) continue
+
                 val madeFrom = asset.provenance.derivedFrom.any { index[it]?.provenance?.placeholder == true }
                 val sameBytes = asset.file.sha256 in standIns
                 if (!madeFrom && !sameBytes) continue
+
                 val marked = asset.copy(provenance = standInProvenance(asset.provenance, madeFrom))
                 ws.writeJsonAtomic(ws.assetDir(asset.id).resolve("asset.json"), marked)
                 index[asset.id] = marked
@@ -132,6 +139,7 @@ class AssetStore(private val ws: Workspace) {
             }
         }
         if (standIns.size != before) saveLedger()
+
         return flagged
     }
 
@@ -139,7 +147,11 @@ class AssetStore(private val ws: Workspace) {
     private fun saveLedger() = ws.writeJsonAtomic(ledger, StandInLedger(standIns.sorted()))
 
     private fun standInProvenance(given: Provenance, madeFrom: Boolean): Provenance {
-        val why = if (madeFrom) "It is made from a stand-in picture, so it is a stand-in too." else "It is the same picture as a stand-in, so it is a stand-in too."
+        val why = if (madeFrom) {
+            "It is made from a stand-in picture, so it is a stand-in too."
+        } else {
+            "It is the same picture as a stand-in, so it is a stand-in too."
+        }
         return given.copy(placeholder = true, note = listOfNotNull(given.note, why).joinToString(" "))
     }
 
@@ -180,10 +192,12 @@ class AssetStore(private val ws: Workspace) {
     fun thumbnailBytes(asset: Asset): ByteArray {
         val path = thumbnailPath(asset)
         readIfThere(path)?.let { return it }
+
         val turn = makingThumbnail.computeIfAbsent(asset.id) { Any() }
         try {
             synchronized(turn) {
                 readIfThere(path)?.let { return it } // another request made it while this one waited
+
                 val made = inspectImage(readOriginal(asset)).thumbnail
                 try {
                     ws.writeBytes(path, made)
@@ -192,6 +206,7 @@ class AssetStore(private val ws: Workspace) {
                     // and it is made again the next time.
                     log.warn("The thumbnail of {} was made but could not be saved: {}", asset.id, e.message)
                 }
+
                 return made
             }
         } finally {
@@ -230,12 +245,23 @@ class AssetStore(private val ws: Workspace) {
      */
     fun create(draft: AssetDraft, image: InspectedImage, given: Provenance): Asset {
         ensureLoaded()
+
         val provenance = standInFlagged(image, given)
         val now = nowIso()
         var id: String
         do {
             id = newId("ast")
         } while (index.containsKey(id) || Files.exists(ws.assetDir(id)))
+
+        val file = AssetFile(
+            name = draft.fileName,
+            mediaType = image.mediaType,
+            width = image.width,
+            height = image.height,
+            bytes = image.bytes.size.toLong(),
+            sha256 = image.sha256,
+            hasAlpha = image.hasAlpha
+        )
         val asset = Asset(
             id = id,
             name = draft.name,
@@ -246,20 +272,13 @@ class AssetStore(private val ws: Workspace) {
             tags = draft.tags,
             description = draft.description,
             status = draft.status,
-            file = AssetFile(
-                draft.fileName,
-                image.mediaType,
-                image.width,
-                image.height,
-                image.bytes.size.toLong(),
-                image.sha256,
-                image.hasAlpha
-            ),
+            file = file,
             provenance = provenance,
             cutout = draft.cutout,
             createdAt = now,
             updatedAt = now
         )
+
         val dir = ws.assetDir(id)
         try {
             ws.createBytes(originalPath(asset), image.bytes)
@@ -277,6 +296,7 @@ class AssetStore(private val ws: Workspace) {
         }
         if (provenance.placeholder && standIns.add(image.sha256)) saveLedger()
         index[id] = asset
+
         return asset
     }
 
@@ -284,9 +304,11 @@ class AssetStore(private val ws: Workspace) {
     @Synchronized
     fun update(asset: Asset): Asset {
         ensureLoaded()
+
         val updated = asset.copy(updatedAt = nowIso())
         ws.writeJsonAtomic(ws.assetDir(asset.id).resolve("asset.json"), updated)
         index[asset.id] = updated
+
         return updated
     }
 
@@ -318,9 +340,11 @@ class AssetStore(private val ws: Workspace) {
             AssetSort.NEWEST -> matches.sortedWith(compareByDescending<Asset> { it.createdAt }.thenBy { it.id })
             AssetSort.NAME -> matches.sortedWith(compareBy<Asset> { it.name.lowercase() }.thenBy { it.id })
         }
+
         val start = decodeCursor(query.cursor)
         val page = sorted.drop(start).take(query.limit)
         val next = if (start + page.size < sorted.size) encodeCursor(start + page.size) else null
+
         return AssetPage(page, next)
     }
 
@@ -336,13 +360,19 @@ class AssetStore(private val ws: Workspace) {
 
     private fun decodeCursor(cursor: String?): Int {
         if (cursor.isNullOrEmpty()) return 0
+
         val text = try {
             String(Base64.getUrlDecoder().decode(cursor))
         } catch (_: IllegalArgumentException) {
             throw badRequest("The \"cursor\" parameter is not valid.")
         }
-        return text.removePrefix("o:").takeIf { text.startsWith("o:") }?.toIntOrNull()?.takeIf { it >= 0 }
-            ?: throw badRequest("The \"cursor\" parameter is not valid.")
+        val offset = text
+            .removePrefix("o:")
+            .takeIf { text.startsWith("o:") }
+            ?.toIntOrNull()
+            ?.takeIf { it >= 0 }
+
+        return offset ?: throw badRequest("The \"cursor\" parameter is not valid.")
     }
 }
 

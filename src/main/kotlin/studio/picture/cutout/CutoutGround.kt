@@ -38,7 +38,9 @@ internal class PixelBox(
 internal fun flatOnWhite(argb: Int): Int {
     val a = argb ushr 24
     if (a == 255) return argb and 0xFFFFFF
+
     fun over(channel: Int) = ((channel * a + 255 * (255 - a)) / 255.0).roundToInt()
+
     return (over((argb shr 16) and 0xFF) shl 16) or (over((argb shr 8) and 0xFF) shl 8) or over(argb and 0xFF)
 }
 
@@ -63,11 +65,13 @@ internal fun spreadOfBorder(rgb: IntArray, w: Int, h: Int, ground: Int): Int {
             total++
         }
     }
+
     var seen = 0
     for (d in counts.indices) {
         seen += counts[d]
         if (seen >= SPREAD_PERCENTILE * total) return d
     }
+
     return 255
 }
 
@@ -119,7 +123,11 @@ internal fun groundRegion(rgb: IntArray, w: Int, h: Int, ground: Int, limit: Int
             queue[seeded++] = p
         }
     }
-    flood(w, h, member, queue, seeded) { p, from -> distance(rgb[p], ground) <= limit && distance(rgb[p], rgb[from]) <= STEP_LIMIT }
+
+    flood(w, h, member, queue, seeded) { p, from ->
+        distance(rgb[p], ground) <= limit && distance(rgb[p], rgb[from]) <= STEP_LIMIT
+    }
+
     return member
 }
 
@@ -130,9 +138,20 @@ internal fun groundRegion(rgb: IntArray, w: Int, h: Int, ground: Int, limit: Int
 internal fun shadowRegion(rgb: IntArray, w: Int, h: Int, ground: Int, removed: BooleanArray, fromRow: Double) {
     val queue = IntArray(rgb.size)
     var seeded = 0
-    for (p in removed.indices) if (removed[p]) queue[seeded++] = p
+    for (p in removed.indices) {
+        if (removed[p]) queue[seeded++] = p
+    }
+
     val shade = ShadeOf(ground)
-    flood(w, h, removed, queue, seeded) { p, from -> p / w >= fromRow && distance(rgb[p], rgb[from]) <= STEP_LIMIT && shade.looksLike(rgb[p]) }
+    flood(
+        w = w,
+        h = h,
+        member = removed,
+        queue = queue,
+        seeded = seeded
+    ) { p, from ->
+        p / w >= fromRow && distance(rgb[p], rgb[from]) <= STEP_LIMIT && shade.looksLike(rgb[p])
+    }
 }
 
 /**
@@ -151,7 +170,9 @@ private class ShadeOf(private val ground: Int) {
             if (g >= SHADOW_MIN_GROUND) ratios[counted++] = (c + SHADOW_OFFSET) / (g + SHADOW_OFFSET)
         }
         if (counted == 0) return false
+
         val mean = (0 until counted).sumOf { ratios[it] } / counted
+
         return mean >= SHADOW_MIN_RATIO && (0 until counted).all { abs(ratios[it] - mean) <= SHADOW_MAX_SPREAD }
     }
 }
@@ -170,10 +191,16 @@ internal fun softEdge(
     under: MutableMap<Int, Int>,
     limit: Int
 ): FloatArray {
-    val near = dilated(removed, w, h, EDGE_REACH)
+    val near = dilated(
+        set = removed,
+        w = w,
+        h = h,
+        reach = EDGE_REACH
+    )
     val alpha = FloatArray(rgb.size) { if (removed[it]) 0f else 1f }
     for (p in rgb.indices) {
         if (removed[p] || !near[p]) continue
+
         val x = p % w
         val y = p / w
         var r = 0
@@ -190,13 +217,19 @@ internal fun softEdge(
                 count++
             }
         }
-        val mean = ((r.toDouble() / count).roundToInt() shl 16) or ((g.toDouble() / count).roundToInt() shl 8) or (b.toDouble() / count).roundToInt()
+
+        val red = (r.toDouble() / count).roundToInt()
+        val green = (g.toDouble() / count).roundToInt()
+        val blue = (b.toDouble() / count).roundToInt()
+        val mean = (red shl 16) or (green shl 8) or blue
         under[p] = mean
+
         // A soft pixel within [limit] of the ground and brighter than it in every color cannot be a mix of the ground
         // and the product: it is the light ring a sharpened photograph has.
         val ring = distance(rgb[p], mean) <= limit && brighterThan(rgb[p], mean)
         alpha[p] = if (ring) 0f else ((distance(rgb[p], mean) - EDGE_DEAD_ZONE) / EDGE_RAMP).toFloat().coerceIn(0f, 1f)
     }
+
     return alpha
 }
 
@@ -210,12 +243,14 @@ internal fun dilated(set: BooleanArray, w: Int, h: Int, reach: Int): BooleanArra
             across[y * w + x] = (max(0, x - reach)..min(w - 1, x + reach)).any { set[y * w + it] }
         }
     }
+
     val grown = BooleanArray(set.size)
     for (x in 0 until w) {
         for (y in 0 until h) {
             grown[y * w + x] = (max(0, y - reach)..min(h - 1, y + reach)).any { across[it * w + x] }
         }
     }
+
     return grown
 }
 
@@ -228,6 +263,7 @@ internal fun dilated(set: BooleanArray, w: Int, h: Int, reach: Int): BooleanArra
  */
 internal fun keepMainThing(alpha: FloatArray, w: Int, h: Int, solid: BooleanArray? = null): Boolean {
     fun solidAt(p: Int) = solid?.get(p) ?: (alpha[p] >= SOLID)
+
     val label = IntArray(alpha.size) { -1 }
     val sizes = ArrayList<Int>()
     val queue = IntArray(alpha.size)
@@ -253,28 +289,44 @@ internal fun keepMainThing(alpha: FloatArray, w: Int, h: Int, solid: BooleanArra
         }
         sizes.add(tail)
     }
+
     val largest = sizes.maxOrNull() ?: return true
     val kept = sizes.map { it >= SPECKLE_SHARE * largest }
     if (largest < MAIN_SHARE * sizes.filterIndexed { i, _ -> kept[i] }.sum()) return false
+
     val solid = BooleanArray(alpha.size) { label[it] >= 0 && kept[label[it]] }
-    val reach = dilated(solid, w, h, 2)
-    for (p in alpha.indices) if (alpha[p] > 0f && !(solid[p] || (alpha[p] < SOLID && reach[p]))) alpha[p] = 0f
+    val reach = dilated(
+        set = solid,
+        w = w,
+        h = h,
+        reach = 2
+    )
+    for (p in alpha.indices) {
+        if (alpha[p] > 0f && !(solid[p] || (alpha[p] < SOLID && reach[p]))) alpha[p] = 0f
+    }
+
     return true
 }
 
 /** The box of the solid pixels, or null when there are none. */
-internal fun solidBox(alpha: FloatArray, w: Int, h: Int): PixelBox? = boxOf(alpha, w, h, SOLID.toDouble(), 0)
+internal fun solidBox(alpha: FloatArray, w: Int, h: Int): PixelBox? = boxOf(
+    alpha = alpha,
+    w = w,
+    h = h,
+    least = SOLID.toDouble(),
+    margin = 0
+)
 
 /**
  * The box of the pixels with an alpha of at least [least], widened by [TRIM_MARGIN] and kept inside the picture, or
  * null when there are none.
  */
 internal fun trimBox(alpha: FloatArray, w: Int, h: Int, least: Double): PixelBox? = boxOf(
-    alpha,
-    w,
-    h,
-    least,
-    TRIM_MARGIN
+    alpha = alpha,
+    w = w,
+    h = h,
+    least = least,
+    margin = TRIM_MARGIN
 )
 
 private fun boxOf(alpha: FloatArray, w: Int, h: Int, least: Double, margin: Int): PixelBox? {
@@ -285,14 +337,23 @@ private fun boxOf(alpha: FloatArray, w: Int, h: Int, least: Double, margin: Int)
     for (y in 0 until h) {
         for (x in 0 until w) {
             if (alpha[y * w + x] < least) continue
-            x0 = min(x0, x); x1 = max(x1, x)
-            y0 = min(y0, y); y1 = max(y1, y)
+            x0 = min(x0, x)
+            x1 = max(x1, x)
+            y0 = min(y0, y)
+            y1 = max(y1, y)
         }
     }
     if (x1 < 0) return null
+
     val left = max(0, x0 - margin)
     val top = max(0, y0 - margin)
-    return PixelBox(left, top, min(w - 1, x1 + margin) - left + 1, min(h - 1, y1 + margin) - top + 1)
+
+    return PixelBox(
+        x = left,
+        y = top,
+        width = min(w - 1, x1 + margin) - left + 1,
+        height = min(h - 1, y1 + margin) - top + 1
+    )
 }
 
 /** True when no channel of [p] is below that of [other] and one is above it. */

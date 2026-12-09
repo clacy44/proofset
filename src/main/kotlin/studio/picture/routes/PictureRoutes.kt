@@ -54,7 +54,12 @@ fun Route.pictureRoutes(app: StudioApp) {
             fileName = fileBase(source) + "-cutout.png",
             cutout = made.facts
         )
-        val asset = withContext(Dispatchers.IO) { app.assets.create(draft, made.cutoutPicture(), derivedProvenance(source, "Background removed from \"${source.name}\".")) }
+        val asset = withContext(Dispatchers.IO) {
+            val image = made.cutoutPicture()
+            val provenance = derivedProvenance(source, "Background removed from \"${source.name}\".")
+            app.assets.create(draft, image, provenance)
+        }
+
         call.respond(HttpStatusCode.Created, asset)
     }
 
@@ -64,14 +69,18 @@ fun Route.pictureRoutes(app: StudioApp) {
         var before: Campaign? = null
         val separated = app.workspace.withCampaignLock(campaignId) {
             val campaign = app.campaigns.require(campaignId)
-            val product = campaign.brief.products.firstOrNull { it.id == productId } ?: throw notFound("There is no product \"$productId\" in this campaign.")
+            val found = campaign.brief.products.firstOrNull { it.id == productId }
+            val product = found ?: throw notFound("There is no product \"$productId\" in this campaign.")
             val media = campaign.media[productId] ?: ProductMedia()
             if (media.productAssetId != null && media.backdropAssetId != null) {
                 throw conflict("already_separate", "This product is already shown as a product and a backdrop.")
             }
-            val hero = media.heroAssetId?.let { app.assets.require(it) } ?: throw conflict("no_hero", "This product has no photograph to separate yet.")
+
+            val chosen = media.heroAssetId?.let { app.assets.require(it) }
+            val hero = chosen ?: throw conflict("no_hero", "This product has no photograph to separate yet.")
             val made = withContext(Dispatchers.IO) { keyed(app, hero) }
             val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) } ?: throw cannotCutOut(NO_BACKDROP)
+
             val cutoutDraft = AssetDraft(
                 name = "${product.name} alone".take(MAX_ASSET_NAME),
                 kind = AssetKind.CUTOUT,
@@ -89,26 +98,32 @@ fun Route.pictureRoutes(app: StudioApp) {
                 productId = product.id,
                 fileName = fileBase(hero) + "-backdrop." + plate.extension
             )
+
             var cutout: Asset? = null
             var backdrop: Asset? = null
             try {
-                cutout = withContext(Dispatchers.IO) { app.assets.create(cutoutDraft, made.cutoutPicture(), derivedProvenance(hero, "Background removed from \"${hero.name}\".")) }
+                cutout = withContext(Dispatchers.IO) {
+                    val image = made.cutoutPicture()
+                    val provenance = derivedProvenance(hero, "Background removed from \"${hero.name}\".")
+                    app.assets.create(cutoutDraft, image, provenance)
+                }
                 backdrop = withContext(Dispatchers.IO) {
-                    app.assets.create(
-                        plateDraft,
-                        plate,
-                        derivedProvenance(
-                            hero,
-                            "The product taken out of \"${hero.name}\"; the ground drawn across the gap."
-                        )
+                    val provenance = derivedProvenance(
+                        hero,
+                        "The product taken out of \"${hero.name}\"; the ground drawn across the gap."
                     )
+                    app.assets.create(plateDraft, plate, provenance)
                 }
                 before = campaign
+
+                val separate = media.copy(productAssetId = cutout.id, backdropAssetId = backdrop.id)
                 val saved = campaign.copy(
-                    media = campaign.media + (productId to media.copy(productAssetId = cutout.id, backdropAssetId = backdrop.id)),
-                    revision = campaign.revision + 1, updatedAt = nowIso()
+                    media = campaign.media + (productId to separate),
+                    revision = campaign.revision + 1,
+                    updatedAt = nowIso()
                 )
                 app.campaigns.write(saved)
+
                 Separation(saved, SeparatedProduct(cutout, backdrop))
             } catch (e: Exception) {
                 cutout?.let { app.assets.delete(it.id) }
@@ -117,6 +132,7 @@ fun Route.pictureRoutes(app: StudioApp) {
             }
         }
         app.hooks.campaignSaved(before, separated.campaign)
+
         call.respond(separated.answer)
     }
 }
@@ -125,9 +141,13 @@ fun Route.pictureRoutes(app: StudioApp) {
  * Removes the background of the original of [source]; a picture the studio cannot cut out is a 422 with the sentence
  * that says why.
  */
-private fun keyed(app: StudioApp, source: Asset): CutOutcome.CutOut = when (val outcome = cutOutOriginal(app.assets.readOriginal(source))) {
-    is CutOutcome.CutOut -> outcome
-    is CutOutcome.NotCut -> throw cannotCutOut(outcome.sentence)
+private fun keyed(app: StudioApp, source: Asset): CutOutcome.CutOut {
+    val outcome = cutOutOriginal(app.assets.readOriginal(source))
+
+    return when (outcome) {
+        is CutOutcome.CutOut -> outcome
+        is CutOutcome.NotCut -> throw cannotCutOut(outcome.sentence)
+    }
 }
 
 /** [name] with [CUT_OUT_SUFFIX], at most [MAX_ASSET_NAME] characters: the name gives way, never the suffix. */

@@ -24,16 +24,23 @@ class AssetUsage(
     fun dependents(assetId: String): List<Dependent> = buildList {
         // Read once: a size's name is looked up for every creative. A formats file that cannot be read leaves the
         // presets, so a guard on delete still answers.
-        val formatNames = try { formats.all() } catch (_: InvalidInputException) { formats.presets() }.associate { it.id to it.name }
+        val allFormats = try {
+            formats.all()
+        } catch (_: InvalidInputException) {
+            formats.presets()
+        }
+        val formatNames = allFormats.associate { it.id to it.name }
+
         for (campaign in campaigns.all()) {
             for ((productId, media) in campaign.media) {
                 val productName = productNameOf(campaign, productId)
                 val product = productName ?: productId
+
                 if (media.heroAssetId == assetId) {
                     add(
                         Dependent(
-                            "campaignHero",
-                            "Hero picture of $product in the campaign \"${campaign.name}\"",
+                            type = "campaignHero",
+                            label = "Hero picture of $product in the campaign \"${campaign.name}\"",
                             campaignId = campaign.id,
                             role = UsageRole.HERO,
                             campaignName = campaign.name,
@@ -42,11 +49,12 @@ class AssetUsage(
                         )
                     )
                 }
+
                 if (media.productAssetId == assetId) {
                     add(
                         Dependent(
-                            "campaignProduct",
-                            "Product cut-out of $product in the campaign \"${campaign.name}\"",
+                            type = "campaignProduct",
+                            label = "Product cut-out of $product in the campaign \"${campaign.name}\"",
                             campaignId = campaign.id,
                             role = UsageRole.OTHER,
                             campaignName = campaign.name,
@@ -55,11 +63,12 @@ class AssetUsage(
                         )
                     )
                 }
+
                 if (media.backdropAssetId == assetId) {
                     add(
                         Dependent(
-                            "campaignBackdrop",
-                            "Backdrop of $product in the campaign \"${campaign.name}\"",
+                            type = "campaignBackdrop",
+                            label = "Backdrop of $product in the campaign \"${campaign.name}\"",
                             campaignId = campaign.id,
                             role = UsageRole.OTHER,
                             campaignName = campaign.name,
@@ -68,11 +77,12 @@ class AssetUsage(
                         )
                     )
                 }
+
                 if (media.referenceAssetId == assetId) {
                     add(
                         Dependent(
-                            "campaignReference",
-                            "Reference photo of $product in the campaign \"${campaign.name}\"",
+                            type = "campaignReference",
+                            label = "Reference photo of $product in the campaign \"${campaign.name}\"",
                             campaignId = campaign.id,
                             role = UsageRole.REFERENCE,
                             campaignName = campaign.name,
@@ -82,12 +92,13 @@ class AssetUsage(
                     )
                 }
             }
+
             for (key in documents.keys(campaign.id)) {
                 if (assetId in documents.assetRefs(campaign.id, key)) {
                     add(
                         Dependent(
-                            "document",
-                            "Creative $key in the campaign \"${campaign.name}\"",
+                            type = "document",
+                            label = "Creative $key in the campaign \"${campaign.name}\"",
                             campaignId = campaign.id,
                             key = key.toString(),
                             role = UsageRole.CREATIVE,
@@ -102,24 +113,27 @@ class AssetUsage(
                 }
             }
         }
+
         for (brandId in brands.ids()) {
             val meta = brands.readMeta(brandId) ?: continue
+
             if (assetId in meta.logoAssets.values) {
                 add(
                     Dependent(
-                        "brandLogo",
-                        "Logo lockup of the brand kit \"${meta.name}\"",
+                        type = "brandLogo",
+                        label = "Logo lockup of the brand kit \"${meta.name}\"",
                         brandId = brandId,
                         role = UsageRole.BRAND_LOGO,
                         brandName = meta.name
                     )
                 )
             }
+
             if (assetId in meta.packagingReferences || assetId in meta.referenceImagery) {
                 add(
                     Dependent(
-                        "brandReference",
-                        "Reference photo of the brand kit \"${meta.name}\"",
+                        type = "brandReference",
+                        label = "Reference photo of the brand kit \"${meta.name}\"",
                         brandId = brandId,
                         role = UsageRole.OTHER,
                         brandName = meta.name

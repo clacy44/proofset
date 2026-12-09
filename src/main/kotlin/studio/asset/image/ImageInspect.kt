@@ -77,11 +77,13 @@ private fun inspect(bytes: ByteArray): InspectedImage {
         "too_large",
         "That file is larger than 25 MB."
     )
+
     val mediaType = sniffMediaType(bytes) ?: throw unsupported()
     val formatName = if (mediaType == "image/png") "png" else "jpeg"
     val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
     ImageIO.createImageInputStream(ByteArrayInputStream(bytes)).use { input ->
-        val reader = ImageIO.getImageReaders(input).asSequence().firstOrNull { it.formatName.equals(formatName, ignoreCase = true) }
+        val readers = ImageIO.getImageReaders(input).asSequence()
+        val reader = readers.firstOrNull { it.formatName.equals(formatName, ignoreCase = true) }
             ?: throw invalid(unreadable, listOf(unreadable))
         try {
             reader.input = input
@@ -95,10 +97,13 @@ private fun inspect(bytes: ByteArray): InspectedImage {
             } catch (_: RuntimeException) {
                 throw invalid(unreadable, listOf(unreadable))
             }
-            if (width < 1 || height < 1 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE || width.toLong() * height > MAX_IMAGE_PIXELS) {
+
+            val badSide = width < 1 || height < 1 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE
+            if (badSide || width.toLong() * height > MAX_IMAGE_PIXELS) {
                 val message = "That picture is $width x $height px; the largest accepted is $MAX_IMAGE_SIDE px on a side and 40 megapixels."
                 throw invalid(message, listOf(message))
             }
+
             val image = try {
                 reader.read(0)
             } catch (_: IOException) {
@@ -107,14 +112,15 @@ private fun inspect(bytes: ByteArray): InspectedImage {
                 throw invalid(unreadable, listOf(unreadable))
             } ?: throw invalid(unreadable, listOf(unreadable))
             val digest = sha256Hex(bytes)
+
             return InspectedImage(
-                bytes,
-                mediaType,
-                width,
-                height,
-                image.colorModel.hasAlpha(),
-                digest,
-                thumbnailOf(image)
+                bytes = bytes,
+                mediaType = mediaType,
+                width = width,
+                height = height,
+                hasAlpha = image.colorModel.hasAlpha(),
+                sha256 = digest,
+                thumbnail = thumbnailOf(image)
             )
         } finally {
             reader.dispose()
@@ -137,6 +143,7 @@ private fun thumbnailOf(source: BufferedImage): ByteArray {
         current = resample(current, current.width / 2, current.height / 2)
     }
     if (current.width != width || current.height != height) current = resample(current, width, height)
+
     val canvas = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
     val g = canvas.createGraphics()
     try {
@@ -155,6 +162,7 @@ private fun thumbnailOf(source: BufferedImage): ByteArray {
     } finally {
         g.dispose()
     }
+
     val writer = ImageIO.getImageWritersByFormatName("jpeg").next()
     try {
         val params = writer.defaultWriteParam.apply {
@@ -166,6 +174,7 @@ private fun thumbnailOf(source: BufferedImage): ByteArray {
             writer.output = stream
             writer.write(null, IIOImage(canvas, null, null), params)
         }
+
         return out.toByteArray()
     } finally {
         writer.dispose()
@@ -183,6 +192,7 @@ private fun resample(source: BufferedImage, width: Int, height: Int): BufferedIm
     } finally {
         g.dispose()
     }
+
     return target
 }
 
@@ -190,7 +200,14 @@ private fun resample(source: BufferedImage, width: Int, height: Int): BufferedIm
  * A file name as shown to people: control characters and any folder part removed, at most 120 characters, never empty.
  */
 fun displayName(raw: String?): String {
-    val base = (raw ?: "").substringAfterLast('/').substringAfterLast('\\')
-    val cleaned = base.filterNot { Character.isISOControl(it) }.trim().take(120).trim()
+    val base = (raw ?: "")
+        .substringAfterLast('/')
+        .substringAfterLast('\\')
+    val cleaned = base
+        .filterNot { Character.isISOControl(it) }
+        .trim()
+        .take(120)
+        .trim()
+
     return cleaned.ifEmpty { "upload" }
 }

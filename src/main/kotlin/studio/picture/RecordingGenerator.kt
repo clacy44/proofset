@@ -37,13 +37,24 @@ class RecordingGenerator(
         val started = TimeSource.Monotonic.markNow()
         try {
             val bytes = inner.generate(prompt, ratio, reference)
-            record(started.elapsedNow().inWholeMilliseconds, ratio, reference != null, null)
+            record(
+                ms = started.elapsedNow().inWholeMilliseconds,
+                ratio = ratio,
+                withReference = reference != null,
+                failure = null
+            )
+
             return bytes
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             val message = providerFailureMessage(inner, e, secrets)
-            record(started.elapsedNow().inWholeMilliseconds, ratio, reference != null, message)
+            record(
+                ms = started.elapsedNow().inWholeMilliseconds,
+                ratio = ratio,
+                withReference = reference != null,
+                failure = message
+            )
             // The original exception is not passed on: its text (a URL, a header, a piece of the reply) would travel
             // through the pipeline into job events, the job file and the run's report. Only the cleaned message does.
             throw ImageGenerationException(message)
@@ -58,12 +69,19 @@ class RecordingGenerator(
             inner.isPlaceholder -> "$who drew a stand-in picture in $seconds s; no provider was called."
             else -> "$who returned a picture in $seconds s."
         }
+
         jobContext.emit(
-            "providerCall", message, null,
-            buildJsonObject {
-                put("provider", inner.id); inner.model?.let { put("model", it) }
-                put("shape", ratio.label); put("ms", ms); put("withReference", withReference)
-                put("placeholder", inner.isPlaceholder); put("ok", failure == null)
+            type = "providerCall",
+            message = message,
+            stage = null,
+            data = buildJsonObject {
+                put("provider", inner.id)
+                inner.model?.let { put("model", it) }
+                put("shape", ratio.label)
+                put("ms", ms)
+                put("withReference", withReference)
+                put("placeholder", inner.isPlaceholder)
+                put("ok", failure == null)
                 failure?.let { put("error", it) }
             }
         )
@@ -103,13 +121,20 @@ fun providerFailureMessage(
         is IOException -> "$providerId could not be reached."
         else -> "$providerId could not make $what (" + e.javaClass.simpleName + ")."
     }
+
     return redactSecrets(links.replace(message, "[link removed]"), secrets)
 }
 
 private val links = Regex("(?i)\\b(?:https?|wss?|ftp)://\\S+")
 
+private val reasonLink = Regex("https?://\\S+")
+
 private const val MAX_MESSAGE = 300
 
 /** A service's error message on one line, without links. */
-private fun cleanReason(reason: String): String =
-    reason.lineSequence().first().replace(Regex("https?://\\S+"), "[link removed]").trim().take(MAX_MESSAGE)
+private fun cleanReason(reason: String): String = reason
+    .lineSequence()
+    .first()
+    .replace(reasonLink, "[link removed]")
+    .trim()
+    .take(MAX_MESSAGE)

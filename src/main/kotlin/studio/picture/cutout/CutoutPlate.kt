@@ -17,9 +17,12 @@ internal fun colorOf(c: Int, below: Int?, a: Float): Int {
     fun channel(shift: Int): Int {
         val seen = (c shr shift) and 0xFF
         if (below == null || a >= 1f) return seen
+
         val under = (below shr shift) and 0xFF
+
         return ((seen - (1 - a) * under) / a).roundToInt().coerceIn(0, 255)
     }
+
     return ((a * 255).roundToInt() shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
 }
 
@@ -43,10 +46,20 @@ internal fun plateOf(
     val fading = filled.copyOf()
     val queue = IntArray(rgb.size)
     var seeded = 0
-    for (p in filled.indices) if (filled[p]) queue[seeded++] = p
-    flood(w, h, fading, queue, seeded) { p, from ->
-        groundOnly[p] && p / w >= fromRow && distance(rgb[p], ground) >= PLATE_FADE_LEAST && darkerThan(rgb[p], ground) && distance(rgb[p], rgb[from]) <= STEP_LIMIT
+    for (p in filled.indices) {
+        if (filled[p]) queue[seeded++] = p
     }
+    flood(
+        w = w,
+        h = h,
+        member = fading,
+        queue = queue,
+        seeded = seeded
+    ) { p, from ->
+        groundOnly[p] && p / w >= fromRow && distance(rgb[p], ground) >= PLATE_FADE_LEAST &&
+            darkerThan(rgb[p], ground) && distance(rgb[p], rgb[from]) <= STEP_LIMIT
+    }
+
     val drawn = BooleanArray(rgb.size)
     for (y in 0 until h) {
         var previous = Int.MIN_VALUE / 2
@@ -54,12 +67,14 @@ internal fun plateOf(
             if (fading[y * w + x]) previous = x
             if (x - previous <= PLATE_GLOW) drawn[y * w + x] = true
         }
+
         var next = Int.MAX_VALUE / 2
         for (x in w - 1 downTo 0) {
             if (fading[y * w + x]) next = x
             if (next - x <= PLATE_GLOW) drawn[y * w + x] = true
         }
     }
+
     val pixels = IntArray(rgb.size)
     for (y in 0 until h) {
         var x = 0
@@ -70,6 +85,7 @@ internal fun plateOf(
                 x++
                 continue
             }
+
             var end = x
             while (end < w && drawn[y * w + end]) end++
             val left = if (x > 0) rgb[y * w + x - 1] else null
@@ -85,15 +101,27 @@ internal fun plateOf(
             x = end
         }
     }
-    averageDown(pixels, w, h, drawn)
+    averageDown(
+        pixels = pixels,
+        w = w,
+        h = h,
+        area = drawn
+    )
+
     val plate = BufferedImage(w, h, BufferedImage.TYPE_INT_RGB)
     plate.setRGB(0, 0, w, h, pixels, 0, w)
+
     return plate
 }
 
 /** True when every channel of [p] is at most that of [ground]. */
-private fun darkerThan(p: Int, ground: Int): Boolean =
-    ((p shr 16) and 0xFF) <= ((ground shr 16) and 0xFF) && ((p shr 8) and 0xFF) <= ((ground shr 8) and 0xFF) && (p and 0xFF) <= (ground and 0xFF)
+private fun darkerThan(p: Int, ground: Int): Boolean {
+    val red = ((p shr 16) and 0xFF) <= ((ground shr 16) and 0xFF)
+    val green = ((p shr 8) and 0xFF) <= ((ground shr 8) and 0xFF)
+    val blue = (p and 0xFF) <= (ground and 0xFF)
+
+    return red && green && blue
+}
 
 /**
  * Replaces each pixel of [area] by the mean of the [PLATE_SMOOTH] pixels above and below it that belong to the same
@@ -108,6 +136,7 @@ private fun averageDown(pixels: IntArray, w: Int, h: Int, area: BooleanArray) {
                 y++
                 continue
             }
+
             var end = y
             while (end < h && area[end * w + x]) end++
             for (i in y until end) {
@@ -121,8 +150,12 @@ private fun averageDown(pixels: IntArray, w: Int, h: Int, area: BooleanArray) {
                     g += (before[j * w + x] shr 8) and 0xFF
                     b += before[j * w + x] and 0xFF
                 }
+
                 val n = to - from + 1
-                pixels[i * w + x] = ((r.toDouble() / n).roundToInt() shl 16) or ((g.toDouble() / n).roundToInt() shl 8) or (b.toDouble() / n).roundToInt()
+                val red = (r.toDouble() / n).roundToInt()
+                val green = (g.toDouble() / n).roundToInt()
+                val blue = (b.toDouble() / n).roundToInt()
+                pixels[i * w + x] = (red shl 16) or (green shl 8) or blue
             }
             y = end
         }
@@ -136,5 +169,6 @@ private fun blend(from: Int, to: Int, share: Double): Int {
         val b = (to shr shift) and 0xFF
         return (a + (b - a) * share).roundToInt().coerceIn(0, 255)
     }
+
     return (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
 }

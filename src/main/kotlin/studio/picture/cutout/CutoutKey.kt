@@ -38,7 +38,9 @@ internal fun keyHueOf(ground: Int): KeyHue? {
     val r = (ground shr 16) and 0xFF
     val g = (ground shr 8) and 0xFF
     val b = ground and 0xFF
+
     if (max(r, max(g, b)) - min(r, min(g, b)) < KEY_SATURATION) return null
+
     return when {
         r - g >= KEY_LEAD && b - g >= KEY_LEAD -> KeyHue.MAGENTA
         g - r >= KEY_LEAD && g - b >= KEY_LEAD -> KeyHue.GREEN
@@ -58,24 +60,52 @@ internal fun keyHueOf(ground: Int): KeyHue? {
  */
 internal fun removeKeySpill(pixels: IntArray, w: Int, h: Int, ground: Int): BooleanArray {
     if (keyHueOf(ground) == null) return BooleanArray(pixels.size)
+
     val key = intArrayOf((ground shr 16) and 0xFF, (ground shr 8) and 0xFF, ground and 0xFF)
     val z = key.indices.minByOrNull { key[it] } ?: return BooleanArray(pixels.size)
     val leading = key.indices.filter { it != z && key[it] - key[z] >= KEY_LEAD }
+
     mendKeyEdge(pixels, w, h, ground)
-    val opened = BooleanArray(pixels.size) { (pixels[it] ushr 24) > 0 && keyShare(pixels[it], key, z, leading) >= S_CLEAR }
-    if (opened.any { it }) {
-        for (i in pixels.indices) if (opened[i]) pixels[i] = 0
-        val again = pixels.copyOf()
-        mendKeyEdge(again, w, h, ground)
-        val nearOpened = dilated(opened, w, h, MEND_REACH)
-        for (i in pixels.indices) if (nearOpened[i]) pixels[i] = again[i]
+    val opened = BooleanArray(pixels.size) {
+        (pixels[it] ushr 24) > 0 && keyShare(
+            p = pixels[it],
+            key = key,
+            z = z,
+            leading = leading
+        ) >= S_CLEAR
     }
+    if (opened.any { it }) {
+        for (i in pixels.indices) {
+            if (opened[i]) pixels[i] = 0
+        }
+
+        val again = pixels.copyOf()
+        mendKeyEdge(
+            pixels = again,
+            w = w,
+            h = h,
+            ground = ground
+        )
+        val nearOpened = dilated(
+            set = opened,
+            w = w,
+            h = h,
+            reach = MEND_REACH
+        )
+        for (i in pixels.indices) {
+            if (nearOpened[i]) pixels[i] = again[i]
+        }
+    }
+
     val mended = pixels.copyOf()
     limitSpill(pixels, ground)
     val glass = showThrough(pixels, mended, key, z, leading)
     val glassPixels = IntArray(pixels.size) { if (glass[it]) pixels[it] else 0 }
     limitSpill(glassPixels, ground)
-    for (i in pixels.indices) if (glass[i]) pixels[i] = glassPixels[i]
+    for (i in pixels.indices) {
+        if (glass[i]) pixels[i] = glassPixels[i]
+    }
+
     return glass
 }
 
@@ -84,8 +114,13 @@ internal fun removeKeySpill(pixels: IntArray, w: Int, h: Int, ground: Int): Bool
  * the channels it leads z by at least [KEY_LEAD]: the smallest of the pixel's leads over z divided by the key's, and 0
  * when negative.
  */
-private fun keyShare(p: Int, key: IntArray, z: Int, leading: List<Int>): Double =
-    leading.minOfOrNull { (((p shr (16 - 8 * it)) and 0xFF) - ((p shr (16 - 8 * z)) and 0xFF)).toDouble() / (key[it] - key[z]) }?.coerceAtLeast(0.0) ?: 0.0
+private fun keyShare(p: Int, key: IntArray, z: Int, leading: List<Int>): Double {
+    val share = leading.minOfOrNull {
+        (((p shr (16 - 8 * it)) and 0xFF) - ((p shr (16 - 8 * z)) and 0xFF)).toDouble() / (key[it] - key[z])
+    }
+
+    return share?.coerceAtLeast(0.0) ?: 0.0
+}
 
 /**
  * Lets the backdrop show through the pixels of [pixels] whose key share is [S_GLASS] or more, taking the place of
@@ -105,19 +140,27 @@ private fun showThrough(pixels: IntArray, mended: IntArray, key: IntArray, z: In
         val p = mended[i]
         val alpha = p ushr 24
         if (alpha == 0) continue
-        for (k in 0 until 3) channel[k] = (p shr (16 - 8 * k)) and 0xFF
+
+        for (k in 0 until 3) {
+            channel[k] = (p shr (16 - 8 * k)) and 0xFF
+        }
         val share = keyShare(p, key, z, leading)
         if (share < S_GLASS) continue
+
         val scaled = if (share >= S_CLEAR) 0 else (alpha * (S_CLEAR - share) / (S_CLEAR - S_GLASS)).roundToInt()
         if (scaled == 0) {
             pixels[i] = 0
             continue
         }
+
         var rgb = 0
-        for (k in 0 until 3) rgb = (rgb shl 8) or (channel[k] - share * (key[k] - key[z])).roundToInt().coerceIn(0, 255)
+        for (k in 0 until 3) {
+            rgb = (rgb shl 8) or (channel[k] - share * (key[k] - key[z])).roundToInt().coerceIn(0, 255)
+        }
         pixels[i] = (scaled shl 24) or rgb
         glass[i] = true
     }
+
     return glass
 }
 
@@ -134,7 +177,12 @@ private fun showThrough(pixels: IntArray, mended: IntArray, key: IntArray, z: In
  */
 internal fun mendKeyEdge(pixels: IntArray, w: Int, h: Int, ground: Int) {
     val gone = BooleanArray(pixels.size) { (pixels[it] ushr 24) < 128 }
-    val near = dilated(gone, w, h, MEND_REACH)
+    val near = dilated(
+        set = gone,
+        w = w,
+        h = h,
+        reach = MEND_REACH
+    )
     val inside = BooleanArray(pixels.size) { !near[it] && (pixels[it] ushr 24) == 255 }
     val source = pixels.copyOf()
     val key = doubleArrayOf(
@@ -149,7 +197,18 @@ internal fun mendKeyEdge(pixels: IntArray, w: Int, h: Int, ground: Int) {
         val argb = source[p]
         val alpha = (argb ushr 24) / 255.0
         if (alpha == 0.0 || !near[p]) continue
-        if (!insideColor(source, inside, w, h, p % w, p / w, product)) continue
+
+        val found = insideColor(
+            pixels = source,
+            inside = inside,
+            w = w,
+            h = h,
+            x = p % w,
+            y = p / w,
+            into = product
+        )
+        if (!found) continue
+
         var span2 = 0.0
         for (k in 0 until 3) {
             span[k] = product[k] - key[k]
@@ -157,16 +216,21 @@ internal fun mendKeyEdge(pixels: IntArray, w: Int, h: Int, ground: Int) {
             color[k] = alpha * ((argb shr (16 - 8 * k)) and 0xFF) + (1 - alpha) * key[k]
         }
         if (span2 < MEND_MIN_SPAN * MEND_MIN_SPAN) continue
+
         val onLine = ((0 until 3).sumOf { (color[it] - key[it]) * span[it] } / span2).coerceIn(0.0, 1.0)
         val keyLike = (0 until 3).all { abs(color[it] - key[it]) <= MEND_KEY_LIKE }
         if (!keyLike && (0 until 3).any { abs((color[it] - key[it]) - onLine * span[it]) > MEND_OFF_LINE }) continue
+
         if (keyLike || onLine < MEND_DROP) {
             pixels[p] = 0
             continue
         }
         if (onLine > alpha - MEND_KEEP) continue
+
         var rgb = 0
-        for (k in 0 until 3) rgb = (rgb shl 8) or product[k].roundToInt()
+        for (k in 0 until 3) {
+            rgb = (rgb shl 8) or product[k].roundToInt()
+        }
         pixels[p] = ((onLine * 255).roundToInt() shl 24) or rgb
     }
 }
@@ -197,16 +261,22 @@ private fun insideColor(
         }
     }
     if (best < 0) return false
+
     into.fill(0.0)
     var count = 0
     for (yy in max(0, best / w - 1)..min(h - 1, best / w + 1)) {
         for (xx in max(0, best % w - 1)..min(w - 1, best % w + 1)) {
             if (!inside[yy * w + xx]) continue
-            for (k in 0 until 3) into[k] += (pixels[yy * w + xx] shr (16 - 8 * k)) and 0xFF
+            for (k in 0 until 3) {
+                into[k] += (pixels[yy * w + xx] shr (16 - 8 * k)) and 0xFF
+            }
             count++
         }
     }
-    for (k in 0 until 3) into[k] /= count
+    for (k in 0 until 3) {
+        into[k] /= count
+    }
+
     return true
 }
 
@@ -224,6 +294,7 @@ internal fun limitSpill(pixels: IntArray, ground: Int) {
     for (i in pixels.indices) {
         val p = pixels[i]
         if ((p ushr 24) == 0) continue
+
         var r = (p shr 16) and 0xFF
         var g = (p shr 8) and 0xFF
         var b = p and 0xFF

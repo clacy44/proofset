@@ -55,11 +55,16 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val h = image.height
     val argb = IntArray(w * h)
     image.getRGB(0, 0, w, h, argb, 0, w)
-    if (image.colorModel.hasAlpha() && argb.count { (it ushr 24) < TRANSPARENT_BELOW } >= TRANSPARENT_SHARE * argb.size) return alreadyCut(argb, w, h)
+    val transparent = TRANSPARENT_SHARE * argb.size
+    if (image.colorModel.hasAlpha() && argb.count { (it ushr 24) < TRANSPARENT_BELOW } >= transparent) {
+        return alreadyCut(argb, w, h)
+    }
+
     val facts = measurePicture(image)
     val subject = facts.subject
     val groundColor = facts.ground
     if (facts.kind != PictureKind.PACK_SHOT || subject == null || groundColor == null) return CutOutcome.NotCut(NOT_PLAIN)
+
     val rgb = IntArray(argb.size) { flatOnWhite(argb[it]) }
     val ground = (groundColor.red shl 16) or (groundColor.green shl 8) or groundColor.blue
     val limit = (spreadOfBorder(rgb, w, h, ground) + GROUND_MARGIN).coerceIn(GROUND_LEAST, GROUND_MOST)
@@ -67,28 +72,51 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val removed = groundRegion(rgb, w, h, ground, limit)
     val groundOnly = removed.copyOf()
     val middle = (subject.y + subject.h / 2) * h
-    shadowRegion(rgb, w, h, ground, removed, middle)
+    shadowRegion(
+        rgb = rgb,
+        w = w,
+        h = h,
+        ground = ground,
+        removed = removed,
+        fromRow = middle
+    )
     val under = HashMap<Int, Int>()
     val alpha = softEdge(rgb, w, h, removed, under, limit)
     val edgeAlpha = alpha.copyOf()
+
     // On a key color the edge mend, the glass and opening step and the spill limit run here, on the whole picture and
     // before the one thing is kept and the box measured, so that an opening that let the ground through is no product
     // and the specks it frees are dropped as specks are; the alpha is then what that step left.
-    val pixels = IntArray(argb.size) { val a = alpha[it]; if (a <= 0f) 0 else colorOf(rgb[it], if (a < 1f) under[it] else null, a) }
+    val pixels = IntArray(argb.size) {
+        val a = alpha[it]
+        val below = if (a < 1f) under[it] else null
+        if (a <= 0f) 0 else colorOf(rgb[it], below, a)
+    }
     var glass: BooleanArray? = null
     if (keyHueOf(ground) != null) {
         glass = removeKeySpill(pixels, w, h, ground)
         for (p in pixels.indices) alpha[p] = (pixels[p] ushr 24) / 255f
     }
+
     // One mask says what is solid, for the one thing and for the box: what was solid before the edge mend and is still
     // shown, and the see-through glass.
     val solid = glass?.let { g -> BooleanArray(alpha.size) { (edgeAlpha[it] >= SOLID && alpha[it] > 0f) || g[it] } }
 
     if (!keepMainThing(alpha, w, h, solid)) return CutOutcome.NotCut(MANY_THINGS)
-    val box = solidBox(if (solid == null) alpha else FloatArray(alpha.size) { if (solid[it] && alpha[it] > 0f) 1f else 0f }, w, h) ?: return CutOutcome.NotCut(EDGE_LOST)
-    if (box.width < COVERAGE * subject.w * w || box.height < COVERAGE * subject.h * h) return CutOutcome.NotCut(EDGE_LOST)
 
-    val outer = trimBox(alpha, w, h, TRIM_ALPHA) ?: return CutOutcome.NotCut(EDGE_LOST)
+    val boxed = if (solid == null) alpha else FloatArray(alpha.size) { if (solid[it] && alpha[it] > 0f) 1f else 0f }
+    val box = solidBox(boxed, w, h) ?: return CutOutcome.NotCut(EDGE_LOST)
+    val tooNarrow = box.width < COVERAGE * subject.w * w
+    val tooShort = box.height < COVERAGE * subject.h * h
+    if (tooNarrow || tooShort) return CutOutcome.NotCut(EDGE_LOST)
+
+    val trimmed = trimBox(
+        alpha = alpha,
+        w = w,
+        h = h,
+        least = TRIM_ALPHA
+    )
+    val outer = trimmed ?: return CutOutcome.NotCut(EDGE_LOST)
     val cut = BufferedImage(outer.width, outer.height, BufferedImage.TYPE_INT_ARGB)
     val cutPixels = IntArray(outer.width * outer.height)
     for (y in 0 until outer.height) {
@@ -98,28 +126,50 @@ fun cutOut(image: BufferedImage): CutOutcome {
         }
     }
     cut.setRGB(0, 0, outer.width, outer.height, cutPixels, 0, outer.width)
+
     val hex = "#%02X%02X%02X".format(groundColor.red, groundColor.green, groundColor.blue)
-    return CutOutcome.CutOut(
-        cut,
-        CutoutFacts(w, h, outer.x, outer.y, hex),
-        plateOf(
-            rgb,
-            w,
-            h,
-            ground,
-            BooleanArray(argb.size) { alpha[it] > 0f || (removed[it] && !groundOnly[it]) },
-            groundOnly,
-            middle
-        )
+    val cutFacts = CutoutFacts(
+        canvasWidth = w,
+        canvasHeight = h,
+        x = outer.x,
+        y = outer.y,
+        ground = hex
     )
+    val filled = BooleanArray(argb.size) { alpha[it] > 0f || (removed[it] && !groundOnly[it]) }
+    val plate = plateOf(
+        rgb = rgb,
+        w = w,
+        h = h,
+        ground = ground,
+        filled = filled,
+        groundOnly = groundOnly,
+        fromRow = middle
+    )
+
+    return CutOutcome.CutOut(cut, cutFacts, plate)
 }
 
 /** The cut-out of a picture that already has transparency: trimmed, and with no ground to name. */
 private fun alreadyCut(argb: IntArray, w: Int, h: Int): CutOutcome {
     val alpha = FloatArray(argb.size) { (argb[it] ushr 24) / 255f }
-    val box = trimBox(alpha, w, h, TRIM_ALPHA) ?: return CutOutcome.NotCut(NOT_PLAIN)
+    val trimmed = trimBox(
+        alpha = alpha,
+        w = w,
+        h = h,
+        least = TRIM_ALPHA
+    )
+    val box = trimmed ?: return CutOutcome.NotCut(NOT_PLAIN)
     val cut = BufferedImage(box.width, box.height, BufferedImage.TYPE_INT_ARGB)
     val pixels = IntArray(box.width * box.height) { argb[(box.y + it / box.width) * w + box.x + it % box.width] }
     cut.setRGB(0, 0, box.width, box.height, pixels, 0, box.width)
-    return CutOutcome.CutOut(cut, CutoutFacts(w, h, box.x, box.y, null), null)
+
+    val facts = CutoutFacts(
+        canvasWidth = w,
+        canvasHeight = h,
+        x = box.x,
+        y = box.y,
+        ground = null
+    )
+
+    return CutOutcome.CutOut(cutout = cut, facts = facts, plate = null)
 }
