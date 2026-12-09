@@ -14,16 +14,16 @@ import io.github.clacy44.creative.studio.workspace.UnsafePathException
  * expected creative (products x formats x locales) whether or not it has been built. A review counts only for the
  * revision it was made on, and an approval of another revision is shown as stale.
  */
-fun StudioApp.matrixOf(c: Campaign): Matrix {
-    val failures = documents.failures(c.id)
-    val approvals = reviews.approvals(c.id)
-    val brandStamp = brandStampOf(brands, c.brandId)
-    val cells = campaignViews.expectedKeys(c).map { key ->
+fun StudioApp.matrixOf(campaign: Campaign): Matrix {
+    val failures = documents.failures(campaign.id)
+    val approvals = reviews.approvals(campaign.id)
+    val brandStamp = brandStampOf(brands, campaign.brandId)
+    val cells = campaignViews.expectedKeys(campaign).map { key ->
         val text = key.toString()
         // A draft brief can name a product or locale that cannot be a folder name; such a creative has no document.
-        val now = try { creativeState(documents, c.id, key, brandStamp) } catch (_: UnsafePathException) { null }
-        val revision = try { documents.revision(c.id, key) } catch (_: UnsafePathException) { null }
-        val review = if (revision == null) null else reviews.readReview(c.id, key)?.takeIf { it.countsFor(now) }
+        val now = try { creativeState(documents, campaign.id, key, brandStamp) } catch (_: UnsafePathException) { null }
+        val revision = try { documents.revision(campaign.id, key) } catch (_: UnsafePathException) { null }
+        val review = if (revision == null) null else reviews.readReview(campaign.id, key)?.takeIf { it.countsFor(now) }
         val approval = approvals[text]
         MatrixCell(
             key = text,
@@ -39,5 +39,5 @@ fun StudioApp.matrixOf(c: Campaign): Matrix {
         )
     }
     val known = formats.all().associateBy { it.id }
-    return Matrix(c.brief.products, c.formatIds.mapNotNull { known[it] }, campaignViews.locales(c), cells)
+    return Matrix(campaign.brief.products, campaign.formatIds.mapNotNull { known[it] }, campaignViews.locales(campaign), cells)
 }

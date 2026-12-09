@@ -107,10 +107,10 @@ internal fun StudioApp.requireUsableDirection(direction: String) {
  * The design the production is checked and built with before the stage has run: the fallback's for a stage that is
  * wanted, else the campaign's own.
  */
-internal fun DesignStep.templateIdFor(c: Campaign): String = when (this) {
+internal fun DesignStep.templateIdFor(campaign: Campaign): String = when (this) {
     is DesignStep.Fallback -> fallbackId
     is DesignStep.Ask -> fallbackId
-    DesignStep.Standard, DesignStep.Keep -> c.templateId
+    DesignStep.Standard, DesignStep.Keep -> campaign.templateId
 }
 
 /** The sentence for a brief that holds a configured key, which is never sent. */
@@ -151,16 +151,16 @@ internal fun StudioApp.briefHoldsKey(
  * The standard design a brand's campaigns fall back to: the kit's own template when it is one of the standard designs,
  * else the first.
  */
-private fun StudioApp.brandStandardId(c: Campaign): String =
-    brands.readBrand(c.brandId)?.template?.takeIf { builtInTemplate(it) != null } ?: DEFAULT_STANDARD_DESIGN
+private fun StudioApp.brandStandardId(campaign: Campaign): String =
+    brands.readBrand(campaign.brandId)?.template?.takeIf { builtInTemplate(it) != null } ?: DEFAULT_STANDARD_DESIGN
 
-/** Why the made design of [c] cannot be used now, in a sentence, or null when it can be; nothing is written. */
-private fun StudioApp.unusableDesign(c: Campaign): String? {
+/** Why the made design of [campaign] cannot be used now, in a sentence, or null when it can be; nothing is written. */
+private fun StudioApp.unusableDesign(campaign: Campaign): String? {
     try {
-        templateChosenFor(c, c.templateId)
+        templateChosenFor(campaign, campaign.templateId)
         return null
     } catch (_: ApiException) {
-        return when (val found = layouts.lookup(c.templateId)) {
+        return when (val found = layouts.lookup(campaign.templateId)) {
             LayoutLookup.Missing -> "The campaign's design is no longer there."
             is LayoutLookup.Unreadable -> "The campaign's design" + (found.name?.let { " \"$it\"" } ?: "") + " cannot be read: ${found.problem}."
             is LayoutLookup.Found -> "The campaign's design \"${found.accepted.plan.name}\" cannot be used."
@@ -169,24 +169,24 @@ private fun StudioApp.unusableDesign(c: Campaign): String? {
 }
 
 /**
- * What a production of [c] with [choice] does about its design. Pure: no writer is built and nothing is written. A
+ * What a production of [campaign] with [choice] does about its design. Pure: no writer is built and nothing is written. A
  * campaign that uses a standard design is [DesignStep.Standard] (and 409 standard_design for [DesignChoice.NEW]); the
  * picture provider of the request is never read here.
  */
-internal fun StudioApp.designStepFor(c: Campaign, choice: DesignChoice): DesignStep {
-    if (c.designMode == DesignMode.STANDARD) {
+internal fun StudioApp.designStepFor(campaign: Campaign, choice: DesignChoice): DesignStep {
+    if (campaign.designMode == DesignMode.STANDARD) {
         if (choice == DesignChoice.NEW) throw conflict("standard_design", "This campaign uses a standard design, so the model does not design it. Switch it to the model's design first.")
         return DesignStep.Standard
     }
     if (choice == DesignChoice.KEEP) return DesignStep.Keep
-    val made = isMadeLayoutId(c.templateId)
-    val unusable = if (made) unusableDesign(c) else null
+    val made = isMadeLayoutId(campaign.templateId)
+    val unusable = if (made) unusableDesign(campaign) else null
     if (choice == DesignChoice.AUTO && made && unusable == null) return DesignStep.Keep
-    val fallbackId = if (made && unusable != null) brandStandardId(c) else c.templateId
+    val fallbackId = if (made && unusable != null) brandStandardId(campaign) else campaign.templateId
     return when {
         layoutModelId(this) == null -> DesignStep.Fallback(FallbackReason.UNAVAILABLE, fallbackId, unusable, layoutUnavailableNote(this))
-        marksLegalRequired(c) -> DesignStep.Fallback(FallbackReason.LEGAL_REQUIRED, fallbackId, unusable)
+        marksLegalRequired(campaign) -> DesignStep.Fallback(FallbackReason.LEGAL_REQUIRED, fallbackId, unusable)
         !layoutLibrary.hasRoom() -> DesignStep.Fallback(FallbackReason.LIMIT, fallbackId, unusable)
-        else -> DesignStep.Ask(c.designDirection, fallbackId, unusable)
+        else -> DesignStep.Ask(campaign.designDirection, fallbackId, unusable)
     }
 }

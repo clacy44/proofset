@@ -28,7 +28,7 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
     val hasLogo = input.shown.any { it is LogoLayer }
     // The brief's mark lives in the document's origin: the layout engine keeps the line, a person's editing can still hide or delete it.
     // A layer is the legal line by its slot or its link, as the headline is, and has to have words.
-    val legalMissing = input.doc.origin?.legalRequired == true &&
+    val legalMissing = input.document.origin?.legalRequired == true &&
         input.shown.none { it is TextLayer && (it.slot == "legal" || it.link == LinkField.LEGAL) && it.text.isNotBlank() }
     val hasPicture = input.shown.any { it is ImageLayer && it.asset.isNotBlank() }
     return buildList {
@@ -39,13 +39,13 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
                 CheckOutcome(
                     "required_content", Status.BLOCKING,
                     "The brief marks the legal line required and this creative does not show it: show the hidden layer or add the line back.",
-                    input.doc.layers.firstOrNull { it is TextLayer && (it.slot == "legal" || it.link == LinkField.LEGAL) }?.id,
+                    input.document.layers.firstOrNull { it is TextLayer && (it.slot == "legal" || it.link == LinkField.LEGAL) }?.id,
                 ),
             )
         }
         // A text-only creative can be intended, so this warns and does not block; a picture that could not be loaded is missing_image.
         if (!hasPicture) {
-            val emptyHero = input.doc.layers.firstOrNull { it is ImageLayer && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) && it.asset.isBlank() }
+            val emptyHero = input.document.layers.firstOrNull { it is ImageLayer && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) && it.asset.isBlank() }
             add(CheckOutcome("required_content", Status.WARNING, "The creative shows no picture: add one, or approve it as it is if that is intended.", emptyHero?.id))
         }
     }.orPass("required_content", "A headline, a logo and a picture are present.")
@@ -53,8 +53,8 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
 
 internal fun missingImages(input: CheckInput): List<CheckOutcome> = input.shown.mapNotNull { layer ->
     val missing = when (layer) {
-        is ImageLayer -> input.ctx.images.image(layer.asset) == null
-        is LogoLayer -> logoRef(layer, input.ctx)?.let { input.ctx.images.image(it) } == null
+        is ImageLayer -> input.renderContext.images.image(layer.asset) == null
+        is LogoLayer -> logoRef(layer, input.renderContext)?.let { input.renderContext.images.image(it) } == null
         else -> false
     }
     if (!missing) null
@@ -64,8 +64,8 @@ internal fun missingImages(input: CheckInput): List<CheckOutcome> = input.shown.
     )
 }.orPass("missing_image", "Every picture loaded.")
 
-private fun logoRef(layer: LogoLayer, ctx: RenderContext): String? =
-    layer.asset ?: ctx.tokens.logos[layer.variant] ?: ctx.tokens.logos[LogoVariant.PRIMARY]
+private fun logoRef(layer: LogoLayer, renderContext: RenderContext): String? =
+    layer.asset ?: renderContext.tokens.logos[layer.variant] ?: renderContext.tokens.logos[LogoVariant.PRIMARY]
 
 internal fun missingGlyphs(input: CheckInput): List<CheckOutcome> = input.copyLayers.mapNotNull { layer ->
     if (input.metrics(layer)?.text?.missingGlyphs != true) null
@@ -89,7 +89,7 @@ internal val copySlots = setOf("eyebrow", "headline", "subheadline", "cta", "leg
 internal val copyLinks = setOf(LinkField.EYEBROW, LinkField.HEADLINE, LinkField.SUBHEADLINE, LinkField.CTA, LinkField.LEGAL)
 
 internal fun safeArea(input: CheckInput): List<CheckOutcome> {
-    val artboard = input.doc.artboard
+    val artboard = input.document.artboard
     val s = artboard.safeArea
     val inset = Box(s.left, s.top, artboard.width - s.left - s.right, artboard.height - s.top - s.bottom)
     return input.shown.filter { it is TextLayer || it is CtaLayer || it is LogoLayer || it is BadgeLayer }.mapNotNull { layer ->
@@ -116,6 +116,6 @@ internal fun safeArea(input: CheckInput): List<CheckOutcome> {
 // ---- what the layout left out
 
 internal fun layoutDropped(input: CheckInput): List<CheckOutcome> =
-    input.doc.origin?.dropped.orEmpty().map { dropped ->
+    input.document.origin?.dropped.orEmpty().map { dropped ->
         CheckOutcome("layout_dropped", Status.INFO, "${slotSentenceName(dropped.slot).capitalized()} was left out: ${dropped.reason}.", dropped.slot)
     }.orPass("layout_dropped", "Nothing was left out of the layout.")

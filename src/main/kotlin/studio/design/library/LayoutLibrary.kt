@@ -411,7 +411,7 @@ class LayoutLibrary(private val app: StudioApp) {
 
     /** 409 in_use, naming the campaigns, when a campaign's layout is [id] or a creative of one was switched to it. */
     private fun requireUnused(id: String) {
-        val users = app.campaigns.all().filter { c -> c.templateId == id || id in app.overriddenDesigns(c) }
+        val users = app.campaigns.all().filter { campaign -> campaign.templateId == id || id in app.overriddenDesigns(campaign) }
         if (users.isEmpty()) return
         throw conflict(
             "in_use", "In use by ${users.joinToString { it.name }}. Choose another layout there first.",

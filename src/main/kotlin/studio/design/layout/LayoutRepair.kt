@@ -107,7 +107,7 @@ class LayoutRepair(
      * "layout"; a 429 stops the job's further requests; nothing here sends a third call.
      */
     internal suspend fun lookAndRepair(
-        ctx: JobContext,
+        jobContext: JobContext,
         plan: DesignPlan,
         index: Int,
         id: String,
@@ -124,11 +124,11 @@ class LayoutRepair(
         val hero = look.pictures.first()
 
         fun notLooked(reason: String, sentence: String? = null, model: String? = null): ToSave {
-            looked(ctx, index, LOOK_NOT_LOOKED, reason = reason, sentence = sentence)
+            looked(jobContext, index, LOOK_NOT_LOOKED, reason = reason, sentence = sentence)
             return passed.withLook(LayoutLookRecord(LOOK_NOT_LOOKED, reason = reason, model = model))
         }
         if (plan.rateLimited != null) return notLooked("limited")
-        ctx.ensureActive()
+        jobContext.ensureActive()
         val renders = try {
             app.lookRenders(plan.context, passed.accepted, hero, sent)
         } catch (e: CancellationException) {
@@ -139,34 +139,34 @@ class LayoutRepair(
         }
         // Another candidate may have been answered 429 while the renders were drawn: nothing is sent after that.
         if (plan.rateLimited != null) return notLooked("limited")
-        ctx.ensureActive()
+        jobContext.ensureActive()
         val sizes = renders.map { it.size }
         val started = TimeSource.Monotonic.markNow()
         val result = design.stoppable(plan.outOfTime) { looker.look(renders.map { it.picture }, sizes) } ?: return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
-        lookCall(ctx, plan, looker, index, passed.attempts + 1, started.elapsedNow().inWholeMilliseconds, renders, result)
+        lookCall(jobContext, plan, looker, index, passed.attempts + 1, started.elapsedNow().inWholeMilliseconds, renders, result)
         val model = looker.model
         val found = when (result) {
             is LookRateLimited -> return notLooked("limited", model = model)
             is LookUnusable -> return notLooked("unusable", result.sentence, model)
             is LookFailed -> return notLooked("failed", result.sentence, model)
             is LookClean -> {
-                looked(ctx, index, LOOK_CLEAN)
+                looked(jobContext, index, LOOK_CLEAN)
                 return passed.withLook(LayoutLookRecord(LOOK_CLEAN, model = model))
             }
             is LookFound -> result.findings.map { LookSeen(it.fault, renders[it.picture - 1]) }
         }
         val faults = found.map { LookFaultRecord(it.fault.word, it.render.shape.word) }
         fun kept(why: String): ToSave {
-            looked(ctx, index, LOOK_KEPT, found, why)
+            looked(jobContext, index, LOOK_KEPT, found, why)
             return passed.withLook(LayoutLookRecord(LOOK_KEPT, faults, why, model))
         }
         if (plan.lookMode == LookMode.RECORD) {
-            looked(ctx, index, LOOK_RECORDED, found)
+            looked(jobContext, index, LOOK_RECORDED, found)
             return passed.withLook(LayoutLookRecord(LOOK_RECORDED, faults, model = model))
         }
         // Another candidate may have been answered 429 meanwhile, or the job stopped: the layout stays as it passed.
         if (plan.rateLimited != null) return kept("limited")
-        ctx.ensureActive()
+        jobContext.ensureActive()
         val sentences = found.map { lookRepairSentence(it.fault, it.render.shape, it.render.size) }
         val named = planShapes.filter { shape -> found.any { it.render.shape == shape } }
         val prompt = lookRepairText(
@@ -178,7 +178,7 @@ class LayoutRepair(
         )
         val attempt = passed.attempts + 2
         val mended = try {
-            design.stoppable(plan.outOfTime) { calls.call(ctx, plan, 0, attempt, prompt, look.prompt, "lookRepair", thinking, layout = index) }
+            design.stoppable(plan.outOfTime) { calls.call(jobContext, plan, 0, attempt, prompt, look.prompt, "lookRepair", thinking, layout = index) }
                 ?: return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
         } catch (e: CancellationException) {
             throw e
@@ -187,7 +187,7 @@ class LayoutRepair(
             if (calls.isRateLimited(e)) plan.rateLimited = plan.rateLimited ?: sentence
             calls.record(
                 plan,
-                ctx,
+                jobContext,
                 index,
                 attempt,
                 prompt,
@@ -202,11 +202,11 @@ class LayoutRepair(
             )
             return kept(if (calls.isRateLimited(e)) "limited" else "failed")
         }
-        val judged = judge.judge(ctx, plan, index, id, mended, concept, look)
+        val judged = judge.judge(jobContext, plan, index, id, mended, concept, look)
         val guard = guardOf(passed, judged, named)
         calls.record(
             plan,
-            ctx,
+            jobContext,
             index,
             attempt,
             prompt,
@@ -224,7 +224,7 @@ class LayoutRepair(
         val proof = judged.proof
         if (accepted == null || proof == null) return kept("refused")
         if (guard != null) return kept(guard.first)
-        looked(ctx, index, LOOK_MENDED, found)
+        looked(jobContext, index, LOOK_MENDED, found)
         return ToSave(accepted, proof, attempt, LayoutLookRecord(LOOK_MENDED, faults, model = model), judged.mends)
     }
 
@@ -252,7 +252,7 @@ class LayoutRepair(
      * was judged, so that the page, which counts a failed providerCall against the candidate it names, counts none.
      */
     private fun lookCall(
-        ctx: JobContext,
+        jobContext: JobContext,
         plan: DesignPlan,
         looker: DesignLooker,
         index: Int,
@@ -272,7 +272,7 @@ class LayoutRepair(
         if (result is LookRateLimited) plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
         val message = if (failure == null) "$provider looked at layout $index in $seconds s." else "$provider did not look at layout $index after $seconds s: $failure"
         calls.emitProviderCall(
-            ctx,
+            jobContext,
             message,
             looker.id,
             looker.model,
@@ -304,7 +304,7 @@ class LayoutRepair(
         val problems = if (result is LookFound) seen.map { lookRepairSentence(it.fault, renders[it.picture - 1].shape, renders[it.picture - 1].size) } else listOfNotNull(failure)
         val secrets = app.secretValues()
         app.layouts.writeAnswer(
-            ctx.jobId, index, attempt,
+            jobContext.jobId, index, attempt,
             LayoutAnswerFile(
                 LOOK_PROMPT_VERSION,
                 looker.id,
@@ -327,7 +327,7 @@ class LayoutRepair(
      * their shape and the id of the format they were seen in).
      */
     internal fun looked(
-        ctx: JobContext,
+        jobContext: JobContext,
         index: Int,
         outcome: String,
         faults: List<LookSeen> = emptyList(),
@@ -342,7 +342,7 @@ class LayoutRepair(
             sentence,
             lookFormats().size
         )
-        ctx.emit(
+        jobContext.emit(
             "layoutLooked", redactSecrets(message, app.secretValues()), "ask",
             buildJsonObject {
                 put("index", index); put("outcome", outcome)

@@ -19,15 +19,15 @@ internal const val OVERFLOW_TOLERANCE_EM = 0.25
 
 /** What the checks of one creative look at: the document, its pixels, the same pixels without the copy, and the render context. */
 internal class CheckInput(
-    val doc: CreativeDocument,
+    val document: CreativeDocument,
     val rendered: RenderedDocument,
     val background: RenderedDocument,
-    val ctx: RenderContext,
+    val renderContext: RenderContext,
 ) {
-    private val groups = doc.layers.filterIsInstance<GroupLayer>().associateBy { it.id }
+    private val groups = document.layers.filterIsInstance<GroupLayer>().associateBy { it.id }
 
     /** The layers that are drawn: visible themselves and in a visible group, and not fully transparent; groups are not layers to draw. */
-    val shown: List<Layer> = doc.layers.filter { layer ->
+    val shown: List<Layer> = document.layers.filter { layer ->
         val group = layer.groupId?.let { groups[it] }
         layer !is GroupLayer && layer.visible && group?.visible != false && layer.opacity * (group?.opacity ?: 1.0) > 0.0
     }

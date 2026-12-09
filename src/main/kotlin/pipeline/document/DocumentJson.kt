@@ -15,7 +15,7 @@ val documentJson = Json {
     ignoreUnknownKeys = false // a typo is an error, as for the brief
 }
 
-fun encodeDocument(doc: CreativeDocument): String = documentJson.encodeToString(CreativeDocument.serializer(), doc)
+fun encodeDocument(document: CreativeDocument): String = documentJson.encodeToString(CreativeDocument.serializer(), document)
 
 /**
  * Decodes a document. A schema newer than this code is refused rather than half-read; a future incompatible schema adds its
@@ -33,9 +33,9 @@ fun decodeDocument(text: String): CreativeDocument {
 /** The form of a layer id: 1 to 64 letters, digits, hyphens or underscores. */
 internal val layerIdPattern = Regex("[A-Za-z0-9_-]{1,64}")
 
-/** Every problem with [doc] as an actionable sentence, in document order; an empty list means it is valid. Run on every load and save. */
-fun validateDocument(doc: CreativeDocument): List<String> = buildList {
-    val a = doc.artboard
+/** Every problem with [document] as an actionable sentence, in document order; an empty list means it is valid. Run on every load and save. */
+fun validateDocument(document: CreativeDocument): List<String> = buildList {
+    val a = document.artboard
     if (a.width !in 16..4096) add("artboard width must be 16 to 4096 px, but is ${a.width}")
     if (a.height !in 16..4096) add("artboard height must be 16 to 4096 px, but is ${a.height}")
     a.background?.let { checkColor("artboard background", it) }
@@ -43,15 +43,15 @@ fun validateDocument(doc: CreativeDocument): List<String> = buildList {
     if (listOf(s.top, s.right, s.bottom, s.left).any { !it.isFinite() || it < 0 }) {
         add("artboard safeArea insets must be zero or more, but are ${s.top}, ${s.right}, ${s.bottom}, ${s.left}")
     }
-    if (doc.schema !in 1..DOCUMENT_SCHEMA) add("schema must be 1 to $DOCUMENT_SCHEMA, but is ${doc.schema}")
+    if (document.schema !in 1..DOCUMENT_SCHEMA) add("schema must be 1 to $DOCUMENT_SCHEMA, but is ${document.schema}")
 
     val seen = mutableSetOf<String>()
-    doc.layers.forEach { layer ->
+    document.layers.forEach { layer ->
         if (!layerIdPattern.matches(layer.id)) add("layer id \"${layer.id}\" must be 1 to 64 letters, digits, - or _")
         else if (!seen.add(layer.id)) add("layer id \"${layer.id}\" is used by more than one layer")
         checkLayer(layer)
     }
-    checkGroups(doc.layers)
+    checkGroups(document.layers)
 }
 
 /** Groups do not nest, a groupId names a group, and a group's members follow it directly with nothing between them. */

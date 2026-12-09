@@ -52,8 +52,8 @@ private fun Box.roundedOut(): Box {
     return Box(x0, y0, ceil(x + width) - x0, ceil(y + height) - y0)
 }
 
-internal fun shadowSpec(shadow: Shadow?, ctx: RenderContext): ShadowSpec? = shadow?.let {
-    val base = resolveColor(it.color, ctx.tokens)
+internal fun shadowSpec(shadow: Shadow?, renderContext: RenderContext): ShadowSpec? = shadow?.let {
+    val base = resolveColor(it.color, renderContext.tokens)
     val alpha = (base.alpha * it.opacity.coerceIn(0.0, 1.0)).toInt()
     ShadowSpec(Color(base.red, base.green, base.blue, alpha), it.dx, it.dy, it.blur.coerceAtLeast(0.0))
 }
@@ -132,9 +132,9 @@ internal fun blit(
 }
 
 /** True when the image would land on whole device pixels with no scaling, so a plain copy loses nothing. */
-private fun isPixelAligned(t: AffineTransform, originX: Double, originY: Double, scale: Double): Boolean {
-    if (abs(t.shearX) > 1e-9 || abs(t.shearY) > 1e-9) return false
-    if (abs(t.scaleX - scale) > 1e-9 || abs(t.scaleY - scale) > 1e-9) return false
-    val device = t.transform(Point2D.Double(originX, originY), null)
+private fun isPixelAligned(transform: AffineTransform, originX: Double, originY: Double, scale: Double): Boolean {
+    if (abs(transform.shearX) > 1e-9 || abs(transform.shearY) > 1e-9) return false
+    if (abs(transform.scaleX - scale) > 1e-9 || abs(transform.scaleY - scale) > 1e-9) return false
+    val device = transform.transform(Point2D.Double(originX, originY), null)
     return abs(device.x - round(device.x)) < 1e-6 && abs(device.y - round(device.y)) < 1e-6
 }

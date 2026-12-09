@@ -131,7 +131,7 @@ class PipelineRunner(private val app: StudioApp) {
             if (plan.step is DesignStep.Ask && app.jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT }) {
                 throw conflict("conflict", "Designs are being made for this campaign. Wait for that to finish, or cancel it, and produce again.")
             }
-            val job = app.jobRunner.submit(JobKind.PRODUCE, campaignId, asJson) { ctx -> produce(ctx, plan) }
+            val job = app.jobRunner.submit(JobKind.PRODUCE, campaignId, asJson) { jobContext -> produce(jobContext, plan) }
             // From the moment it is queued, so that layouts are not asked for while this production waits for its turn.
             if (plan.step is DesignStep.Ask) designing[campaignId] = job.id
             return job
@@ -139,22 +139,22 @@ class PipelineRunner(private val app: StudioApp) {
     }
 
     private suspend fun plan(campaignId: String, request: ProduceRequest, note: String?): ProductionPlan {
-        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
-        val issues = briefIssues(c)
+        val campaign = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
+        val issues = briefIssues(campaign)
         if (issues.isNotEmpty()) throw invalid(
             "The creative brief is not complete, so nothing can be produced yet.",
             issues
         )
         val productIds = request.productIds?.map { requireSlug("productIds", it) }
-        productIds?.firstOrNull { id -> c.brief.products.none { it.id == id } }?.let { throw badRequest("There is no product \"$it\" in this campaign.") }
+        productIds?.firstOrNull { id -> campaign.brief.products.none { it.id == id } }?.let { throw badRequest("There is no product \"$it\" in this campaign.") }
         if (productIds != null && productIds.isEmpty()) throw badRequest("Choose at least one product, or leave \"productIds\" out for all of them.")
-        val formatIds = request.formatIds?.map { requireSlug("formatIds", it) } ?: c.formatIds
-        formatIds.firstOrNull { it !in c.formatIds }?.let { throw badRequest("\"$it\" is not one of this campaign's formats.") }
+        val formatIds = request.formatIds?.map { requireSlug("formatIds", it) } ?: campaign.formatIds
+        formatIds.firstOrNull { it !in campaign.formatIds }?.let { throw badRequest("\"$it\" is not one of this campaign's formats.") }
         if (formatIds.isEmpty()) throw badRequest("Choose at least one format, or leave \"formatIds\" out for all of them.")
         // Decided from the campaign alone: the picture provider named below has no part in it, and no writer is built
         // unless the model will be asked.
-        val step = app.designStepFor(c, designChoiceOf(request.design))
-        val template = app.templateChosenFor(c, step.templateIdFor(c))
+        val step = app.designStepFor(campaign, designChoiceOf(request.design))
+        val template = app.templateChosenFor(campaign, step.templateIdFor(campaign))
         val writer = (step as? DesignStep.Ask)?.let {
             it.direction?.let(app::requireUsableDirection)
             app.layoutWriterFor()
@@ -163,14 +163,14 @@ class PipelineRunner(private val app: StudioApp) {
         // reaches none of the four.
         val locator = if (step is DesignStep.Ask) app.subjectLocatorFor() else null
         val looker = if (step is DesignStep.Ask) app.designLookerFor() else null
-        app.renderContexts.forBrand(c.brandId) // 404 or 422 now, not in the middle of the job
+        app.renderContexts.forBrand(campaign.brandId) // 404 or 422 now, not in the middle of the job
         val name = request.provider?.let { parseProvider(it) }
         val generator = app.generatorFor(name)
-        val inScope = c.brief.products.filter { productIds == null || it.id in productIds }
+        val inScope = campaign.brief.products.filter { productIds == null || it.id in productIds }
         // With no provider named and no key set, nothing could make a missing hero: say so now rather than fill the
         // creative with a stand-in.
         if (name == null && !app.hasRealProvider()) {
-            val missing = inScope.filter { !hasHeroSource(c, it.id) }
+            val missing = inScope.filter { !hasHeroSource(campaign, it.id) }
             if (missing.isNotEmpty()) {
                 throw conflict(
                     "no_hero_source",
@@ -179,9 +179,9 @@ class PipelineRunner(private val app: StudioApp) {
                 )
             }
         }
-        val brief = toBrief(c).copy(products = inScope)
+        val brief = toBrief(campaign).copy(products = inScope)
         return ProductionPlan(
-            c,
+            campaign,
             brief,
             formatIds.map { id -> app.formats.find(id) ?: throw badRequest("There is no format \"$id\".") },
             template,
@@ -198,46 +198,46 @@ class PipelineRunner(private val app: StudioApp) {
      * True when the product has a real picture to use: a chosen hero that is not a stand-in, its product and backdrop
      * as two pictures, or a hero generated earlier for it.
      */
-    private fun hasHeroSource(c: Campaign, productId: String): Boolean {
-        val chosen = c.media[productId]?.heroAssetId?.let(app.assets::get)
+    private fun hasHeroSource(campaign: Campaign, productId: String): Boolean {
+        val chosen = campaign.media[productId]?.heroAssetId?.let(app.assets::get)
         if (chosen != null && !chosen.provenance.placeholder) return true
-        if (app.splitPictures(c, productId) != null) return true
-        return app.assets.all().any { it.brandId == c.brandId && it.provenance.pipelineKey?.startsWith("$productId/generated-") == true && it.status == AssetStatus.ACTIVE }
+        if (app.splitPictures(campaign, productId) != null) return true
+        return app.assets.all().any { it.brandId == campaign.brandId && it.provenance.pipelineKey?.startsWith("$productId/generated-") == true && it.status == AssetStatus.ACTIVE }
     }
 
-    private suspend fun produce(ctx: JobContext, plan: ProductionPlan): JsonObject {
+    private suspend fun produce(jobContext: JobContext, plan: ProductionPlan): JsonObject {
         val runId = newId("run")
         val brand = app.renderContexts.forBrand(plan.campaign.brandId)
-        plan.note?.let { ctx.emit("stageStarted", it, "seed") }
+        plan.note?.let { jobContext.emit("stageStarted", it, "seed") }
         // A production that asks the model for its design makes its pictures first, so that the designer looks at every
         // photograph the creatives will use; any other production settles its design first, as before. The campaign
         // differs from the designed one in its template only, which nothing here reads.
-        val c = plan.campaign
+        val campaign = plan.campaign
         val prompts = ConcurrentHashMap<String, String>()
         val documents = ConcurrentHashMap<DocKey, CreativeDocument>()
         val heroAssets = ConcurrentHashMap<String, String>()
         // The asset of each hero, found or made before the layout starts: the layout loop runs on the compute pool and
         // must not read or write the library.
         val heroIds = ConcurrentHashMap<Pair<String, AspectRatio>, String>()
-        val storage = AssetLibraryStorage(app.assets, c, ctx.jobId, plan.generator) { productId, shape -> prompts["$productId|$shape"] }
+        val storage = AssetLibraryStorage(app.assets, campaign, jobContext.jobId, plan.generator) { productId, shape -> prompts["$productId|$shape"] }
         val config = PipelineConfig(
             brand = brand.kit, assets = storage, output = DiscardingStorage,
-            generator = RecordingGenerator(plan.generator, ctx, app.secretValues()), heroMode = HeroMode.SINGLE,
+            generator = RecordingGenerator(plan.generator, jobContext, app.secretValues()), heroMode = HeroMode.SINGLE,
             template = plan.template, formats = plan.formats,
             content = { product, locale, message ->
-                campaignContent(c, product, locale, message, brand.kit.brand.adCopy).withSplit(
-                    app.splitPictures(c, product.id)
+                campaignContent(campaign, product, locale, message, brand.kit.brand.adCopy).withSplit(
+                    app.splitPictures(campaign, product.id)
                 )
             },
             fonts = brand.fonts, tokens = brand.tokens, images = brand.images,
             heroRef = { productId, shape, _ ->
                 heroIds.getValue(productId to shape).also { heroAssets.putIfAbsent(productId, it) }
             },
-            events = { e -> onEvent(ctx, c, e, prompts, documents) }
+            events = { e -> onEvent(jobContext, campaign, e, prompts, documents) }
         )
         val early = if (plan.step is DesignStep.Ask) withContext(Dispatchers.Default) { prepareRun(plan.brief, config) } else null
         val photographs = early?.let { withContext(Dispatchers.IO) { generatedPhotographs(it, storage) } }.orEmpty()
-        val design = designed(ctx, plan, photographs)
+        val design = designed(jobContext, plan, photographs)
         val prepared = early ?: withContext(Dispatchers.Default) { prepareRun(plan.brief, config) }
         if (plan.formats.isNotEmpty()) {
             withContext(Dispatchers.IO) {
@@ -250,12 +250,12 @@ class PipelineRunner(private val app: StudioApp) {
         val report = withContext(Dispatchers.Default) { finishRun(prepared, design.template) }
         if (report.legalFlags.isNotEmpty()) throw ProductionStopped(legalMessage(report))
         if (documents.isEmpty() && report.failures.isNotEmpty()) throw ProductionStopped(report.failures.first())
-        val keys = importRun(app, ctx, c.id, documents, heroAssets, report)
-        ctx.ensureActive()
-        ctx.emit("stageStarted", "Reviewing ${keys.size} creative" + (if (keys.size == 1) "" else "s") + ".", "review")
-        val reviewed = app.reviewService.reviewKeys(c.id, keys)
+        val keys = importRun(app, jobContext, campaign.id, documents, heroAssets, report)
+        jobContext.ensureActive()
+        jobContext.emit("stageStarted", "Reviewing ${keys.size} creative" + (if (keys.size == 1) "" else "s") + ".", "review")
+        val reviewed = app.reviewService.reviewKeys(campaign.id, keys)
         val blocking = reviewed.count { it.worst == Status.BLOCKING }
-        ctx.emit(
+        jobContext.emit(
             "stageFinished", "Reviewed ${reviewed.size} creative" + (if (reviewed.size == 1) "" else "s") + ": $blocking to fix.", "review",
             buildJsonObject { put("reviewed", reviewed.size); put("blocking", blocking) }
         )
@@ -272,14 +272,14 @@ class PipelineRunner(private val app: StudioApp) {
      * The design stage of [plan], with the [photographs] the production generated or found (by product id); while the
      * model is being asked, the campaign is marked as designing so that no other job asks for designs at the same time.
      */
-    private suspend fun designed(ctx: JobContext, plan: ProductionPlan, photographs: Map<String, String>): DesignRun {
-        val c = plan.campaign
-        if (plan.step !is DesignStep.Ask) return app.runDesignStage(ctx, c, plan.step, plan.template, plan.writer)
-        designing[c.id] = ctx.jobId
+    private suspend fun designed(jobContext: JobContext, plan: ProductionPlan, photographs: Map<String, String>): DesignRun {
+        val campaign = plan.campaign
+        if (plan.step !is DesignStep.Ask) return app.runDesignStage(jobContext, campaign, plan.step, plan.template, plan.writer)
+        designing[campaign.id] = jobContext.jobId
         try {
             return app.runDesignStage(
-                ctx,
-                c,
+                jobContext,
+                campaign,
                 plan.step,
                 plan.template,
                 plan.writer,
@@ -288,13 +288,13 @@ class PipelineRunner(private val app: StudioApp) {
                 plan.looker
             )
         } finally {
-            designing.remove(c.id, ctx.jobId)
+            designing.remove(campaign.id, jobContext.jobId)
         }
     }
 
     private fun onEvent(
-        ctx: JobContext,
-        c: Campaign,
+        jobContext: JobContext,
+        campaign: Campaign,
         e: PipelineEvent,
         prompts: ConcurrentHashMap<String, String>,
         documents: ConcurrentHashMap<DocKey, CreativeDocument>
@@ -306,12 +306,12 @@ class PipelineRunner(private val app: StudioApp) {
         }
         val forwarded = forwardPipelineEvent(
             e,
-            c,
-            heroOrigin = { productId -> c.media[productId]?.heroAssetId?.let(app.assets::get)?.provenance?.origin }
+            campaign,
+            heroOrigin = { productId -> campaign.media[productId]?.heroAssetId?.let(app.assets::get)?.provenance?.origin }
         ) { app.formats.find(it)?.name }
-        ctx.emit(forwarded.type, forwarded.message, forwarded.stage, forwarded.data)
+        jobContext.emit(forwarded.type, forwarded.message, forwarded.stage, forwarded.data)
         // The layout loop has no suspension point, so this is where a cancellation stops it.
-        if (e is CreativeDone || e is CreativeFailed) ctx.ensureActive()
+        if (e is CreativeDone || e is CreativeFailed) jobContext.ensureActive()
     }
 
     private fun legalMessage(report: RunReport): String {

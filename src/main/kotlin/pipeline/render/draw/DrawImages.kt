@@ -95,17 +95,17 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
 private fun isIntegral(box: Box, scale: Double): Boolean =
     listOf(box.x, box.y, box.x + box.width, box.y + box.height).all { abs(it * scale - round(it * scale)) < 1e-6 }
 
-internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
+internal fun planImage(layer: ImageLayer, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val mask = layer.mask?.let { shapePath(it.shape, box, it.cornerRadius, it.points) }
     val edge: Shape = mask ?: Rectangle2D.Double(box.x, box.y, box.width, box.height)
     // The shadow is cast by what the picture draws (spriteImage takes its silhouette from the painted alpha): a CONTAIN
     // picture's own transparency, or the mask or the box where the picture fills them.
-    val shadow = shadowSpec(layer.shadow, ctx)
+    val shadow = shadowSpec(layer.shadow, renderContext)
     val metrics = metricsFor(layer, box.grow(strokeReach(layer.stroke)), shadow)
-    val tone = resolveTone(layer.tone, ctx.tokens)
+    val tone = resolveTone(layer.tone, renderContext.tokens)
     return LayerPlan(metrics, shadow) { g, scale ->
-        val image = ctx.images.image(layer.asset)
+        val image = renderContext.images.image(layer.asset)
         val content: (Graphics2D) -> Unit = { target ->
             if (image == null) drawHatch(target, box) else drawFitted(target, image, layer, box, scale, tone)
         }
@@ -119,7 +119,7 @@ internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
         } else {
             drawThroughMask(g, box, edge, scale, content)
         }
-        layer.stroke?.let { drawStroke(g, edge, it, ctx) }
+        layer.stroke?.let { drawStroke(g, edge, it, renderContext) }
     }
 }
 
@@ -171,13 +171,13 @@ internal fun contained(aspect: Double, box: Box, align: HAlign): Box {
     return Box(x, box.y + (box.height - h) / 2, w, h)
 }
 
-internal fun planLogo(layer: LogoLayer, ctx: RenderContext): LayerPlan {
+internal fun planLogo(layer: LogoLayer, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
-    val ref = layer.asset ?: (ctx.tokens.logos[layer.variant] ?: ctx.tokens.logos[LogoVariant.PRIMARY])
-    val image = ref?.let { ctx.images.image(it) }
+    val ref = layer.asset ?: (renderContext.tokens.logos[layer.variant] ?: renderContext.tokens.logos[LogoVariant.PRIMARY])
+    val image = ref?.let { renderContext.images.image(it) }
     val aspect = when {
         image != null -> image.width.toDouble() / image.height
-        layer.asset == null -> ctx.tokens.logoAspects[layer.variant] ?: ctx.tokens.logoAspects[LogoVariant.PRIMARY]
+        layer.asset == null -> renderContext.tokens.logoAspects[layer.variant] ?: renderContext.tokens.logoAspects[LogoVariant.PRIMARY]
         else -> null
     }
     // What is drawn is the logo's own rectangle inside the box; a missing logo draws the hatch over the whole box.

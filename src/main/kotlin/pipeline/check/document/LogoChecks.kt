@@ -23,7 +23,7 @@ private const val MIN_LOGO_SIDE_FRACTION = 0.05
 private const val MIN_LOGO_HEIGHT_PX = 20.0
 
 internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
-    val a = input.doc.artboard
+    val a = input.document.artboard
     val limit = max(MIN_LOGO_SIDE_FRACTION * min(a.width, a.height), MIN_LOGO_HEIGHT_PX)
     val logos = input.shown.filterIsInstance<LogoLayer>()
     if (logos.none { input.metrics(it) != null }) {
@@ -47,7 +47,7 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
  * and a kit whose logo colors are not known are not measured, and give no outcome: there is no flat ground, or no ink, to measure against.
  */
 internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
-    val tokens = input.ctx.tokens
+    val tokens = input.renderContext.tokens
     val measured = input.shown.filterIsInstance<LogoLayer>().mapNotNull { layer ->
         if (layer.asset != null) return@mapNotNull null
         val ink = tokens.logoInks[if (layer.variant in tokens.logos) layer.variant else LogoVariant.PRIMARY] ?: return@mapNotNull null
@@ -94,9 +94,9 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
 // is fully transparent. The caller then measures against the picture behind it.
 internal fun fillColor(fill: Fill?, input: CheckInput): Color? = when (fill) {
     null -> null
-    is SolidFill -> resolveColor(fill.color, input.ctx.tokens).takeIf { it.alpha > 0 }
+    is SolidFill -> resolveColor(fill.color, input.renderContext.tokens).takeIf { it.alpha > 0 }
     // A gradient has no single color; its stops averaged give the one the text is judged against.
-    is LinearFill -> fill.stops.filter { it.opacity > 0.0 }.map { resolveColor(it.color, input.ctx.tokens) }.filter { it.alpha > 0 }
+    is LinearFill -> fill.stops.filter { it.opacity > 0.0 }.map { resolveColor(it.color, input.renderContext.tokens) }.filter { it.alpha > 0 }
         .takeIf { it.isNotEmpty() }?.let { colors ->
             Color(colors.sumOf { it.red } / colors.size, colors.sumOf { it.green } / colors.size, colors.sumOf { it.blue } / colors.size)
         }

@@ -16,32 +16,32 @@ import kotlinx.serialization.json.Json
 private val briefJson = Json { prettyPrint = true }
 
 /** F.3: the campaign as the pipeline's brief. The campaign id is the brief's campaignId. */
-fun toBrief(c: Campaign) = Brief(
-    campaignId = c.id,
-    market = c.brief.market,
-    audience = c.brief.audience,
-    message = c.brief.message,
-    translations = c.brief.translations,
-    products = c.brief.products
+fun toBrief(campaign: Campaign) = Brief(
+    campaignId = campaign.id,
+    market = campaign.brief.market,
+    audience = campaign.brief.audience,
+    message = campaign.brief.message,
+    translations = campaign.brief.translations,
+    products = campaign.brief.products
 )
 
 /** The pipeline's own validation and wording; empty means the campaign can be produced. */
-fun briefProblems(c: Campaign): List<String> = validateBrief(toBrief(c))
+fun briefProblems(campaign: Campaign): List<String> = validateBrief(toBrief(campaign))
 
 /** The same problems, in the same order and with the same sentences, each with its field and kind. */
-fun briefIssues(c: Campaign): List<InputProblem> = briefIssues(toBrief(c))
+fun briefIssues(campaign: Campaign): List<InputProblem> = briefIssues(toBrief(campaign))
 
 /** The brief as the pipeline reads it from disk (one JSON text), or null while the campaign is incomplete. */
-fun briefText(c: Campaign): String? =
-    if (briefProblems(c).isEmpty()) briefJson.encodeToString(Brief.serializer(), toBrief(c)) else null
+fun briefText(campaign: Campaign): String? =
+    if (briefProblems(campaign).isEmpty()) briefJson.encodeToString(Brief.serializer(), toBrief(campaign)) else null
 
 /**
  * Writes campaigns/<id>/brief.json, but only when [briefProblems] is empty: the text is re-read with parseBrief as a
  * guard, then written atomically. An invalid campaign keeps its previous brief.json, or has none.
  */
-fun writeBriefFile(c: Campaign, ws: Workspace) {
-    val text = briefText(c) ?: return
+fun writeBriefFile(campaign: Campaign, ws: Workspace) {
+    val text = briefText(campaign) ?: return
     val reread = parseBrief(text)
-    check(reread == toBrief(c)) { "the brief written for ${c.id} does not read back the same" }
-    ws.writeJsonAtomic(ws.resolve("campaigns", c.id, "brief.json"), reread, Brief.serializer(), briefJson)
+    check(reread == toBrief(campaign)) { "the brief written for ${campaign.id} does not read back the same" }
+    ws.writeJsonAtomic(ws.resolve("campaigns", campaign.id, "brief.json"), reread, Brief.serializer(), briefJson)
 }

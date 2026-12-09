@@ -57,12 +57,12 @@ internal fun chooseForRemoval(
 }
 
 /**
- * The designs that the creatives of [c] were switched to by hand (a creative whose origin says its template was
+ * The designs that the creatives of [campaign] were switched to by hand (a creative whose origin says its template was
  * overridden): a design one of them uses is used. A creative that cannot be read says nothing of its design.
  */
-internal fun StudioApp.overriddenDesigns(c: Campaign): Set<String> = documents.keys(c.id).mapNotNull { key ->
+internal fun StudioApp.overriddenDesigns(campaign: Campaign): Set<String> = documents.keys(campaign.id).mapNotNull { key ->
     val origin = try {
-        documents.read(c.id, key)?.origin
+        documents.read(campaign.id, key)?.origin
     } catch (_: Exception) {
         null
     }

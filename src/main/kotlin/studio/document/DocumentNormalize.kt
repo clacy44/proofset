@@ -18,8 +18,8 @@ import kotlin.math.abs
  * What the server keeps true on every save and rebuild (B.1, B.4), after the overrides are recorded and so not counted
  * as them: a hugging button is as wide as its label needs, and a group's box is the union of its members' boxes.
  */
-fun normalize(doc: CreativeDocument, ctx: RenderContext): CreativeDocument = doc.copy(
-    layers = withGroupBoxes(withHugWidths(doc.layers, ctx))
+fun normalize(document: CreativeDocument, renderContext: RenderContext): CreativeDocument = document.copy(
+    layers = withGroupBoxes(withHugWidths(document.layers, renderContext))
 )
 
 private const val EPSILON = 1e-6
@@ -28,9 +28,9 @@ private const val EPSILON = 1e-6
  * A CTA with hug = true gets the width its label, icon and padding need; the edge named by its anchor stays where it
  * was.
  */
-private fun withHugWidths(layers: List<Layer>, ctx: RenderContext): List<Layer> = layers.map { layer ->
+private fun withHugWidths(layers: List<Layer>, renderContext: RenderContext): List<Layer> = layers.map { layer ->
     if (layer !is CtaLayer || !layer.hug) return@map layer
-    val width = ctaHugSize(layer, ctx).first
+    val width = ctaHugSize(layer, renderContext).first
     if (abs(width - layer.width) < EPSILON) return@map layer
     val x = when (layer.anchor) {
         HAlign.LEFT -> layer.x

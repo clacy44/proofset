@@ -72,11 +72,11 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
     }
 }
 
-internal fun planBadge(layer: BadgeLayer, ctx: RenderContext): LayerPlan {
+internal fun planBadge(layer: BadgeLayer, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
-    val resolved = ctx.fonts.resolve(layer.font, ctx.tokens)
+    val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
     val font = resolved.font
-    val lines = layer.lines.map { applyTransform(it, layer.transform, ctx.locale) }
+    val lines = layer.lines.map { applyTransform(it, layer.transform, renderContext.locale) }
     val geometry = geometry(layer.shape, box)
     val inner = geometry.inner
 
@@ -101,8 +101,8 @@ internal fun planBadge(layer: BadgeLayer, ctx: RenderContext): LayerPlan {
     val top = inner.y + inner.height / 2 - ((lines.size - 1) * pitch + cap) / 2 + cap
     val baselines = lines.indices.map { top + it * pitch }
     val laid = lines.map { oneLine(it, font, size, 0.0) }
-    val fill = paintOf(layer.fill, box, ctx)
-    val textColor = resolveColor(layer.textColor, ctx.tokens)
+    val fill = paintOf(layer.fill, box, renderContext)
+    val textColor = resolveColor(layer.textColor, renderContext.tokens)
     val metrics = metricsFor(
         layer, box.grow(strokeReach(layer.stroke)), null,
         TextMetrics(
@@ -116,7 +116,7 @@ internal fun planBadge(layer: BadgeLayer, ctx: RenderContext): LayerPlan {
     return LayerPlan(metrics, null) { g, _ ->
         g.paint = fill
         g.fill(geometry.outline)
-        layer.stroke?.let { drawStroke(g, geometry.outline, it, ctx) }
+        layer.stroke?.let { drawStroke(g, geometry.outline, it, renderContext) }
         g.color = textColor
         laid.forEachIndexed { i, line ->
             line.layout.draw(g, (inner.x + (inner.width - line.width) / 2).toFloat(), baselines[i].toFloat())

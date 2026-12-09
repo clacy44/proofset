@@ -57,8 +57,8 @@ class Propagation(private val app: StudioApp) {
         app.renderContexts.invalidate(after.id)
         if (before == null || before.logoAssets == after.logoAssets) return
         guarded("brand ${after.id}") {
-            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == after.id }.forEach { c ->
-                rebuildCampaign(c.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
+            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == after.id }.forEach { campaign ->
+                rebuildCampaign(campaign.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
             }
         }
     }
@@ -80,8 +80,8 @@ class Propagation(private val app: StudioApp) {
 
     private suspend fun rebuildBrand(brandId: String) {
         guarded("brand $brandId") {
-            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == brandId }.forEach { c ->
-                rebuildCampaign(c.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
+            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == brandId }.forEach { campaign ->
+                rebuildCampaign(campaign.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
             }
         }
     }
@@ -95,7 +95,7 @@ class Propagation(private val app: StudioApp) {
      * What each product shows: its photograph, its product alone and its backdrop; a product with none of them is left
      * out.
      */
-    private fun pictures(c: Campaign) = c.media
+    private fun pictures(campaign: Campaign) = campaign.media
         .mapValues { Triple(it.value.heroAssetId, it.value.productAssetId, it.value.backdropAssetId) }
         .filterValues { it != Triple(null, null, null) }
 
@@ -108,9 +108,9 @@ class Propagation(private val app: StudioApp) {
         withContext(Dispatchers.Default) {
             app.workspace.withCampaignLock(campaignId) {
                 val (c, have) = withContext(Dispatchers.IO) {
-                    val c = app.campaigns.read(campaignId) ?: return@withContext null
-                    if (briefProblems(c).isNotEmpty()) return@withContext null
-                    c to app.documents.keys(campaignId).toSet()
+                    val campaign = app.campaigns.read(campaignId) ?: return@withContext null
+                    if (briefProblems(campaign).isNotEmpty()) return@withContext null
+                    campaign to app.documents.keys(campaignId).toSet()
                 } ?: return@withCampaignLock
                 if (have.isEmpty()) return@withCampaignLock
                 val keys = pick(c, have)

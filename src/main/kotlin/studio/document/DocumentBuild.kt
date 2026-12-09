@@ -39,22 +39,22 @@ import kotlinx.coroutines.withContext
  * are laid out for, as they are the words drawn.
  */
 suspend fun StudioApp.freshDocument(
-    c: Campaign,
+    campaign: Campaign,
     key: DocKey,
     templateId: String,
     allowCandidate: Boolean = false,
     words: CreativeDocument? = null
 ): BuildResult {
-    val product = c.brief.products.firstOrNull { it.id == key.productId } ?: throw notFound("There is no product \"${key.productId}\" in this campaign.")
-    val message = localizedMessages(toBrief(c))[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
-    val format = if (key.formatId in c.formatIds) formats.find(key.formatId) else null
+    val product = campaign.brief.products.firstOrNull { it.id == key.productId } ?: throw notFound("There is no product \"${key.productId}\" in this campaign.")
+    val message = localizedMessages(toBrief(campaign))[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
+    val format = if (key.formatId in campaign.formatIds) formats.find(key.formatId) else null
     format ?: throw notFound("\"${key.formatId}\" is not one of this campaign's formats.")
-    val template = withContext(Dispatchers.IO) { templateFor(templateId, c.brandId, allowCandidate) }
-    val brand = renderContexts.forBrand(c.brandId)
+    val template = withContext(Dispatchers.IO) { templateFor(templateId, campaign.brandId, allowCandidate) }
+    val brand = renderContexts.forBrand(campaign.brandId)
     // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as it
     // does in a production run.
-    val split = splitPictures(c, product.id)
-    val content = campaignContent(c, product, key.locale, message, brand.kit.brand.adCopy).copy(hero = c.media[product.id]?.heroAssetId ?: split?.second).withSplit(split)
+    val split = splitPictures(campaign, product.id)
+    val content = campaignContent(campaign, product, key.locale, message, brand.kit.brand.adCopy).copy(hero = campaign.media[product.id]?.heroAssetId ?: split?.second).withSplit(split)
     return buildDocument(template, format, if (words == null) content else content.withWordsOf(words), brand.tokens, brand.fonts)
 }
 
@@ -66,22 +66,22 @@ internal fun Layer.words(): String? = when (this) {
 }
 
 /**
- * The words of the five slots that have words of their own in [doc], by slot: what a save that changes them has to lay
+ * The words of the five slots that have words of their own in [document], by slot: what a save that changes them has to lay
  * the columns out for.
  */
-internal fun wordsOf(doc: CreativeDocument): Map<String, String?> =
-    doc.layers.filter { it.slot in wordSlots }.associate { it.slot!! to it.words() }
+internal fun wordsOf(document: CreativeDocument): Map<String, String?> =
+    document.layers.filter { it.slot in wordSlots }.associate { it.slot!! to it.words() }
 
 private val wordSlots = setOf("eyebrow", "headline", "subheadline", "cta", "legal")
 
 /**
- * [this] with the words a person wrote into [doc] in place of the campaign's, for the slots that have words in the
+ * [this] with the words a person wrote into [document] in place of the campaign's, for the slots that have words in the
  * campaign: a slot layer whose text is one of its overrides draws those words, so the column is laid out for them.
  * Words that are blank stay the campaign's, and a slot the campaign leaves out stays out.
  */
-private fun CreativeContent.withWordsOf(doc: CreativeDocument): CreativeContent {
+private fun CreativeContent.withWordsOf(document: CreativeDocument): CreativeContent {
     fun written(slot: String, campaign: String?): String? =
-        if (campaign == null) null else doc.layers.firstOrNull { it.slot == slot && "text" in it.overrides }?.words()?.trim()?.takeIf { it.isNotEmpty() } ?: campaign
+        if (campaign == null) null else document.layers.firstOrNull { it.slot == slot && "text" in it.overrides }?.words()?.trim()?.takeIf { it.isNotEmpty() } ?: campaign
     return copy(
         headline = written("headline", headline) ?: headline,
         eyebrow = written("eyebrow", eyebrow),
@@ -92,23 +92,23 @@ private fun CreativeContent.withWordsOf(doc: CreativeDocument): CreativeContent 
 }
 
 /**
- * [doc] with its text columns laid out again for the words it holds: what the template makes of those words, merged
+ * [document] with its text columns laid out again for the words it holds: what the template makes of those words, merged
  * with what the person changed by hand, so a box moved or resized by hand stays where the person put it. The design is
  * the one the creative was built with. A creative that no template built, a design that is gone or a layout that fails
  * for the words is returned as it is: the review then says what is wrong.
  */
-suspend fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument {
-    val origin = doc.origin ?: return doc
+suspend fun StudioApp.restackedDocument(campaign: Campaign, key: DocKey, document: CreativeDocument): CreativeDocument {
+    val origin = document.origin ?: return document
     val fresh = try {
-        freshDocument(c, key, origin.templateId, allowCandidate = true, words = doc)
+        freshDocument(campaign, key, origin.templateId, allowCandidate = true, words = document)
     } catch (_: ApiException) {
-        return doc
+        return document
     }
-    if (fresh !is Built) return doc
-    val merged = mergeRebuild(fresh.document, doc)
+    if (fresh !is Built) return document
+    val merged = mergeRebuild(fresh.document, document)
     return normalize(
         merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden)),
-        renderContexts.forBrand(c.brandId).context(key.locale)
+        renderContexts.forBrand(campaign.brandId).context(key.locale)
     )
 }
 
@@ -118,43 +118,43 @@ suspend fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeD
  */
 fun StudioApp.canonicalKey(campaignId: String, key: DocKey): DocKey = canonicalKey(campaigns.require(campaignId), key)
 
-fun StudioApp.canonicalKey(c: Campaign, key: DocKey): DocKey {
-    val locale = canonicalLocale(c, key.locale)
+fun StudioApp.canonicalKey(campaign: Campaign, key: DocKey): DocKey {
+    val locale = canonicalLocale(campaign, key.locale)
     return if (locale == key.locale) key else key.copy(locale = locale)
 }
 
 /**
  * The creative that [text] names in the body of a request, "productId/formatId/locale": each part is checked as the
- * routes check them, and the locale is spelled as the campaign [c] spells it. Text of any other form is a 400 saying
+ * routes check them, and the locale is spelled as the campaign [campaign] spells it. Text of any other form is a 400 saying
  * [notAKey].
  */
-fun StudioApp.askedKey(c: Campaign, text: String, notAKey: String): DocKey {
+fun StudioApp.askedKey(campaign: Campaign, text: String, notAKey: String): DocKey {
     val key = DocKey.parse(text) ?: throw badRequest(notAKey)
     requireSlug("productId", key.productId); requireSlug("formatId", key.formatId); requireLocale(key.locale)
-    return canonicalKey(c, key)
+    return canonicalKey(campaign, key)
 }
 
 /**
  * [asked] spelled as the campaign spells it; a name Windows cannot create is a 400, and a locale the campaign does not
  * have is a 404.
  */
-fun StudioApp.canonicalLocale(c: Campaign, asked: String): String {
+fun StudioApp.canonicalLocale(campaign: Campaign, asked: String): String {
     if (isWindowsDeviceName(asked)) throw UnsafePathException("not a plain name: \"${asked.take(40)}\"")
-    return campaignViews.locales(c).firstOrNull { it.equals(asked, ignoreCase = true) } ?: throw notFound("This campaign has no \"$asked\" version.")
+    return campaignViews.locales(campaign).firstOrNull { it.equals(asked, ignoreCase = true) } ?: throw notFound("This campaign has no \"$asked\" version.")
 }
 
 /** A first build: the template's output, normalized. */
-suspend fun StudioApp.newDocument(c: Campaign, key: DocKey): BuildResult =
-    when (val fresh = freshDocument(c, key, c.templateId)) {
+suspend fun StudioApp.newDocument(campaign: Campaign, key: DocKey): BuildResult =
+    when (val fresh = freshDocument(campaign, key, campaign.templateId)) {
         is Failed -> fresh
-        is Built -> Built(normalize(fresh.document, renderContexts.forBrand(c.brandId).context(key.locale)))
+        is Built -> Built(normalize(fresh.document, renderContexts.forBrand(campaign.brandId).context(key.locale)))
     }
 
 /**
- * [doc] with only the content overrides left on its slot layers: what a different design can still use of the user's
+ * [document] with only the content overrides left on its slot layers: what a different design can still use of the user's
  * edits (the merge itself does the same for a switch).
  */
-private fun withContentOverridesOnly(doc: CreativeDocument): CreativeDocument = doc.copy(layers = doc.layers.map { layer ->
+private fun withContentOverridesOnly(document: CreativeDocument): CreativeDocument = document.copy(layers = document.layers.map { layer ->
     if (layer.slot == null || layer.overrides.all { it in contentOverrides }) layer else layer.withOverrides(layer.overrides.filter { it in contentOverrides }.toSet())
 })
 
@@ -171,7 +171,7 @@ private fun withContentOverridesOnly(doc: CreativeDocument): CreativeDocument = 
  * it is saved.
  */
 suspend fun StudioApp.rebuiltDocument(
-    c: Campaign,
+    campaign: Campaign,
     key: DocKey,
     current: CreativeDocument,
     templateId: String? = null,
@@ -181,14 +181,14 @@ suspend fun StudioApp.rebuiltDocument(
 ): BuildResult {
     val origin = current.origin
     val own = origin?.takeIf { it.templateOverridden }?.templateId
-    val design = templateId ?: own ?: c.templateId
+    val design = templateId ?: own ?: campaign.templateId
     // The columns are laid out for the words the creative draws; when they do not fit that way, for the campaign's, and
     // the review says that the person's do not.
-    val fresh = freshDocument(c, key, design, allowCandidate, words = current).takeIf { it is Built } ?: freshDocument(c, key, design, allowCandidate)
+    val fresh = freshDocument(campaign, key, design, allowCandidate, words = current).takeIf { it is Built } ?: freshDocument(campaign, key, design, allowCandidate)
     if (fresh !is Built) return fresh
     val base = current.copy(removedSlots = current.removedSlots - restore).let { if (keep == KeepOverrides.CONTENT) withContentOverridesOnly(it) else it }
     val merged = mergeRebuild(fresh.document, base, keepAll = keep == KeepOverrides.ALL)
     val chosen = templateId != null || own != null
     val result = merged.copy(origin = merged.origin?.copy(templateOverridden = chosen))
-    return Built(normalize(result, renderContexts.forBrand(c.brandId).context(key.locale)))
+    return Built(normalize(result, renderContexts.forBrand(campaign.brandId).context(key.locale)))
 }

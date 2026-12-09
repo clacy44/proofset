@@ -78,43 +78,43 @@ class DocumentService(private val app: StudioApp) {
 
     /** The document, with the renderer's metrics for every layer. */
     suspend fun view(campaignId: String, key: DocKey): DocumentView = app.computing(campaignId) {
-        val (c, doc) = withContext(Dispatchers.IO) {
+        val (campaign, document) = withContext(Dispatchers.IO) {
             app.campaigns.require(campaignId) to requireDocument(campaignId, key)
         }
-        viewOf(c, key, doc)
+        viewOf(campaign, key, document)
     }
 
     private suspend fun viewOf(
-        c: Campaign,
+        campaign: Campaign,
         key: DocKey,
-        doc: CreativeDocument,
+        document: CreativeDocument,
         restored: List<RestoreOutcome>? = null
     ): DocumentView {
-        val problems = validateDocument(doc)
+        val problems = validateDocument(document)
         if (problems.isNotEmpty()) throw invalid("The saved creative $key has problems.", problems)
-        val brand = app.renderContexts.forBrand(c.brandId)
-        val ctx = brand.context(key.locale)
+        val brand = app.renderContexts.forBrand(campaign.brandId)
+        val renderContext = brand.context(key.locale)
         return DocumentView(
             key.toString(),
-            doc,
-            doc.layers.associate { it.id to measureLayer(it, ctx) },
+            document,
+            document.layers.associate { it.id to measureLayer(it, renderContext) },
             brand.seal,
             brand.meta.instance,
-            notShown = notShownOf(doc),
+            notShown = notShownOf(document),
             restored = restored
         )
     }
 
     /**
-     * Every slot missing from [doc] and why: first the ones the person deleted (by slot), then the ones the layout left
+     * Every slot missing from [document] and why: first the ones the person deleted (by slot), then the ones the layout left
      * out (in the order it recorded them, once per slot, and only while the slot still has no layer). A deleted slot is
      * said as deleted even when the layout also left it out.
      */
-    private fun notShownOf(doc: CreativeDocument): List<NotShownSlot> {
-        val deleted = doc.removedSlots.sorted().map { NotShownSlot(it, DropKind.DELETED) }
-        val shown = doc.layers.mapNotNull { it.slot }.toSet()
-        val left = doc.origin?.dropped.orEmpty()
-            .filter { it.slot !in doc.removedSlots && it.slot !in shown }
+    private fun notShownOf(document: CreativeDocument): List<NotShownSlot> {
+        val deleted = document.removedSlots.sorted().map { NotShownSlot(it, DropKind.DELETED) }
+        val shown = document.layers.mapNotNull { it.slot }.toSet()
+        val left = document.origin?.dropped.orEmpty()
+            .filter { it.slot !in document.removedSlots && it.slot !in shown }
             .distinctBy { it.slot }
             .map { NotShownSlot(it.slot, it.kind ?: legacyDropKind(it.reason), it.reason) }
         return deleted + left
@@ -123,8 +123,8 @@ class DocumentService(private val app: StudioApp) {
     // ---- matrix
 
     suspend fun matrix(campaignId: String): Matrix {
-        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
-        return withContext(Dispatchers.Default) { app.matrixOf(c) }
+        val campaign = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
+        return withContext(Dispatchers.Default) { app.matrixOf(campaign) }
     }
 
     // ---- build
@@ -135,20 +135,20 @@ class DocumentService(private val app: StudioApp) {
      * returned; a key that fails keeps its old document.
      */
     suspend fun build(campaignId: String, requested: List<String>?, mode: BuildMode): BuildDocumentsResponse {
-        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
-        val issues = briefIssues(c)
+        val campaign = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
+        val issues = briefIssues(campaign)
         if (issues.isNotEmpty()) throw invalid(
             "The creative brief is not complete, so nothing can be built yet.",
             issues
         )
-        val expected = app.campaignViews.expectedKeys(c)
+        val expected = app.campaignViews.expectedKeys(campaign)
         val keys = requested?.map { text ->
             val asked = DocKey.parse(text) ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
-            val key = app.canonicalKey(c, asked)
+            val key = app.canonicalKey(campaign, asked)
             expected.firstOrNull { it == key } ?: throw badRequest("The creative $key is not part of this campaign.")
         } ?: expected
         return app.computing(campaignId) {
-            app.workspace.withCampaignLock(campaignId) { buildKeys(c, keys, mode == BuildMode.REBUILD) }
+            app.workspace.withCampaignLock(campaignId) { buildKeys(campaign, keys, mode == BuildMode.REBUILD) }
         }
     }
 
@@ -156,29 +156,29 @@ class DocumentService(private val app: StudioApp) {
      * Builds [keys] under the caller's lock: new ones always; existing ones only when [rebuild] is set. The layout
      * runs on the compute pool and the reads and writes on the IO pool.
      */
-    suspend fun buildKeys(c: Campaign, keys: List<DocKey>, rebuild: Boolean): BuildDocumentsResponse {
+    suspend fun buildKeys(campaign: Campaign, keys: List<DocKey>, rebuild: Boolean): BuildDocumentsResponse {
         val built = mutableListOf<String>()
         val failed = mutableListOf<LayoutFailure>()
-        val known = withContext(Dispatchers.IO) { documents.failures(c.id).keys }
+        val known = withContext(Dispatchers.IO) { documents.failures(campaign.id).keys }
         // Once started, every key is rebuilt even if the caller is cancelled: a stop between two keys would leave some
         // creatives on the new design and others on the old one, and nothing repairs that later.
         withContext(NonCancellable) {
             for (key in keys) {
-                val current = withContext(Dispatchers.IO) { readDocument(c.id, key) }
+                val current = withContext(Dispatchers.IO) { readDocument(campaign.id, key) }
                 val result: BuildResult = when {
-                    current == null -> withContext(Dispatchers.Default) { app.newDocument(c, key) }
+                    current == null -> withContext(Dispatchers.Default) { app.newDocument(campaign, key) }
                     !rebuild || current.origin == null -> continue
-                    else -> withContext(Dispatchers.Default) { app.rebuiltDocument(c, key, current) }
+                    else -> withContext(Dispatchers.Default) { app.rebuiltDocument(campaign, key, current) }
                 }
                 when (result) {
                     is Failed -> {
                         failed += result.failure
-                        withContext(Dispatchers.IO) { documents.setFailure(c.id, key, result.failure) }
+                        withContext(Dispatchers.IO) { documents.setFailure(campaign.id, key, result.failure) }
                     }
                     is Built -> {
                         withContext(Dispatchers.IO) {
-                            store(c.id, key, current, result.document)
-                            if (key.toString() in known) documents.setFailure(c.id, key, null)
+                            store(campaign.id, key, current, result.document)
+                            if (key.toString() in known) documents.setFailure(campaign.id, key, null)
                         }
                         built += key.toString()
                     }
@@ -192,8 +192,8 @@ class DocumentService(private val app: StudioApp) {
      * Rebuilds the keys that already have a document (a campaign change reached them); used by Propagation and by the
      * import of a finished run.
      */
-    suspend fun rebuildKeys(c: Campaign, keys: List<DocKey>): BuildDocumentsResponse =
-        buildKeys(c, keys, rebuild = true)
+    suspend fun rebuildKeys(campaign: Campaign, keys: List<DocKey>): BuildDocumentsResponse =
+        buildKeys(campaign, keys, rebuild = true)
 
     /**
      * Saves [next] unless it equals what is stored (a rebuild that changed nothing must not stale an approval). A
@@ -324,9 +324,9 @@ class DocumentService(private val app: StudioApp) {
      * Hands the named properties back to the template: the overrides go, then a merge with the template's output fills
      * them in.
      */
-    private suspend fun returnToTemplate(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument =
-        when (val fresh = app.freshDocument(c, key, doc.origin?.takeIf { it.templateOverridden }?.templateId ?: c.templateId, words = doc)) {
+    private suspend fun returnToTemplate(campaign: Campaign, key: DocKey, document: CreativeDocument): CreativeDocument =
+        when (val fresh = app.freshDocument(campaign, key, document.origin?.takeIf { it.templateOverridden }?.templateId ?: campaign.templateId, words = document)) {
             is Failed -> throw layoutFailure(fresh.failure)
-            is Built -> mergeRebuild(fresh.document, doc, keepAll = true).let { it.copy(origin = it.origin?.copy(templateOverridden = doc.origin?.templateOverridden == true)) }
+            is Built -> mergeRebuild(fresh.document, document, keepAll = true).let { it.copy(origin = it.origin?.copy(templateOverridden = document.origin?.templateOverridden == true)) }
         }
 }

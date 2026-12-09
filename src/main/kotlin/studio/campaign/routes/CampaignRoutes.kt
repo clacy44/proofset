@@ -71,7 +71,7 @@ private fun defaultFormatIds(app: StudioApp, brand: Brand): List<String> {
 /** A direction as it is stored: trimmed, and none when blank. */
 private fun directionOf(text: String?): String? = text?.trim()?.takeIf { it.isNotEmpty() }
 
-private fun StudioApp.viewOf(c: Campaign): CampaignView = campaignViews.view(c)
+private fun StudioApp.viewOf(campaign: Campaign): CampaignView = campaignViews.view(campaign)
 
 private fun humanize(id: String): String = id.replace('-', ' ').replaceFirstChar { it.uppercase() }
 

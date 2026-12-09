@@ -96,13 +96,13 @@ internal fun inkBounds(laid: LaidOutText, placement: Placement, spread: Double):
  * The text of a text layer set in its box: at fontSize, or, when the layer has a fit, at the largest size from
  * fit.maxSize down to fit.minSize that wraps within the allowed lines and the box height.
  */
-internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
+internal fun planText(layer: TextLayer, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
-    val resolved = ctx.fonts.resolve(layer.font, ctx.tokens)
-    val text = applyTransform(layer.text, layer.transform, ctx.locale)
+    val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
+    val text = applyTransform(layer.text, layer.transform, renderContext.locale)
     val fit = layer.fit
     val allowed = listOfNotNull(fit?.maxLines, layer.maxLines).minOrNull()
-    val laid = chooseLayout(text, resolved.font, layer, box, allowed, ctx.locale)
+    val laid = chooseLayout(text, resolved.font, layer, box, allowed, renderContext.locale)
     val font = fontBox(resolved.font, laid.size, layer.letterSpacing)
     val placement = place(laid, box, layer.lineHeight, layer.align, layer.verticalAlign, font)
     val overflow = laid.wordTooWide || (allowed != null && laid.lines.size > allowed) ||
@@ -110,11 +110,11 @@ internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
     val outline = layer.outline?.takeIf { it.width > 0.0 }
     val spread = outline?.width ?: 0.0
     val ink = inkBounds(laid, placement, spread)
-    val shadow = shadowSpec(layer.shadow, ctx)
-    val fill = resolveColor(layer.color, ctx.tokens)
+    val shadow = shadowSpec(layer.shadow, renderContext)
+    val fill = resolveColor(layer.color, renderContext.tokens)
     val accentAt = layer.accent?.let { accent -> accentLineIndex(laid.lines.map { line -> line.width }, accent.line) }
-    val accentFill = layer.accent?.takeIf { accentAt != null }?.let { resolveColor(it.color, ctx.tokens) }
-    val outlineColor = outline?.let { resolveColor(it.color, ctx.tokens) }
+    val accentFill = layer.accent?.takeIf { accentAt != null }?.let { resolveColor(it.color, renderContext.tokens) }
+    val outlineColor = outline?.let { resolveColor(it.color, renderContext.tokens) }
     val metrics = metricsFor(
         layer, ink ?: Box(box.x, box.y, 0.0, 0.0), shadow,
         TextMetrics(

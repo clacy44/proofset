@@ -74,7 +74,7 @@ internal class LayoutBuilder(
     val bannerShare: Double? = null
 ) {
     val frame = frameOf(format)
-    val ctx = RenderContext(tokens, fonts, { null }, Locale.forLanguageTag(content.locale))
+    val renderContext = RenderContext(tokens, fonts, { null }, Locale.forLanguageTag(content.locale))
     val layers = mutableListOf<Layer>()
     val dropped = mutableListOf<DroppedSlot>()
     val squeezed = mutableListOf<SqueezedSlot>()
@@ -97,7 +97,7 @@ internal class LayoutBuilder(
      * The font a layer is written with: the template's family and weight, the weight moved to the brand's (see
      * [brandedWeight]). Fitting measures this reference, so the document says what is drawn and what was measured.
      */
-    fun fontRef(family: String, weight: Int) = FontRef(family, brandedWeight(family, weight, tokens, ctx.fonts))
+    fun fontRef(family: String, weight: Int) = FontRef(family, brandedWeight(family, weight, tokens, renderContext.fonts))
 
     fun failure(slot: String, reason: String, needed: Double? = null, available: Double? = null) =
         LayoutFailure(template.id, format.id, content.productId, content.locale, slot, reason, needed, available)
@@ -172,7 +172,7 @@ internal class LayoutBuilder(
         if (layers.none { it is ShapeLayer && isBannerSlot(it.slot) }) return
         val room = CLEARANCE * frame.u
         // With a larger picture the copy is also held to its ink, which a brush script reaches past its line box with.
-        val ink = if (bannerShare == null) emptyList() else layers.filter { it is TextLayer || it is CtaLayer }.map { measureLayer(it, ctx).bounds }
+        val ink = if (bannerShare == null) emptyList() else layers.filter { it is TextLayer || it is CtaLayer }.map { measureLayer(it, renderContext).bounds }
         val others = buildList {
             addAll(this@LayoutBuilder.copyBoxes)
             addAll(ink)
@@ -366,7 +366,7 @@ internal class LayoutBuilder(
         )
         // The renderer sets a badge's words smaller to fit; when they do not fit even at its smallest size the badge is
         // left out (the review would warn).
-        val drawn = planBadge(badge, ctx).metrics.text
+        val drawn = planBadge(badge, renderContext).metrics.text
         if (drawn != null && drawn.overflow) {
             dropped += DroppedSlot("badge", "too small for its words", DropKind.NO_ROOM)
             return null
@@ -413,7 +413,7 @@ internal class LayoutBuilder(
             textColor = spec.textColor,
             fill = SolidFill(spec.fill)
         )
-        val words = planBadge(trial, ctx).metrics.text ?: return area
+        val words = planBadge(trial, renderContext).metrics.text ?: return area
         if (words.overflow || words.lineWidths.isEmpty()) return area
         val height = min(area.height, HUG_HEIGHT * words.contentHeight)
         val width = min(area.width, words.lineWidths.max() + HUG_PADDING * height)

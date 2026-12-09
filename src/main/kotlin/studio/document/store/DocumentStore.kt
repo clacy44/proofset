@@ -88,8 +88,8 @@ class DocumentStore(private val ws: Workspace) {
         val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
         if (!Files.isRegularFile(file)) return null
         val bytes = Files.readAllBytes(file)
-        val doc = decodeDocument(String(bytes, Charsets.UTF_8))
-        return doc to DocStamp(doc.revision, sha256Hex(bytes))
+        val document = decodeDocument(String(bytes, Charsets.UTF_8))
+        return document to DocStamp(document.revision, sha256Hex(bytes))
     }
 
     /** The stored revision, read without decoding the layers; null when there is no such document. */

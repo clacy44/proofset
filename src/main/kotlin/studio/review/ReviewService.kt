@@ -111,9 +111,9 @@ class ReviewService(private val app: StudioApp) {
      * again.
      */
     fun all(campaignId: String): List<ReviewResult> {
-        val c = app.campaigns.require(campaignId)
+        val campaign = app.campaigns.require(campaignId)
         val approvals = app.reviews.approvals(campaignId)
-        val brandStamp = brandStampOf(app.brands, c.brandId)
+        val brandStamp = brandStampOf(app.brands, campaign.brandId)
         return app.documents.keys(campaignId).mapNotNull { key ->
             val stored = app.reviews.readReview(campaignId, key) ?: return@mapNotNull null
             present(stored, creativeState(app.documents, campaignId, key, brandStamp), approvals[key.toString()])
@@ -125,19 +125,19 @@ class ReviewService(private val app: StudioApp) {
      * since it was made. 404 when it was never reviewed.
      */
     fun current(campaignId: String, key: DocKey): ReviewResult {
-        val c = app.campaigns.require(campaignId)
+        val campaign = app.campaigns.require(campaignId)
         // Reading a stored record needs the creative to exist, not its brand kit: a creative whose kit is gone is shown
         // as stale (kit changed).
         if (app.documents.stamp(campaignId, key) == null) throw notFound(
             "There is no creative $key in campaign $campaignId."
         )
-        val now = stateOf(c, key)
+        val now = stateOf(campaign, key)
         val stored = app.reviews.readReview(campaignId, key) ?: throw notFound("The creative $key has not been reviewed yet.")
         return present(stored, now, app.reviews.approvals(campaignId)[key.toString()])
     }
 
-    private fun stateOf(c: Campaign, key: DocKey): CreativeState? =
-        creativeState(app.documents, c.id, key, brandStampOf(app.brands, c.brandId))
+    private fun stateOf(campaign: Campaign, key: DocKey): CreativeState? =
+        creativeState(app.documents, campaign.id, key, brandStampOf(app.brands, campaign.brandId))
 
     /**
      * Reviews [keys] (a few at a time) and returns the results in the order given. A creative that cannot be reviewed
@@ -174,14 +174,14 @@ class ReviewService(private val app: StudioApp) {
         withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         app.workspace.withCampaignLock(campaignId) {
             withContext(Dispatchers.IO) {
-                val c = app.campaigns.require(campaignId)
+                val campaign = app.campaigns.require(campaignId)
                 val (doc, stamp) = documents.readStamped(campaignId, key)
                     ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
                 if (request.revision != doc.revision) throw revisionConflict(doc.revision)
                 val now = CreativeState(
                     doc.revision,
                     stamp.sha256,
-                    brandStampOf(app.brands, c.brandId) ?: throw missingBrandKit(c.brandId)
+                    brandStampOf(app.brands, campaign.brandId) ?: throw missingBrandKit(campaign.brandId)
                 )
                 val stored = app.reviews.readReview(campaignId, key)
                 val review = stored?.takeIf { it.countsFor(now) }
@@ -234,21 +234,21 @@ class ReviewService(private val app: StudioApp) {
         }
     }
 
-    private suspend fun reviewOf(c: Campaign, key: DocKey, doc: CreativeDocument, documentHash: String): ReviewResult {
-        val problems = validateDocument(doc)
+    private suspend fun reviewOf(campaign: Campaign, key: DocKey, document: CreativeDocument, documentHash: String): ReviewResult {
+        val problems = validateDocument(document)
         if (problems.isNotEmpty()) throw invalid(
             "The saved creative $key has problems and cannot be reviewed.",
             problems
         )
-        val brand = app.renderContexts.forBrand(c.brandId)
-        val ctx = brand.context(key.locale)
-        val rendered = renderDocument(doc, ctx, 1.0)
-        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
-        val background = renderDocument(doc, ctx, 1.0, copy)
-        val outcomes = reviewCreative(doc, rendered, background, ctx, brand.kit, factsOf(c, doc))
+        val brand = app.renderContexts.forBrand(campaign.brandId)
+        val renderContext = brand.context(key.locale)
+        val rendered = renderDocument(document, renderContext, 1.0)
+        val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+        val background = renderDocument(document, renderContext, 1.0, copy)
+        val outcomes = reviewCreative(document, rendered, background, renderContext, brand.kit, factsOf(campaign, document))
         return ReviewResult(
             key.toString(),
-            doc.revision,
+            document.revision,
             nowIso(),
             worst(outcomes),
             outcomes,
@@ -259,12 +259,12 @@ class ReviewService(private val app: StudioApp) {
     }
 
     /**
-     * What the run knows about [doc] that the document alone does not say: what the asset library knows about its
+     * What the run knows about [document] that the document alone does not say: what the asset library knows about its
      * pictures (which are stand-ins, which were generated, which from a reference photo), and which of its words the
      * campaign marks as written by a model and not yet confirmed.
      */
-    private fun factsOf(c: Campaign, doc: CreativeDocument): CreativeFacts {
-        val provenance = doc.layers.filterIsInstance<ImageLayer>().map { it.asset }.toSet().associateWith { app.assets
+    private fun factsOf(campaign: Campaign, document: CreativeDocument): CreativeFacts {
+        val provenance = document.layers.filterIsInstance<ImageLayer>().map { it.asset }.toSet().associateWith { app.assets
             .get(it)
             ?.provenance }
         val generated = provenance.filterValues { it != null && it.origin == AssetOrigin.GENERATED && !it.placeholder }
@@ -272,7 +272,7 @@ class ReviewService(private val app: StudioApp) {
             placeholderAssets = provenance.filterValues { it?.placeholder == true }.keys,
             generatedAssets = generated.keys,
             generatedFromReference = generated.filterValues { it!!.derivedFrom.isNotEmpty() }.keys,
-            machineTranslated = machineTranslatedLayers(c, doc)
+            machineTranslated = machineTranslatedLayers(campaign, document)
         )
     }
 }

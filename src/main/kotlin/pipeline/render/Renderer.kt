@@ -39,12 +39,12 @@ class RenderContext(
  * is not in [hide], visible or not.
  */
 fun renderDocument(
-    doc: CreativeDocument,
-    ctx: RenderContext,
+    document: CreativeDocument,
+    renderContext: RenderContext,
     scale: Double = 1.0,
     hide: Set<String> = emptySet()
 ): RenderedDocument {
-    val artboard = doc.artboard
+    val artboard = document.artboard
     val image = BufferedImage(
         max(1, (artboard.width * scale).roundToInt()),
         max(1, (artboard.height * scale).roundToInt()),
@@ -52,15 +52,15 @@ fun renderDocument(
     )
     val g = createGraphics(image)
     artboard.background?.let {
-        g.color = resolveColor(it, ctx.tokens)
+        g.color = resolveColor(it, renderContext.tokens)
         g.fillRect(0, 0, image.width, image.height)
     }
     g.scale(scale, scale)
-    val groups = doc.layers.filterIsInstance<GroupLayer>().associateBy { it.id }
+    val groups = document.layers.filterIsInstance<GroupLayer>().associateBy { it.id }
     val metrics = LinkedHashMap<String, LayerMetrics>()
-    for (layer in doc.layers) {
+    for (layer in document.layers) {
         if (layer.id in hide) continue
-        val plan = planLayer(layer, ctx)
+        val plan = planLayer(layer, renderContext)
         metrics[layer.id] = plan.metrics
         if (layer is GroupLayer) continue
         val group = layer.groupId?.let { groups[it] }
@@ -95,9 +95,9 @@ class RenderedDocument(
  * One layer alone, for the editor's sprites; null for a GroupLayer. See [LayerMetrics.sprite] for what the image
  * covers.
  */
-fun renderLayer(layer: Layer, ctx: RenderContext, scale: Double): LayerSprite? {
+fun renderLayer(layer: Layer, renderContext: RenderContext, scale: Double): LayerSprite? {
     if (layer is GroupLayer) return null
-    val plan = planLayer(layer, ctx)
+    val plan = planLayer(layer, renderContext)
     return LayerSprite(spriteImage(plan, scale), plan.metrics)
 }
 
@@ -107,14 +107,14 @@ class LayerSprite(
 )
 
 /** Layout and measurement without pixels; used for text layout and CTA hugging (see [ctaHugSize]). */
-fun measureLayer(layer: Layer, ctx: RenderContext): LayerMetrics = planLayer(layer, ctx).metrics
+fun measureLayer(layer: Layer, renderContext: RenderContext): LayerMetrics = planLayer(layer, renderContext).metrics
 
-internal fun planLayer(layer: Layer, ctx: RenderContext): LayerPlan = when (layer) {
-    is TextLayer -> planText(layer, ctx)
-    is ShapeLayer -> planShape(layer, ctx)
-    is ImageLayer -> planImage(layer, ctx)
-    is LogoLayer -> planLogo(layer, ctx)
-    is CtaLayer -> planCta(layer, ctx)
-    is BadgeLayer -> planBadge(layer, ctx)
+internal fun planLayer(layer: Layer, renderContext: RenderContext): LayerPlan = when (layer) {
+    is TextLayer -> planText(layer, renderContext)
+    is ShapeLayer -> planShape(layer, renderContext)
+    is ImageLayer -> planImage(layer, renderContext)
+    is LogoLayer -> planLogo(layer, renderContext)
+    is CtaLayer -> planCta(layer, renderContext)
+    is BadgeLayer -> planBadge(layer, renderContext)
     is GroupLayer -> LayerPlan(metricsFor(layer, layerBox(layer), null), null) { _, _ -> }
 }

@@ -118,7 +118,7 @@ private fun seedFolders(app: StudioApp): List<Campaign>? {
     val now = nowIso()
     val formatIds = app.formats.presets().filter { it.inDefaultSet }.map { it.id }
     val campaigns = seeds.map { it.campaign(now, formatIds) }
-    val campaignOfProduct = campaigns.flatMap { c -> c.brief.products.map { it.id to c.id } }.toMap()
+    val campaignOfProduct = campaigns.flatMap { campaign -> campaign.brief.products.map { it.id to campaign.id } }.toMap()
     val nameOfProduct = seeds.flatMap { it.productNames.entries }.associate { it.key to it.value }
 
     // 1. Brands, then 2. their assets.

@@ -19,7 +19,7 @@ internal fun imageResolution(input: CheckInput): List<CheckOutcome> {
 }
 
 private fun imageResolutionOf(input: CheckInput, layer: ImageLayer): List<CheckOutcome> = listOfNotNull(run {
-    val image = input.ctx.images.image(layer.asset)
+    val image = input.renderContext.images.image(layer.asset)
         // The picture is reported as missing_image; here it is only said that its resolution could not be measured.
         ?: return@run notChecked("image_resolution", "The picture in ${label(layer)} did not load, so its resolution was not checked.", layer.id)
     val iw = image.width.toDouble()

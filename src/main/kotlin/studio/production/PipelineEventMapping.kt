@@ -71,18 +71,18 @@ class ForwardedEvent(
 )
 
 /**
- * The job event for [e] in campaign [c]. Names are the campaign's own (product names, format names) so that a sentence
+ * The job event for [e] in campaign [campaign]. Names are the campaign's own (product names, format names) so that a sentence
  * reads on its own; [formatName] gives a format's name. The data is the PipelineEvent as the pipeline wrote it, without
  * its "type" tag; the document a creativeDone carries stays in memory and is never part of it.
  */
 fun forwardPipelineEvent(
     e: PipelineEvent,
-    c: Campaign,
+    campaign: Campaign,
     /** The recorded origin of the picture chosen as a product's hero, or null when none is chosen. */
     heroOrigin: (productId: String) -> AssetOrigin? = { null },
     formatName: (String) -> String?
 ): ForwardedEvent {
-    fun product(id: String) = c.brief.products.firstOrNull { it.id == id }?.name ?: id
+    fun product(id: String) = campaign.brief.products.firstOrNull { it.id == id }?.name ?: id
     fun creative(productId: String, formatId: String, locale: String) = "${product(productId)}, ${formatName(formatId) ?: formatId} ($locale)"
     val tree = studioJson.encodeToJsonElement(PipelineEvent.serializer(), e) as JsonObject
     val data = JsonObject(tree.filterKeys { it != "type" })
@@ -103,7 +103,7 @@ fun forwardPipelineEvent(
             "${creative(e.productId, e.formatId, e.locale)} could not be created: ${e.reason}",
             buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } }
         )
-        is RunWarning -> studioWarning(e.message, c).let { said ->
+        is RunWarning -> studioWarning(e.message, campaign).let { said ->
             ForwardedEvent(
                 type,
                 null,
@@ -130,7 +130,7 @@ private val adCopyWarning = Regex("no call to action or legal line for (\\S+): a
  * fails when the pipeline rewords one) and said again in terms of the studio's pages. Any other warning is passed on as
  * it is.
  */
-fun studioWarning(text: String, c: Campaign): String {
+fun studioWarning(text: String, campaign: Campaign): String {
     placeholderWarning.matchEntire(text)?.let { m ->
         val n = m.groupValues[1].toInt()
         return (if (n == 1) "1 placeholder picture was used" else "$n placeholder pictures were used") +
@@ -138,7 +138,7 @@ fun studioWarning(text: String, c: Campaign): String {
     }
     referenceWarning.matchEntire(text)?.let { m ->
         val id = m.groupValues[1]
-        val name = c.brief.products.firstOrNull { it.id == id }?.name ?: id
+        val name = campaign.brief.products.firstOrNull { it.id == id }?.name ?: id
         return "The reference photo of $name was not used, because the ${m.groupValues[2]} generator cannot take one."
     }
     adCopyWarning.matchEntire(text)?.let { m ->

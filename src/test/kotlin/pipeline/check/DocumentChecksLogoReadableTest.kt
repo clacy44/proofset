@@ -41,8 +41,8 @@ private fun backdrop(color: String) = shapeLayer(
 private fun on(vararg layers: Layer): CreativeDocument =
     doc(480, 320, *layers).let { it.copy(artboard = it.artboard.copy(safeArea = Insets(0.0, 0.0, 0.0, 0.0))) }
 
-private fun readable(document: CreativeDocument, ctx: RenderContext = coffee.context("en")): List<CheckOutcome> =
-    review(document, ctx, coffee.kit).of("logo_readable")
+private fun readable(document: CreativeDocument, renderContext: RenderContext = coffee.context("en")): List<CheckOutcome> =
+    review(document, renderContext, coffee.kit).of("logo_readable")
 
 /**
  * The check that warns when a logo cannot be read on the flat color under it (DocumentChecks.kt, next to the minimum

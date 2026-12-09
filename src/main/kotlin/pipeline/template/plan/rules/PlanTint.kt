@@ -23,22 +23,22 @@ internal fun tintExtremes(tint: Color, amount: Int): Pair<Color, Color> {
 }
 
 /**
- * Why words laid on a tinted photograph of [doc] cannot be read on it: for every visible text that meets the box of a
+ * Why words laid on a tinted photograph of [document] cannot be read on it: for every visible text that meets the box of a
  * tinted picture, the words must reach the contrast their size and weight need ([neededContrast]) against the tint over
  * black and against the tint over white, the worst cases of any photograph. A tint that is too light under light words,
  * or too dark under dark ones, or a mid tint under either, is told with the two ratios it has. One sentence for each
  * text and tinted picture.
  */
-internal fun tintGroundProblems(doc: CreativeDocument, ctx: RenderContext): List<String> {
-    val pictures = doc.layers.filterIsInstance<ImageLayer>().filter { it.visible && it.tone.mode == ToneMode.TINTED && it.tone.tint != null }
+internal fun tintGroundProblems(document: CreativeDocument, renderContext: RenderContext): List<String> {
+    val pictures = document.layers.filterIsInstance<ImageLayer>().filter { it.visible && it.tone.mode == ToneMode.TINTED && it.tone.tint != null }
     if (pictures.isEmpty()) return emptyList()
-    return doc.layers.filterIsInstance<TextLayer>().filter { it.visible }.flatMap { text ->
+    return document.layers.filterIsInstance<TextLayer>().filter { it.visible }.flatMap { text ->
         pictures.filter { it.meets(text) }.mapNotNull { picture ->
             val (overBlack, overWhite) = tintExtremes(
-                resolveColor(checkNotNull(picture.tone.tint), ctx.tokens),
+                resolveColor(checkNotNull(picture.tone.tint), renderContext.tokens),
                 picture.tone.amount.coerceIn(0, 100)
             )
-            val words = resolveColor(text.color, ctx.tokens)
+            val words = resolveColor(text.color, renderContext.tokens)
             val needed = neededContrast(text.fontSize, text.font.weight)
             val black = contrastRatio(words, overBlack)
             val white = contrastRatio(words, overWhite)

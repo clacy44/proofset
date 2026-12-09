@@ -60,14 +60,14 @@ private fun wobble(seed: Int, i: Int): Double {
  * off the words and leaves out the others; their edges and ends differ by the area's own numbers and by nothing that
  * changes between runs.
  */
-internal fun brush(f: MarkFrame): List<MarkPart> {
+internal fun brush(frame: MarkFrame): List<MarkPart> {
     val angle = Math.toRadians(DIAGONAL_DEGREES.toDouble())
     val run = cos(angle)
     val rise = sin(angle)
-    val bundle = f.short * BRUSH_BUNDLE
-    val length = min((f.width - bundle * rise) / run, (f.height - bundle * run) / rise).coerceAtLeast(0.2)
+    val bundle = frame.short * BRUSH_BUNDLE
+    val length = min((frame.width - bundle * rise) / run, (frame.height - bundle * run) / rise).coerceAtLeast(0.2)
     val thickness = bundle / (1 + (BRUSH_STROKES - 1) * BRUSH_PITCH)
-    val seed = f.area.x * 131 + f.area.y * 31 + f.area.w * 7 + f.area.h
+    val seed = frame.area.x * 131 + frame.area.y * 31 + frame.area.w * 7 + frame.area.h
     val strokes = (0 until BRUSH_STROKES).map { k ->
         val start = length * (brushStarts[k] + 0.015 * (1 + wobble(seed, 900 + k)))
         val long = length * brushLengths[k]
@@ -87,15 +87,15 @@ internal fun brush(f: MarkFrame): List<MarkPart> {
     val high = all.maxOf { it.second } - top
     // The edges jitter a little past the nominal bundle: one scale for every point keeps the angle and the bundle
     // inside the area.
-    val fit = min(1.0, min(f.width / wide, f.height / high))
-    val dx = (f.width - wide * fit) / 2
-    val dy = (f.height - high * fit) / 2
+    val fit = min(1.0, min(frame.width / wide, frame.height / high))
+    val dx = (frame.width - wide * fit) / 2
+    val dy = (frame.height - high * fit) / 2
     return strokes.map { outline ->
         val points = outline.map { (x, y) -> (x - left) * fit + dx to (y - top) * fit + dy }
         val x0 = points.minOf { it.first }
         val y0 = points.minOf { it.second }
         val across = points.maxOf { it.first } - x0
         val down = points.maxOf { it.second } - y0
-        polygon(f, x0, y0, across, down, points.map { (x, y) -> point((x - x0) / across, (y - y0) / down) })
+        polygon(frame, x0, y0, across, down, points.map { (x, y) -> point((x - x0) / across, (y - y0) / down) })
     }
 }

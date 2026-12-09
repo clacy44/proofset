@@ -147,7 +147,7 @@ internal fun LayoutBuilder.buttonWidthOf(stack: StackSpec): Double? {
     val item = stack.items.firstOrNull { it.slot == "cta" } ?: return null
     val text = contentFor("cta") ?: return null
     val entry = entryFor(item, text)
-    return ctaHugSize(ctaFor(entry, stack, entry.maxSize, frame.width), ctx).first
+    return ctaHugSize(ctaFor(entry, stack, entry.maxSize, frame.width), renderContext).first
 }
 
 /**
@@ -229,7 +229,7 @@ private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): Fit
         // side.
         val room = if (circle) min(box.width, box.height) else box.width
         return FitItem(slot, gap, entry.minSize, entry.maxSize, squeezeFloor, entry.item.yields) { size ->
-            val (hugW, hugH) = ctaHugSize(ctaFor(entry, stack, size, room), ctx)
+            val (hugW, hugH) = ctaHugSize(ctaFor(entry, stack, size, room), renderContext)
             val w = if (circle) max(hugW, hugH) else hugW
             val h = if (circle) w else hugH
             if (w <= room + 0.01) {
@@ -249,7 +249,7 @@ private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): Fit
             entry.font,
             size,
             box.width,
-            ctx,
+            renderContext,
             style.lineHeight,
             style.letterSpacing,
             lines,
@@ -277,7 +277,7 @@ private fun LayoutBuilder.inkFits(
     extentHeight: Double,
     lines: Int
 ): ItemFits {
-    val ink = measureLayer(textLayerAt(entry, stack, 0.0, 0.0, width, extentHeight, size, lines), ctx).bounds
+    val ink = measureLayer(textLayerAt(entry, stack, 0.0, 0.0, width, extentHeight, size, lines), renderContext).bounds
     return ItemFits(extentWidth, extentHeight, -ink.y, ink.y + ink.height - extentHeight)
 }
 
@@ -289,7 +289,7 @@ private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double):
         entry.font,
         size,
         width,
-        ctx,
+        renderContext,
         style.lineHeight,
         style.letterSpacing,
         null,
@@ -307,7 +307,7 @@ private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double):
             entry.font,
             size,
             100_000.0,
-            ctx,
+            renderContext,
             style.lineHeight,
             style.letterSpacing,
             null,
@@ -342,7 +342,7 @@ private fun LayoutBuilder.textLayer(
                 entry.font,
                 placed.size,
                 box.width,
-                ctx,
+                renderContext,
                 style.lineHeight,
                 style.letterSpacing,
                 null,
@@ -395,7 +395,7 @@ private fun LayoutBuilder.ctaFor(entry: Entry, stack: StackSpec, size: Double, w
     val circle = isCircle(entry)
     // What a button needs of the room [width] is its width, and for a circle its diameter: the larger of the two sides
     // it hugs.
-    fun needed(layer: CtaLayer) = ctaHugSize(layer, ctx).let { (w, h) -> if (circle) max(w, h) else w }
+    fun needed(layer: CtaLayer) = ctaHugSize(layer, renderContext).let { (w, h) -> if (circle) max(w, h) else w }
     val full = ctaPrototype(entry, stack, size)
     if (needed(full) <= width + 0.01) return full
     val bare = full.copy(icon = CtaIcon.NONE)

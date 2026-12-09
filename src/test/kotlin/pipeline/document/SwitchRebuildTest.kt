@@ -127,7 +127,7 @@ class SwitchRebuildTest {
 
     private fun Layer.asText(): TextLayer = this as TextLayer
 
-    private fun assertValid(doc: CreativeDocument) = assertEquals(emptyList(), validateDocument(doc))
+    private fun assertValid(document: CreativeDocument) = assertEquals(emptyList(), validateDocument(document))
 
     @Test
     fun `a switch gives the stacking of the fresh document and the same design keeps the stacking of the saved one`() {

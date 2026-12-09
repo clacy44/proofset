@@ -46,27 +46,27 @@ class CampaignViews(
      * The locales of the campaign: the pipeline's own rule (English, then the market's language when it has a
      * translation, then every other language the brief has text for).
      */
-    fun locales(c: Campaign): List<String> = localizedMessages(toBrief(c)).keys.toList()
+    fun locales(campaign: Campaign): List<String> = localizedMessages(toBrief(campaign)).keys.toList()
 
     /** Products x formats x locales, in that order of nesting. */
-    fun expectedKeys(c: Campaign): List<DocKey> {
-        val locales = locales(c)
-        return c.brief.products.flatMap { p -> c.formatIds.flatMap { f -> locales.map { l -> DocKey(p.id, f, l) } } }
+    fun expectedKeys(campaign: Campaign): List<DocKey> {
+        val locales = locales(campaign)
+        return campaign.brief.products.flatMap { p -> campaign.formatIds.flatMap { f -> locales.map { l -> DocKey(p.id, f, l) } } }
     }
 
-    fun view(c: Campaign): CampaignView {
+    fun view(campaign: Campaign): CampaignView {
         // The sentences and their fields are produced together, once: briefProblems is the messages of briefIssues.
-        val issues = briefIssues(c)
-        val (counts, status) = progress(c, issues)
-        return CampaignView(c, status, locales(c), issues.map { it.message }, counts, issues, heroesOf(c))
+        val issues = briefIssues(campaign)
+        val (counts, status) = progress(campaign, issues)
+        return CampaignView(campaign, status, locales(campaign), issues.map { it.message }, counts, issues, heroesOf(campaign))
     }
 
     /**
      * One entry per distinct product id of the brief (the first occurrence wins): what the chosen hero picture of that
      * product is.
      */
-    private fun heroesOf(c: Campaign): Map<String, HeroState> =
-        c.brief.products.map { it.id }.distinct().associateWith { heroState(c, it) }
+    private fun heroesOf(campaign: Campaign): Map<String, HeroState> =
+        campaign.brief.products.map { it.id }.distinct().associateWith { heroState(campaign, it) }
 
     /**
      * What the hero chosen for [productId] is, by the test the run itself uses to tell a stand-in from a real picture
@@ -76,8 +76,8 @@ class CampaignViews(
      * for a chosen hero. A product shown as a product and a backdrop with no real photograph chosen is what its cut-out
      * is.
      */
-    fun heroState(c: Campaign, productId: String): HeroState {
-        val media = c.media[productId]
+    fun heroState(campaign: Campaign, productId: String): HeroState {
+        val media = campaign.media[productId]
         val chosen = media?.heroAssetId?.let(assets::get)
         // A product shown as a product and a backdrop has its picture in the cut-out, whether or not a photograph was
         // ever chosen for it.
@@ -89,22 +89,22 @@ class CampaignViews(
         }
     }
 
-    /** The counts of [c] as they are now (what its status and band are made from). */
-    fun counts(c: Campaign): Counts = progress(c, emptyList()).first
+    /** The counts of [campaign] as they are now (what its status and band are made from). */
+    fun counts(campaign: Campaign): Counts = progress(campaign, emptyList()).first
 
-    fun summary(c: Campaign): CampaignSummary {
-        val (counts, status) = progress(c, briefIssues(c))
-        val brandName = brands.readBrand(c.brandId)?.name ?: c.brandId
+    fun summary(campaign: Campaign): CampaignSummary {
+        val (counts, status) = progress(campaign, briefIssues(campaign))
+        val brandName = brands.readBrand(campaign.brandId)?.name ?: campaign.brandId
         return CampaignSummary(
-            c.id,
-            c.name,
-            c.brandId,
+            campaign.id,
+            campaign.name,
+            campaign.brandId,
             brandName,
             status,
-            c.archived,
-            c.seeded,
-            c.updatedAt,
-            coverKey(c),
+            campaign.archived,
+            campaign.seeded,
+            campaign.updatedAt,
+            coverKey(campaign),
             counts
         )
     }
@@ -113,8 +113,8 @@ class CampaignViews(
      * A creative to stand for the campaign in lists: the first square social one that exists, else the first that
      * exists.
      */
-    private fun coverKey(c: Campaign): String? {
-        val existing = expectedKeys(c).filter { safely(false) { documents.exists(c.id, it) } }
+    private fun coverKey(campaign: Campaign): String? {
+        val existing = expectedKeys(campaign).filter { safely(false) { documents.exists(campaign.id, it) } }
         return (existing.firstOrNull { it.formatId == "social-square" } ?: existing.firstOrNull())?.toString()
     }
 
@@ -128,11 +128,11 @@ class CampaignViews(
         fallback
     }
 
-    private fun progress(c: Campaign, problems: List<InputProblem>): Pair<Counts, CampaignStatus> {
-        val expected = expectedKeys(c)
-        val failures = documents.failures(c.id)
-        val approvals = reviews.approvals(c.id)
-        val brandStamp = brandStampOf(brands, c.brandId)
+    private fun progress(campaign: Campaign, problems: List<InputProblem>): Pair<Counts, CampaignStatus> {
+        val expected = expectedKeys(campaign)
+        val failures = documents.failures(campaign.id)
+        val approvals = reviews.approvals(campaign.id)
+        val brandStamp = brandStampOf(brands, campaign.brandId)
         var built = 0
         var failed = 0
         var blocking = 0
@@ -143,12 +143,12 @@ class CampaignViews(
             val text = key.toString()
             // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval
             // count for nothing.
-            val stamp = safely(null) { documents.stamp(c.id, key) }
+            val stamp = safely(null) { documents.stamp(campaign.id, key) }
             if (isFailedCell(built = stamp != null, failure = failures[text])) failed++
             if (stamp == null) continue
             built++
             val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
-            val review = safely(null) { reviews.readReview(c.id, key) }
+            val review = safely(null) { reviews.readReview(campaign.id, key) }
             if (review.countsFor(now)) {
                 reviewed++
                 if (review!!.worst == Status.BLOCKING) blocking++
@@ -158,9 +158,9 @@ class CampaignViews(
         }
         val counts = Counts(expected.size, built, failed, blocking, warnings, approved, reviewed)
         val status = when {
-            c.archived -> CampaignStatus.ARCHIVED
+            campaign.archived -> CampaignStatus.ARCHIVED
             problems.isNotEmpty() -> CampaignStatus.DRAFT
-            documents.keys(c.id).isEmpty() -> CampaignStatus.READY
+            documents.keys(campaign.id).isEmpty() -> CampaignStatus.READY
             expected.isNotEmpty() && approved == expected.size -> CampaignStatus.APPROVED
             else -> CampaignStatus.IN_PRODUCTION
         }

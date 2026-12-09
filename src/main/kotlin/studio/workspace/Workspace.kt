@@ -174,10 +174,10 @@ class Workspace private constructor(
      * Puts the mirror back to what the folder holds for [targets], as far as it can: a failed batch left some of them
      * changed there. Never throws.
      */
-    private fun restoreMirror(m: WorkspaceMirror, targets: List<Path>) {
+    private fun restoreMirror(mirror: WorkspaceMirror, targets: List<Path>) {
         targets.forEach { target ->
             try {
-                if (Files.isRegularFile(target)) m.put(keyOf(target), Files.readAllBytes(target)) else m.delete(keyOf(target))
+                if (Files.isRegularFile(target)) mirror.put(keyOf(target), Files.readAllBytes(target)) else mirror.delete(keyOf(target))
             } catch (_: Exception) {
                 // The mirror cannot be reached: the next start makes the folder equal to the mirror either way.
             }
@@ -250,9 +250,9 @@ class Workspace private constructor(
      * Removes the key of [target] from the mirror, if it is there; never throws, because it undoes a copy that has
      * already failed.
      */
-    private fun dropFromMirror(m: WorkspaceMirror, target: Path) {
+    private fun dropFromMirror(mirror: WorkspaceMirror, target: Path) {
         try {
-            m.delete(keyOf(target))
+            mirror.delete(keyOf(target))
         } catch (_: Exception) {
             // The mirror cannot be reached: the copy is not on disk, so the next start makes the folder equal to the
             // mirror either way.

@@ -50,8 +50,8 @@ class ProviderCalls(
      * What the designer locates a scene's product with: the job's locator, with its requests reported as providerCall
      * events, and a 429 or a cancelled job stopping every later request.
      */
-    internal fun locating(ctx: JobContext, plan: DesignPlan): PictureLocating? =
-        plan.locator?.let { locator -> PictureLocating(locator, { locateCall(ctx, plan, locator, it) }, { plan.rateLimited != null || ctx.isCancelled }) }
+    internal fun locating(jobContext: JobContext, plan: DesignPlan): PictureLocating? =
+        plan.locator?.let { locator -> PictureLocating(locator, { locateCall(jobContext, plan, locator, it) }, { plan.rateLimited != null || jobContext.isCancelled }) }
 
     /**
      * One request to the locator, reported with a providerCall event of the kind "locate" (the writer's fields from the
@@ -60,7 +60,7 @@ class ProviderCalls(
      * the job's, made before any candidate, so that the page, which counts a failed providerCall against the candidate
      * it names, counts none.
      */
-    private fun locateCall(ctx: JobContext, plan: DesignPlan, locator: SubjectLocator, call: LocateCall) {
+    private fun locateCall(jobContext: JobContext, plan: DesignPlan, locator: SubjectLocator, call: LocateCall) {
         val seconds = "%.1f".format(Locale.ROOT, call.ms / 1000.0)
         val provider = locator.id.replaceFirstChar { it.uppercase() }
         val location = call.location
@@ -77,7 +77,7 @@ class ProviderCalls(
             else -> "$provider did not locate the product in picture ${call.number} after $seconds s: $failure"
         }
         emitProviderCall(
-            ctx,
+            jobContext,
             message,
             locator.id,
             locator.model,
@@ -98,7 +98,7 @@ class ProviderCalls(
 
     /** One call, reported with a providerCall event that holds its measured time, whether it came back or not. */
     internal suspend fun call(
-        ctx: JobContext,
+        jobContext: JobContext,
         plan: DesignPlan,
         index: Int,
         attempt: Int,
@@ -112,7 +112,7 @@ class ProviderCalls(
         try {
             val reply = plan.writer.write(planSystemPrompt(), prompt, pictures, thinking)
             providerCall(
-                ctx,
+                jobContext,
                 plan,
                 index,
                 attempt,
@@ -131,7 +131,7 @@ class ProviderCalls(
         } catch (e: Exception) {
             val facts = LayoutCallFacts(schemaRefusal = (e as? SchemaDroppedFailure)?.schemaRefusal)
             providerCall(
-                ctx,
+                jobContext,
                 plan,
                 index,
                 attempt,
@@ -149,7 +149,7 @@ class ProviderCalls(
     }
 
     private fun providerCall(
-        ctx: JobContext,
+        jobContext: JobContext,
         plan: DesignPlan,
         index: Int,
         attempt: Int,
@@ -165,7 +165,7 @@ class ProviderCalls(
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
         val message = if (failure == null) "Gemini returned a layout in $seconds s." else "Gemini did not return a layout after $seconds s: $failure"
         emitProviderCall(
-            ctx,
+            jobContext,
             message,
             plan.writer.id,
             plan.writer.model,
@@ -186,7 +186,7 @@ class ProviderCalls(
      * that kind of call has.
      */
     internal fun emitProviderCall(
-        ctx: JobContext,
+        jobContext: JobContext,
         message: String,
         provider: String,
         model: String,
@@ -201,7 +201,7 @@ class ProviderCalls(
         thinking: String?,
         more: JsonObjectBuilder.() -> Unit = {}
     ) {
-        ctx.emit(
+        jobContext.emit(
             "providerCall", message, null,
             buildJsonObject {
                 put("provider", provider); put("model", model); put("purpose", "layout"); put("index", index); put(
@@ -270,7 +270,7 @@ class ProviderCalls(
 
     internal fun record(
         plan: DesignPlan,
-        ctx: JobContext,
+        jobContext: JobContext,
         index: Int,
         attempt: Int,
         prompt: String,
@@ -286,7 +286,7 @@ class ProviderCalls(
     ) {
         val secrets = app.secretValues()
         app.layouts.writeAnswer(
-            ctx.jobId, index, attempt,
+            jobContext.jobId, index, attempt,
             LayoutAnswerFile(
                 PROMPT_VERSION, plan.writer.id, plan.writer.model, redactSecrets(prompt, secrets), redactSecrets(answer, secrets), outcome,
                 problems.map { redactSecrets(it, secrets) }.take(MAX_REASONS), if (schemaDropped) "jsonOnly" else "schema",

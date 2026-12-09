@@ -183,11 +183,11 @@ class BannerShareTest {
     /** The devices of [built] that meet the product or a piece of copy (its ink), as sentences. */
     private fun devicesMeeting(
         built: Built,
-        ctx: RenderContext
+        renderContext: RenderContext
     ): List<String> {
         val doc = built.document
         val product = built.product().let { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
-        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, ctx)
+        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, renderContext)
             .bounds
             .let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
         return doc.layers.filterIsInstance<ShapeLayer>().filter { isBannerSlot(it.slot) }.flatMap { layer ->

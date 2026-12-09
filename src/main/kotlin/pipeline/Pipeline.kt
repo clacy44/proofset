@@ -245,33 +245,33 @@ private fun makeCreative(
         return null
     }
 
-    val doc = when (val built = buildDocument(config.template, format, content, config.tokens, config.fonts)) {
+    val document = when (val built = buildDocument(config.template, format, content, config.tokens, config.fonts)) {
         is Built -> built.document
         is Failed -> {
             layoutFailures += built.failure
             return fail(built.failure.reason)
         }
     }
-    val problems = validateDocument(doc)
+    val problems = validateDocument(document)
     if (problems.isNotEmpty()) return fail("the document built for it is not valid: ${problems.first()}")
 
-    val ctx = RenderContext(config.tokens, config.fonts, images, Locale.forLanguageTag(locale))
-    val rendered = renderDocument(doc, ctx, 1.0)
-    val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
-    val background = renderDocument(doc, ctx, 1.0, copy)
+    val renderContext = RenderContext(config.tokens, config.fonts, images, Locale.forLanguageTag(locale))
+    val rendered = renderDocument(document, renderContext, 1.0)
+    val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+    val background = renderDocument(document, renderContext, 1.0, copy)
     val ref = content.hero
     val facts = CreativeFacts(
         placeholderAssets = if (ref != null && hero.source == HeroSource.PLACEHOLDER) setOf(ref) else emptySet(),
         generatedAssets = if (ref != null && hero.source != HeroSource.SUPPLIED && hero.source != HeroSource.PLACEHOLDER) setOf(ref) else emptySet(),
         generatedFromReference = if (ref != null && hero.fromReference) setOf(ref) else emptySet(),
     )
-    val outcomes = reviewCreative(doc, rendered, background, ctx, config.brand, facts)
+    val outcomes = reviewCreative(document, rendered, background, renderContext, config.brand, facts)
     val worst = worst(outcomes)
 
     val base = "${product.id}/${format.id}/$locale"
     config.output.write("$campaignId/$base.png", pngBytes(rendered))
-    config.output.write("$campaignId/$base.json", encodeDocument(doc).toByteArray(Charsets.UTF_8))
-    config.events(CreativeDone(product.id, format.id, locale, "$base.png", worst, doc))
+    config.output.write("$campaignId/$base.json", encodeDocument(document).toByteArray(Charsets.UTF_8))
+    config.events(CreativeDone(product.id, format.id, locale, "$base.png", worst, document))
     return CreativeReport(
         product = product.id,
         format = format.id,

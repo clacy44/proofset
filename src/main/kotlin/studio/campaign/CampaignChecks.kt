@@ -73,8 +73,8 @@ internal fun refuseUnknownTemplate(templateId: String): Nothing = refuse(
  * legal line marked required, so a campaign that marks it required in any of its languages names none: the same kind of
  * refusal as an unknown template, on the field `templateId`.
  */
-internal fun checkLegalLine(app: StudioApp, c: Campaign) {
-    if (isMadeLayoutId(c.templateId) && app.marksLegalRequired(c)) refuse(
+internal fun checkLegalLine(app: StudioApp, campaign: Campaign) {
+    if (isMadeLayoutId(campaign.templateId) && app.marksLegalRequired(campaign)) refuse(
         "templateId",
         ProblemKind.INVALID,
         LAYOUT_LEGAL_REQUIRED_SENTENCE
@@ -85,36 +85,36 @@ internal fun checkLegalLine(app: StudioApp, c: Campaign) {
  * Everything the server can check about a campaign without the brief being complete; a failure is a 400 naming the
  * field.
  */
-internal fun checkCampaign(app: StudioApp, c: Campaign) {
-    requireCampaignSlug("id", c.id)
-    nameProblem(c.name)?.let { throw badRequest(it.message, it) }
-    requireCampaignSlug("brandId", c.brandId)
-    app.requireBrand(c.brandId)
-    if (c.formatIds.isEmpty()) refuse(
+internal fun checkCampaign(app: StudioApp, campaign: Campaign) {
+    requireCampaignSlug("id", campaign.id)
+    nameProblem(campaign.name)?.let { throw badRequest(it.message, it) }
+    requireCampaignSlug("brandId", campaign.brandId)
+    app.requireBrand(campaign.brandId)
+    if (campaign.formatIds.isEmpty()) refuse(
         "formatIds",
         ProblemKind.TOO_FEW,
         "A campaign needs at least one format.",
         limit = 1,
         actual = 0
     )
-    if (c.formatIds.toSet().size != c.formatIds.size) refuse(
+    if (campaign.formatIds.toSet().size != campaign.formatIds.size) refuse(
         "formatIds",
         ProblemKind.DUPLICATE,
         "The formats of a campaign must not repeat."
     )
     val known = app.formats.all().map { it.id }.toSet()
-    c.formatIds.firstOrNull { it !in known }?.let { refuse("formatIds", ProblemKind.UNKNOWN, "There is no format \"$it\".", key = it) }
+    campaign.formatIds.firstOrNull { it !in known }?.let { refuse("formatIds", ProblemKind.UNKNOWN, "There is no format \"$it\".", key = it) }
     val templates = app.catalog.templates().map { it.id }
     // A layout a model or a person made is a choice once it is accepted, and only for the brand it was made for:
     // another brand's is no template.
-    if (templates.isNotEmpty() && c.templateId !in templates + app.layoutLibrary.acceptedTemplates(c.brandId).map { it.id }) refuseUnknownTemplate(c.templateId)
-    c.copy.keys.forEach { requireCampaignLocale("copy locale", "copy", it, key = it) }
+    if (templates.isNotEmpty() && campaign.templateId !in templates + app.layoutLibrary.acceptedTemplates(campaign.brandId).map { it.id }) refuseUnknownTemplate(campaign.templateId)
+    campaign.copy.keys.forEach { requireCampaignLocale("copy locale", "copy", it, key = it) }
     // A locale becomes a file name, so it must be a plain tag even while the brief is a draft; a blank one is a brief
     // problem instead.
-    c.brief.market.locale.takeIf { it.isNotBlank() }?.let { requireCampaignLocale("locale", "market.locale", it, key = null) }
-    c.brief.translations.keys.filter { it.isNotBlank() }.forEach { requireCampaignLocale("locale", "translations", it, key = it) }
-    val productIds = c.brief.products.map { it.id }.toSet()
-    c.media.forEach { (productId, media) ->
+    campaign.brief.market.locale.takeIf { it.isNotBlank() }?.let { requireCampaignLocale("locale", "market.locale", it, key = null) }
+    campaign.brief.translations.keys.filter { it.isNotBlank() }.forEach { requireCampaignLocale("locale", "translations", it, key = it) }
+    val productIds = campaign.brief.products.map { it.id }.toSet()
+    campaign.media.forEach { (productId, media) ->
         if (productId !in productIds) refuse(
             "media",
             ProblemKind.UNKNOWN,
@@ -134,12 +134,12 @@ internal fun checkCampaign(app: StudioApp, c: Campaign) {
         listOfNotNull(media.heroAssetId, media.referenceAssetId, media.productAssetId, media.backdropAssetId).forEach { assetId ->
             if (!isPrefixedId(assetId, "ast")) refuse("media", ProblemKind.INVALID, parameterProblem("media asset", assetId), key = productId)
             val asset = app.assets.get(assetId) ?: refuse("media", ProblemKind.UNKNOWN, "There is no asset $assetId.", key = productId)
-            if (asset.brandId != c.brandId) refuse("media", ProblemKind.INVALID, "The asset $assetId belongs to another brand kit.", key = productId)
+            if (asset.brandId != campaign.brandId) refuse("media", ProblemKind.INVALID, "The asset $assetId belongs to another brand kit.", key = productId)
         }
     }
-    c.designDirection?.let { checkDesignDirection(app, it) }
+    campaign.designDirection?.let { checkDesignDirection(app, it) }
     // Last: the languages of the campaign are read from the brief, which is checked above.
-    checkLegalLine(app, c)
+    checkLegalLine(app, campaign)
 }
 
 /**

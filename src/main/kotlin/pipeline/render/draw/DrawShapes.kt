@@ -74,8 +74,8 @@ private fun archPath(box: Box): Shape {
  * The paint for [fill] over [box]: a flat color, or a linear gradient laid across the box at the fill's angle (0 =
  * left to right, 90 = top to bottom).
  */
-internal fun paintOf(fill: Fill, box: Box, ctx: RenderContext): Paint = when (fill) {
-    is SolidFill -> resolveColor(fill.color, ctx.tokens)
+internal fun paintOf(fill: Fill, box: Box, renderContext: RenderContext): Paint = when (fill) {
+    is SolidFill -> resolveColor(fill.color, renderContext.tokens)
     is LinearFill -> {
         val angle = Math.toRadians(fill.angle)
         val dx = cos(angle)
@@ -91,7 +91,7 @@ internal fun paintOf(fill: Fill, box: Box, ctx: RenderContext): Paint = when (fi
             Point2D.Double(cx + dx * length / 2, cy + dy * length / 2),
             increasing(stops.map { it.offset }),
             stops.map { stop ->
-                val c = resolveColor(stop.color, ctx.tokens)
+                val c = resolveColor(stop.color, renderContext.tokens)
                 Color(c.red, c.green, c.blue, (c.alpha * stop.opacity.coerceIn(0.0, 1.0)).toInt())
             }.toTypedArray()
         )
@@ -118,26 +118,26 @@ internal fun strokeOf(stroke: Stroke) = BasicStroke(
 )
 
 /** Strokes [path] with [stroke] (centered on the edge). */
-internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, ctx: RenderContext) {
+internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, renderContext: RenderContext) {
     if (stroke.width <= 0.0) return
-    g.color = resolveColor(stroke.color, ctx.tokens)
+    g.color = resolveColor(stroke.color, renderContext.tokens)
     g.stroke = strokeOf(stroke)
     g.draw(path)
 }
 
 internal fun strokeReach(stroke: Stroke?): Double = if (stroke == null || stroke.width <= 0.0) 0.0 else stroke.width / 2 * MITER_REACH
 
-internal fun planShape(layer: ShapeLayer, ctx: RenderContext): LayerPlan {
+internal fun planShape(layer: ShapeLayer, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val path = shapePath(layer.shape, box, layer.cornerRadius, layer.points)
     // A layer with neither fill nor stroke draws nothing; its box still selects it in the editor.
-    val paint = layer.fill?.let { paintOf(it, box, ctx) }
+    val paint = layer.fill?.let { paintOf(it, box, renderContext) }
     val metrics = metricsFor(layer, box.grow(strokeReach(layer.stroke)), null)
     return LayerPlan(metrics, null) { g, _ ->
         if (paint != null) {
             g.paint = paint
             g.fill(path)
         }
-        layer.stroke?.let { drawStroke(g, path, it, ctx) }
+        layer.stroke?.let { drawStroke(g, path, it, renderContext) }
     }
 }

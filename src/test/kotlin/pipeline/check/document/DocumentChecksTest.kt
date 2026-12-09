@@ -234,10 +234,10 @@ class DocumentChecksTest {
     @Test
     fun `a built-in creative passes copy_spacing and blocks once its headline is three times as long`() {
         val built = builtCreative(larkwell, "social-square", "en", withBadge = false)
-        assertEquals(Status.PASS, review(built.doc, built.ctx, larkwell.kit).of("copy_spacing").single().status)
-        val headline = built.doc.layers.first { it.slot == "headline" } as TextLayer
-        val longer = built.doc.copy(layers = built.doc.layers.map { if (it === headline) headline.copy(text = (headline.text + " ").repeat(3).trim()) else it })
-        val outcomes = review(longer, built.ctx, larkwell.kit).of("copy_spacing")
+        assertEquals(Status.PASS, review(built.document, built.renderContext, larkwell.kit).of("copy_spacing").single().status)
+        val headline = built.document.layers.first { it.slot == "headline" } as TextLayer
+        val longer = built.document.copy(layers = built.document.layers.map { if (it === headline) headline.copy(text = (headline.text + " ").repeat(3).trim()) else it })
+        val outcomes = review(longer, built.renderContext, larkwell.kit).of("copy_spacing")
         assertTrue(outcomes.isNotEmpty() && outcomes.all { it.status == Status.BLOCKING }, outcomes.toString())
         assertTrue(outcomes.all { it.layerId != null && it.measured!!.startsWith("overlaps by") }, outcomes.toString())
     }

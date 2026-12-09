@@ -18,8 +18,8 @@ import io.github.clacy44.creative.pipeline.template.migasol
 
 /** A document built from an example brand's own template and copy, with the context it renders in. */
 internal class BuiltCreative(
-    val doc: CreativeDocument,
-    val ctx: RenderContext,
+    val document: CreativeDocument,
+    val renderContext: RenderContext,
     val brand: ExampleBrand
 )
 
@@ -38,19 +38,19 @@ internal fun builtCreative(
 }
 
 /** The ad as it ships and the same ad with every copy layer hidden, which is the pair the review takes. */
-internal fun renderPair(doc: CreativeDocument, ctx: RenderContext): Pair<RenderedDocument, RenderedDocument> {
-    val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
-    return renderDocument(doc, ctx, 1.0) to renderDocument(doc, ctx, 1.0, copy)
+internal fun renderPair(document: CreativeDocument, renderContext: RenderContext): Pair<RenderedDocument, RenderedDocument> {
+    val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+    return renderDocument(document, renderContext, 1.0) to renderDocument(document, renderContext, 1.0, copy)
 }
 
 internal fun review(
-    doc: CreativeDocument,
-    ctx: RenderContext,
+    document: CreativeDocument,
+    renderContext: RenderContext,
     kit: BrandKit,
     facts: CreativeFacts = CreativeFacts()
 ): List<CheckOutcome> {
-    val (rendered, background) = renderPair(doc, ctx)
-    return reviewCreative(doc, rendered, background, ctx, kit, facts)
+    val (rendered, background) = renderPair(document, renderContext)
+    return reviewCreative(document, rendered, background, renderContext, kit, facts)
 }
 
 internal fun List<CheckOutcome>.of(check: String) = filter { it.check == check }

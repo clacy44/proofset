@@ -288,7 +288,7 @@ class LayoutDesign(private val app: StudioApp) {
                 "conflict",
                 "The production of this campaign is making its design. Wait for it to finish, or cancel it."
             )
-            return app.jobRunner.submit(JobKind.DESIGN_LAYOUT, campaignId, asJson) { ctx -> design(ctx, plan) }
+            return app.jobRunner.submit(JobKind.DESIGN_LAYOUT, campaignId, asJson) { jobContext -> design(jobContext, plan) }
         }
     }
 
@@ -341,9 +341,9 @@ class LayoutDesign(private val app: StudioApp) {
      * Reports that the provider is being asked and runs every candidate at once; every outcome is returned, whether it
      * came to a layout or not. A [timed] ask (a production's) stops asking when [productionTimer] says so.
      */
-    private suspend fun ask(ctx: JobContext, plan: DesignPlan, timed: Boolean = false): List<Outcome> {
+    private suspend fun ask(jobContext: JobContext, plan: DesignPlan, timed: Boolean = false): List<Outcome> {
         val writer = plan.writer
-        ctx.emit(
+        jobContext.emit(
             "stageStarted", "Asking Gemini for ${plan.count} layout" + (if (plan.count == 1) "" else "s") + ".", "ask",
             buildJsonObject { put("count", plan.count); put("provider", writer.id); put("model", writer.model); put("promptVersion", PROMPT_VERSION) }
         )
@@ -351,14 +351,14 @@ class LayoutDesign(private val app: StudioApp) {
         // A production's clock starts once the photographs are read and located and the type sets are tried on the
         // campaign's words: neither is the model's designing.
         if (timed) {
-            plan.look.get { app.designLook(plan.context, layoutPicturesOn(app), calls.locating(ctx, plan)) }
+            plan.look.get { app.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
             plan.base?.let { plan.typeSets = fittingSets(it, plan) }
         }
         return coroutineScope {
             val due = DesignDue(plan.firstSaved, plan.stopAsking, plan.outOfTime)
             val timer = if (timed) launch { productionTimer(due) } else null
             val outcomes = (1..plan.count)
-                .map { index -> async(Dispatchers.Default) { limit.withPermit { candidate(ctx, plan, index) } } }
+                .map { index -> async(Dispatchers.Default) { limit.withPermit { candidate(jobContext, plan, index) } } }
                 .awaitAll()
             timer?.cancel()
             outcomes
@@ -367,13 +367,13 @@ class LayoutDesign(private val app: StudioApp) {
 
     /**
      * The design stage of a production: three candidates are asked for through the same calls, gate and proof as the
-     * job's, with the production's own [ctx], so every event, answer file and provenance names the production's job.
+     * job's, with the production's own [jobContext], so every event, answer file and provenance names the production's job.
      * Nothing is adopted here; the saved ones are returned for the stage to choose from. "ask" always finishes, also
      * when no candidate was made. The [writer], [locator] and [looker] are the ones the production built when it was
      * accepted, so that one production uses one key.
      */
     internal suspend fun askForProduction(
-        ctx: JobContext,
+        jobContext: JobContext,
         context: LayoutContext,
         writer: LayoutWriter,
         locator: SubjectLocator?,
@@ -396,7 +396,7 @@ class LayoutDesign(private val app: StudioApp) {
             base = base,
             systems = app.designSystemSpecs()
         )
-        val outcomes = ask(ctx, plan, timed = true)
+        val outcomes = ask(jobContext, plan, timed = true)
         val saved = outcomes.filterIsInstance<Outcome.Saved>().map { SavedDesign(it.layoutId, it.index, it.name, it.dropped, it.squeezed) }
         val stopped = outcomes.count { it is Outcome.Stopped }
         val seconds = started.elapsedNow().inWholeSeconds
@@ -406,7 +406,7 @@ class LayoutDesign(private val app: StudioApp) {
             saved.isNotEmpty() -> "Made ${saved.size} of ${plan.count} designs in $seconds s. A design had passed the checks, so the studio stopped asking for $stopped more."
             else -> "Made 0 of ${plan.count} designs in $seconds s. None had passed the checks within $budget s, so the studio stopped asking."
         }
-        ctx.emit("stageFinished", summary, "ask")
+        jobContext.emit("stageFinished", summary, "ask")
         if (saved.isNotEmpty()) return DesignAsk(saved, null, null, stopped)
         val failures = outcomes.filterIsInstance<Outcome.CallFailed>()
         return when {
@@ -430,9 +430,9 @@ class LayoutDesign(private val app: StudioApp) {
         TypeSet.entries
     }
 
-    private suspend fun design(ctx: JobContext, plan: DesignPlan): JsonObject {
+    private suspend fun design(jobContext: JobContext, plan: DesignPlan): JsonObject {
         val started = TimeSource.Monotonic.markNow()
-        val outcomes = ask(ctx, plan)
+        val outcomes = ask(jobContext, plan)
         val saved = outcomes.filterIsInstance<Outcome.Saved>().map { it.layoutId }
         if (saved.isEmpty()) {
             val failures = outcomes.filterIsInstance<Outcome.CallFailed>()
@@ -444,7 +444,7 @@ class LayoutDesign(private val app: StudioApp) {
                 }
             )
         }
-        ctx.emit(
+        jobContext.emit(
             "stageFinished",
             "Made ${saved.size} of ${plan.count} layouts in ${started.elapsedNow().inWholeSeconds} s.",
             "ask"
@@ -461,17 +461,17 @@ class LayoutDesign(private val app: StudioApp) {
      * one thinking level lower, and each cut-off lowers it once more. A job whose provider has answered 429 sends no
      * call: the candidate ends as not made, with the provider's sentence.
      */
-    private suspend fun candidate(ctx: JobContext, plan: DesignPlan, index: Int): Outcome {
+    private suspend fun candidate(jobContext: JobContext, plan: DesignPlan, index: Int): Outcome {
         val id = app.layouts.newId()
         // The photographs are read once for the job, by the first candidate that needs them: a scene's product is
         // located then (once for each photograph), before any call.
-        val look = plan.look.get { app.designLook(plan.context, layoutPicturesOn(app), calls.locating(ctx, plan)) }
+        val look = plan.look.get { app.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
         // A revision has no concept: it keeps what the layout it changes has. A new design is asked for its own family
         // and its own ground.
         val concepts = if (plan.source == null) conceptsFor(plan.count, look.kind, plan.context.proof.tokens, plan.round, plan.typeSets, plan.systems) else emptyList()
         val concept = concepts.getOrNull(index - 1)
         concept?.let {
-            ctx.emit(
+            jobContext.emit(
                 CANDIDATE_STARTED, it.startedSentence(index), "ask",
                 buildJsonObject {
                     put("index", index); put("family", planTypeWord(it.family)); put("wordsOn", it.wordsOn.name.lowercase()); put("concept", it.id)
@@ -495,16 +495,16 @@ class LayoutDesign(private val app: StudioApp) {
         // ignored.
         var previous: Kept? = null
         for (attempt in 1..MAX_ATTEMPTS) {
-            ctx.ensureActive()
-            plan.rateLimited?.let { sentence -> return notMade(ctx, index, sentence) }
-            if (plan.stopAsking.isCompleted) return stopped(ctx, plan, index, attempt, null)
+            jobContext.ensureActive()
+            plan.rateLimited?.let { sentence -> return notMade(jobContext, index, sentence) }
+            if (plan.stopAsking.isCompleted) return stopped(jobContext, plan, index, attempt, null)
             val kind = if (attempt == 1) "compose" else "repair"
             val pictures = look.prompt
             val asked = thinking
             val reply = try {
                 val calling = TimeSource.Monotonic.markNow()
-                stoppable(plan.stopAsking) { calls.call(ctx, plan, index, attempt, prompt, pictures, kind, asked) }
-                    ?: return stopped(ctx, plan, index, attempt, calling.elapsedNow().inWholeMilliseconds)
+                stoppable(plan.stopAsking) { calls.call(jobContext, plan, index, attempt, prompt, pictures, kind, asked) }
+                    ?: return stopped(jobContext, plan, index, attempt, calling.elapsedNow().inWholeMilliseconds)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -512,7 +512,7 @@ class LayoutDesign(private val app: StudioApp) {
                 if (calls.isRateLimited(e)) plan.rateLimited = plan.rateLimited ?: sentence
                 calls.record(
                     plan,
-                    ctx,
+                    jobContext,
                     index,
                     attempt,
                     prompt,
@@ -525,13 +525,13 @@ class LayoutDesign(private val app: StudioApp) {
                     pictures,
                     asked
                 )
-                return notMade(ctx, index, sentence)
+                return notMade(jobContext, index, sentence)
             }
             if (reply is LayoutCutOff) thinking = asked?.let { lowerLayoutThinking(it) }
-            val result = judge.judge(ctx, plan, index, id, reply, concept, look, previous)
+            val result = judge.judge(jobContext, plan, index, id, reply, concept, look, previous)
             calls.record(
                 plan,
-                ctx,
+                jobContext,
                 index,
                 attempt,
                 prompt,
@@ -550,7 +550,7 @@ class LayoutDesign(private val app: StudioApp) {
                 val passed = ToSave(result.accepted, result.proof, attempt, null, result.mends)
                 val chosen = try {
                     repair.lookAndRepair(
-                        ctx,
+                        jobContext,
                         plan,
                         index,
                         id,
@@ -565,20 +565,20 @@ class LayoutDesign(private val app: StudioApp) {
                 } catch (e: CancellationException) {
                     // A job that is stopped keeps what had passed: the plan that passed is saved as it passed, and the
                     // stop goes on.
-                    withContext(NonCancellable) { save(ctx, plan, index, id, passed.withLook(LayoutLookRecord(LOOK_STOPPED)), concept) }
+                    withContext(NonCancellable) { save(jobContext, plan, index, id, passed.withLook(LayoutLookRecord(LOOK_STOPPED)), concept) }
                     throw e
                 } catch (e: Exception) {
                     // Only the kind of failure is logged: the message of an unexpected exception may hold what a
                     // provider or a transport echoed.
                     serverLog.error("The look of a layout stopped with an unexpected ${e.javaClass.name}.")
-                    repair.looked(ctx, index, LOOK_NOT_LOOKED, reason = "error")
+                    repair.looked(jobContext, index, LOOK_NOT_LOOKED, reason = "error")
                     passed.withLook(LayoutLookRecord(LOOK_NOT_LOOKED, reason = "error"))
                 }
-                return save(ctx, plan, index, id, chosen, concept)
+                return save(jobContext, plan, index, id, chosen, concept)
             }
             val willRepair = attempt < MAX_ATTEMPTS && result.canRepair
-            if (result.mends.isNotEmpty()) mendedEvent(ctx, index, attempt, null, result.mends)
-            ctx.emit(
+            if (result.mends.isNotEmpty()) mendedEvent(jobContext, index, attempt, null, result.mends)
+            jobContext.emit(
                 "layoutRefused", "Layout $index was refused: ${result.problems.first()}", "ask",
                 buildJsonObject {
                     put("index", index); put("attempt", attempt); put("final", !willRepair); put("stage", result.stage)
@@ -586,7 +586,7 @@ class LayoutDesign(private val app: StudioApp) {
                 }
             )
             if (!willRepair) return Outcome.Refused
-            ctx.emit(
+            jobContext.emit(
                 "warning",
                 "Layout $index: asking again with the reasons.",
                 "ask",
@@ -605,7 +605,7 @@ class LayoutDesign(private val app: StudioApp) {
      * to when one was made.
      */
     private suspend fun save(
-        ctx: JobContext,
+        jobContext: JobContext,
         plan: DesignPlan,
         index: Int,
         id: String,
@@ -616,7 +616,7 @@ class LayoutDesign(private val app: StudioApp) {
             provider = plan.writer.id,
             model = plan.writer.model,
             promptVersion = PROMPT_VERSION,
-            jobId = ctx.jobId,
+            jobId = jobContext.jobId,
             campaignId = plan.context.campaign.id,
             brandId = plan.context.brandId,
             direction = plan.direction,
@@ -626,18 +626,18 @@ class LayoutDesign(private val app: StudioApp) {
         )
         val saved = app.layoutLibrary.saveCandidate(id, chosen.accepted, chosen.proof, LayoutSource.MODEL, provenance)
         if (saved == null) {
-            ctx.emit("warning", "Layout $index passed, but the most made layouts are stored and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read.", "ask", buildJsonObject { put("index", index) })
+            jobContext.emit("warning", "Layout $index passed, but the most made layouts are stored and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read.", "ask", buildJsonObject { put("index", index) })
             return Outcome.Unsaved
         }
         saved.removed.forEach { removed ->
-            ctx.emit(
+            jobContext.emit(
                 "warning", removedSentence(removed), "ask",
                 buildJsonObject { put("reason", "roomMade"); put("index", index); put("removedLayoutId", removed.id); put("removedName", removed.name) }
             )
         }
         val layout = saved.layout
-        if (chosen.mends.isNotEmpty()) mendedEvent(ctx, index, chosen.attempts, layout.id, chosen.mends)
-        ctx.emit(
+        if (chosen.mends.isNotEmpty()) mendedEvent(jobContext, index, chosen.attempts, layout.id, chosen.mends)
+        jobContext.emit(
             "layoutSaved", "Layout $index is ready: ${layout.name}.", "ask",
             buildJsonObject {
                 put("layoutId", layout.id); put("index", index); put("name", layout.name); put(
@@ -658,10 +658,10 @@ class LayoutDesign(private val app: StudioApp) {
      * again on what it made. [layoutId] is the layout when it was saved. "sentences" holds the sentences alone, and
      * "mends" holds each with the shape it was made in (null for the name) and its kind.
      */
-    private fun mendedEvent(ctx: JobContext, index: Int, attempt: Int, layoutId: String?, mends: List<Mend>) {
+    private fun mendedEvent(jobContext: JobContext, index: Int, attempt: Int, layoutId: String?, mends: List<Mend>) {
         val secrets = app.secretValues()
         val sentences = mends.map { redactSecrets(it.sentence, secrets) }
-        ctx.emit(
+        jobContext.emit(
             "layoutMended",
             "Layout $index: the studio corrected the answer before judging it. ${sentences.joinToString(" ")}",
             "ask",
@@ -722,11 +722,11 @@ class LayoutDesign(private val app: StudioApp) {
      * A candidate of a production that is stopped, after another design passed or when the budget is over: the event
      * that says why, and the outcome that ends it.
      */
-    private fun stopped(ctx: JobContext, plan: DesignPlan, index: Int, attempt: Int, ms: Long?): Outcome {
+    private fun stopped(jobContext: JobContext, plan: DesignPlan, index: Int, attempt: Int, ms: Long?): Outcome {
         val ready = plan.anyPassed || plan.firstSaved.isCompleted
         val message = if (ready) "Layout $index was stopped: another design had passed the checks."
         else "Layout $index was stopped: no design had passed the checks within ${designBudget.inWholeSeconds} s."
-        ctx.emit(
+        jobContext.emit(
             "candidateStopped", message, "ask",
             buildJsonObject {
                 put("index", index); put("attempt", attempt)
@@ -738,8 +738,8 @@ class LayoutDesign(private val app: StudioApp) {
     }
 
     /** A candidate that is not made: the warning with the provider's sentence, and the outcome that ends it. */
-    private fun notMade(ctx: JobContext, index: Int, sentence: String): Outcome {
-        ctx.emit("warning", "Layout $index was not made: $sentence", "ask", buildJsonObject { put("index", index) })
+    private fun notMade(jobContext: JobContext, index: Int, sentence: String): Outcome {
+        jobContext.emit("warning", "Layout $index was not made: $sentence", "ask", buildJsonObject { put("index", index) })
         return Outcome.CallFailed(sentence)
     }
 

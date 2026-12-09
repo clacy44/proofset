@@ -38,7 +38,7 @@ internal fun turnedBounds(box: Box, layer: Layer): Box {
 }
 
 internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
-    val artboard = input.doc.artboard
+    val artboard = input.document.artboard
     if (input.copyLayers.none { input.metrics(it)?.text != null }) {
         return listOf(notChecked("text_overflow", "The creative has no text to measure, so overflow was not checked."))
     }
@@ -69,7 +69,7 @@ internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
  * Copy a person added, a badge and the logo are not pieces of the layout's copy.
  */
 internal fun copySpacing(input: CheckInput): List<CheckOutcome> {
-    val u = min(input.doc.artboard.width, input.doc.artboard.height).toDouble()
+    val u = min(input.document.artboard.width, input.document.artboard.height).toDouble()
     val pieces = input.copyLayers.filter { (it is TextLayer || it is CtaLayer) && (it.slot in copySlots || it.link in copyLinks) }.mapNotNull { layer ->
         input.metrics(layer)?.bounds?.takeIf { it.width > 0.0 && it.height > 0.0 }?.let { layer to turnedBounds(it, layer) }
     }
@@ -108,7 +108,7 @@ private fun textContrastOf(input: CheckInput): List<CheckOutcome> =
 
 private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? {
     val m = input.metrics(layer) ?: return null
-    val tokens = input.ctx.tokens
+    val tokens = input.renderContext.tokens
     val (foreground: ColorRef, behind: Color?, weight: Int) = when (layer) {
         is TextLayer -> Triple(layer.color, meanColor(input.background.image, m.bounds), layer.font.weight)
         is CtaLayer -> Triple(layer.textColor, fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds), layer.font.weight)
@@ -142,7 +142,7 @@ private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome
     if (accentLineIndex(text.lineWidths, accent.line) == null) return null
     val behind = meanColor(input.background.image, m.bounds) ?: return null
     val needed = neededContrast(text.fontSize, layer.font.weight)
-    val ratio = contrastRatio(resolveColor(accent.color, input.ctx.tokens), behind)
+    val ratio = contrastRatio(resolveColor(accent.color, input.renderContext.tokens), behind)
     return if (ratio >= needed) null
     else CheckOutcome(
         "text_contrast", Status.WARNING,
@@ -156,9 +156,9 @@ private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome
 internal fun String.capitalized() = replaceFirstChar { it.uppercase() }
 
 internal fun textSqueezed(input: CheckInput): List<CheckOutcome> =
-    input.doc.origin?.squeezed.orEmpty().map { squeezed ->
+    input.document.origin?.squeezed.orEmpty().map { squeezed ->
         // Template layers carry their slot's name as id; a layer the user renamed or removed leaves the slot's name to point at.
-        val layerId = input.doc.layers.firstOrNull { it.slot == squeezed.slot }?.id ?: squeezed.slot
+        val layerId = input.document.layers.firstOrNull { it.slot == squeezed.slot }?.id ?: squeezed.slot
         CheckOutcome(
             "text_squeezed", Status.WARNING,
             "${slotSentenceName(squeezed.slot).capitalized()} was reduced to ${squeezed.size.format()} px to fit this size " +

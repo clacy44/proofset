@@ -31,8 +31,8 @@ private val everyCheck = listOf(
     "text_squeezed"
 )
 
-private fun withHeadline(doc: CreativeDocument, text: String) =
-    doc.copy(layers = doc.layers.map { if (it.id == "headline") (it as TextLayer).copy(text = text) else it })
+private fun withHeadline(document: CreativeDocument, text: String) =
+    document.copy(layers = document.layers.map { if (it.id == "headline") (it as TextLayer).copy(text = text) else it })
 
 class ReviewTest {
     @Test
@@ -40,7 +40,7 @@ class ReviewTest {
         listOf(migasol, larkwell).forEach { brand ->
             listOf("en", "es-MX").forEach { locale ->
                 val built = builtCreative(brand, "social-square", locale, withBadge = false)
-                val outcomes = review(built.doc, built.ctx, brand.kit)
+                val outcomes = review(built.document, built.renderContext, brand.kit)
                 assertEquals(everyCheck.toSet(), outcomes.map { it.check }.toSet(), outcomes.toString())
                 assertTrue(
                     worst(outcomes) <= Status.INFO,
@@ -53,7 +53,7 @@ class ReviewTest {
     @Test
     fun `a passing check says so once, with no layer`() {
         val built = builtCreative()
-        val outcomes = review(built.doc, built.ctx, migasol.kit)
+        val outcomes = review(built.document, built.renderContext, migasol.kit)
         listOf("legal_prohibited_word", "text_contrast", "safe_area", "brand_color_used", "logo_present").forEach { check ->
             val found = outcomes.of(check).single()
             assertEquals(Status.PASS, found.status, found.toString())
@@ -63,7 +63,7 @@ class ReviewTest {
     @Test
     fun `a prohibited word in any copy layer blocks, naming the layer and the word, in the locale's own list`() {
         val en = builtCreative(locale = "en")
-        val blockedEn = review(withHeadline(en.doc, "Get it free today"), en.ctx, migasol.kit)
+        val blockedEn = review(withHeadline(en.document, "Get it free today"), en.renderContext, migasol.kit)
             .of("legal_prohibited_word")
             .single()
         assertEquals(Status.BLOCKING, blockedEn.status)
@@ -72,7 +72,7 @@ class ReviewTest {
         val es = builtCreative(locale = "es-MX")
         assertEquals(
             Status.BLOCKING,
-            review(withHeadline(es.doc, "Llévalo gratis"), es.ctx, migasol.kit)
+            review(withHeadline(es.document, "Llévalo gratis"), es.renderContext, migasol.kit)
                 .of("legal_prohibited_word")
                 .single()
                 .status
@@ -80,7 +80,7 @@ class ReviewTest {
         // "gratis" is only prohibited in es-MX, so the English document does not trip on it.
         assertEquals(
             Status.PASS,
-            review(withHeadline(en.doc, "Gratis is Spanish"), en.ctx, migasol.kit)
+            review(withHeadline(en.document, "Gratis is Spanish"), en.renderContext, migasol.kit)
                 .of("legal_prohibited_word")
                 .single()
                 .status
@@ -91,20 +91,20 @@ class ReviewTest {
     fun `a placeholder picture blocks and a generated one is not checked`() {
         val built = builtCreative()
         val ref = "hero/hot-cake-mix"
-        val placeholder = review(built.doc, built.ctx, migasol.kit, CreativeFacts(placeholderAssets = setOf(ref)))
+        val placeholder = review(built.document, built.renderContext, migasol.kit, CreativeFacts(placeholderAssets = setOf(ref)))
             .of("placeholder_image")
             .single()
         assertEquals(Status.BLOCKING, placeholder.status)
         assertEquals("hero", placeholder.layerId)
         val generated = review(
-            built.doc,
-            built.ctx,
+            built.document,
+            built.renderContext,
             migasol.kit,
             CreativeFacts(generatedAssets = setOf(ref), generatedFromReference = setOf(ref))
         )
         assertEquals(Status.NOT_CHECKED, generated.of("product_fidelity").single().status)
         assertEquals(Status.NOT_CHECKED, generated.of("generated_lettering").single().status)
-        val notFromReference = review(built.doc, built.ctx, migasol.kit, CreativeFacts(generatedAssets = setOf(ref)))
+        val notFromReference = review(built.document, built.renderContext, migasol.kit, CreativeFacts(generatedAssets = setOf(ref)))
         assertTrue(notFromReference.of("product_fidelity").isEmpty())
         assertEquals(1, notFromReference.of("generated_lettering").size)
     }
@@ -113,16 +113,16 @@ class ReviewTest {
     fun `a placeholder picture is called a stand-in in a marketer's words, and a creative with none says there are no stand-in pictures`() {
         val built = builtCreative()
         val standIn = review(
-            built.doc,
-            built.ctx,
+            built.document,
+            built.renderContext,
             migasol.kit,
             CreativeFacts(placeholderAssets = setOf("hero/hot-cake-mix"))
         ).of("placeholder_image").single()
         assertEquals("The hero is a stand-in: replace it before approving.", standIn.message)
-        val another = built.doc.copy(layers = built.doc.layers.map { if (it.id == "hero") (it as ImageLayer).copy(slot = null, name = "Side photo") else it })
-        val named = review(another, built.ctx, migasol.kit, CreativeFacts(placeholderAssets = setOf("hero/hot-cake-mix"))).of("placeholder_image").single()
+        val another = built.document.copy(layers = built.document.layers.map { if (it.id == "hero") (it as ImageLayer).copy(slot = null, name = "Side photo") else it })
+        val named = review(another, built.renderContext, migasol.kit, CreativeFacts(placeholderAssets = setOf("hero/hot-cake-mix"))).of("placeholder_image").single()
         assertEquals("\"Side photo\" is a stand-in: replace it before approving.", named.message)
-        val real = review(built.doc, built.ctx, migasol.kit).of("placeholder_image").single()
+        val real = review(built.document, built.renderContext, migasol.kit).of("placeholder_image").single()
         assertEquals(Status.PASS, real.status)
         assertEquals("No stand-in pictures.", real.message)
     }
@@ -130,7 +130,7 @@ class ReviewTest {
     @Test
     fun `a passed logo and accent color check say what is true in plain words and keep the measured number and the limit`() {
         val built = builtCreative()
-        val outcomes = review(built.doc, built.ctx, migasol.kit)
+        val outcomes = review(built.document, built.renderContext, migasol.kit)
         val logo = outcomes.of("logo_present").single()
         assertEquals(Status.PASS, logo.status)
         assertEquals("The logo matches the brand kit.", logo.message)
@@ -146,13 +146,13 @@ class ReviewTest {
     @Test
     fun `a failed logo check still gives the measured sentence, its advice, the measured number and the limit`() {
         val built = builtCreative()
-        val logo = built.doc.layers.single { it.id == "logo" }
-        val onLogo = built.doc.copy(
-            layers = built.doc.layers.map {
+        val logo = built.document.layers.single { it.id == "logo" }
+        val onLogo = built.document.copy(
+            layers = built.document.layers.map {
                 if (it.id == "headline") (it as TextLayer).copy(x = logo.x, y = logo.y, width = logo.width, height = logo.height, fit = null, fontSize = 80.0) else it
             }
         )
-        val failed = review(onLogo, built.ctx, migasol.kit).of("logo_present").single()
+        val failed = review(onLogo, built.renderContext, migasol.kit).of("logo_present").single()
         assertEquals(Status.BLOCKING, failed.status)
         assertTrue(Regex("""Logo differs by \d+\.\d per color channel \(allows 12\.0\): something covers or alters the logo: move the copy away from it or restore it\.""").matches(failed.message), failed.message)
         assertEquals("12.0", failed.limit)
@@ -162,13 +162,13 @@ class ReviewTest {
     @Test
     fun `machine_translated reports nothing unless a layer is marked, so it never passes for a check that cannot fire`() {
         val built = builtCreative(locale = "es-MX")
-        assertTrue(review(built.doc, built.ctx, migasol.kit).of("machine_translated").isEmpty())
+        assertTrue(review(built.document, built.renderContext, migasol.kit).of("machine_translated").isEmpty())
     }
 
     @Test
     fun `machine-translated text is information`() {
         val built = builtCreative(locale = "es-MX")
-        val outcome = review(built.doc, built.ctx, migasol.kit, CreativeFacts(machineTranslated = setOf("headline")))
+        val outcome = review(built.document, built.renderContext, migasol.kit, CreativeFacts(machineTranslated = setOf("headline")))
             .of("machine_translated")
             .single()
         assertEquals(Status.INFO, outcome.status)
@@ -178,21 +178,21 @@ class ReviewTest {
     @Test
     fun `logo_present blocks when copy sits on the logo and is not checked when the logo is turned or see-through`() {
         val built = builtCreative()
-        val logo = built.doc.layers.single { it.id == "logo" }
-        val onLogo = built.doc.copy(
-            layers = built.doc.layers.map {
+        val logo = built.document.layers.single { it.id == "logo" }
+        val onLogo = built.document.copy(
+            layers = built.document.layers.map {
                 if (it.id == "headline") (it as TextLayer).copy(x = logo.x, y = logo.y, width = logo.width, height = logo.height, fit = null, fontSize = 80.0) else it
             }
         )
-        assertEquals(Status.BLOCKING, review(onLogo, built.ctx, migasol.kit).of("logo_present").single().status)
-        val turned = built.doc.copy(
-            layers = built.doc.layers.map { if (it.id == "logo") (it as LogoLayer).copy(rotation = 10.0) else it }
+        assertEquals(Status.BLOCKING, review(onLogo, built.renderContext, migasol.kit).of("logo_present").single().status)
+        val turned = built.document.copy(
+            layers = built.document.layers.map { if (it.id == "logo") (it as LogoLayer).copy(rotation = 10.0) else it }
         )
-        assertEquals(Status.NOT_CHECKED, review(turned, built.ctx, migasol.kit).of("logo_present").single().status)
-        val faded = built.doc.copy(
-            layers = built.doc.layers.map { if (it.id == "logo") (it as LogoLayer).copy(opacity = 0.5) else it }
+        assertEquals(Status.NOT_CHECKED, review(turned, built.renderContext, migasol.kit).of("logo_present").single().status)
+        val faded = built.document.copy(
+            layers = built.document.layers.map { if (it.id == "logo") (it as LogoLayer).copy(opacity = 0.5) else it }
         )
-        assertEquals(Status.NOT_CHECKED, review(faded, built.ctx, migasol.kit).of("logo_present").single().status)
+        assertEquals(Status.NOT_CHECKED, review(faded, built.renderContext, migasol.kit).of("logo_present").single().status)
     }
 
     @Test

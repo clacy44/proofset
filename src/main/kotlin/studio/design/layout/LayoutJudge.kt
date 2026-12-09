@@ -78,7 +78,7 @@ class LayoutJudge(
      * its headline accent, so that what passed is judged again unchanged.
      */
     internal suspend fun judge(
-        ctx: JobContext,
+        jobContext: JobContext,
         plan: DesignPlan,
         index: Int,
         id: String,
@@ -118,7 +118,7 @@ class LayoutJudge(
         }
         val merged = previous?.let { keepShapes(it.plan, answer, it.shapes) } ?: answer
         val (corrected, mends) = mended(merged)
-        return judgePlan(ctx, plan, index, id, corrected, mends, concept, look, mendPicturesAllowed = true)
+        return judgePlan(jobContext, plan, index, id, corrected, mends, concept, look, mendPicturesAllowed = true)
     }
 
     /**
@@ -168,7 +168,7 @@ class LayoutJudge(
      * corrected plan stands only when it adds no fault the plan as written did not have, and the corrections are told.
      */
     private suspend fun judgePlan(
-        ctx: JobContext,
+        jobContext: JobContext,
         plan: DesignPlan,
         index: Int,
         id: String,
@@ -230,7 +230,7 @@ class LayoutJudge(
             if (clean) proving?.let { pictureFaults = pictureFaults + faultsOf(design.corrections.smallHeadline(it, plan.context.proof.let { p -> campaignMeter(design.formatsOf(plan), p.copy, p.tokens, p.fonts) })) }
         }
         val allMends = mends + filledMends
-        val proof = proving?.let { proveAnswer(ctx, plan, index, it) }
+        val proof = proving?.let { proveAnswer(jobContext, plan, index, it) }
         val secrets = app.secretValues()
         val faults = buildList {
             addAll(ruleFaults)
@@ -241,7 +241,7 @@ class LayoutJudge(
         if (mendPicturesAllowed && pictureFaults.isNotEmpty() && ruleFaults.isEmpty() && proving != null && look != null) {
             mendedPictures(plan, proving, look)?.let { mendedPlan ->
                 val again = judgePlan(
-                    ctx,
+                    jobContext,
                     plan,
                     index,
                     id,
@@ -360,9 +360,9 @@ class LayoutJudge(
     }
 
     /** The proof of [accepted] on every size of the job, told with a stageStarted event of the stage "prove". */
-    private suspend fun proveAnswer(ctx: JobContext, plan: DesignPlan, index: Int, accepted: AcceptedPlan): PlanProof {
+    private suspend fun proveAnswer(jobContext: JobContext, plan: DesignPlan, index: Int, accepted: AcceptedPlan): PlanProof {
         val sizes = design.formatsOf(plan).size
-        ctx.emit(
+        jobContext.emit(
             "stageStarted",
             "Checking layout $index on $sizes sizes.",
             "prove",

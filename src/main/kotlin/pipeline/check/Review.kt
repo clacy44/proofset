@@ -38,14 +38,14 @@ data class CreativeFacts(
  * report nothing when they do not apply.
  */
 fun reviewCreative(
-    doc: CreativeDocument,
+    document: CreativeDocument,
     rendered: RenderedDocument,
     background: RenderedDocument,
-    ctx: RenderContext,
+    renderContext: RenderContext,
     brand: BrandKit,
     facts: CreativeFacts
 ): List<CheckOutcome> {
-    val input = CheckInput(doc, rendered, background, ctx)
+    val input = CheckInput(document, rendered, background, renderContext)
     val checks = documentChecks(input).groupBy { it.check }
     fun of(check: String) = checks[check].orEmpty()
     return buildList {
@@ -62,7 +62,7 @@ fun reviewCreative(
             logoBox(input),
             brand,
             logoImage(input, brand),
-            groundUnderLogo(input, rendered, ctx)
+            groundUnderLogo(input, rendered, renderContext)
         )
         addAll(logoPresent(input, pixels))
         addAll(of("text_contrast"))
@@ -93,7 +93,7 @@ private fun layerText(layer: Layer): String? = when (layer) {
 }
 
 private fun legalOutcomes(input: CheckInput, brand: BrandKit): List<CheckOutcome> {
-    val locale = input.doc.origin?.locale ?: input.ctx.locale.toLanguageTag()
+    val locale = input.document.origin?.locale ?: input.renderContext.locale.toLanguageTag()
     return input.copyLayers.flatMap { layer ->
         val text = layerText(layer) ?: return@flatMap emptyList()
         legalCheck(mapOf(locale to text), brand.brand).map { flag ->
@@ -125,10 +125,10 @@ private fun logoBox(input: CheckInput): Rectangle2D? {
  * (the page, a panel or its plate), which logo_present expects its edges to blend with. Null when the document shows no
  * logo.
  */
-private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, ctx: RenderContext): BufferedImage? {
+private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, renderContext: RenderContext): BufferedImage? {
     val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull() ?: return null
-    val scale = rendered.image.width.toDouble() / input.doc.artboard.width
-    return renderDocument(input.doc, ctx, scale, hide = setOf(logo.id)).image
+    val scale = rendered.image.width.toDouble() / input.document.artboard.width
+    return renderDocument(input.document, renderContext, scale, hide = setOf(logo.id)).image
 }
 
 /**

@@ -56,17 +56,17 @@ private fun contentWidth(label: String, font: Font, layer: CtaLayer, size: Doubl
  * The size a hugging button wants: label, icon and horizontal padding wide; 1.2 x font size plus vertical padding tall.
  * Pair of width and height in px.
  */
-fun ctaHugSize(layer: CtaLayer, ctx: RenderContext): Pair<Double, Double> {
-    val font = ctx.fonts.resolve(layer.font, ctx.tokens).font
-    val label = applyTransform(layer.text, layer.transform, ctx.locale)
+fun ctaHugSize(layer: CtaLayer, renderContext: RenderContext): Pair<Double, Double> {
+    val font = renderContext.fonts.resolve(layer.font, renderContext.tokens).font
+    val label = applyTransform(layer.text, layer.transform, renderContext.locale)
     return (contentWidth(label, font, layer, layer.fontSize) + 2 * layer.paddingX) to (HUG_LINE * layer.fontSize + 2 * layer.paddingY)
 }
 
-internal fun planCta(layer: CtaLayer, ctx: RenderContext): LayerPlan {
+internal fun planCta(layer: CtaLayer, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
-    val resolved = ctx.fonts.resolve(layer.font, ctx.tokens)
+    val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
     val font = resolved.font
-    val label = applyTransform(layer.text, layer.transform, ctx.locale)
+    val label = applyTransform(layer.text, layer.transform, renderContext.locale)
     // A fixed box shrinks the label, down to 0.6 of the size, until label and icon fit between the paddings.
     var size = layer.fontSize
     val room = box.width - 2 * layer.paddingX
@@ -92,9 +92,9 @@ internal fun planCta(layer: CtaLayer, ctx: RenderContext): LayerPlan {
         2 * min(layer.cornerRadius, min(box.width, box.height) / 2),
         2 * min(layer.cornerRadius, min(box.width, box.height) / 2)
     )
-    val shadow = shadowSpec(layer.shadow, ctx)
-    val fill = layer.fill?.let { paintOf(it, box, ctx) }
-    val textColor = resolveColor(layer.textColor, ctx.tokens)
+    val shadow = shadowSpec(layer.shadow, renderContext)
+    val fill = layer.fill?.let { paintOf(it, box, renderContext) }
+    val textColor = resolveColor(layer.textColor, renderContext.tokens)
     val metrics = metricsFor(
         layer, box.grow(strokeReach(layer.stroke)), shadow,
         TextMetrics(
@@ -110,7 +110,7 @@ internal fun planCta(layer: CtaLayer, ctx: RenderContext): LayerPlan {
             g.paint = fill
             g.fill(pill)
         }
-        layer.stroke?.let { drawStroke(g, pill, it, ctx) }
+        layer.stroke?.let { drawStroke(g, pill, it, renderContext) }
         g.color = textColor
         line.layout.draw(g, left.toFloat(), baseline.toFloat())
         drawIcon(g, layer.icon, left + line.width + ICON_GAP * size, baseline - cap / 2, size)

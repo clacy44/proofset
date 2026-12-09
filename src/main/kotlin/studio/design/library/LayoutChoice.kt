@@ -44,10 +44,10 @@ private fun legalRequiredLayout() = ApiException(
 )
 
 /**
- * True when [c] marks the legal line required in any of its languages (the rule that refuses the making of a layout,
+ * True when [campaign] marks the legal line required in any of its languages (the rule that refuses the making of a layout,
  * [LayoutContext.legalRequired]).
  */
-fun StudioApp.marksLegalRequired(c: Campaign): Boolean = campaignViews.locales(c).any { c.copy[it]?.legalRequired == true }
+fun StudioApp.marksLegalRequired(campaign: Campaign): Boolean = campaignViews.locales(campaign).any { campaign.copy[it]?.legalRequired == true }
 
 /**
  * Runs [block] holding [LAYOUTS_LOCK] when [templateId] is a made layout's, and as it is otherwise. The caller already
@@ -80,12 +80,12 @@ fun StudioApp.templateFor(id: String, brandId: String, allowCandidate: Boolean =
 }
 
 /**
- * [templateFor] for a layout that a person names for [c] (a rebuild, a preview, a production): the same refusals first,
- * so that a made layout of another brand is none, and then 422 legal_required for a made layout when [c] marks the
+ * [templateFor] for a layout that a person names for [campaign] (a rebuild, a preview, a production): the same refusals first,
+ * so that a made layout of another brand is none, and then 422 legal_required for a made layout when [campaign] marks the
  * legal line required. Nothing is built before this answers.
  */
-fun StudioApp.templateChosenFor(c: Campaign, id: String, allowCandidate: Boolean = false): Template {
-    val template = templateFor(id, c.brandId, allowCandidate)
-    if (isMadeLayoutId(id) && marksLegalRequired(c)) throw legalRequiredLayout()
+fun StudioApp.templateChosenFor(campaign: Campaign, id: String, allowCandidate: Boolean = false): Template {
+    val template = templateFor(id, campaign.brandId, allowCandidate)
+    if (isMadeLayoutId(id) && marksLegalRequired(campaign)) throw legalRequiredLayout()
     return template
 }

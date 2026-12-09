@@ -107,13 +107,13 @@ internal fun sentWordsOf(brief: PlanBrief): SentWords = SentWords(
 )
 
 /**
- * [doc] with every layer that could show more than the layout request sent drawn as a flat gray box ([STAND_IN_COLOR])
+ * [document] with every layer that could show more than the layout request sent drawn as a flat gray box ([STAND_IN_COLOR])
  * of the same id, box, rotation, visibility and group, in the same place in the layer list: every logo, every picture
  * that is not the [heroAsset], a text whose words are not a sent word, a button whose label is not one, and a badge any
  * of whose lines is not a sent badge word. What is left to draw is the plan's shapes, the sent words and the hero
  * photograph.
  */
-internal fun standIns(doc: CreativeDocument, sent: SentWords, heroAsset: String): CreativeDocument = doc.copy(layers = doc.layers.map { layer ->
+internal fun standIns(document: CreativeDocument, sent: SentWords, heroAsset: String): CreativeDocument = document.copy(layers = document.layers.map { layer ->
     val hidden = when (layer) {
         is LogoLayer -> true
         is ImageLayer -> layer.asset != heroAsset
@@ -181,18 +181,18 @@ internal suspend fun lookRendersOf(
     sent: SentWords
 ): List<LookRender> = withContext(Dispatchers.Default) {
     val only = ImageSource { ref -> if (ref == heroAsset) images.image(ref) else null }
-    val ctx = RenderContext(tokens, fonts, only, Locale.forLanguageTag(content.locale))
+    val renderContext = RenderContext(tokens, fonts, only, Locale.forLanguageTag(content.locale))
     lookFormats().mapIndexed { i, format ->
         val built = (buildDocument(template, format, content.copy(hero = heroAsset), tokens, fonts) as? Built)?.document
             ?: throw IllegalStateException("the design could not be built at ${format.id}")
-        val drawn = standIns(normalize(built, ctx), sent, heroAsset)
+        val drawn = standIns(normalize(built, renderContext), sent, heroAsset)
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / max(format.width, format.height)
         val size = "${format.name} ${format.width}x${format.height}"
         LookRender(
             format,
             layoutClassOf(format),
             size,
-            PromptPicture(encodePng(renderDocument(drawn, ctx, scale).image), "image/png", "look ${i + 1}: $size")
+            PromptPicture(encodePng(renderDocument(drawn, renderContext, scale).image), "image/png", "look ${i + 1}: $size")
         )
     }
 }

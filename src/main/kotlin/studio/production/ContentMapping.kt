@@ -22,13 +22,13 @@ import io.github.clacy44.creative.studio.campaign.model.ProductMedia
  * product, locale, message) }.
  */
 fun campaignContent(
-    c: Campaign,
+    campaign: Campaign,
     product: Product,
     locale: String,
     message: LocalizedMessage,
     brandCopy: Map<String, AdCopy> = emptyMap()
 ): CreativeContent {
-    val words = c.copy[locale]
+    val words = campaign.copy[locale]
     val brandWords = brandCopy[locale]
     fun text(value: String?) = value?.takeIf { it.isNotBlank() }
     return CreativeContent(
@@ -57,9 +57,9 @@ fun AssetStore.splitPictures(media: ProductMedia?): Pair<ProductCut, String>? {
     return ProductCut(cutout.id, facts.canvasWidth, facts.canvasHeight, facts.x, facts.y, cutout.file.width, cutout.file.height) to backdrop.id
 }
 
-/** [AssetStore.splitPictures] for the product [productId] of [c]. */
-fun StudioApp.splitPictures(c: Campaign, productId: String): Pair<ProductCut, String>? = assets.splitPictures(
-    c.media[productId]
+/** [AssetStore.splitPictures] for the product [productId] of [campaign]. */
+fun StudioApp.splitPictures(campaign: Campaign, productId: String): Pair<ProductCut, String>? = assets.splitPictures(
+    campaign.media[productId]
 )
 
 /** [this] showing [split] as two pictures, the product alone over its backdrop, when there is one; otherwise [this]. */

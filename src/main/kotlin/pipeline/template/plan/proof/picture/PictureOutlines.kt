@@ -186,6 +186,6 @@ internal fun cellsOf(from: Double, to: Double, length: Double): String {
 }
 
 /** Where the product lies as a sentence says it: "which lies in columns 7 to 10 and rows 3 to 10 (counted from 0)". */
-internal fun liesIn(m: HeroMeasure): String =
-    "which lies in columns ${cellsOf(m.drawn.x, m.drawn.x + m.drawn.width, m.artboard.width)} and rows " +
-        "${cellsOf(m.drawn.y - m.artboard.y, m.drawn.y - m.artboard.y + m.drawn.height, m.artboard.height)} (counted from 0)"
+internal fun liesIn(measure: HeroMeasure): String =
+    "which lies in columns ${cellsOf(measure.drawn.x, measure.drawn.x + measure.drawn.width, measure.artboard.width)} and rows " +
+        "${cellsOf(measure.drawn.y - measure.artboard.y, measure.drawn.y - measure.artboard.y + measure.drawn.height, measure.artboard.height)} (counted from 0)"

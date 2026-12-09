@@ -24,7 +24,7 @@ import kotlinx.serialization.json.put
  */
 class RecordingGenerator(
     private val inner: ImageGenerator,
-    private val ctx: JobContext,
+    private val jobContext: JobContext,
     /** The configured key values, removed from any message that leaves this class. */
     private val secrets: Collection<String> = emptyList()
 ) : ImageGenerator {
@@ -58,7 +58,7 @@ class RecordingGenerator(
             inner.isPlaceholder -> "$who drew a stand-in picture in $seconds s; no provider was called."
             else -> "$who returned a picture in $seconds s."
         }
-        ctx.emit(
+        jobContext.emit(
             "providerCall", message, null,
             buildJsonObject {
                 put("provider", inner.id); inner.model?.let { put("model", it) }

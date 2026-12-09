@@ -38,13 +38,13 @@ import kotlinx.serialization.json.put
  */
 suspend fun importRun(
     app: StudioApp,
-    ctx: JobContext,
+    jobContext: JobContext,
     campaignId: String,
     runDocs: Map<DocKey, CreativeDocument>,
     heroAssets: Map<String, String>,
     report: RunReport
 ): List<DocKey> {
-    ctx.emit("stageStarted", "Saving the creatives.", "import")
+    jobContext.emit("stageStarted", "Saving the creatives.", "import")
     var created = 0
     var updated = 0
     var kept = 0
@@ -52,8 +52,8 @@ suspend fun importRun(
     // go back to Default.
     withContext(Dispatchers.IO) {
         app.workspace.withCampaignLock(campaignId) {
-            var c = app.campaigns.require(campaignId)
-            val media = c.media.toMutableMap()
+            var campaign = app.campaigns.require(campaignId)
+            val media = campaign.media.toMutableMap()
             for ((productId, assetId) in heroAssets) {
                 // A product shown as a product and a backdrop keeps no hero: the picture the run found for it is its
                 // backdrop.
@@ -61,22 +61,22 @@ suspend fun importRun(
                 val chosen = media[productId]?.heroAssetId?.let(app.assets::get)
                 if (chosen == null || chosen.provenance.placeholder) media[productId] = (media[productId] ?: ProductMedia()).copy(heroAssetId = assetId)
             }
-            if (media != c.media) {
-                c = c.copy(media = media, revision = c.revision + 1, updatedAt = nowIso())
-                app.campaigns.write(c)
+            if (media != campaign.media) {
+                campaign = campaign.copy(media = media, revision = campaign.revision + 1, updatedAt = nowIso())
+                app.campaigns.write(campaign)
             }
-            val brand = app.renderContexts.forBrand(c.brandId)
-            val failures = app.documents.failures(c.id)
+            val brand = app.renderContexts.forBrand(campaign.brandId)
+            val failures = app.documents.failures(campaign.id)
             // Each creative is judged on its own; what is to be saved is collected and saved together, so that the
             // bucket gets the documents a few at a time.
             val pending = ArrayList<DocumentStore.Pending>()
             for ((key, runDoc) in runDocs.entries.sortedBy { it.key.toString() }) {
-                val current = app.documentService.readDocument(c.id, key)
+                val current = app.documentService.readDocument(campaign.id, key)
                 val drawing = brand.context(key.locale)
                 when {
                     current == null -> {
-                        val doc = withContext(Dispatchers.Default) { normalize(runDoc, drawing) }
-                        pending += DocumentStore.Pending(key, doc)
+                        val document = withContext(Dispatchers.Default) { normalize(runDoc, drawing) }
+                        pending += DocumentStore.Pending(key, document)
                         created++
                     }
                     current.origin == null || current.origin.templateOverridden == true -> kept++
@@ -86,7 +86,7 @@ suspend fun importRun(
                                 .let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
                             // The run laid its columns out for the campaign's words; the words a person wrote into the
                             // creative are laid out for, as a rebuild does.
-                            normalize(app.restackedDocument(c, key, merged), drawing)
+                            normalize(app.restackedDocument(campaign, key, merged), drawing)
                         }
                         // The same rule as DocumentService.store: a document saved before drop kinds existed is the
                         // same creative with them filled in.
@@ -95,13 +95,13 @@ suspend fun importRun(
                     }
                 }
             }
-            app.documents.writeMany(c.id, pending)
-            runDocs.keys.filter { it.toString() in failures }.forEach { app.documents.setFailure(c.id, it, null) }
-            report.layoutFailures.forEach { app.documents.setFailure(c.id, DocKey(it.productId, it.formatId, it.locale), it) }
-            app.documentService.rebuildKeys(c, runDocs.keys.toList())
+            app.documents.writeMany(campaign.id, pending)
+            runDocs.keys.filter { it.toString() in failures }.forEach { app.documents.setFailure(campaign.id, it, null) }
+            report.layoutFailures.forEach { app.documents.setFailure(campaign.id, DocKey(it.productId, it.formatId, it.locale), it) }
+            app.documentService.rebuildKeys(campaign, runDocs.keys.toList())
         }
     }
-    ctx.emit(
+    jobContext.emit(
         "stageFinished", "Saved ${runDocs.size} creative" + (if (runDocs.size == 1) "" else "s") + ": $created new, $updated updated, $kept left as they were.", "import",
         buildJsonObject { put("created", created); put("updated", updated); put("kept", kept) }
     )

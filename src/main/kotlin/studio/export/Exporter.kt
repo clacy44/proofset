@@ -69,17 +69,17 @@ private class Plan(
 class Exporter(private val app: StudioApp) {
     /** Checks [request] (a 400 saying what is wrong) and queues the job; the returned job is QUEUED. */
     fun start(campaignId: String, request: ExportRequest): Job {
-        val c = app.campaigns.require(campaignId)
-        val plan = plan(c, request)
+        val campaign = app.campaigns.require(campaignId)
+        val plan = plan(campaign, request)
         val asJson = studioJson.encodeToJsonElement(ExportRequest.serializer(), request) as JsonObject
-        return app.jobRunner.submit(JobKind.EXPORT, c.id, asJson) { ctx -> run(ctx, c.id, request, plan) }
+        return app.jobRunner.submit(JobKind.EXPORT, campaign.id, asJson) { jobContext -> run(jobContext, campaign.id, request, plan) }
     }
 
-    private fun plan(c: Campaign, request: ExportRequest): Plan {
+    private fun plan(campaign: Campaign, request: ExportRequest): Plan {
         if (request.selection != ExportSelection.KEYS && request.keys != null) {
             throw badRequest("\"keys\" goes with the selection \"keys\" only; the selection \"${selectionName(request.selection)}\" chooses by itself.")
         }
-        val existing = app.documents.keys(c.id)
+        val existing = app.documents.keys(campaign.id)
         return when (request.selection) {
             ExportSelection.ALL -> {
                 if (existing.isEmpty()) throw badRequest(
@@ -90,9 +90,9 @@ class Exporter(private val app: StudioApp) {
             ExportSelection.APPROVED -> {
                 // A first look, to refuse a request with nothing to export; each creative is checked again, under the
                 // campaign lock, when it is written.
-                val approvals = app.reviews.approvals(c.id)
-                val brandStamp = brandStampOf(app.brands, c.brandId)
-                val approved = existing.filter { key -> approvals[key.toString()].countsFor(creativeState(app.documents, c.id, key, brandStamp)) }
+                val approvals = app.reviews.approvals(campaign.id)
+                val brandStamp = brandStampOf(app.brands, campaign.brandId)
+                val approved = existing.filter { key -> approvals[key.toString()].countsFor(creativeState(app.documents, campaign.id, key, brandStamp)) }
                 if (approved.isEmpty()) {
                     throw badRequest("No creative is approved as it is now (an edit to a creative, or a saved brand kit, takes its approval away), so there is nothing to export. Approve creatives in the review, or export a selection or all of them.")
                 }
@@ -104,7 +104,7 @@ class Exporter(private val app: StudioApp) {
                 if (asked.size > MAX_KEYS) throw badRequest("An export names at most $MAX_KEYS creatives.")
                 val parsed = asked.map { text ->
                     app.askedKey(
-                        c,
+                        campaign,
                         text,
                         "\"${text.take(80)}\" is not a creative key; a key is productId/formatId/locale."
                     )
@@ -116,13 +116,13 @@ class Exporter(private val app: StudioApp) {
         }
     }
 
-    private fun selectionName(s: ExportSelection) = studioJson
-        .encodeToJsonElement(ExportSelection.serializer(), s)
+    private fun selectionName(selection: ExportSelection) = studioJson
+        .encodeToJsonElement(ExportSelection.serializer(), selection)
         .toString()
         .trim('"')
 
-    private suspend fun run(ctx: JobContext, campaignId: String, request: ExportRequest, plan: Plan): JsonObject {
-        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
+    private suspend fun run(jobContext: JobContext, campaignId: String, request: ExportRequest, plan: Plan): JsonObject {
+        val campaign = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         app.warmKit(campaignId)
         val jpeg = request.format == ExportFormat.JPEG
         val id = newId("exp")
@@ -132,21 +132,21 @@ class Exporter(private val app: StudioApp) {
         val uploads = app.workspace.uploads()
         try {
             withContext(Dispatchers.IO) { Files.createDirectories(dir) }
-            plan.skipped.forEach { ctx.emit("warning", "${it.key}: ${it.reason}", "export", buildJsonObject { put("key", it.key) }) }
-            ctx.emit("stageStarted", "Exporting ${plan.keys.size} creative" + (if (plan.keys.size == 1) "" else "s") + ".", "export")
+            plan.skipped.forEach { jobContext.emit("warning", "${it.key}: ${it.reason}", "export", buildJsonObject { put("key", it.key) }) }
+            jobContext.emit("stageStarted", "Exporting ${plan.keys.size} creative" + (if (plan.keys.size == 1) "" else "s") + ".", "export")
             for ((index, key) in plan.keys.withIndex()) {
-                ctx.ensureActive()
+                jobContext.ensureActive()
                 // The document, its review and its approval are read together, under the campaign lock; the drawing is
                 // not.
                 val snapshot = app.workspace.withCampaignLock(campaignId) {
-                    withContext(Dispatchers.IO) { snapshotOf(c, key) }
+                    withContext(Dispatchers.IO) { snapshotOf(campaign, key) }
                 }
                 beforeDrawing(key)
-                val outcome = exportOne(c, key, jpeg, request.selection, snapshot, dir, uploads)
+                val outcome = exportOne(campaign, key, jpeg, request.selection, snapshot, dir, uploads)
                 when (outcome) {
                     is Written -> {
                         items += outcome.item
-                        ctx.emit(
+                        jobContext.emit(
                             "creativeDone", "Exported $key.", "export",
                             buildJsonObject {
                                 put("key", key.toString()); put("file", outcome.item.file); put(
@@ -159,7 +159,7 @@ class Exporter(private val app: StudioApp) {
                     }
                     is NotWritten -> {
                         skipped += ExportSkipped(key.toString(), outcome.reason)
-                        ctx.emit(
+                        jobContext.emit(
                             "creativeFailed",
                             "$key was not exported: ${outcome.reason}",
                             "export",
@@ -171,8 +171,8 @@ class Exporter(private val app: StudioApp) {
             if (items.isEmpty()) throw JobFailure(
                 "None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" }
             )
-            ctx.ensureActive()
-            ctx.emit("stageStarted", "Packing the ZIP.", "package")
+            jobContext.ensureActive()
+            jobContext.emit("stageStarted", "Packing the ZIP.", "package")
             val zipName = "$campaignId-$id.zip"
             val record = ExportRecord(
                 id,
@@ -187,13 +187,13 @@ class Exporter(private val app: StudioApp) {
             uploads.finish()
             withContext(Dispatchers.IO) {
                 app.workspace.writeJsonAtomic(dir.resolve("manifest.json"), manifest, ExportManifest.serializer())
-                zip(dir, zipName, items.map { it.file }, ctx)
+                zip(dir, zipName, items.map { it.file }, jobContext)
             }
-            ctx.ensureActive()
+            jobContext.ensureActive()
             // The record is what makes the export exist, so a cancel that arrives during its write must not undo it:
             // the job still ends cancelled, with the export kept, as before.
             withContext(NonCancellable) { withContext(Dispatchers.IO) { app.exports.put(record) } }
-            ctx.emit("stageFinished", "Exported ${items.size} creative" + (if (items.size == 1) "" else "s") + ".", "package")
+            jobContext.emit("stageFinished", "Exported ${items.size} creative" + (if (items.size == 1) "" else "s") + ".", "package")
             return buildJsonObject { put("exportId", id) }
         } catch (e: Throwable) {
             // Also when the job was cancelled: the half-written export is always removed. The IO hop is inside
@@ -221,7 +221,7 @@ class Exporter(private val app: StudioApp) {
      * it.
      */
     private class Snapshot(
-        val doc: CreativeDocument?,
+        val document: CreativeDocument?,
         val state: CreativeState?,
         val approval: Approval?,
         val review: ReviewResult?,
@@ -229,18 +229,18 @@ class Exporter(private val app: StudioApp) {
         val brand: BrandRender?
     )
 
-    private suspend fun snapshotOf(c: Campaign, key: DocKey): Snapshot {
-        val stamped = app.documentService.readStamped(c.id, key) ?: return Snapshot(null, null, null, null, null)
+    private suspend fun snapshotOf(campaign: Campaign, key: DocKey): Snapshot {
+        val stamped = app.documentService.readStamped(campaign.id, key) ?: return Snapshot(null, null, null, null, null)
         // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
         // uses this same
         // object, so a brand kit saved after this point (it takes a different lock) cannot make a picture that the approval does not cover.
-        val brand = try { app.renderContexts.forBrand(c.brandId) } catch (_: ApiException) { return Snapshot(stamped.first, null, null, null, null) }
+        val brand = try { app.renderContexts.forBrand(campaign.brandId) } catch (_: ApiException) { return Snapshot(stamped.first, null, null, null, null) }
         val state = CreativeState(stamped.first.revision, stamped.second.sha256, brand.stamp)
         return Snapshot(
             stamped.first,
             state,
-            app.reviews.approvals(c.id)[key.toString()],
-            app.reviews.readReview(c.id, key),
+            app.reviews.approvals(campaign.id)[key.toString()],
+            app.reviews.readReview(campaign.id, key),
             brand
         )
     }
@@ -256,7 +256,7 @@ class Exporter(private val app: StudioApp) {
      * words when it cannot be done.
      */
     private suspend fun exportOne(
-        c: Campaign,
+        campaign: Campaign,
         key: DocKey,
         jpeg: Boolean,
         selection: ExportSelection,
@@ -264,7 +264,7 @@ class Exporter(private val app: StudioApp) {
         dir: Path,
         uploads: UploadBatch
     ): Outcome {
-        val doc = snapshot.doc ?: return NotWritten("The creative was deleted before it could be exported.")
+        val document = snapshot.document ?: return NotWritten("The creative was deleted before it could be exported.")
         val brand = snapshot.brand ?: return NotWritten("Its brand kit cannot be used to draw.")
         val approved = snapshot.approval.countsFor(snapshot.state)
         if (selection == ExportSelection.APPROVED && !approved) {
@@ -273,18 +273,18 @@ class Exporter(private val app: StudioApp) {
             )
         }
         val (name, bytes) = try {
-            withContext(Dispatchers.Default) { app.renderService.exportCreative(c, key, doc, jpeg, brand) }
+            withContext(Dispatchers.Default) { app.renderService.exportCreative(campaign, key, document, jpeg, brand) }
         } catch (e: ApiException) {
             return NotWritten(app.scrubPaths(e.message ?: "It could not be drawn."))
         }
-        val path = exportRelativePath(key, doc.artboard.width, doc.artboard.height, name)
+        val path = exportRelativePath(key, document.artboard.width, document.artboard.height, name)
         // The write suspends for room in the upload queue, and with no bucket it is the file write itself.
         uploads.write(dir.resolve(path), bytes)
-        val hero = withContext(Dispatchers.IO) { heroOf(doc) }
+        val hero = withContext(Dispatchers.IO) { heroOf(document) }
         val review = snapshot.review?.takeIf { it.countsFor(snapshot.state) }
         return Written(
             ManifestItem(
-                key = key.toString(), file = path, revision = doc.revision, worst = review?.worst ?: Status.NOT_CHECKED,
+                key = key.toString(), file = path, revision = document.revision, worst = review?.worst ?: Status.NOT_CHECKED,
                 approved = approved, bytes = bytes.size.toLong(),
                 review = if (review != null) "reviewed" else "not reviewed", reviewedAt = review?.reviewedAt, outcomes = review?.outcomes,
                 hero = hero, brandRevision = brand.seal, brandInstance = brand.meta.instance
@@ -292,8 +292,8 @@ class Exporter(private val app: StudioApp) {
         )
     }
 
-    private fun heroOf(doc: CreativeDocument): ManifestHero? {
-        val pictures = doc.layers.filterIsInstance<ImageLayer>()
+    private fun heroOf(document: CreativeDocument): ManifestHero? {
+        val pictures = document.layers.filterIsInstance<ImageLayer>()
         val layer = pictures.firstOrNull { it.slot == "product" } ?: pictures.firstOrNull { it.slot == "hero" } ?: return null
         val asset = app.assets.get(layer.asset) ?: return ManifestHero(layer.asset)
         return ManifestHero(asset.id, asset.name, asset.file.sha256, asset.provenance)
@@ -303,11 +303,11 @@ class Exporter(private val app: StudioApp) {
      * exports/<id>/<zipName> holding [files] (relative paths, kept as the tree they are) and manifest.json at its root,
      * written under a temporary name first.
      */
-    private fun zip(dir: Path, zipName: String, files: List<String>, ctx: JobContext) {
+    private fun zip(dir: Path, zipName: String, files: List<String>, jobContext: JobContext) {
         val part = dir.resolve("$zipName.part")
         ZipOutputStream(Files.newOutputStream(part)).use { zip ->
             for (name in files + "manifest.json") {
-                ctx.ensureActive()
+                jobContext.ensureActive()
                 zip.putNextEntry(ZipEntry(name))
                 Files.copy(dir.resolve(name), zip)
                 zip.closeEntry()

@@ -54,13 +54,13 @@ private class Piece(
 )
 
 /**
- * The pairs of text, button, logo and badge of [doc] that are closer than the spacing rules allow, as sentences; empty
+ * The pairs of text, button, logo and badge of [document] that are closer than the spacing rules allow, as sentences; empty
  * when it is sound.
  */
-internal fun overlapProblems(doc: CreativeDocument, ctx: RenderContext, format: Format): List<String> {
-    val pieces = doc.layers.mapNotNull { layer ->
+internal fun overlapProblems(document: CreativeDocument, renderContext: RenderContext, format: Format): List<String> {
+    val pieces = document.layers.mapNotNull { layer ->
         when (layer) {
-            is TextLayer, is CtaLayer -> Piece(layer.id, measureLayer(layer, ctx).bounds, false)
+            is TextLayer, is CtaLayer -> Piece(layer.id, measureLayer(layer, renderContext).bounds, false)
             is LogoLayer -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), false)
             is BadgeLayer -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), true)
             else -> null

@@ -202,9 +202,9 @@ class BrandWeightLayoutTest {
         }
         // The same words at the same size in the two weights measure differently, and the engine fitted the one it
         // wrote.
-        val widest = { doc: CreativeDocument, layer: TextLayer ->
+        val widest = { document: CreativeDocument, layer: TextLayer ->
             val ctx = RenderContext(
-                if (doc === heavy) brand.under(outfit(800)) else brand.under(outfit(700)),
+                if (document === heavy) brand.under(outfit(800)) else brand.under(outfit(700)),
                 exampleFonts,
                 brand.images,
                 Locale.ENGLISH
@@ -271,7 +271,7 @@ class BrandWeightLayoutTest {
         val newBrand = Pairing("Outfit 700 / Inter 700", FontRef("Outfit", 700), FontRef("Inter", 700))
         val fresh = build(arch, format, migasol, newBrand)
         val merged = mergeRebuild(fresh, saved)
-        val font = { doc: CreativeDocument, id: String -> fontOf(doc.layers.first { it.id == id }) }
+        val font = { document: CreativeDocument, id: String -> fontOf(document.layers.first { it.id == id }) }
         assertEquals(byHand, font(merged, "headline"))
         assertNotEquals(font(before, "headline"), font(fresh, "headline"))
         for (id in listOf("eyebrow", "subheadline", "cta", "legal")) {

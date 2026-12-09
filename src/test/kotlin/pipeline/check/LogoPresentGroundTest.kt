@@ -50,14 +50,14 @@ class LogoPresentGroundTest {
         return (built as Built).document to brand.context(locale)
     }
 
-    private fun logoPresent(doc: CreativeDocument, ctx: RenderContext, brandId: String): CheckOutcome {
+    private fun logoPresent(document: CreativeDocument, renderContext: RenderContext, brandId: String): CheckOutcome {
         val brand = galleryBrands.first { it.id == brandId }
-        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+        val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
         val outcomes = reviewCreative(
-            doc,
-            renderDocument(doc, ctx, 1.0),
-            renderDocument(doc, ctx, 1.0, copy),
-            ctx,
+            document,
+            renderDocument(document, renderContext, 1.0),
+            renderDocument(document, renderContext, 1.0, copy),
+            renderContext,
             brand.kit,
             CreativeFacts()
         )

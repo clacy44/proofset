@@ -24,7 +24,7 @@ private class Shot(
 private fun shot(brandIndex: Int = 0, formatId: String = "social-square"): Shot {
     val brand = exampleBrands[brandIndex]
     val built = builtCreative(brand, formatId)
-    val rendered = renderPair(built.doc, built.ctx).first
+    val rendered = renderPair(built.document, built.renderContext).first
     val b = rendered.metrics.getValue("logo").bounds
     return Shot(rendered.image, Rectangle2D.Double(b.x, b.y, b.width, b.height), brand.kit)
 }

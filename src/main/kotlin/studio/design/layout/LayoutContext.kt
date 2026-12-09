@@ -116,24 +116,24 @@ private val CampaignCopy.holdsWords: Boolean
  * [photographs] is [LayoutContext.photographs].
  */
 suspend fun StudioApp.layoutContext(campaignId: String, photographs: Map<String, String> = emptyMap()): LayoutContext {
-    val c = campaigns.require(campaignId)
-    val problems = briefIssues(c)
+    val campaign = campaigns.require(campaignId)
+    val problems = briefIssues(campaign)
     if (problems.isNotEmpty()) throw invalid(
         "The creative brief is not complete, so no layout can be made yet.",
         problems
     )
-    val brand = renderContexts.forBrand(c.brandId)
-    val locales = campaignViews.locales(c)
-    val messages = localizedMessages(toBrief(c))
-    val product = c.brief.products.first()
+    val brand = renderContexts.forBrand(campaign.brandId)
+    val locales = campaignViews.locales(campaign)
+    val messages = localizedMessages(toBrief(campaign))
+    val product = campaign.brief.products.first()
     // A product shown as a product and a backdrop is judged as its creatives show it: the two pictures, not the
     // photograph it was cut from.
-    val split = splitPictures(c, product.id)
-    val copy = locales.associateWith { campaignContent(c, product, it, messages.getValue(it), brand.kit.brand.adCopy).withSplit(split) }
-    val formats = c.formatIds.mapNotNull { this.formats.find(it) }
+    val split = splitPictures(campaign, product.id)
+    val copy = locales.associateWith { campaignContent(campaign, product, it, messages.getValue(it), brand.kit.brand.adCopy).withSplit(split) }
+    val formats = campaign.formatIds.mapNotNull { this.formats.find(it) }
     val custom = formats.filter { it.group == FormatGroup.CUSTOM }
     return LayoutContext(
-        c,
+        campaign,
         brand.meta,
         ProofCampaign(brand.tokens, brand.fonts, locales, custom, copy),
         formats,

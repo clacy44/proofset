@@ -420,8 +420,8 @@ class DesignLookTest {
 
         val none = run(LookScript(), folder = "no-photograph", prepare = { app ->
             app.unsplit()
-            val c: Campaign = app.campaigns.require(GOLDEN)
-            app.campaigns.write(c.copy(media = c.media.mapValues { it.value.copy(heroAssetId = null) }))
+            val campaign: Campaign = app.campaigns.require(GOLDEN)
+            app.campaigns.write(campaign.copy(media = campaign.media.mapValues { it.value.copy(heroAssetId = null) }))
         })
         assertEquals(JobStatus.SUCCEEDED, none.job.status, none.job.error)
         assertEquals(

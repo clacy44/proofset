@@ -95,11 +95,11 @@ class StaleBoxesTest {
         assertEquals(HttpStatusCode.OK, build(summer, keys.map { it.toString() }, "missing").status)
     }
 
-    /** The pieces of copy of [doc] that are too close together, by the rules a design is proved with. */
-    private suspend fun StudioApp.problems(doc: CreativeDocument, key: DocKey): List<String> {
+    /** The pieces of copy of [document] that are too close together, by the rules a design is proved with. */
+    private suspend fun StudioApp.problems(document: CreativeDocument, key: DocKey): List<String> {
         val c = campaigns.require(summer)
         return overlapProblems(
-            doc,
+            document,
             renderContexts.forBrand(c.brandId).context(key.locale),
             formats.find(key.formatId)!!
         )

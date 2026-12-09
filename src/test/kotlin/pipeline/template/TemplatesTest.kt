@@ -100,17 +100,17 @@ class TemplatesTest {
     }
 
     /** What is wrong with one built document; empty when it is sound. */
-    private fun checkDocument(where: String, doc: CreativeDocument, ctx: RenderContext): List<String> = buildList {
-        validateDocument(doc).forEach { add("$where: invalid: $it") }
-        if (decodeDocument(encodeDocument(doc)) != doc) add("$where: does not survive a round trip through JSON")
-        val s = doc.artboard.safeArea
-        val safe = Box(s.left, s.top, doc.artboard.width - s.left - s.right, doc.artboard.height - s.top - s.bottom)
-        for (layer in doc.layers) {
+    private fun checkDocument(where: String, document: CreativeDocument, renderContext: RenderContext): List<String> = buildList {
+        validateDocument(document).forEach { add("$where: invalid: $it") }
+        if (decodeDocument(encodeDocument(document)) != document) add("$where: does not survive a round trip through JSON")
+        val s = document.artboard.safeArea
+        val safe = Box(s.left, s.top, document.artboard.width - s.left - s.right, document.artboard.height - s.top - s.bottom)
+        for (layer in document.layers) {
             if (layer.slot != null && layer.id != layer.slot) add("$where: layer ${layer.id} has slot ${layer.slot}")
             val box = Box(layer.x, layer.y, layer.width, layer.height)
             when (layer) {
                 is TextLayer -> {
-                    val m = measureLayer(layer, ctx)
+                    val m = measureLayer(layer, renderContext)
                     // Descenders of the last line may sit about 0.07 em below the box at line height 0.98.
                     val slack = 0.1 * layer.fontSize + 0.5
                     if (!inside(m.bounds, safe, slack)) add(
@@ -127,7 +127,7 @@ class TemplatesTest {
                 }
                 is CtaLayer -> {
                     if (!inside(box, safe, 0.5)) add("$where: CTA box $box leaves the safe area $safe")
-                    val t = measureLayer(layer, ctx).text!!
+                    val t = measureLayer(layer, renderContext).text!!
                     if (t.overflow || t.fontFallback || t.missingGlyphs) add(
                         "$where: CTA label does not fit or cannot be drawn: $t"
                     )
@@ -136,8 +136,8 @@ class TemplatesTest {
                     if (!inside(box, safe, 0.5)) add("$where: logo box $box leaves the safe area $safe")
                     // The brand check's minimum: the larger of 5 percent of the short side and 20 px
                     // (check/DocumentChecks.kt logoMinSize).
-                    val limit = maxOf(0.05 * minOf(doc.artboard.width, doc.artboard.height), 20.0)
-                    val drawn = measureLayer(layer, ctx).bounds.height
+                    val limit = maxOf(0.05 * minOf(document.artboard.width, document.artboard.height), 20.0)
+                    val drawn = measureLayer(layer, renderContext).bounds.height
                     if (drawn < limit) add(
                         "$where: logo is ${"%.1f".format(drawn)} px tall, below the minimum ${"%.1f".format(limit)} px"
                     )
@@ -146,7 +146,7 @@ class TemplatesTest {
                 // it is, and its box.
                 is BadgeLayer -> {
                     val drawn = turnedBounds(
-                        measureLayer(layer, ctx).bounds,
+                        measureLayer(layer, renderContext).bounds,
                         layer
                     )
                     if (!inside(drawn, safe, 1.0)) add("$where: badge ink $drawn leaves the safe area $safe")
@@ -157,9 +157,9 @@ class TemplatesTest {
                 else -> {}
             }
         }
-        if (doc.layers.none { it.id == "headline" }) add("$where: no headline")
-        if (doc.layers.none { it.id == "cta" }) add("$where: no CTA")
-        if (doc.layers.none { it.id == "logo" }) add("$where: no logo")
+        if (document.layers.none { it.id == "headline" }) add("$where: no headline")
+        if (document.layers.none { it.id == "cta" }) add("$where: no CTA")
+        if (document.layers.none { it.id == "logo" }) add("$where: no logo")
     }
 
     private fun inside(box: Box, area: Box, slack: Double) =

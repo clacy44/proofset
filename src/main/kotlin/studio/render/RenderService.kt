@@ -73,13 +73,13 @@ class RenderService(private val app: StudioApp) {
 
     /** The saved creative at [scale], or 304-style "no body" when [ifNoneMatch] already names this revision. */
     suspend fun documentPng(campaignId: String, key: DocKey, scale: Double, ifNoneMatch: String?): DocumentPng = app.computing(campaignId) {
-        val c = app.campaigns.require(campaignId)
+        val campaign = app.campaigns.require(campaignId)
         // The document and the hash of its bytes come from one read, and the kit is taken once: the picture is drawn
         // from these and the validator says exactly these. A creative deleted and built again with other words is at
         // revision 1 once more, and a kit made again under the same id is at revision 0 once more, so the revision
         // numbers alone would name two different pictures.
         val (doc, stamp) = app.documentService.readStamped(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
-        val brand = app.renderContexts.forBrand(c.brandId)
+        val brand = app.renderContexts.forBrand(campaign.brandId)
         val etag = pictureEtag(doc.revision, stamp.sha256, brand.stamp, scale)
         if (ifNoneMatch != null && matches(ifNoneMatch, etag)) return@computing DocumentPng(etag, null)
         val cacheKey = "$campaignId/$key|$etag"
@@ -93,25 +93,25 @@ class RenderService(private val app: StudioApp) {
     suspend fun download(campaignId: String, key: DocKey, jpeg: Boolean): Pair<String, ByteArray> = app.computing(
         campaignId
     ) {
-        val c = app.campaigns.require(campaignId)
-        exportCreative(c, key, app.documentService.requireDocument(campaignId, key), jpeg)
+        val campaign = app.campaigns.require(campaignId)
+        exportCreative(campaign, key, app.documentService.requireDocument(campaignId, key), jpeg)
     }
 
     /**
-     * G.4: [doc] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened on
+     * G.4: [document] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened on
      * white as a JPEG at 0.92; the file name and the bytes. A transparent PNG stays transparent only where the document
      * draws no background.
      */
     suspend fun exportCreative(
-        c: Campaign,
+        campaign: Campaign,
         key: DocKey,
-        doc: CreativeDocument,
+        document: CreativeDocument,
         jpeg: Boolean,
         brand: BrandRender? = null
     ): Pair<String, ByteArray> {
-        val image = drawn(doc, key, 1.0, brand ?: app.renderContexts.forBrand(c.brandId))
+        val image = drawn(document, key, 1.0, brand ?: app.renderContexts.forBrand(campaign.brandId))
         val bytes = if (jpeg) encodeJpeg(image) else encodePng(image)
-        return exportFileName(c.id, key, doc.artboard.width, doc.artboard.height, jpeg) to bytes
+        return exportFileName(campaign.id, key, document.artboard.width, document.artboard.height, jpeg) to bytes
     }
 
     /**
@@ -122,14 +122,14 @@ class RenderService(private val app: StudioApp) {
     ) {
         // The reads run on IO: this block is on Default, where a blocked thread would stall other work.
         val (c, current) = withContext(Dispatchers.IO) {
-            val c = app.campaigns.require(campaignId)
-            val issues = briefIssues(c)
+            val campaign = app.campaigns.require(campaignId)
+            val issues = briefIssues(campaign)
             if (issues.isNotEmpty()) throw invalid(
                 "The creative brief is not complete, so nothing can be laid out yet.",
                 issues
             )
-            templateId?.let { app.templateChosenFor(c, it, allowCandidate = true) }
-            c to app.documentService.readDocument(campaignId, key)
+            templateId?.let { app.templateChosenFor(campaign, it, allowCandidate = true) }
+            campaign to app.documentService.readDocument(campaignId, key)
         }
         val result = when {
             current?.origin != null -> app.rebuiltDocument(c, key, current, templateId, allowCandidate = true)
@@ -147,15 +147,15 @@ class RenderService(private val app: StudioApp) {
     }
 
     private fun drawn(
-        doc: CreativeDocument,
+        document: CreativeDocument,
         key: DocKey,
         scale: Double,
         brand: BrandRender
     ) = run {
-        val problems = validateDocument(doc)
+        val problems = validateDocument(document)
         if (problems.isNotEmpty()) throw invalid("The creative $key has problems and cannot be drawn.", problems)
-        requireSize(doc.artboard.width * scale, doc.artboard.height * scale)
-        renderDocument(doc, brand.context(key.locale), scale).image
+        requireSize(document.artboard.width * scale, document.artboard.height * scale)
+        renderDocument(document, brand.context(key.locale), scale).image
     }
 
     /**
@@ -164,19 +164,19 @@ class RenderService(private val app: StudioApp) {
      */
     suspend fun sprite(campaignId: String, request: RenderLayerRequest): SpriteAnswer? = app.computing(campaignId) {
         val started = System.nanoTime()
-        val c = app.campaigns.require(campaignId)
+        val campaign = app.campaigns.require(campaignId)
         checkLayerAlone(request.layer, request)
         if (request.layer is GroupLayer) return@computing null
-        val brand = app.renderContexts.forBrand(c.brandId)
-        val cacheKey = spriteKey(request, c.brandId, brand.stamp)
+        val brand = app.renderContexts.forBrand(campaign.brandId)
+        val cacheKey = spriteKey(request, campaign.brandId, brand.stamp)
         sprites.get(cacheKey)?.let {
             spriteHits.incrementAndGet()
             return@computing SpriteAnswer(it.png, it.metricsHeader, elapsedMs(started))
         }
-        val ctx = brand.context(request.locale)
-        val box = measureLayer(request.layer, ctx).sprite
+        val renderContext = brand.context(request.locale)
+        val box = measureLayer(request.layer, renderContext).sprite
         requireSize(box.width * request.scale, box.height * request.scale)
-        val sprite = renderLayer(request.layer, ctx, request.scale) ?: return@computing null
+        val sprite = renderLayer(request.layer, renderContext, request.scale) ?: return@computing null
         spriteRenders.incrementAndGet()
         val entry = CachedSprite(encodePng(sprite.image, fast = true), metricsHeader(sprite.metrics))
         sprites.put(cacheKey, entry)
@@ -199,12 +199,12 @@ class RenderService(private val app: StudioApp) {
         )
     }
 
-    private fun spriteKey(r: RenderLayerRequest, brandId: String, brand: BrandStamp): String {
+    private fun spriteKey(request: RenderLayerRequest, brandId: String, brand: BrandStamp): String {
         val text = listOf(
-            documentJson.encodeToString(Layer.serializer(), r.layer),
-            documentJson.encodeToString(Artboard.serializer(), r.artboard),
-            scaleText(r.scale),
-            r.locale,
+            documentJson.encodeToString(Layer.serializer(), request.layer),
+            documentJson.encodeToString(Artboard.serializer(), request.artboard),
+            scaleText(request.scale),
+            request.locale,
             brandId,
             brand.instance,
             brand.revision.toString()

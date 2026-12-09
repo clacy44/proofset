@@ -97,12 +97,12 @@ fun StudioApp.describeDesign(brandId: String, id: String): DesignInfo? {
 }
 
 /**
- * GET .../design: who designs [c], whether the model could be asked now, what the next production would do and what the
+ * GET .../design: who designs [campaign], whether the model could be asked now, what the next production would do and what the
  * last one did.
  */
-internal fun StudioApp.campaignDesign(c: Campaign): CampaignDesignView {
+internal fun StudioApp.campaignDesign(campaign: Campaign): CampaignDesignView {
     val model = layoutModelId(this)
-    val step = designStepFor(c, DesignChoice.AUTO)
+    val step = designStepFor(campaign, DesignChoice.AUTO)
     val next = when (step) {
         DesignStep.Standard -> NextDesign.STANDARD
         DesignStep.Keep -> NextDesign.KEEP
@@ -110,9 +110,9 @@ internal fun StudioApp.campaignDesign(c: Campaign): CampaignDesignView {
         is DesignStep.Ask -> NextDesign.DESIGN
     }
     return CampaignDesignView(
-        c.id, c.designMode, c.designDirection, writerAvailable = model != null, writerModel = model,
-        unavailableNote = if (model == null) layoutUnavailableNote(this) else null, legalRequired = marksLegalRequired(c),
-        next = next, nextReason = (step as? DesignStep.Fallback)?.reason, current = labelOf(c.brandId, c.templateId), lastProduction = lastProductionDesign(c.id)
+        campaign.id, campaign.designMode, campaign.designDirection, writerAvailable = model != null, writerModel = model,
+        unavailableNote = if (model == null) layoutUnavailableNote(this) else null, legalRequired = marksLegalRequired(campaign),
+        next = next, nextReason = (step as? DesignStep.Fallback)?.reason, current = labelOf(campaign.brandId, campaign.templateId), lastProduction = lastProductionDesign(campaign.id)
     )
 }
 

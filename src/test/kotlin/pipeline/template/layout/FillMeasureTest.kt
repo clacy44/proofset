@@ -310,11 +310,11 @@ class FillMeasureTest {
         template: Template,
         format: Format,
         content: CreativeContent,
-        ctx: RenderContext
+        renderContext: RenderContext
     ): List<String> {
         val shape = aspectClassOf(format)
         val lead = listOf(plan, brand, "${format.width}x${format.height}", shape.name.lowercase())
-        val built = buildDocument(template, format, content, ctx.tokens, exampleFonts)
+        val built = buildDocument(template, format, content, renderContext.tokens, exampleFonts)
         if (built is Failed) return lead + "FAILED ${built.failure.slot}: ${built.failure.reason}"
         val doc = (built as Built).document
         val frame = frameOf(format)
@@ -332,7 +332,7 @@ class FillMeasureTest {
             it.font,
             it.fontSize,
             it.width,
-            ctx,
+            renderContext,
             it.lineHeight,
             it.letterSpacing,
             null,
@@ -356,14 +356,14 @@ class FillMeasureTest {
             ?.let { clip(Box(it.x, it.y, it.width, it.height), w, h) }
         val product = layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "product" }
         val legal = texts.firstOrNull { it.slot == "legal" }
-        val obstacles = layers.mapNotNull { obstacle(it, ctx, w, h, devices = true) }
-        val content0 = layers.mapNotNull { obstacle(it, ctx, w, h, devices = false) }
+        val obstacles = layers.mapNotNull { obstacle(it, renderContext, w, h, devices = true) }
+        val content0 = layers.mapNotNull { obstacle(it, renderContext, w, h, devices = false) }
         val legalStack = layout.stacks.firstOrNull { stack -> stack.items.any { it.slot == "legal" } && stack.items.none { it.slot == "headline" } }
         val legalBox = legalStack?.let { intersect(frame.box(it.box), frame.safe) }
         val legalWaste = if (legal != null && legalBox != null) (legalBox.height - legal.height) / h else null
         val secondaries = inStack.filterIsInstance<TextLayer>().filter { it.slot != "headline" }
         val secAtMin = if (secondaries.isEmpty()) "-" else "${secondaries.count { s -> s.fit?.let { s.fontSize <= it.minSize + 0.01 } == true }}/${secondaries.size}"
-        val wordBoxes = layers.filter { it is TextLayer || it is CtaLayer }.mapNotNull { obstacle(it, ctx, w, h, devices = false) }
+        val wordBoxes = layers.filter { it is TextLayer || it is CtaLayer }.mapNotNull { obstacle(it, renderContext, w, h, devices = false) }
         val wordsX0 = wordBoxes.minOfOrNull { it.x }?.div(w)
         val wordsX1 = wordBoxes.maxOfOrNull { it.x + it.width }?.div(w)
         val badge = if (layers.any { it is BadgeLayer }) {
@@ -417,14 +417,14 @@ class FillMeasureTest {
      * What a layer occupies for the empty-band measure: the ink extent of a text, the box of anything else; a shape
      * only when it is a device (under a quarter of the frame).
      */
-    private fun obstacle(layer: Layer, ctx: RenderContext, w: Double, h: Double, devices: Boolean): Box? = when (layer) {
+    private fun obstacle(layer: Layer, renderContext: RenderContext, w: Double, h: Double, devices: Boolean): Box? = when (layer) {
         is TextLayer -> {
             val ink = measureText(
                 layer.text,
                 layer.font,
                 layer.fontSize,
                 layer.width,
-                ctx,
+                renderContext,
                 layer.lineHeight,
                 layer.letterSpacing,
                 null,

@@ -121,14 +121,14 @@ fun measureText(
     fontRef: FontRef,
     size: Double,
     width: Double,
-    ctx: RenderContext,
+    renderContext: RenderContext,
     lineHeight: Double = 1.15,
     letterSpacing: Double = 0.0,
     maxLines: Int? = null,
     transform: TextTransform = TextTransform.NONE
 ): TextExtent? {
-    val font = ctx.fonts.resolve(fontRef, ctx.tokens).font
-    val laid = layoutText(applyTransform(text, transform, ctx.locale), font, size, width, letterSpacing, maxLines, ctx.locale) ?: return null
+    val font = renderContext.fonts.resolve(fontRef, renderContext.tokens).font
+    val laid = layoutText(applyTransform(text, transform, renderContext.locale), font, size, width, letterSpacing, maxLines, renderContext.locale) ?: return null
     return TextExtent(laid.lines.size, laid.widest, laid.lines.size * size * lineHeight)
 }
 

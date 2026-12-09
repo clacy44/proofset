@@ -214,31 +214,31 @@ private fun buildAndMeasure(
     when (val result = buildDocument(template, format, content, campaign.tokens, campaign.fonts)) {
         is Failed -> Found(listOf("${result.failure.slot}: ${result.failure.reason}"), emptyList(), emptyList())
         is Built -> {
-            val doc = result.document
-            val ctx = RenderContext(
+            val document = result.document
+            val renderContext = RenderContext(
                 campaign.tokens,
                 campaign.fonts,
                 { null },
                 Locale.forLanguageTag(locale)
             )
             val problems = mutableListOf<String>()
-            validateDocument(doc).forEach { problems += "the layout is not a valid document: $it" }
-            for (layer in doc.layers) when (layer) {
-                is TextLayer -> measureLayer(layer, ctx).text?.let {
+            validateDocument(document).forEach { problems += "the layout is not a valid document: $it" }
+            for (layer in document.layers) when (layer) {
+                is TextLayer -> measureLayer(layer, renderContext).text?.let {
                     if (it.overflow) problems += "${layer.id}: the text does not fit its box"
                     if (it.missingGlyphs) problems += "${layer.id}: the font has no glyph for some of the words"
                 }
-                is CtaLayer -> measureLayer(layer, ctx).text?.let {
+                is CtaLayer -> measureLayer(layer, renderContext).text?.let {
                     if (it.overflow) problems += "${layer.id}: the button label does not fit its button"
                 }
-                is BadgeLayer -> measureLayer(layer, ctx).text?.let {
+                is BadgeLayer -> measureLayer(layer, renderContext).text?.let {
                     if (it.overflow) problems += "badge: the badge words do not fit"
                 }
                 else -> {}
             }
-            overlapProblems(doc, ctx, format).forEach { problems += "copy too close: $it" }
-            tintGroundProblems(doc, ctx).forEach { problems += it }
-            val origin = checkNotNull(doc.origin)
+            overlapProblems(document, renderContext, format).forEach { problems += "copy too close: $it" }
+            tintGroundProblems(document, renderContext).forEach { problems += it }
+            val origin = checkNotNull(document.origin)
             Found(
                 problems,
                 origin.dropped.map { "${it.slot} is left out: ${it.reason}" },
