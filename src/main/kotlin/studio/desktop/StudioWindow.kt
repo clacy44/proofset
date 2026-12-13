@@ -163,9 +163,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         return true
     }
 
-    private fun missingRuntimeText(e: Throwable): String =
-        "Proofset cannot show its pages because the Microsoft Edge WebView2 Runtime could not be started. " +
-            "Windows 11 includes it; on an older Windows, install it from Microsoft (search for \"WebView2 Runtime\").\n\n${e.message}"
+    private fun missingRuntimeText(e: Throwable): String = "Proofset cannot show its pages because the Microsoft Edge WebView2 Runtime could not be started. Windows 11 includes it; on an older Windows, install it from Microsoft (search for \"WebView2 Runtime\").\n\n${e.message}"
 
     /** The page's own right-click menu is off. Remove this one line to give it back. */
     private fun disablePageContextMenu(page: Browser) = page.addListener(SWT.MenuDetect) { event -> event.doit = false }

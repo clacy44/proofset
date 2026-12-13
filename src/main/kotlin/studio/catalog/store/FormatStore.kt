@@ -10,6 +10,7 @@ private val formatListSerializer = ListSerializer(Format.serializer())
 
 /** workspace/formats.json: the user's own formats (group CUSTOM), kept beside the pipeline's built-in presets. */
 class FormatStore(private val ws: Workspace) {
+
     /** The presets, in table order. */
     fun presets(): List<Format> = builtInFormats()
 

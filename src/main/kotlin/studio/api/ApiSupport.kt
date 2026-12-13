@@ -48,11 +48,7 @@ val BodyLimit = createRouteScopedPlugin("BodyLimit") {
 
         // A multipart body of unknown length would be read into memory before any size could be checked.
         if (multipart && call.request.contentLength() == null)
-            throw ApiException(
-                HttpStatusCode.LengthRequired,
-                "length_required",
-                "An upload must say how long it is (a Content-Length header)."
-            )
+            throw ApiException(HttpStatusCode.LengthRequired, "length_required", "An upload must say how long it is (a Content-Length header).")
 
         val declared = call.request.contentLength() ?: return@onCall
 
@@ -136,7 +132,7 @@ private fun missingFieldsSentence(first: String, where: String?): String {
     val names = fieldListPattern.find(first)!!.groupValues[1].split(",")
     val quoted = names.joinToString(", ") { "\"" + namedAt(it.trim(), where) + "\"" }
 
-    return "These fields are missing: " + quoted + "."
+    return "These fields are missing: $quoted."
 }
 
 private fun unknownKeySentence(first: String, where: String?): String {
@@ -149,14 +145,10 @@ private fun unknownChoiceSentence(first: String, where: String?): String {
     val choice = choiceNamePattern.find(first)!!.groupValues[1].take(40)
     val inName = where?.let { " for \"$it\"" }.orEmpty()
 
-    return "The value \"$choice\" is not one of the choices" + inName + "."
+    return "The value \"$choice\" is not one of the choices$inName."
 }
 
-private fun String.isMalformedJson(): Boolean =
-    startsWith("Expected") ||
-        startsWith("Unexpected JSON token") ||
-        contains("Failed to parse") ||
-        contains("Unexpected EOF")
+private fun String.isMalformedJson(): Boolean = startsWith("Expected") || startsWith("Unexpected JSON token") || contains("Failed to parse") || contains("Unexpected EOF")
 
 /**
  * What was wrong with a request body, in a plain sentence that names the field when the serializer says which: never
@@ -172,8 +164,7 @@ fun bodyProblem(e: Exception): String {
         requiredFieldsPattern.containsMatchIn(first) -> missingFieldsSentence(first, where)
         unknownKeyPattern.containsMatchIn(first) -> unknownKeySentence(first, where)
         unknownChoicePattern.containsMatchIn(first) -> unknownChoiceSentence(first, where)
-        first.contains("polymorphic scope") ->
-            "A kind of layer (or other typed item) named in the body is not one this endpoint knows$inField."
+        first.contains("polymorphic scope") -> "A kind of layer (or other typed item) named in the body is not one this endpoint knows$inField."
         first.isMalformedJson() -> "The body is not the JSON this endpoint expects$inField."
         classNamePattern.containsMatchIn(first) -> "A value in the body is not allowed$inField."
         first.isBlank() -> "The body is not valid JSON."

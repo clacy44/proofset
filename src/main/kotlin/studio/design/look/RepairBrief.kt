@@ -64,10 +64,7 @@ internal class RepairBrief(
         val keptWords = planShapes.filter { it in kept }.map { it.word }
 
         if (keptWords.isNotEmpty())
-            appendLine(
-                "These shapes passed every check and are kept exactly as they are; a change you make to them is ignored: ${wordsOf(keptWords)}. " +
-                    "The type, the type set and the headline accent are kept as they are too."
-            )
+            appendLine("These shapes passed every check and are kept exactly as they are; a change you make to them is ignored: ${wordsOf(keptWords)}. The type, the type set and the headline accent are kept as they are too.")
 
         appendLine(if (keptWords.isEmpty()) "Rewrite these shapes:" else "Rewrite only these shapes:")
 
@@ -92,19 +89,16 @@ internal class RepairBrief(
 
         if (ranges.isNotEmpty()) {
             appendLine()
-            appendLine(
-                "Each shape named above keeps every product whole only when its window's width in cells divided by its height in cells is inside the range below for every product; where the window is already as wide as the artboard make it shorter, and where it is already as tall make it narrower:"
-            )
+            appendLine("Each shape named above keeps every product whole only when its window's width in cells divided by its height in cells is inside the range below for every product; where the window is already as wide as the artboard make it shorter, and where it is already as tall make it narrower:")
             ranges.forEach { appendLine(it) }
         }
 
         appendLine()
         append(
-            if (keptWords.isEmpty()) {
+            if (keptWords.isEmpty())
                 "Return the whole corrected plan as JSON only."
-            } else {
+            else
                 "Return the whole plan as JSON only, with the kept shapes copied unchanged."
-            }
         )
     }
 }

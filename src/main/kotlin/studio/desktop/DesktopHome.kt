@@ -56,10 +56,7 @@ fun parseDesktopArgs(args: Array<String>): DesktopArgs {
 fun dataFolderFor(args: DesktopArgs, environment: Map<String, String>): Path {
     args.data?.let { return it.toAbsolutePath().normalize() }
 
-    val localAppData = environment["LOCALAPPDATA"]?.takeIf { it.isNotBlank() }
-        ?: throw DesktopHomeException(
-            "The LOCALAPPDATA setting is missing, so Proofset does not know where to keep its data. Start it with --data <folder>."
-        )
+    val localAppData = environment["LOCALAPPDATA"]?.takeIf { it.isNotBlank() } ?: throw DesktopHomeException("The LOCALAPPDATA setting is missing, so Proofset does not know where to keep its data. Start it with --data <folder>.")
 
     return Path.of(localAppData, "Proofset").toAbsolutePath().normalize()
 }

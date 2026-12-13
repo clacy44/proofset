@@ -18,8 +18,7 @@ private val sizeTokenPattern = Regex("(\\d{1,5})x(\\d{1,5})")
 
 private val presets: List<Format> by lazy {
     val resource = Format::class.java.getResourceAsStream("/formats.json")
-    val text = resource?.use { String(it.readAllBytes(), Charsets.UTF_8) }
-        ?: error("formats.json is missing from the pipeline's resources")
+    val text = resource?.use { String(it.readAllBytes(), Charsets.UTF_8) } ?: error("formats.json is missing from the pipeline's resources")
 
     formatJson.decodeFromString(ListSerializer(Format.serializer()), text)
 }
@@ -29,13 +28,14 @@ fun builtInFormats(): List<Format> = presets
 
 /** What is wrong with [format], as sentences: id shape, name, and a size outside 16..4096 px. */
 fun formatProblems(format: Format): List<String> = buildList {
-    if (!slugPattern.matches(format.id)) {
+    if (!slugPattern.matches(format.id))
         add("format id \"${format.id}\" must be lowercase letters and digits joined by single hyphens")
-    }
-    if (format.name.isBlank()) add("format \"${format.id}\" needs a name")
-    if (format.width !in 16..4096 || format.height !in 16..4096) {
+
+    if (format.name.isBlank())
+        add("format \"${format.id}\" needs a name")
+
+    if (format.width !in 16..4096 || format.height !in 16..4096)
         add("format \"${format.id}\" must be 16 to 4096 px each way, but is ${format.width} x ${format.height}")
-    }
 }
 
 /** The format a `<W>x<H>` token such as 600x300 stands for: group CUSTOM, id custom-600x300. */
@@ -63,10 +63,7 @@ fun loadCustomFormats(path: Path): List<Format> {
     val formats = try {
         formatJson.decodeFromString(ListSerializer(Format.serializer()), text)
     } catch (e: SerializationException) {
-        throw InvalidInputException(
-            "custom format list",
-            listOf("not valid JSON: ${e.message?.lineSequence()?.first()}")
-        )
+        throw InvalidInputException("custom format list", listOf("not valid JSON: ${e.message?.lineSequence()?.first()}"))
     }
 
     val taken = builtInFormats().map { it.id }.toMutableSet()
@@ -77,11 +74,17 @@ fun loadCustomFormats(path: Path): List<Format> {
         } else {
             null
         }
-        val repeated = if (!taken.add(format.id)) "format id \"${format.id}\" is already used" else null
+
+        val repeated = if (!taken.add(format.id))
+            "format id \"${format.id}\" is already used"
+        else
+            null
 
         ownProblems + listOfNotNull(notCustom, repeated)
     }
-    if (problems.isNotEmpty()) throw InvalidInputException("custom format list", problems)
+
+    if (problems.isNotEmpty())
+        throw InvalidInputException("custom format list", problems)
 
     return formats
 }
@@ -98,7 +101,9 @@ fun selectFormats(flag: String?, brand: Brand, all: List<Format> = builtInFormat
         brand.formats.isNotEmpty() -> brand.formats.map { it.trim() }
         else -> return all.filter { it.inDefaultSet }
     }
-    if (tokens.distinct() == listOf("all")) return all // "all,all" is just all
+
+    if (tokens.distinct() == listOf("all"))
+        return all // "all,all" is just all
 
     // Each problem is made with its field ("formats") and kind here, so the studio never has to read a sentence to say
     // what it is about.
@@ -129,18 +134,19 @@ fun selectFormats(flag: String?, brand: Brand, all: List<Format> = builtInFormat
                 else -> all.firstOrNull { it.id == token }
             }
 
-            if (found == null) {
+            if (found == null)
                 problems += InputProblem(
                     field = "formats",
                     kind = ProblemKind.UNKNOWN,
                     message = "unknown format \"$token\"; use a preset id, WIDTHxHEIGHT such as 600x300, or all",
                     index = index
                 )
-            }
 
             found
         }
-    if (problems.isNotEmpty()) throw invalidInput("format list", problems.distinctBy { it.message })
+
+    if (problems.isNotEmpty())
+        throw invalidInput("format list", problems.distinctBy { it.message })
 
     return picked.distinctBy { it.id }
 }

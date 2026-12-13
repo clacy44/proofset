@@ -155,11 +155,7 @@ fun clientWentAway(e: Throwable): Boolean {
     var depth = 0
 
     while (cause != null && depth++ < 8) {
-        if (
-            cause is ClosedByteChannelException ||
-                cause is ChannelWriteException ||
-                cause is ClosedChannelException
-        )
+        if (cause is ClosedByteChannelException || cause is ChannelWriteException || cause is ClosedChannelException)
             return true
 
         if (cause is IOException && cause.message?.let { goneMessage.containsMatchIn(it) } == true)

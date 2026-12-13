@@ -42,9 +42,7 @@ class ProviderService(
     private val keyStore: KeyStore?,
     private val generatorFactory: (GeneratorName?, Map<String, String>) -> ImageGenerator,
     private val layoutWriterFactory: (apiKey: String, model: String, thinking: String) -> LayoutWriter,
-    private val subjectLocatorFactory: (
-        (apiKey: String, model: String, holdsKey: (String) -> Boolean) -> SubjectLocator
-    )?,
+    private val subjectLocatorFactory: ((apiKey: String, model: String, holdsKey: (String) -> Boolean) -> SubjectLocator)?,
     private val designLookerFactory: ((apiKey: String, model: String) -> DesignLooker)?,
     private val translatorFactory: ((apiKey: String, model: String) -> Translator)?
 ) : SecretSource {
@@ -298,11 +296,10 @@ class ProviderService(
      * key store.
      */
     fun addKeyHint(): String =
-        if (keyStore != null) {
+        if (keyStore != null)
             "Upload a photo, or add a provider key in Settings."
-        } else {
+        else
             "Upload a photo, or add a provider key and restart the studio."
-        }
 
     /**
      * The usable key of [key] in [settings], or 409 provider_unavailable worded as the providers list words it; the one
@@ -348,9 +345,7 @@ private fun ProviderKey.withArticle() = (if (this == ProviderKey.OPENAI) "an " e
  * True when [path] is [folder] or lies under it, by the written paths and by the real ones (so a link or a short name
  * cannot hide it).
  */
-private fun isInside(path: Path, folder: Path): Boolean =
-    path.toAbsolutePath().normalize().startsWith(folder.toAbsolutePath().normalize()) ||
-        realPathOf(path).startsWith(realPathOf(folder))
+private fun isInside(path: Path, folder: Path): Boolean = path.toAbsolutePath().normalize().startsWith(folder.toAbsolutePath().normalize()) || realPathOf(path).startsWith(realPathOf(folder))
 
 /**
  * [path] made real as far as it exists: the first folder above it that exists is resolved, and the names below are put

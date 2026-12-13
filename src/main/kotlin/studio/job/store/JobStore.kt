@@ -10,6 +10,7 @@ import kotlinx.serialization.SerializationException
 
 /** jobs/<jobId>.json: a job, rewritten at every status change and every 20 events (F.1). */
 class JobStore(private val ws: Workspace) {
+
     fun get(jobId: String): Job? = ws.readJson<Job>(ws.jobFile(jobId))
 
     fun put(job: Job) = ws.writeJsonAtomic(ws.jobFile(job.id), job)

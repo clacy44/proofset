@@ -18,8 +18,7 @@ internal val renderScales = listOf(0.25, 0.5, 1.0, 2.0)
  * The sentence for a parameter that is not valid; the one wording of it, for [reject] and for callers that attach a
  * field to it.
  */
-fun parameterProblem(name: String, value: String?): String =
-    "The \"$name\" parameter is not valid" + if (value.isNullOrEmpty()) " (it is missing)." else "."
+fun parameterProblem(name: String, value: String?): String = "The \"$name\" parameter is not valid" + if (value.isNullOrEmpty()) " (it is missing)." else "."
 
 private fun reject(name: String, value: String?): Nothing = throw badRequest(parameterProblem(name, value))
 
@@ -37,8 +36,7 @@ fun slugProblem(value: String?): ProblemKind? = when {
 fun isLocaleTag(value: String?): Boolean = value != null && localePattern.matches(value)
 
 /** True when [requirePrefixedId] would accept [value]. */
-fun isPrefixedId(value: String?, prefix: String): Boolean =
-    value != null && prefixedIdPatterns.getOrPut(prefix) { Regex("${prefix}_[a-z0-9]{12}") }.matches(value)
+fun isPrefixedId(value: String?, prefix: String): Boolean = value != null && prefixedIdPatterns.getOrPut(prefix) { Regex("${prefix}_[a-z0-9]{12}") }.matches(value)
 
 /**
  * Brand, campaign, product and format ids: lowercase words joined by hyphens, at most 64, and not a Windows device

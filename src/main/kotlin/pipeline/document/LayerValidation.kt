@@ -9,29 +9,26 @@ import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.document.style.ToneMode
 
-private val colorPattern = Regex(
-    "#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?|brand:(primary|secondary|accent|surface|ink|onPrimary|onAccent)"
-)
+private val colorPattern = Regex("#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?|brand:(primary|secondary|accent|surface|ink|onPrimary|onAccent)")
 
 internal fun MutableList<String>.checkColor(where: String, ref: ColorRef) {
-    if (!colorPattern.matches(ref)) {
-        add(
-            "$where: color \"$ref\" must be #RRGGBB, #RRGGBBAA or " +
-                "brand:primary, secondary, accent, surface, ink, onPrimary or onAccent"
-        )
-    }
+    if (!colorPattern.matches(ref))
+        add("$where: color \"$ref\" must be #RRGGBB, #RRGGBBAA or brand:primary, secondary, accent, surface, ink, onPrimary or onAccent")
 }
 
 private fun MutableList<String>.range(where: String, what: String, value: Double, min: Double, max: Double) {
-    if (!value.isFinite() || value < min || value > max) add("$where: $what must be $min to $max, but is $value")
+    if (!value.isFinite() || value < min || value > max)
+        add("$where: $what must be $min to $max, but is $value")
 }
 
 private fun MutableList<String>.positive(where: String, what: String, value: Double) {
-    if (!value.isFinite() || value <= 0) add("$where: $what must be more than 0, but is $value")
+    if (!value.isFinite() || value <= 0)
+        add("$where: $what must be more than 0, but is $value")
 }
 
 private fun MutableList<String>.nonNegative(where: String, what: String, value: Double) {
-    if (!value.isFinite() || value < 0) add("$where: $what must be 0 or more, but is $value")
+    if (!value.isFinite() || value < 0)
+        add("$where: $what must be 0 or more, but is $value")
 }
 
 private fun MutableList<String>.checkStroke(where: String, stroke: Stroke?) {
@@ -42,8 +39,12 @@ private fun MutableList<String>.checkStroke(where: String, stroke: Stroke?) {
 }
 
 private fun MutableList<String>.checkTone(where: String, tone: ImageTone) {
-    if (tone.amount !in 0..100) add("$where: tone amount must be 0 to 100, but is ${tone.amount}")
-    if (tone.mode == ToneMode.TINTED && tone.tint == null) add("$where: a tinted tone needs a tint color")
+    if (tone.amount !in 0..100)
+        add("$where: tone amount must be 0 to 100, but is ${tone.amount}")
+
+    if (tone.mode == ToneMode.TINTED && tone.tint == null)
+        add("$where: a tinted tone needs a tint color")
+
     tone.tint?.let { checkColor("$where tone tint", it) }
 }
 
@@ -66,8 +67,12 @@ private fun MutableList<String>.checkFill(where: String, fill: Fill?) {
         null -> {}
         is Fill.Solid -> checkColor("$where fill", fill.color)
         is Fill.Linear -> {
-            if (fill.stops.size !in 2..8) add("$where: a gradient needs 2 to 8 stops, but has ${fill.stops.size}")
-            if (!fill.angle.isFinite()) add("$where: gradient angle must be a number")
+            if (fill.stops.size !in 2..8)
+                add("$where: a gradient needs 2 to 8 stops, but has ${fill.stops.size}")
+
+            if (!fill.angle.isFinite())
+                add("$where: gradient angle must be a number")
+
             fill.stops.forEachIndexed { i, stop ->
                 checkColor("$where gradient stop ${i + 1}", stop.color)
                 range(
@@ -84,24 +89,31 @@ private fun MutableList<String>.checkFill(where: String, fill: Fill?) {
                     min = 0.0,
                     max = 1.0
                 )
-                if (i > 0 && stop.offset < fill.stops[i - 1].offset) add("$where: gradient stop offsets must ascend")
+
+                if (i > 0 && stop.offset < fill.stops[i - 1].offset)
+                    add("$where: gradient stop offsets must ascend")
             }
         }
     }
 }
 
 private fun MutableList<String>.checkPoints(where: String, shape: ShapeKind, points: List<Point>) {
-    if (shape != ShapeKind.POLYGON) return
+    if (shape != ShapeKind.POLYGON)
+        return
 
-    if (points.size !in 3..16) add("$where: a polygon needs 3 to 16 points, but has ${points.size}")
-    if (points.any { !it.x.isFinite() || !it.y.isFinite() || it.x !in 0.0..1.0 || it.y !in 0.0..1.0 }) {
+    if (points.size !in 3..16)
+        add("$where: a polygon needs 3 to 16 points, but has ${points.size}")
+
+    if (points.any { !it.x.isFinite() || !it.y.isFinite() || it.x !in 0.0..1.0 || it.y !in 0.0..1.0 })
         add("$where: polygon points are relative to the box and must be 0 to 1")
-    }
 }
 
 private fun MutableList<String>.checkFont(where: String, font: FontRef) {
-    if (font.family.isBlank()) add("$where: font family must not be blank")
-    if (font.weight !in 1..1000) add("$where: font weight must be 1 to 1000, but is ${font.weight}")
+    if (font.family.isBlank())
+        add("$where: font family must not be blank")
+
+    if (font.weight !in 1..1000)
+        add("$where: font weight must be 1 to 1000, but is ${font.weight}")
 }
 
 private fun MutableList<String>.checkLength(
@@ -111,15 +123,20 @@ private fun MutableList<String>.checkLength(
     max: Int,
     oneLine: Boolean = false
 ) {
-    if (text.isEmpty() || text.length > max) add("$where: $what must be 1 to $max characters, but has ${text.length}")
-    if (oneLine && text.contains('\n')) add("$where: $what must be one line")
+    if (text.isEmpty() || text.length > max)
+        add("$where: $what must be 1 to $max characters, but has ${text.length}")
+
+    if (oneLine && text.contains('\n'))
+        add("$where: $what must be one line")
 }
 
 /** Problems with one layer: the common box, opacity and rotation, then whatever its own type adds. */
 internal fun MutableList<String>.checkLayer(layer: Layer) {
     val w = "layer \"${layer.id}\""
 
-    if (!layer.x.isFinite() || !layer.y.isFinite()) add("$w: x and y must be numbers")
+    if (!layer.x.isFinite() || !layer.y.isFinite())
+        add("$w: x and y must be numbers")
+
     positive(w, "width", layer.width)
     positive(w, "height", layer.height)
     range(
@@ -129,9 +146,9 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
         min = 0.0,
         max = 1.0
     )
-    if (!layer.rotation.isFinite() || layer.rotation <= -180.0 || layer.rotation > 180.0) {
+
+    if (!layer.rotation.isFinite() || layer.rotation <= -180.0 || layer.rotation > 180.0)
         add("$w: rotation must be above -180 and at most 180 degrees, but is ${layer.rotation}")
-    }
 
     when (layer) {
         is Layer.Text -> {
@@ -154,14 +171,17 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkColor(w, layer.color)
             layer.fit?.let {
                 positive(w, "fit.minSize", it.minSize)
-                if (it.maxSize < it.minSize) add(
-                    "$w: fit.maxSize ${it.maxSize} must not be below fit.minSize ${it.minSize}"
-                )
-                if (it.maxLines < 1) add("$w: fit.maxLines must be 1 or more, but is ${it.maxLines}")
+
+                if (it.maxSize < it.minSize)
+                    add("$w: fit.maxSize ${it.maxSize} must not be below fit.minSize ${it.minSize}")
+
+                if (it.maxLines < 1)
+                    add("$w: fit.maxLines must be 1 or more, but is ${it.maxLines}")
             }
-            if (layer.maxLines != null && layer.maxLines < 1) add(
-                "$w: maxLines must be 1 or more, but is ${layer.maxLines}"
-            )
+
+            if (layer.maxLines != null && layer.maxLines < 1)
+                add("$w: maxLines must be 1 or more, but is ${layer.maxLines}")
+
             checkShadow(w, layer.shadow)
             checkStroke("$w outline", layer.outline)
             layer.accent?.let { checkColor("$w accent", it.color) }
@@ -173,7 +193,9 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkStroke(w, layer.stroke)
         }
         is Layer.Image -> {
-            if (layer.asset.isBlank()) add("$w: asset must not be blank")
+            if (layer.asset.isBlank())
+                add("$w: asset must not be blank")
+
             range(
                 where = w,
                 what = "crop focusX",
@@ -230,7 +252,9 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkShadow(w, layer.shadow)
         }
         is Layer.Badge -> {
-            if (layer.lines.size !in 1..3) add("$w: a badge has 1 to 3 lines, but has ${layer.lines.size}")
+            if (layer.lines.size !in 1..3)
+                add("$w: a badge has 1 to 3 lines, but has ${layer.lines.size}")
+
             layer.lines.forEachIndexed { i, line ->
                 checkLength(
                     where = w,

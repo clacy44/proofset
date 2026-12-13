@@ -6,22 +6,40 @@ import io.github.clacy44.creative.pipeline.model.Brief
 import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.model.promptPlaceholderPattern
 
-private const val NO_TEXT = "No text, lettering, logos or watermarks anywhere in the image."
-private const val BACKDROP_COMPOSITION = "Composition: an empty backdrop with no product, no people and no single " +
-    "focal object; even detail so words can sit on any part of it."
-private const val REFERENCE_INTRO = "The attached photograph shows the product. " +
-    "Keep the product exactly as it is in that photograph: the same shape, packaging, colors and lettering."
-private const val BACKDROP_FROM_PHOTO = "The attached photograph shows a product in its setting. " +
-    "Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and " +
-    "framing, with nothing standing where the product stood."
-private const val BACKDROP_FROM_PHOTO_COMPOSITION = "Composition: the framing of the attached photograph, with no " +
-    "product, no people and no new object."
-private const val REFERENCE_NO_TEXT = "Add no text, lettering, logos or watermarks beyond what is already on the " +
-    "product."
-private const val LOGO_INTRO = "The attached image is the brand's logo. " +
-    "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors " +
-    "and proportions."
-private const val LOGO_NO_TEXT = "Add no other text, lettering or watermarks."
+private const val NO_TEXT =
+    "No text, lettering, logos or watermarks anywhere in the image."
+
+private const val BACKDROP_COMPOSITION =
+    "Composition: an empty backdrop with no product, no people and no single " +
+        "focal object; even detail so words can sit on any part of it."
+
+private const val REFERENCE_INTRO =
+    "The attached photograph shows the product. " +
+        "Keep the product exactly as it is in that photograph: " +
+        "the same shape, packaging, colors and lettering."
+
+private const val BACKDROP_FROM_PHOTO =
+    "The attached photograph shows a product in its setting. " +
+        "Make the same setting with the product taken away: " +
+        "the same place, surfaces, light, colors, camera angle and framing, " +
+        "with nothing standing where the product stood."
+
+private const val BACKDROP_FROM_PHOTO_COMPOSITION =
+    "Composition: the framing of the attached photograph, " +
+        "with no product, no people and no new object."
+
+private const val REFERENCE_NO_TEXT =
+    "Add no text, lettering, logos or watermarks beyond " +
+        "what is already on the product."
+
+private const val LOGO_INTRO =
+    "The attached image is the brand's logo. " +
+        "Print it exactly as drawn, once, upright and legible, " +
+        "on the front of the product's packaging; " +
+        "keep its colors and proportions."
+
+private const val LOGO_NO_TEXT =
+    "Add no other text, lettering or watermarks."
 
 /**
  * What the image attached to a request shows, which decides the opening and closing sentences of a prompt: nothing is

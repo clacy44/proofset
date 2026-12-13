@@ -196,16 +196,12 @@ fun openWorkspace(
         ?: DEFAULT_S3_PREFIX
 
     if (prefix.split('/').any { !prefixNamePattern.matches(it) || it.endsWith('.') || isWindowsDeviceName(it) })
-        throw StorageStartException(
-            "The setting $S3_PREFIX_SETTING (\"${prefix.take(60)}\") is not a plain folder name inside the bucket. Use letters, digits, dots, dashes and underscores, with slashes between names."
-        )
+        throw StorageStartException("The setting $S3_PREFIX_SETTING (\"${prefix.take(60)}\") is not a plain folder name inside the bucket. Use letters, digits, dots, dashes and underscores, with slashes between names.")
 
     val mirror = try {
         WorkspaceMirror(openStore(bucket), prefix).also { it.check() }
     } catch (e: ObjectStoreException) {
-        throw StorageStartException(
-            "$S3_BUCKET_SETTING is set to $bucket, so everything is kept in Amazon S3, but the bucket cannot be used. ${e.message} Proofset does not fall back to a folder on this computer."
-        )
+        throw StorageStartException("$S3_BUCKET_SETTING is set to $bucket, so everything is kept in Amazon S3, but the bucket cannot be used. ${e.message} Proofset does not fall back to a folder on this computer.")
     }
 
     return Workspace(workingCopyOf(root, bucket, prefix), mirror)

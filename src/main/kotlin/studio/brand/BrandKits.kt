@@ -149,13 +149,12 @@ class BrandKits(
             )
             brands.write(id, brand, meta)
         } catch (e: Exception) {
-            if (create && Files.exists(brands.dir(id))) {
+            if (create && Files.exists(brands.dir(id)))
                 try {
                     workspace.deleteTree(brands.dir(id))
                 } catch (cleanup: Exception) {
                     e.addSuppressed(cleanup)
                 }
-            }
 
             throw e
         }

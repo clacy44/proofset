@@ -104,12 +104,10 @@ private fun provedSentence(own: String, used: String?, failed: List<Pair<String,
         "${named(id)}: ${shortText(problem, MAX_PROVED_PROBLEM)}"
     }
 
-    return if (used == null) {
+    return if (used == null)
         "No standard design passes the checks at every size for this campaign, so the studio kept the campaign's own ($reasons)."
-    } else {
-        "The standard designs were proved on this campaign in turn; those that failed are $reasons. " +
-            "The studio uses the first that passes at every size, ${named(used)}, and the campaign's design is now it."
-    }
+    else
+        "The standard designs were proved on this campaign in turn; those that failed are $reasons. The studio uses the first that passes at every size, ${named(used)}, and the campaign's design is now it."
 }
 
 /** The most characters of one design's first problem in the sentence that says why it was not used. */
@@ -442,13 +440,12 @@ internal class DesignStage(
     ): DesignRun {
         val provider = writer.id.replaceFirstChar { it.uppercase() }
 
-        val message = if (passed > 1) {
+        val message = if (passed > 1)
             "The creatives use ${design.name}, the design by $provider that leaves out and squeezes the least of the $passed that passed."
-        } else if (stopped > 0) {
+        else if (stopped > 0)
             "The creatives use ${design.name}, the first design by $provider that passed the checks."
-        } else {
+        else
             "The creatives use ${design.name}, the one design by $provider that passed the checks."
-        }
 
         jobContext.emit(
             type = "stageFinished",

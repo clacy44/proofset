@@ -257,9 +257,7 @@ class Exporter(
             }
 
             if (items.isEmpty())
-                throw JobFailure(
-                    "None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" }
-                )
+                throw JobFailure("None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" })
 
             jobContext.ensureActive()
             jobContext.emit("stageStarted", "Packing the ZIP.", "package")

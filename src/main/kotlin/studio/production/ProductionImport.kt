@@ -106,7 +106,7 @@ class ProductionImport(
                             created++
                         }
 
-                        current.origin == null || current.origin.templateOverridden == true -> kept++
+                        current.origin == null || current.origin.templateOverridden -> kept++
                         else -> {
                             val next = withContext(Dispatchers.Default) {
                                 val merged = mergeRebuild(runDoc, current)

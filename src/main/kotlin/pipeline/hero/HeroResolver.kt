@@ -145,8 +145,7 @@ private fun generatedKey(
     prompt: String,
     reference: ReferenceImage?,
     extension: String
-) =
-    "${product.id}/generated-${shape.folder}-${inputHash(prompt, reference)}.$extension"
+) = "${product.id}/generated-${shape.folder}-${inputHash(prompt, reference)}.$extension"
 
 private fun inputHash(prompt: String, reference: ReferenceImage?): String {
     val digest = MessageDigest.getInstance("SHA-256")

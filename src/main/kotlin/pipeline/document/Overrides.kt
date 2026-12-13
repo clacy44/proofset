@@ -14,8 +14,7 @@ private val keptFromCurrent = listOf("overrides", "groupId", "locked")
 /** The overrides that are the user's words and pictures; the rest (position, size, style) belongs to a layout. */
 val contentOverrides = setOf("text", "lines", "asset")
 
-private fun encodeLayer(layer: Layer): JsonObject =
-    documentJson.encodeToJsonElement(Layer.serializer(), layer) as JsonObject
+private fun encodeLayer(layer: Layer): JsonObject = documentJson.encodeToJsonElement(Layer.serializer(), layer) as JsonObject
 
 private fun decodeLayer(obj: JsonObject): Layer = documentJson.decodeFromJsonElement(Layer.serializer(), obj)
 
@@ -38,7 +37,10 @@ fun trackOverrides(old: CreativeDocument, new: CreativeDocument): CreativeDocume
                 addAll(changed)
             }
 
-            if (overrides == layer.overrides) layer else withOverrides(layer, overrides)
+            if (overrides == layer.overrides)
+                layer
+            else
+                withOverrides(layer, overrides)
         }
     }
 
@@ -87,11 +89,14 @@ private fun withOverrides(layer: Layer, overrides: Set<String>): Layer {
 fun mergeRebuild(fresh: CreativeDocument, current: CreativeDocument, keepAll: Boolean = false): CreativeDocument {
     val from = current.origin?.templateId
     val to = fresh.origin?.templateId
-    if (from != null && to != null && from != to) return switchRebuild(fresh, current, keepAll)
+
+    if (from != null && to != null && from != to)
+        return switchRebuild(fresh, current, keepAll)
 
     val freshBySlot = fresh.layers.filter { it.slot != null }.associateBy { it.slot }
     val currentBySlot = current.layers.filter { it.slot != null }.associateBy { it.slot }
     val result = mutableListOf<Layer>()
+
     for (layer in current.layers) {
         when (val slot = layer.slot) {
             null -> result += layer
@@ -115,7 +120,9 @@ fun mergeRebuild(fresh: CreativeDocument, current: CreativeDocument, keepAll: Bo
     val present = result.mapNotNull { it.slot }.toMutableSet()
     fresh.layers.forEachIndexed { index, layer ->
         val slot = layer.slot ?: return@forEachIndexed
-        if (slot in present || isRemoved(slot, current.removedSlots) || slot in currentBySlot) return@forEachIndexed
+
+        if (slot in present || isRemoved(slot, current.removedSlots) || slot in currentBySlot)
+            return@forEachIndexed
 
         val anchor = fresh.layers.take(index).lastOrNull { it.slot != null && it.slot in present }
         val at = if (anchor == null) 0 else endOfGroup(result, result.indexOfFirst { it.slot == anchor.slot }) + 1
@@ -168,25 +175,40 @@ private fun endOfGroup(layers: List<Layer>, index: Int): Int {
 private fun carryOver(fresh: Layer, current: Layer, only: Set<String>? = null): Layer {
     val from = encodeLayer(current)
     val into = encodeLayer(fresh)
-    if (from["type"] != into["type"]) return fresh // the template changed what this slot is: nothing to carry over
+
+    if (from["type"] != into["type"])
+        return fresh // the template changed what this slot is: nothing to carry over
 
     val merged = into.toMutableMap()
     val names = if (only == null) current.overrides else current.overrides.filter { it in only }.toSet()
+
     for (name in names) {
-        if (name in neverOverrides) continue
+        if (name in neverOverrides)
+            continue
 
         val value: JsonElement? = from[name]
-        if (value != null) merged[name] = value else merged.remove(name)
+
+        if (value != null)
+            merged[name] = value
+        else
+            merged.remove(name)
     }
 
     for (name in keptFromCurrent) {
         val value = from[name]
-        if (value != null) merged[name] = value else merged.remove(name)
+
+        if (value != null)
+            merged[name] = value
+        else
+            merged.remove(name)
     }
 
     val carried = decodeLayer(JsonObject(merged))
 
-    return if (only == null || carried.overrides == names) carried else withOverrides(carried, names)
+    return if (only == null || carried.overrides == names)
+        carried
+    else
+        withOverrides(carried, names)
 }
 
 /**
@@ -217,12 +239,16 @@ private fun ownInGroup(layers: List<Layer>, group: Layer, slots: Set<String>): M
     val own = mutableMapOf<String?, MutableList<Layer>>()
     var anchor: String? = null
     var index = layers.indexOfFirst { it.id == group.id } + 1
+
     while (index in layers.indices && layers[index].groupId == group.id) {
         val layer = layers[index++]
         val slot = layer.slot
+
         if (slot != null) {
-            if (slot in slots) anchor = slot
-        } else if (layer !is Layer.Group) own.getOrPut(anchor) { mutableListOf() } += layer
+            if (slot in slots)
+                anchor = slot
+        } else if (layer !is Layer.Group)
+            own.getOrPut(anchor) { mutableListOf() } += layer
     }
 
     return own
@@ -231,9 +257,12 @@ private fun ownInGroup(layers: List<Layer>, group: Layer, slots: Set<String>): M
 /** The layer with the named properties of its encoding replaced, or removed for a null value. */
 private fun withProperties(layer: Layer, vararg changes: Pair<String, JsonElement?>): Layer {
     val obj = encodeLayer(layer).toMutableMap()
-    for ((name, value) in changes) {
-        if (value != null) obj[name] = value else obj.remove(name)
-    }
+
+    for ((name, value) in changes)
+        if (value != null)
+            obj[name] = value
+        else
+            obj.remove(name)
 
     return decodeLayer(JsonObject(obj))
 }
@@ -271,6 +300,7 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
         .filter { it.slot != null }
         .map { it.id }
         .toSet()
+
     val layers = renameOwn(current.layers, slotIds)
     val currentBySlot = layers.filter { it.slot != null }.associateBy { it.slot }
     val restored = mutableSetOf<String>()
@@ -296,17 +326,25 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
     val groups = layers.filter { it is Layer.Group && it.slot == null }.associateBy { it.id }
     val kept = mutableMapOf<String, KeptGroup>()
     val aloneGroups = mutableSetOf<String>()
+
     for (group in groups.values) {
         val at = carried.indices.filter { carried[it].groupId == group.id }
         val groupSlots = at.map { carried[it].slot!! }
         val own = ownInGroup(layers, group, groupSlots.toSet())
 
-        if (at.isNotEmpty() && at.last() - at.first() == at.size - 1) kept[group.id] = KeptGroup(group, groupSlots, own)
-        else if (own.isNotEmpty()) aloneGroups += group.id
+        if (at.isNotEmpty() && at.last() - at.first() == at.size - 1)
+            kept[group.id] = KeptGroup(group, groupSlots, own)
+        else if (own.isNotEmpty())
+            aloneGroups += group.id
     }
+
     val slotLayers = carried.map { layer ->
         val leavesGroup = layer.groupId?.let { it !in kept } == true
-        if (leavesGroup) withProperties(layer, "groupId" to null) else layer
+
+        if (leavesGroup)
+            withProperties(layer, "groupId" to null)
+        else
+            layer
     }
 
     // The layers of the person, each with the slot layer it goes above.
@@ -322,7 +360,11 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
             }
             layer.groupId?.let { it in groups } == true -> {} // goes with its group
             else -> {
-                val own = if (layer.groupId == null) layer else withProperties(layer, "groupId" to null)
+                val own = if (layer.groupId == null)
+                    layer
+                else
+                    withProperties(layer, "groupId" to null)
+
                 blocks += OwnBlock(index, anchor, listOf(own))
             }
         }
@@ -334,18 +376,24 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
 
     val result = mutableListOf<Layer>()
     result += above[null].orEmpty()
+
     for (layer in slotLayers) {
         val group = layer.groupId?.let(kept::get)
+
         if (group != null && group.slots.first() == layer.slot) {
             result += group.group
             result += group.own[null].orEmpty()
         }
 
         result += layer
-        if (group == null) result += above[layer.slot].orEmpty()
+
+        if (group == null)
+            result += above[layer.slot].orEmpty()
         else {
             result += group.own[layer.slot].orEmpty()
-            if (group.slots.last() == layer.slot) group.slots.forEach { result += above[it].orEmpty() }
+
+            if (group.slots.last() == layer.slot)
+                group.slots.forEach { result += above[it].orEmpty() }
         }
     }
 
@@ -369,17 +417,25 @@ private fun renameOwn(layers: List<Layer>, taken: Set<String>): List<Layer> {
 
         layer.id to freeId
     }
-    if (renamed.isEmpty()) return layers
+
+    if (renamed.isEmpty())
+        return layers
 
     return layers.map { layer ->
-        val id = if (layer.slot == null) renamed[layer.id] else null
+        val id = if (layer.slot == null)
+            renamed[layer.id]
+        else
+            null
+
         val group = layer.groupId?.let(renamed::get)
         val changes = listOfNotNull(
             id?.let { "id" to JsonPrimitive(it) },
             group?.let { "groupId" to JsonPrimitive(it) }
         )
 
-        if (id == null && group == null) layer
+        if (id == null && group == null)
+            layer
+
         else withProperties(layer, *changes.toTypedArray())
     }
 }
@@ -398,7 +454,11 @@ private fun withoutBrokenGroups(layers: List<Layer>): List<Layer> {
         val id = layer.groupId
         val follows = out.lastOrNull()?.let { it.id == id || it.groupId == id } == true
         val fits = id == null || (layer !is Layer.Group && id in groups && follows)
-        out += if (fits) layer else withProperties(layer, "groupId" to null)
+
+        out += if (fits)
+            layer
+        else
+            withProperties(layer, "groupId" to null)
     }
 
     val used = out.mapNotNull { it.groupId }.toSet()

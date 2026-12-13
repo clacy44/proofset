@@ -25,14 +25,14 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
     val a = input.document.artboard
     val limit = max(MIN_LOGO_SIDE_FRACTION * min(a.width, a.height), MIN_LOGO_HEIGHT_PX)
     val logos = input.shown.filterIsInstance<Layer.Logo>()
-    if (logos.none { input.metrics(it) != null }) {
+
+    if (logos.none { input.metrics(it) != null })
         return listOf(
             notChecked(
                 "logo_min_size",
                 "The creative has no visible logo to measure, so its size was not checked; see required_content."
             )
         )
-    }
 
     return logos.mapNotNull { layer ->
         val drawn = input.metrics(layer)?.bounds ?: return@mapNotNull null
@@ -60,7 +60,8 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
 internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
     val tokens = input.renderContext.tokens
     val measured = input.shown.filterIsInstance<Layer.Logo>().mapNotNull { layer ->
-        if (layer.asset != null) return@mapNotNull null
+        if (layer.asset != null)
+            return@mapNotNull null
 
         val variant = if (layer.variant in tokens.logos) layer.variant else LogoVariant.PRIMARY
         val ink = tokens.logoInks[variant] ?: return@mapNotNull null
@@ -74,8 +75,7 @@ internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
         CheckOutcome(
             check = "logo_readable",
             status = Status.WARNING,
-            message = "The logo is drawn in nearly the same color as what it sits on, so most of it cannot be seen: " +
-                "put it on a plate, use a logo version that shows, or change the color behind it.",
+            message = "The logo is drawn in nearly the same color as what it sits on, so most of it cannot be seen: put it on a plate, use a logo version that shows, or change the color behind it.",
             layerId = layer.id,
             measured = "${(seen * 100).format(decimals = 0)} percent of the logo shows",
             limit = "more than ${(MIN_SEEN_SHARE * 100).format(decimals = 0)} percent"
@@ -99,7 +99,9 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
     val y0 = max(0, floor(box.y).toInt())
     val x1 = min(image.width, ceil(box.x + box.width).toInt())
     val y1 = min(image.height, ceil(box.y + box.height).toInt())
-    if (x1 <= x0 || y1 <= y0) return null
+
+    if (x1 <= x0 || y1 <= y0)
+        return null
 
     val pixels = image.getRGB(x0, y0, x1 - x0, y1 - y0, null, 0, x1 - x0)
     var red = 0L
@@ -107,14 +109,17 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
     var blue = 0L
     var count = 0
     for (pixel in pixels) {
-        if (pixel ushr 24 == 0) continue
+        if (pixel ushr 24 == 0)
+            continue
 
         red += pixel shr 16 and 0xFF
         green += pixel shr 8 and 0xFF
         blue += pixel and 0xFF
         count++
     }
-    if (count == 0) return null
+
+    if (count == 0)
+        return null
 
     return Color((red / count).toInt(), (green / count).toInt(), (blue / count).toInt())
 }

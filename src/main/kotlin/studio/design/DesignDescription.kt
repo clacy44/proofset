@@ -40,22 +40,14 @@ internal fun fallbackMessage(
     providerSentence: String?,
     phrase: String
 ): String = when (reason) {
-    FallbackReason.UNAVAILABLE ->
-        "The model did not design these creatives because Gemini is not set up for designs. The creatives use $phrase."
-    FallbackReason.LEGAL_REQUIRED ->
-        "The model cannot design creatives while the legal line is marked required. The creatives use $phrase."
-    FallbackReason.LIMIT ->
-        "No design was made because $MAX_MADE_LAYOUTS made designs are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. " +
-            "The creatives use $phrase."
-    FallbackReason.KEY_IN_BRIEF ->
-        "Nothing was sent to the model because the brief holds the provider key. Remove it from the brief. The creatives use $phrase."
+    FallbackReason.UNAVAILABLE -> "The model did not design these creatives because Gemini is not set up for designs. The creatives use $phrase."
+    FallbackReason.LEGAL_REQUIRED -> "The model cannot design creatives while the legal line is marked required. The creatives use $phrase."
+    FallbackReason.LIMIT -> "No design was made because $MAX_MADE_LAYOUTS made designs are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. The creatives use $phrase."
+    FallbackReason.KEY_IN_BRIEF -> "Nothing was sent to the model because the brief holds the provider key. Remove it from the brief. The creatives use $phrase."
     FallbackReason.NONE_PASSED -> "None of the model's designs passed the checks. The creatives use $phrase."
-    FallbackReason.CALLS_FAILED ->
-        "The model could not be asked: ${sentenceEnding(providerSentence ?: "No answer came back.")} The creatives use $phrase."
-    FallbackReason.TIME_LIMIT ->
-        "${sentenceEnding(providerSentence ?: "No design by the model passed the checks in time.")} The creatives use $phrase."
-    FallbackReason.CHANGED ->
-        "The campaign's design or its new designs changed while the model was designing, so none was used. The creatives use $phrase."
+    FallbackReason.CALLS_FAILED -> "The model could not be asked: ${sentenceEnding(providerSentence ?: "No answer came back.")} The creatives use $phrase."
+    FallbackReason.TIME_LIMIT -> "${sentenceEnding(providerSentence ?: "No design by the model passed the checks in time.")} The creatives use $phrase."
+    FallbackReason.CHANGED -> "The campaign's design or its new designs changed while the model was designing, so none was used. The creatives use $phrase."
 }
 
 private fun LayoutSource.asDesignSource() = if (this == LayoutSource.MODEL) DesignSource.MODEL else DesignSource.FILE

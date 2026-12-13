@@ -21,7 +21,8 @@ import kotlin.math.sin
 
 /** [box] turned by [layer]'s rotation about the center of the layer's box: the box that holds the turned corners. */
 internal fun turnedBounds(box: Box, layer: Layer): Box {
-    if (layer.rotation == 0.0) return box
+    if (layer.rotation == 0.0)
+        return box
 
     val cx = layer.x + layer.width / 2
     val cy = layer.y + layer.height / 2
@@ -47,9 +48,9 @@ internal fun turnedBounds(box: Box, layer: Layer): Box {
 
 internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
     val artboard = input.document.artboard
-    if (input.copyLayers.none { input.metrics(it)?.text != null }) {
+
+    if (input.copyLayers.none { input.metrics(it)?.text != null })
         return listOf(notChecked("text_overflow", "The creative has no text to measure, so overflow was not checked."))
-    }
 
     return input.copyLayers.mapNotNull { layer ->
         val m = input.metrics(layer) ?: return@mapNotNull null
@@ -57,13 +58,20 @@ internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
 
         val tolerance = OVERFLOW_TOLERANCE_EM * text.fontSize
         val b = m.bounds
-        val outsideBox = b.x < layer.x - tolerance || b.y < layer.y - tolerance ||
-            b.x + b.width > layer.x + layer.width + tolerance || b.y + b.height > layer.y + layer.height + tolerance
-        if (!text.overflow && !outsideBox) return@mapNotNull null
+
+        val outsideBox =
+            b.x < layer.x - tolerance ||
+            b.y < layer.y - tolerance ||
+            b.x + b.width > layer.x + layer.width + tolerance ||
+            b.y + b.height > layer.y + layer.height + tolerance
+
+        if (!text.overflow && !outsideBox)
+            return@mapNotNull null
 
         val turned = turnedBounds(b, layer)
         val pastTopLeft = turned.x < -EDGE_TOLERANCE_PX || turned.y < -EDGE_TOLERANCE_PX
-        val pastBottomRight = turned.x + turned.width > artboard.width + EDGE_TOLERANCE_PX ||
+        val pastBottomRight =
+            turned.x + turned.width > artboard.width + EDGE_TOLERANCE_PX ||
             turned.y + turned.height > artboard.height + EDGE_TOLERANCE_PX
         val offArtboard = pastTopLeft || pastBottomRight
         val status = if (offArtboard) Status.BLOCKING else Status.WARNING
@@ -105,23 +113,28 @@ internal fun copySpacing(input: CheckInput): List<CheckOutcome> {
                 val (first, a) = pieces[i]
                 val (second, b) = pieces[j]
                 val spacing = spacingOf(a, b, u)
-                if (spacing.gap >= spacing.needed) continue
+
+                if (spacing.gap >= spacing.needed)
+                    continue
 
                 val lower = if (b.y >= a.y) second else first
                 val upper = if (lower === second) first else second
                 val overlap = spacing.gap < 0.0
                 val status = if (overlap) Status.BLOCKING else Status.WARNING
+
                 val message = if (overlap) {
                     "${label(lower)} overlaps ${label(upper)}: move them apart, shorten the text or make it smaller."
                 } else {
                     "${label(lower)} is only ${spacing.gap.format()} px from ${label(upper)}, closer than the " +
                         "${spacing.needed.format()} px the layout keeps between copy: move them apart."
                 }
+
                 val measured = if (overlap) {
                     "overlaps by ${(-spacing.gap).format()} px"
                 } else {
                     "${spacing.gap.format()} px apart"
                 }
+
                 add(
                     CheckOutcome(
                         check = "copy_spacing",
@@ -138,9 +151,8 @@ internal fun copySpacing(input: CheckInput): List<CheckOutcome> {
 }
 
 internal fun textContrast(input: CheckInput): List<CheckOutcome> {
-    if (input.copyLayers.none { input.metrics(it)?.text != null }) {
+    if (input.copyLayers.none { input.metrics(it)?.text != null })
         return listOf(notChecked("text_contrast", "The creative has no text to measure, so contrast was not checked."))
-    }
 
     return textContrastOf(input)
 }
@@ -153,6 +165,7 @@ private fun textContrastOf(input: CheckInput): List<CheckOutcome> =
 private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? {
     val m = input.metrics(layer) ?: return null
     val tokens = input.renderContext.tokens
+
     val (foreground: ColorRef, behind: Color?, weight: Int) = when (layer) {
         is Layer.Text -> Triple(layer.color, meanColor(input.background.image, m.bounds), layer.font.weight)
         is Layer.Cta -> {
@@ -172,13 +185,14 @@ private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? 
         }
         else -> return null
     }
+
     val size = m.text?.fontSize ?: return null
+
     if (behind == null) {
         return CheckOutcome(
             check = "text_contrast",
             status = Status.WARNING,
-            message = "There are no background pixels under ${label(layer)} to measure its contrast against: " +
-                "move it onto the artboard.",
+            message = "There are no background pixels under ${label(layer)} to measure its contrast against: move it onto the artboard.",
             layerId = layer.id
         )
     }
@@ -190,8 +204,7 @@ private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? 
     else CheckOutcome(
         check = "text_contrast",
         status = Status.WARNING,
-        message = "The text of ${label(layer)} has contrast ${ratio.format()} to 1 against what it sits on and " +
-            "needs ${needed.format()}: change its color or put it on a panel.",
+        message = "The text of ${label(layer)} has contrast ${ratio.format()} to 1 against what it sits on and needs ${needed.format()}: change its color or put it on a panel.",
         layerId = layer.id,
         measured = "${ratio.format()} to 1",
         limit = "${needed.format()} to 1"
@@ -206,7 +219,10 @@ private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome
     val accent = (layer as? Layer.Text)?.accent ?: return null
     val m = input.metrics(layer) ?: return null
     val text = m.text ?: return null
-    if (accentLineIndex(text.lineWidths, accent.line) == null) return null
+
+    if (accentLineIndex(text.lineWidths, accent.line) == null)
+        return null
+
     val behind = meanColor(input.background.image, m.bounds) ?: return null
 
     val needed = neededContrast(text.fontSize, layer.font.weight)
@@ -216,8 +232,7 @@ private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome
     else CheckOutcome(
         check = "text_contrast",
         status = Status.WARNING,
-        message = "The accent line of ${label(layer)} has contrast ${ratio.format()} to 1 against what it sits on " +
-            "and needs ${needed.format()}: change the accent color or remove the accent.",
+        message = "The accent line of ${label(layer)} has contrast ${ratio.format()} to 1 against what it sits on and needs ${needed.format()}: change the accent color or remove the accent.",
         layerId = layer.id,
         measured = "${ratio.format()} to 1",
         limit = "${needed.format()} to 1"
@@ -233,9 +248,11 @@ internal fun textSqueezed(input: CheckInput): List<CheckOutcome> =
         // Template layers carry their slot's name as id; a layer the user renamed or removed leaves the slot's name to
         // point at.
         val layerId = input.document.layers.firstOrNull { it.slot == squeezed.slot }?.id ?: squeezed.slot
-        val message = "${slotSentenceName(squeezed.slot).capitalized()} was reduced to ${squeezed.size.format()} px " +
-            "to fit this size (the layout's minimum is ${squeezed.minimum.format()} px). " +
-            "Shorten the copy or edit this size by hand."
+        val message = """
+                ${slotSentenceName(squeezed.slot).capitalized()} was reduced to ${squeezed.size.format()} px
+                to fit this size (the layout's minimum is ${squeezed.minimum.format()} px).
+                Shorten the copy or edit this size by hand.
+            """.trimIndent()
 
         CheckOutcome(
             check = "text_squeezed",

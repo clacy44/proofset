@@ -31,6 +31,7 @@ import kotlinx.serialization.json.Json
  * taken in.
  */
 class BrandStore(private val ws: Workspace) {
+
     private val brandJson = Json {
         prettyPrint = true
         encodeDefaults = true

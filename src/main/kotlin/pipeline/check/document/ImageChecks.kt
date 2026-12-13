@@ -14,11 +14,11 @@ private const val UPSCALE_WARNING = 1.5
 
 internal fun imageResolution(input: CheckInput): List<CheckOutcome> {
     val pictures = input.shown.filterIsInstance<Layer.Image>()
-    if (pictures.isEmpty()) {
+
+    if (pictures.isEmpty())
         return listOf(
             notChecked("image_resolution", "The creative has no picture to measure, so resolution was not checked.")
         )
-    }
 
     return pictures
         .flatMap { imageResolutionOf(input, it) }
@@ -47,8 +47,7 @@ private fun imageResolutionOf(input: CheckInput, layer: Layer.Image): List<Check
         enlargement > UPSCALE_WARNING -> CheckOutcome(
             check = "image_resolution",
             status = Status.WARNING,
-            message = "The picture in ${label(layer)} is enlarged ${enlargement.format()} times and will look soft: " +
-                "use a larger image.",
+            message = "The picture in ${label(layer)} is enlarged ${enlargement.format()} times and will look soft: use a larger image.",
             layerId = layer.id,
             measured = measured,
             limit = "${UPSCALE_WARNING.format()}x"
@@ -56,8 +55,7 @@ private fun imageResolutionOf(input: CheckInput, layer: Layer.Image): List<Check
         enlargement > 1.0 -> CheckOutcome(
             check = "image_resolution",
             status = Status.INFO,
-            message = "The picture in ${label(layer)} is enlarged ${enlargement.format()} times: " +
-                "acceptable, but a larger image would be sharper.",
+            message = "The picture in ${label(layer)} is enlarged ${enlargement.format()} times: acceptable, but a larger image would be sharper.",
             layerId = layer.id,
             measured = measured,
             limit = "1.0x"

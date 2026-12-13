@@ -59,10 +59,7 @@ class AssetLibraryStorage(
     }
 
     override fun write(key: String, bytes: ByteArray) {
-        val match = generatedName.matchEntire(key)
-            ?: throw IllegalArgumentException(
-                "The asset library stores only generated heroes; it cannot write \"$key\"."
-            )
+        val match = generatedName.matchEntire(key) ?: throw IllegalArgumentException("The asset library stores only generated heroes; it cannot write \"$key\".")
         val productId = match.groupValues[1]
         val shape = shapeOfFolder.getValue(match.groupValues[2]).label
 

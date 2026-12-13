@@ -29,11 +29,9 @@ fun encodeDocument(document: CreativeDocument): String =
 fun decodeDocument(text: String): CreativeDocument {
     val tree = documentJson.parseToJsonElement(text)
     val schema = (tree as? JsonObject)?.get("schema")?.jsonPrimitive?.int ?: DOCUMENT_SCHEMA
-    if (schema !in 1..DOCUMENT_SCHEMA) {
-        throw SerializationException(
-            "document schema $schema is not supported (this version reads 1 to $DOCUMENT_SCHEMA)"
-        )
-    }
+
+    if (schema !in 1..DOCUMENT_SCHEMA)
+        throw SerializationException("document schema $schema is not supported (this version reads 1 to $DOCUMENT_SCHEMA)")
 
     return documentJson.decodeFromJsonElement(CreativeDocument.serializer(), tree.jsonObject)
 }
@@ -47,22 +45,33 @@ internal val layerIdPattern = Regex("[A-Za-z0-9_-]{1,64}")
  */
 fun validateDocument(document: CreativeDocument): List<String> = buildList {
     val a = document.artboard
-    if (a.width !in 16..4096) add("artboard width must be 16 to 4096 px, but is ${a.width}")
-    if (a.height !in 16..4096) add("artboard height must be 16 to 4096 px, but is ${a.height}")
+
+    if (a.width !in 16..4096)
+        add("artboard width must be 16 to 4096 px, but is ${a.width}")
+
+    if (a.height !in 16..4096)
+        add("artboard height must be 16 to 4096 px, but is ${a.height}")
+
     a.background?.let { checkColor("artboard background", it) }
 
     val s = a.safeArea
-    if (listOf(s.top, s.right, s.bottom, s.left).any { !it.isFinite() || it < 0 }) {
+
+    if (listOf(s.top, s.right, s.bottom, s.left).any { !it.isFinite() || it < 0 })
         add("artboard safeArea insets must be zero or more, but are ${s.top}, ${s.right}, ${s.bottom}, ${s.left}")
-    }
-    if (document.schema !in 1..DOCUMENT_SCHEMA) add("schema must be 1 to $DOCUMENT_SCHEMA, but is ${document.schema}")
+
+    if (document.schema !in 1..DOCUMENT_SCHEMA)
+        add("schema must be 1 to $DOCUMENT_SCHEMA, but is ${document.schema}")
 
     val seen = mutableSetOf<String>()
     document.layers.forEach { layer ->
-        if (!layerIdPattern.matches(layer.id)) add("layer id \"${layer.id}\" must be 1 to 64 letters, digits, - or _")
-        else if (!seen.add(layer.id)) add("layer id \"${layer.id}\" is used by more than one layer")
+        if (!layerIdPattern.matches(layer.id))
+            add("layer id \"${layer.id}\" must be 1 to 64 letters, digits, - or _")
+        else if (!seen.add(layer.id))
+            add("layer id \"${layer.id}\" is used by more than one layer")
+
         checkLayer(layer)
     }
+
     checkGroups(document.layers)
 }
 
@@ -72,15 +81,11 @@ private fun MutableList<String>.checkGroups(layers: List<Layer>) {
     layers.forEachIndexed { index, layer ->
         val gid = layer.groupId ?: return@forEachIndexed
 
-        if (layer is Layer.Group) {
+        if (layer is Layer.Group)
             add("group \"${layer.id}\" must not be inside another group (groups do not nest)")
-        } else if (gid !in groups) {
+        else if (gid !in groups)
             add("layer \"${layer.id}\" has groupId \"$gid\", which is not a group in this document")
-        } else if (index == 0 || (layers[index - 1].groupId != gid && layers[index - 1].id != gid)) {
-            add(
-                "layer \"${layer.id}\" is not next to the other members of group \"$gid\" " +
-                    "(members must be contiguous, directly after the group)"
-            )
-        }
+        else if (index == 0 || (layers[index - 1].groupId != gid && layers[index - 1].id != gid))
+            add("layer \"${layer.id}\" is not next to the other members of group \"$gid\" (members must be contiguous, directly after the group)")
     }
 }

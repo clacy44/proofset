@@ -35,7 +35,7 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
     val hasPicture = input.shown.any { it is Layer.Image && it.asset.isNotBlank() }
 
     return buildList {
-        if (!hasHeadline) {
+        if (!hasHeadline)
             add(
                 CheckOutcome(
                     check = "required_content",
@@ -43,8 +43,8 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
                     message = "The creative has no visible headline: add one or show the hidden layer."
                 )
             )
-        }
-        if (!hasLogo) {
+
+        if (!hasLogo)
             add(
                 CheckOutcome(
                     check = "required_content",
@@ -52,7 +52,7 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
                     message = "The creative has no visible logo: add the logo lockup or show the hidden layer."
                 )
             )
-        }
+
         if (legalMissing) {
             val legalLayer = input.document.layers.firstOrNull {
                 it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL)
@@ -131,8 +131,7 @@ internal fun fontFallback(input: CheckInput): List<CheckOutcome> = input.copyLay
 // ---- spacing between the pieces of copy
 
 internal val copySlots = setOf("eyebrow", "headline", "subheadline", "cta", "legal")
-internal val copyLinks =
-    setOf(LinkField.EYEBROW, LinkField.HEADLINE, LinkField.SUBHEADLINE, LinkField.CTA, LinkField.LEGAL)
+internal val copyLinks = setOf(LinkField.EYEBROW, LinkField.HEADLINE, LinkField.SUBHEADLINE, LinkField.CTA, LinkField.LEGAL)
 
 internal fun safeArea(input: CheckInput): List<CheckOutcome> {
     val artboard = input.document.artboard

@@ -101,9 +101,7 @@ fun Route.campaignRoutes(app: StudioApp) {
             val archived = when (val raw = call.request.queryParameters["archived"]) {
                 null, "false" -> false
                 "true" -> true
-                else -> throw badRequest(
-                    "The \"archived\" parameter must be true or false, but is \"${raw.take(20)}\"."
-                )
+                else -> throw badRequest("The \"archived\" parameter must be true or false, but is \"${raw.take(20)}\".")
             }
 
             val summaries = app.campaigns.all()

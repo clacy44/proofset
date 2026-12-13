@@ -125,15 +125,9 @@ internal class DesignSteps(
      */
     fun requireUsableDirection(direction: String) {
         when (directionFault(direction, providerService.secretValues())) {
-            DirectionFault.TOO_LONG -> throw badRequest(
-                "The design direction of this campaign is longer than $MAX_DIRECTION_LENGTH characters. Change it in the brief."
-            )
-            DirectionFault.NOT_ONE_LINE -> throw badRequest(
-                "The design direction of this campaign is not one line of plain text. Change it in the brief."
-            )
-            DirectionFault.HOLDS_KEY -> throw badRequest(
-                "The design direction of this campaign holds something that looks like a secret key. Change it in the brief."
-            )
+            DirectionFault.TOO_LONG -> throw badRequest("The design direction of this campaign is longer than $MAX_DIRECTION_LENGTH characters. Change it in the brief.")
+            DirectionFault.NOT_ONE_LINE -> throw badRequest("The design direction of this campaign is not one line of plain text. Change it in the brief.")
+            DirectionFault.HOLDS_KEY -> throw badRequest("The design direction of this campaign holds something that looks like a secret key. Change it in the brief.")
             null -> {}
         }
     }
@@ -215,8 +209,7 @@ internal class DesignSteps(
                 unusable = unusable,
                 note = providerService.layoutUnavailableNote()
             )
-            campaignViews.marksLegalRequired(campaign) ->
-                DesignStep.Fallback(FallbackReason.LEGAL_REQUIRED, fallbackId, unusable)
+            campaignViews.marksLegalRequired(campaign) -> DesignStep.Fallback(FallbackReason.LEGAL_REQUIRED, fallbackId, unusable)
             !layoutLibrary.hasRoom() -> DesignStep.Fallback(FallbackReason.LIMIT, fallbackId, unusable)
             else -> DesignStep.Ask(campaign.designDirection, fallbackId, unusable)
         }

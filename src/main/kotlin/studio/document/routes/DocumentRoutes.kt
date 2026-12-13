@@ -115,9 +115,7 @@ fun Route.documentRoutes(app: StudioApp) {
                 val jpeg = when (val format = call.request.queryParameters["format"]) {
                     null, "png" -> false
                     "jpeg" -> true
-                    else -> throw badRequest(
-                        "The \"format\" parameter must be png or jpeg, but is \"${format.take(20)}\"."
-                    )
+                    else -> throw badRequest("The \"format\" parameter must be png or jpeg, but is \"${format.take(20)}\".")
                 }
 
                 val (name, bytes) = renders.download(call.slug("campaignId"), call.docKey(app), jpeg)

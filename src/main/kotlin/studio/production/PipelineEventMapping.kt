@@ -192,7 +192,7 @@ fun studioWarning(text: String, campaign: Campaign): String {
         val count = match.groupValues[1].toInt()
         val used = if (count == 1) "1 placeholder picture was used" else "$count placeholder pictures were used"
 
-        return used + ": the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it."
+        return "$used: the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it."
     }
 
     referenceWarning.matchEntire(text)?.let { match ->

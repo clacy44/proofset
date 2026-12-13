@@ -31,9 +31,7 @@ fun Route.generationRoutes(app: StudioApp) {
             val withReference = when (val raw = query["withReference"]) {
                 null, "false" -> false
                 "true" -> true
-                else -> throw badRequest(
-                    "The \"withReference\" parameter must be true or false, but is \"${raw.take(20)}\"."
-                )
+                else -> throw badRequest("The \"withReference\" parameter must be true or false, but is \"${raw.take(20)}\".")
             }
 
             val suggestion = app.heroGeneration.prompt(

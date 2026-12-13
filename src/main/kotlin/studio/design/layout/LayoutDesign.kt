@@ -382,8 +382,7 @@ class LayoutDesign internal constructor(
             found.layout.provenance.brandId != brandId -> throw noLayout(id)
             // The plan goes to the model in the request, and a design stored before the present key was configured may
             // hold it: the brief's own refusal.
-            holdsKey(found.layout.plan.toString(), providerService.secretValues()) ->
-                throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
+            holdsKey(found.layout.plan.toString(), providerService.secretValues()) -> throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
             else -> found.accepted.plan
         }
     }

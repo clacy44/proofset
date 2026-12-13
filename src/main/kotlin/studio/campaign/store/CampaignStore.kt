@@ -10,6 +10,7 @@ import java.nio.file.Files
  * campaigns/<id>/campaign.json. Callers that change a campaign hold [Workspace.withCampaignLock] around read and write.
  */
 class CampaignStore(private val ws: Workspace) {
+
     fun ids(): List<String> = foldersHolding(ws.resolve("campaigns"), "campaign.json")
 
     fun exists(id: String): Boolean = Files.isRegularFile(ws.resolve("campaigns", id, "campaign.json"))

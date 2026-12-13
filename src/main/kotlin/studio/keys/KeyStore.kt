@@ -177,8 +177,7 @@ class KeyStore(
         if (source(key) == KeySource.ENVIRONMENT)
             throw conflict(
                 "key_from_environment",
-                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before its settings file, so a key saved here would not be used. " +
-                    "Change or clear the variable and restart Proofset."
+                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset."
             )
 
         return target

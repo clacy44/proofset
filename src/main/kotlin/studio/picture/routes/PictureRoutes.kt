@@ -26,13 +26,9 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val CUT_OUT_SUFFIX =
-    " cut-out"
+private const val CUT_OUT_SUFFIX = " cut-out"
 
-private const val NO_BACKDROP =
-    "This picture is already a cut-out with nothing behind it, " +
-        "so there is no backdrop to keep. " +
-        "Use a photograph with its background."
+private const val NO_BACKDROP = "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph with its background."
 
 /** What a separation saved: the campaign as it is now, and the two assets it made. */
 private class Separation(
@@ -145,9 +141,7 @@ fun Route.pictureRoutes(app: StudioApp) {
  * that says why.
  */
 private fun keyed(app: StudioApp, source: Asset): CutOutcome.CutOut {
-    val outcome = cutOutOriginal(app.assets.readOriginal(source))
-
-    return when (outcome) {
+    return when (val outcome = cutOutOriginal(app.assets.readOriginal(source))) {
         is CutOutcome.CutOut -> outcome
         is CutOutcome.NotCut -> throw cannotCutOut(outcome.sentence)
     }

@@ -61,9 +61,8 @@ private fun logoPresent(
     logo: BufferedImage,
     ground: BufferedImage?
 ): CheckResult {
-    if (box == null || box.width <= 0.0 || box.height <= 0.0) {
+    if (box == null || box.width <= 0.0 || box.height <= 0.0)
         return CheckResult(name = "logo_present", passed = false, detail = "the creative has no logo to compare")
-    }
 
     // The brand's logo drawn the way the renderer draws a logo layer, into a patch that covers the box to whole pixels.
     // Scaling it to whole pixels instead would sample differently from the picture, and a small, sharp logo would fail
@@ -89,6 +88,7 @@ private fun logoPresent(
         logo = logo,
         box = inBox
     )
+
     val expected = if (ground == null) {
         alone
     } else {
@@ -107,11 +107,15 @@ private fun logoPresent(
     var pixels = 0
     for (y in 0 until expected.height) {
         val iy = y0 + y
-        if (iy < 0 || iy >= image.height) continue
+
+        if (iy < 0 || iy >= image.height)
+            continue
 
         for (x in 0 until expected.width) {
             val ix = x0 + x
-            if (ix < 0 || ix >= image.width) continue
+
+            if (ix < 0 || ix >= image.width)
+                continue
 
             if (alone.getRGB(x, y) ushr 24 > LOGO_OPAQUE_ALPHA) {
                 total += channelDifference(expected.getRGB(x, y), image.getRGB(ix, iy))
@@ -119,9 +123,9 @@ private fun logoPresent(
             }
         }
     }
-    if (pixels == 0) {
+
+    if (pixels == 0)
         return CheckResult(name = "logo_present", passed = false, detail = "the logo has no opaque pixels to compare")
-    }
 
     val mean = total.toDouble() / (pixels * 3)
     val matches = mean <= LOGO_MAX_DIFFERENCE
@@ -131,8 +135,7 @@ private fun logoPresent(
     val detail = if (matches) {
         "the logo matches the brand kit"
     } else {
-        "logo differs by ${mean.format(decimals = 1)} per color channel " +
-            "(allows ${LOGO_MAX_DIFFERENCE.format(decimals = 1)})"
+        "logo differs by ${mean.format(decimals = 1)} per color channel (allows ${LOGO_MAX_DIFFERENCE.format(decimals = 1)})"
     }
 
     return CheckResult(
@@ -163,7 +166,9 @@ private fun logoPatch(
             for (x in 0 until width) {
                 val gx = x0 + x
                 val gy = y0 + y
-                if (gx in 0 until ground.width && gy in 0 until ground.height) patch.setRGB(x, y, ground.getRGB(gx, gy))
+
+                if (gx in 0 until ground.width && gy in 0 until ground.height)
+                    patch.setRGB(x, y, ground.getRGB(gx, gy))
             }
         }
     }
@@ -192,9 +197,10 @@ private fun brandColorUsed(image: BufferedImage, brand: BrandKit): CheckResult {
     val pixels = image.getRGB(0, 0, width, height, null, 0, width)
     val accent = brand.accentColor.rgb
     var matching = 0L
-    for (pixel in pixels) {
-        if (isNear(pixel, accent)) matching++
-    }
+
+    for (pixel in pixels)
+        if (isNear(pixel, accent))
+            matching++
 
     val percent = matching * 100.0 / (width.toLong() * height)
     val used = percent >= ACCENT_MIN_PERCENT

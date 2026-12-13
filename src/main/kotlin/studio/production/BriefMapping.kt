@@ -32,8 +32,7 @@ fun briefProblems(campaign: Campaign): List<String> = validateBrief(toBrief(camp
 fun briefIssues(campaign: Campaign): List<InputProblem> = briefIssues(toBrief(campaign))
 
 /** The brief as the pipeline reads it from disk (one JSON text), or null while the campaign is incomplete. */
-fun briefText(campaign: Campaign): String? =
-    if (briefProblems(campaign).isEmpty()) briefJson.encodeToString(Brief.serializer(), toBrief(campaign)) else null
+fun briefText(campaign: Campaign): String? = if (briefProblems(campaign).isEmpty()) briefJson.encodeToString(Brief.serializer(), toBrief(campaign)) else null
 
 /**
  * Writes campaigns/<id>/brief.json, but only when [briefProblems] is empty: the text is re-read with parseBrief as a

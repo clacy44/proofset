@@ -107,9 +107,7 @@ internal fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<
 
     val cut = when (val outcome = cutOutOriginal(Files.readAllBytes(cutoutFile))) {
         is CutOutcome.CutOut -> outcome
-        is CutOutcome.NotCut -> throw SeedException(
-            "$where/${cutoutFile.fileName} cannot be used as the product alone: ${outcome.sentence}"
-        )
+        is CutOutcome.NotCut -> throw SeedException("$where/${cutoutFile.fileName} cannot be used as the product alone: ${outcome.sentence}")
     }
 
     val cutout = app.assets.create(

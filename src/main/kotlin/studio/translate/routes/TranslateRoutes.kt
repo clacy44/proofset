@@ -165,35 +165,15 @@ private fun answerOf(
     )
     is TranslationResult.Declined -> {
         val reason = result.reason?.let { ": " + it.trimEnd('.') } ?: ""
-        throw ApiException(
-            HttpStatusCode.UnprocessableEntity,
-            "translation_declined",
-            "Gemini would not write these words" + reason + ". Change the words, or write them yourself."
-        )
+        throw ApiException(HttpStatusCode.UnprocessableEntity, "translation_declined", "Gemini would not write these words$reason. Change the words, or write them yourself.")
     }
     is TranslationResult.Unusable -> {
         val sentence = result.sentence.trimEnd('.').replaceFirstChar { it.lowercase() }
-        throw ApiException(
-            HttpStatusCode.BadGateway,
-            "provider_failed",
-            "Gemini's answer could not be used: " + sentence + ". Nothing was written; try again."
-        )
+        throw ApiException(HttpStatusCode.BadGateway, "provider_failed", "Gemini's answer could not be used: $sentence. Nothing was written; try again.")
     }
-    is TranslationResult.RateLimited -> throw ApiException(
-        HttpStatusCode.TooManyRequests,
-        "rate_limited",
-        "Gemini is limiting this account right now (HTTP 429). Wait a minute, then try again."
-    )
-    is TranslationResult.TimedOut -> throw ApiException(
-        HttpStatusCode.GatewayTimeout,
-        "provider_timeout",
-        "Gemini did not answer in ${result.limit.inWholeSeconds} s. Nothing was written; try again."
-    )
-    is TranslationResult.Failed -> throw ApiException(
-        HttpStatusCode.BadGateway,
-        "provider_failed",
-        result.sentence.trimEnd('.') + ". Nothing was written; try again."
-    )
+    is TranslationResult.RateLimited -> throw ApiException(HttpStatusCode.TooManyRequests, "rate_limited", "Gemini is limiting this account right now (HTTP 429). Wait a minute, then try again.")
+    is TranslationResult.TimedOut -> throw ApiException(HttpStatusCode.GatewayTimeout, "provider_timeout", "Gemini did not answer in ${result.limit.inWholeSeconds} s. Nothing was written; try again.")
+    is TranslationResult.Failed -> throw ApiException(HttpStatusCode.BadGateway, "provider_failed", result.sentence.trimEnd('.') + ". Nothing was written; try again.")
 }
 
 /**

@@ -48,28 +48,36 @@ class InspectedImage(
  */
 fun extensionOf(mediaType: String): String = if (mediaType == "image/png") "png" else "jpg"
 
-private fun unsupported(): ApiException =
-    ApiException(
-        HttpStatusCode.UnsupportedMediaType,
-        "unsupported_media",
-        "Only PNG and JPEG pictures can be uploaded. SVG, GIF, WebP and other files are not supported."
-    )
+private fun unsupported(): ApiException = ApiException(HttpStatusCode.UnsupportedMediaType, "unsupported_media", "Only PNG and JPEG pictures can be uploaded. SVG, GIF, WebP and other files are not supported.")
+
+private val PNG_SIGNATURE = byteArrayOf(
+    0x89.toByte(), 0x50, 0x4E, 0x47,
+    0x0D, 0x0A, 0x1A, 0x0A
+)
+
+private val JPEG_SIGNATURE = byteArrayOf(
+    0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()
+)
 
 /**
- * PNG or JPEG by magic bytes alone; null for anything else. The file name and the declared content type are never
- * consulted.
+ * Detects PNG or JPEG by file signature alone.
+ * Returns null for unrecognized formats.
  */
 fun sniffMediaType(bytes: ByteArray): String? = when {
-    bytes.size >= 4 &&
-        bytes[0] == 0x89.toByte() &&
-        bytes[1] == 0x50.toByte() &&
-        bytes[2] == 0x4E.toByte() &&
-        bytes[3] == 0x47.toByte() -> "image/png"
-    bytes.size >= 3 &&
-        bytes[0] == 0xFF.toByte() &&
-        bytes[1] == 0xD8.toByte() &&
-        bytes[2] == 0xFF.toByte() -> "image/jpeg"
+    bytes.startsWith(PNG_SIGNATURE) -> "image/png"
+    bytes.startsWith(JPEG_SIGNATURE) -> "image/jpeg"
     else -> null
+}
+
+private fun ByteArray.startsWith(prefix: ByteArray): Boolean {
+    if (size < prefix.size)
+        return false
+
+    for (i in prefix.indices)
+        if (this[i] != prefix[i])
+            return false
+
+    return true
 }
 
 /**

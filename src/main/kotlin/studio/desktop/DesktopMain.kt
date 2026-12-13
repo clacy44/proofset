@@ -38,11 +38,10 @@ private class Desktop(
     fun run() {
         val workspaceWillSeed = willSeed(Workspace(home.workspace))
 
-        val message = if (workspaceWillSeed) {
+        val message = if (workspaceWillSeed)
             "Preparing the two example campaigns. This happens on the first start only."
-        } else {
+        else
             "Starting Proofset\u2026"
-        }
 
         window.showStart(message)
         thread(name = "studio-start", isDaemon = true) { startStudio() }

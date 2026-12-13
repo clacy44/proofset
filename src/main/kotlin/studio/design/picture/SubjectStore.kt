@@ -139,7 +139,7 @@ class SubjectStore(private val ws: Workspace) {
 }
 
 /**
- * The box as [ymin, xmin, ymax, xmax] in thousandths, or null when a value is not finite or the box fails the checks of
+ * The box as [yMin, xMin, yMax, xMax] in thousandths, or null when a value is not finite or the box fails the checks of
  * a located box.
  */
 private fun Frac.thousandths(): List<Int>? {
@@ -147,7 +147,7 @@ private fun Frac.thousandths(): List<Int>? {
         return null
 
     fun at(fraction: Double) = (fraction * SUBJECT_BOX_SCALE).roundToInt()
-    val (ymin, xmin, ymax, xmax) = listOf(at(y), at(x), at(y + h), at(x + w))
+    val (yMin, xMin, yMax, xMax) = listOf(at(y), at(x), at(y + h), at(x + w))
 
-    return if (subjectBoxOf(ymin, xmin, ymax, xmax) == null) null else listOf(ymin, xmin, ymax, xmax)
+    return if (subjectBoxOf(yMin, xMin, yMax, xMax) == null) null else listOf(yMin, xMin, yMax, xMax)
 }

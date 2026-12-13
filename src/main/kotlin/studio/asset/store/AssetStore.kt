@@ -65,6 +65,7 @@ const val MAX_ASSET_PAGE = 100
  * first use and kept in memory; the server is a single process, so every change goes through here.
  */
 class AssetStore(private val ws: Workspace) {
+
     private val log = LoggerFactory.getLogger(AssetStore::class.java)
     private val index = ConcurrentHashMap<String, Asset>()
     private var loaded = false

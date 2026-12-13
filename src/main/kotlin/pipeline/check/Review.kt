@@ -182,17 +182,16 @@ private fun logoPresent(input: CheckInput, pixels: List<CheckResult>): List<Chec
             "There is no visible logo to compare; see required_content."
         )
     )
-    if (logo.rotation != 0.0 || input.effectiveOpacity(logo) < 1.0) {
+
+    if (logo.rotation != 0.0 || input.effectiveOpacity(logo) < 1.0)
         return listOf(
             CheckOutcome(
                 check = "logo_present",
                 status = Status.NOT_CHECKED,
-                message = "The logo is turned or see-through, so its pixels are not compared with the brand's logo: " +
-                    "a person should look.",
+                message = "The logo is turned or see-through, so its pixels are not compared with the brand's logo: a person should look.",
                 layerId = logo.id
             )
         )
-    }
 
     val result = pixels.single { it.name == "logo_present" }
 
@@ -229,8 +228,7 @@ private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<Chec
                     CheckOutcome(
                         check = "product_fidelity",
                         status = Status.NOT_CHECKED,
-                        message = "${label(layer)} was generated from a reference photo, " +
-                            "and nothing compares the pack with the photo: a person must look.",
+                        message = "${label(layer)} was generated from a reference photo, and nothing compares the pack with the photo: a person must look.",
                         layerId = layer.id
                     )
                 )
@@ -240,8 +238,7 @@ private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<Chec
                 CheckOutcome(
                     check = "generated_lettering",
                     status = Status.NOT_CHECKED,
-                    message = "${label(layer)} is a generated picture: " +
-                        "lettering inside it is not checked, so look for stray or misspelled words.",
+                    message = "${label(layer)} is a generated picture: lettering inside it is not checked, so look for stray or misspelled words.",
                     layerId = layer.id
                 )
             )

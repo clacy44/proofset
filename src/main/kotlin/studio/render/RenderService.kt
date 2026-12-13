@@ -109,8 +109,7 @@ class RenderService(
         // from these and the validator says exactly these. A creative deleted and built again with other words is at
         // revision 1 once more, and a kit made again under the same id is at revision 0 once more, so the revision
         // numbers alone would name two different pictures.
-        val (document, stamp) = documentService.readStamped(campaignId, key)
-            ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
+        val (document, stamp) = documentService.readStamped(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
         val brand = renderContexts.forBrand(campaign.brandId)
         val etag = pictureEtag(
             revision = document.revision,

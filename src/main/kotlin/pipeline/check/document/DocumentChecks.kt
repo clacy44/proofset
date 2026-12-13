@@ -23,6 +23,7 @@ internal class CheckInput(
     val background: RenderedDocument,
     val renderContext: RenderContext,
 ) {
+
     private val groups = document.layers.filterIsInstance<Layer.Group>().associateBy { it.id }
 
     /**
@@ -31,8 +32,7 @@ internal class CheckInput(
      */
     val shown: List<Layer> = document.layers.filter { layer ->
         val group = layer.groupId?.let { groups[it] }
-        layer !is Layer.Group && layer.visible && group?.visible != false &&
-            layer.opacity * (group?.opacity ?: 1.0) > 0.0
+        layer !is Layer.Group && layer.visible && group?.visible != false && layer.opacity * (group?.opacity ?: 1.0) > 0.0
     }
 
     val copyLayers: List<Layer> = shown.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }
@@ -65,8 +65,7 @@ internal fun documentChecks(input: CheckInput): List<CheckOutcome> =
 
 private fun pass(check: String, message: String) = CheckOutcome(check, Status.PASS, message)
 
-internal fun List<CheckOutcome>.orPass(check: String, message: String): List<CheckOutcome> =
-    ifEmpty { listOf(pass(check, message)) }
+internal fun List<CheckOutcome>.orPass(check: String, message: String): List<CheckOutcome> = ifEmpty { listOf(pass(check, message)) }
 
 // A check that had nothing to measure says so, and never passes: PASS would claim a measurement that was not made.
 internal fun notChecked(check: String, reason: String, layerId: String? = null) = CheckOutcome(

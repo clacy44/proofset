@@ -47,9 +47,7 @@ private fun statusOf(raw: String?): LayoutStatus? = when (raw) {
     "candidate" -> LayoutStatus.CANDIDATE
     "accepted" -> LayoutStatus.ACCEPTED
     "rejected" -> LayoutStatus.REJECTED
-    else -> throw badRequest(
-        "The \"status\" parameter must be candidate, accepted or rejected, but is \"${raw.take(20)}\"."
-    )
+    else -> throw badRequest("The \"status\" parameter must be candidate, accepted or rejected, but is \"${raw.take(20)}\".")
 }
 
 /**

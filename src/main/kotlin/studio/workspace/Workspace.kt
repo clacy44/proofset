@@ -88,10 +88,8 @@ class Workspace private constructor(
     fun brandDir(brandId: String): Path = resolve("brands", brandId)
     fun assetDir(assetId: String): Path = resolve("assets", assetId)
     fun campaignDir(campaignId: String): Path = resolve("campaigns", campaignId)
-    fun documentFile(campaignId: String, productId: String, formatId: String, locale: String): Path =
-        resolve("campaigns", campaignId, "documents", productId, formatId, "$locale.json")
-    fun reviewFile(campaignId: String, productId: String, formatId: String, locale: String): Path =
-        resolve("campaigns", campaignId, "reviews", productId, formatId, "$locale.json")
+    fun documentFile(campaignId: String, productId: String, formatId: String, locale: String): Path = resolve("campaigns", campaignId, "documents", productId, formatId, "$locale.json")
+    fun reviewFile(campaignId: String, productId: String, formatId: String, locale: String): Path = resolve("campaigns", campaignId, "reviews", productId, formatId, "$locale.json")
     fun runDir(campaignId: String, runId: String): Path = resolve("campaigns", campaignId, "runs", runId)
     fun exportDir(campaignId: String, exportId: String): Path = resolve("campaigns", campaignId, "exports", exportId)
     fun jobFile(jobId: String): Path = resolve("jobs", "$jobId.json")

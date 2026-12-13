@@ -46,8 +46,7 @@ class DocumentBuilder(
         allowCandidate: Boolean = false,
         words: CreativeDocument? = null
     ): BuildResult {
-        val product = campaign.brief.products.firstOrNull { it.id == key.productId }
-            ?: throw notFound("There is no product \"${key.productId}\" in this campaign.")
+        val product = campaign.brief.products.firstOrNull { it.id == key.productId } ?: throw notFound("There is no product \"${key.productId}\" in this campaign.")
         val messages = localizedMessages(toBrief(campaign))
         val message = messages[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
         val format = if (key.formatId in campaign.formatIds) formats.find(key.formatId) else null
