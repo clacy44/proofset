@@ -97,7 +97,7 @@ class LayoutLookRenderTest {
 
     private fun decode(render: LookRender): BufferedImage = ImageIO.read(ByteArrayInputStream(render.picture.bytes))
 
-    // ---- R4: the three sizes ----
+    // ---- the three sizes ----
 
     @Test
     fun `the look draws the half-page, the social portrait and the social square, at 384 by 768, 614 by 768 and 768 by 768, as PNG`() {
@@ -127,7 +127,7 @@ class LayoutLookRenderTest {
 
     private fun aspectClassOfFormat(format: Format) = aspectClassOf(format)
 
-    // ---- R1: what was not sent is not in a render ----
+    // ---- what was not sent is not in a render ----
 
     @Test
     fun `the renders are the same bytes when the subheadline, the legal text, the logo image or the translated headline change, none of which the request sent`() {
@@ -234,7 +234,7 @@ class LayoutLookRenderTest {
         )
     }
 
-    // ---- R2: what was sent is drawn ----
+    // ---- what was sent is drawn ----
 
     @Test
     fun `the renders differ when the sent message changes and when the hero photograph changes`() {
@@ -266,7 +266,7 @@ class LayoutLookRenderTest {
         g.dispose()
     }
 
-    // ---- R3: the badge ----
+    // ---- the badge ----
 
     @Test
     fun `a badge with a line that is not among the first three sent badge words is a gray box, and one whose lines are all sent is drawn`() {

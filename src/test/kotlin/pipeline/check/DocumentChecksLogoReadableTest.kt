@@ -86,9 +86,31 @@ class DocumentChecksLogoReadableTest {
     }
 
     @Test
-    fun `a logo over a picture or a gradient is not measured and gives no outcome`() {
+    fun `a logo over a picture is not measured, and the review says so in a sentence of its own`() {
         val picture = imageLayer("hero", "hero/slow-mornings", 0.0, 0.0, 480.0, 320.0)
-        assertTrue(readable(on(backdrop(PRIMARY_PANEL), picture, logo())).isEmpty())
+        val outcome = readable(on(backdrop(PRIMARY_PANEL), picture, logo())).single()
+
+        assertEquals(Status.NOT_CHECKED, outcome.status)
+        assertEquals("The logo stands on the photograph, where its contrast is not measured: look at it.", outcome.message)
+        assertEquals("logo", outcome.layerId)
+    }
+
+    @Test
+    fun `a logo moved off its plate onto the photograph keeps its place in the review as a check that was not made`() {
+        val picture = imageLayer("hero", "hero/slow-mornings", 0.0, 0.0, 480.0, 320.0)
+        val plate = shapeLayer("logo-plate", ShapeKind.RECT, 30.0, 30.0, 180.0, 60.0, fill = solid("brand:surface"), cornerRadius = 30.0)
+        val onPlate = on(backdrop(PRIMARY_PANEL), picture, plate, logo())
+        val onPicture = onPlate.copy(layers = onPlate.layers.map { if (it.id == "logo") (it as Layer.Logo).copy(x = 260.0, y = 220.0) else it })
+        val before = review(onPlate, coffee.context("en"), coffee.kit)
+        val after = review(onPicture, coffee.context("en"), coffee.kit)
+
+        assertEquals(Status.PASS, before.of("logo_readable").single().status, "control: on its plate the logo is measured and read")
+        assertEquals(Status.NOT_CHECKED, after.of("logo_readable").single().status)
+        assertTrue(after.size >= before.size, "the review has ${after.size} outcomes where it had ${before.size}")
+    }
+
+    @Test
+    fun `a logo over a gradient is not measured and gives no outcome`() {
         val gradient = shapeLayer(
             "fade",
             ShapeKind.RECT,

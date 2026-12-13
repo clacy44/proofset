@@ -88,7 +88,7 @@ export function groupUsage(dependents: readonly Dependent[]): { groups: UsageGro
   const brands: BrandUse[] = []
   for (const d of dependents) {
     if (d.role === 'brandLogo' || d.role === 'other') {
-      // ux-wire-contract S2: brandName is always sent with a brand kit's logo or packaging photo.
+      // brandName is always sent with a brand kit's logo or packaging photo.
       if (d.brandId) brands.push({ brandId: d.brandId, brandName: d.brandName!, role: d.role })
       continue
     }
@@ -96,7 +96,7 @@ export function groupUsage(dependents: readonly Dependent[]): { groups: UsageGro
     const id = d.campaignId + '/' + (d.productId ?? '')
     let g = groups.get(id)
     if (!g) {
-      // ux-wire-contract S2: campaignName is always sent with a campaignId. A product or a size can be gone, so those two keep a word.
+      // campaignName is always sent with a campaignId. A product or a size can be gone, so those two keep a word.
       g = {
         id,
         campaignId: d.campaignId,

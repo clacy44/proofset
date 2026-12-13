@@ -1,5 +1,5 @@
 /*
- * The HTTP side of the studio API client (contract G): one request function, and one error type carrying the envelope of G.1.
+ * The HTTP side of the studio API client: one request function, and one error type carrying the error envelope.
  * The endpoints are in the other files of this folder, one per resource.
  *
  * A request that is aborted rejects with the browser's own AbortError, unchanged, so callers can tell
@@ -10,7 +10,7 @@ import type { ApiErrorCode, ApiErrorDetails, ErrorEnvelope, ExportFormat, Previe
 /** A code the server did not send: the connection failed, or the answer was not an envelope. */
 export type ClientErrorCode = 'network' | 'unknown'
 
-/** Every non-2xx answer of the studio, with the envelope of G.1 unpacked. */
+/** Every non-2xx answer of the studio, with the error envelope unpacked. */
 export class ApiError extends Error {
   /** HTTP status; 0 when the server could not be reached. */
   readonly status: number
@@ -88,10 +88,16 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
   'settings_not_saved',
   'key_from_environment',
   'no_key',
-  'key_unusable'
+  'key_unusable',
+  'delivery_off',
+  'nothing_to_deliver',
+  'delivered_already',
+  'delivery_running',
+  'confirm_needed',
+  'delivery_record_unreadable'
 ])
 
-/** The code G.1 gives a status, for an answer that carries no envelope (a proxy error page, say). */
+/** The code the API gives a status, for an answer that carries no envelope (a proxy error page, say). */
 export function codeForStatus(status: number): ApiErrorCode {
   switch (status) {
     case 400:
@@ -172,6 +178,8 @@ export async function errorFromResponse(res: Response): Promise<ApiError> {
 
 export interface RequestOptions {
   signal?: AbortSignal
+  /** Lets the request finish after the page is left or reloaded (a small body only). */
+  keepalive?: boolean
   headers?: Record<string, string>
   /** Appended as a query string; undefined, null and empty values are left out. */
   query?: Record<string, string | number | boolean | undefined | null>
@@ -210,6 +218,7 @@ export async function send(
   if (needsGuard(method)) headers[GUARD_HEADER] = GUARD_VALUE
   const init: RequestInit = { method, headers }
   if (options.signal) init.signal = options.signal
+  if (options.keepalive) init.keepalive = true
   if (body instanceof FormData) {
     init.body = body // the browser sets the multipart boundary
   } else if (body !== undefined) {
@@ -257,7 +266,7 @@ export async function request<T>(
 
 export const seg = encodeURIComponent
 
-/** Identifies one creative: the D prefix of G.2. */
+/** Identifies one creative. */
 export interface CreativeRef {
   campaignId: string
   productId: string

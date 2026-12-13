@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.pipeline.generate.gemini
 
+import io.github.clacy44.creative.pipeline.generate.AnswerSchema
 import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.HoldingServer
 import io.github.clacy44.creative.pipeline.generate.HttpReply
@@ -24,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -619,6 +621,85 @@ class GeminiLayoutWriterTest {
         // could not be read.
         assertEquals(UNREAD, summaryOf(fail(Script(HttpReply(200, resource("usage-with-wrong-types"))))))
         assertEquals(UNREAD, summaryOf(fail(Script(HttpReply(200, resource("usage-not-an-object"))))))
+    }
+
+    private fun schemaSent(script: Script, at: Int): JsonElement? =
+        Json.parseToJsonElement(script.bodies[at]).jsonObject.getValue("response_format").jsonObject["schema"]
+
+    private fun ask(writer: GeminiLayoutWriter, answer: AnswerSchema): LayoutReply =
+        runBlocking { writer.write("the rules", "the request", schema = answer) }
+
+    @Test
+    fun `a call that asks for a direction sends the direction's schema, and one that asks for a plan, or says nothing, the plan's`() {
+        val script = Script(reply("{}"))
+        val writer = writerOf(script)
+        ask(writer, AnswerSchema.DIRECTION)
+        ask(writer, AnswerSchema.PLAN)
+        runBlocking { writer.write("the rules", "the request") }
+        assertEquals(geminiDirectionSchema(), schemaSent(script, 0))
+        assertEquals(geminiPlanSchema(), schemaSent(script, 1))
+        assertEquals(geminiPlanSchema(), schemaSent(script, 2))
+        assertNotEquals(geminiPlanSchema(), geminiDirectionSchema())
+    }
+
+    @Test
+    fun `a writer built with schemas of its own sends each for its kind of answer`() {
+        val plan = buildJsonObject { put("type", "object"); put("title", "plan") }
+        val direction = buildJsonObject { put("type", "object"); put("title", "direction") }
+        val script = Script(reply("{}"))
+        val client = FakeProvider.of { script.send(it) }.textClient()
+        val writer = GeminiLayoutWriter("some-model", schema = plan, directionSchema = direction, client = client)
+        ask(writer, AnswerSchema.DIRECTION)
+        ask(writer, AnswerSchema.PLAN)
+        assertEquals(direction, schemaSent(script, 0))
+        assertEquals(plan, schemaSent(script, 1))
+    }
+
+    @Test
+    fun `a refused direction schema leaves the plan schema sent, and a refused plan schema leaves the direction schema sent`() {
+        val refusal = HttpReply(400, resource("http-400-schema-too-complex"))
+
+        val directionRefused = Script(refusal, reply("{}"))
+        val writer = writerOf(directionRefused)
+        assertTrue(ask(writer, AnswerSchema.DIRECTION).schemaDropped)
+        assertFalse(ask(writer, AnswerSchema.PLAN).schemaDropped)
+        assertTrue(ask(writer, AnswerSchema.DIRECTION).schemaDropped)
+        assertEquals(4, directionRefused.bodies.size, "the refused ask, its resend, the plan, and the direction without its schema")
+        assertEquals(geminiDirectionSchema(), schemaSent(directionRefused, 0))
+        assertNull(schemaSent(directionRefused, 1))
+        assertEquals(geminiPlanSchema(), schemaSent(directionRefused, 2))
+        assertNull(schemaSent(directionRefused, 3))
+
+        val planRefused = Script(refusal, reply("{}"))
+        val other = writerOf(planRefused)
+        assertTrue(ask(other, AnswerSchema.PLAN).schemaDropped)
+        assertFalse(ask(other, AnswerSchema.DIRECTION).schemaDropped)
+        assertTrue(ask(other, AnswerSchema.PLAN).schemaDropped)
+        assertEquals(4, planRefused.bodies.size)
+        assertEquals(geminiPlanSchema(), schemaSent(planRefused, 0))
+        assertNull(schemaSent(planRefused, 1))
+        assertEquals(geminiDirectionSchema(), schemaSent(planRefused, 2))
+        assertNull(schemaSent(planRefused, 3))
+    }
+
+    @Test
+    fun `a call that asks for a cast sends the cast's schema, and a refused cast schema leaves the plan and direction schemas sent`() {
+        val script = Script(reply("{}"))
+        ask(writerOf(script), AnswerSchema.CAST)
+        assertEquals(geminiCastSchema(), schemaSent(script, 0))
+        assertNotEquals(geminiPlanSchema(), geminiCastSchema())
+        assertNotEquals(geminiDirectionSchema(), geminiCastSchema())
+
+        val refused = Script(HttpReply(400, resource("http-400-schema-too-complex")), reply("{}"))
+        val writer = writerOf(refused)
+        assertTrue(ask(writer, AnswerSchema.CAST).schemaDropped)
+        assertFalse(ask(writer, AnswerSchema.PLAN).schemaDropped)
+        assertFalse(ask(writer, AnswerSchema.DIRECTION).schemaDropped)
+        assertEquals(4, refused.bodies.size, "the refused ask, its resend, the plan and the direction")
+        assertEquals(geminiCastSchema(), schemaSent(refused, 0))
+        assertNull(schemaSent(refused, 1))
+        assertEquals(geminiPlanSchema(), schemaSent(refused, 2))
+        assertEquals(geminiDirectionSchema(), schemaSent(refused, 3))
     }
 
     private fun walk(element: JsonElement, visit: (JsonObject) -> Unit) {

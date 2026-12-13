@@ -9,7 +9,7 @@ import type { JobEvent, JsonValue } from '../api/types'
 import { formatElapsed } from './jobView'
 
 /** The kinds of model request, in the order they are told. "locate" is the call that finds a product in a scene picture. */
-const KIND_ORDER = ['plan', 'repair', 'look', 'locate', 'picture', 'other'] as const
+const KIND_ORDER = ['cast', 'plan', 'repair', 'look', 'locate', 'picture', 'other'] as const
 export type RequestKind = (typeof KIND_ORDER)[number]
 
 /** How many model requests of each kind: the server's "compose" is a plan; a call with no kind that is not a layout call is a picture; any other kind is "other". */
@@ -54,6 +54,8 @@ const add = (sum: number | undefined, v: number | undefined): number | undefined
 
 function kindOf(data: Record<string, JsonValue | undefined>): RequestKind {
   switch (data.kind) {
+    case 'cast':
+      return 'cast'
     case 'compose':
       return 'plan'
     case 'repair':
@@ -118,6 +120,7 @@ export function foldFacts(events: readonly JobEvent[]): JobFacts {
 }
 
 const WORDS: Record<RequestKind, [one: string, many: string]> = {
+  cast: ['system choice', 'system choices'],
   plan: ['plan', 'plans'],
   repair: ['repair', 'repairs'],
   look: ['look', 'looks'],

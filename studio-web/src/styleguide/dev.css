@@ -26,6 +26,30 @@
     0 0 0 1px var(--rule-soft),
     var(--lift-panel);
 }
+/* The activity part: the list as it hangs from the indicator, and two notices as they stand in the corner. */
+.dev-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-6);
+  align-items: flex-start;
+  margin-top: var(--sp-4);
+}
+.dev-act-list {
+  width: min(380px, 100%);
+  padding-bottom: var(--sp-2);
+  background: var(--sheet);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-sheet);
+}
+.dev-act-notices {
+  display: flex;
+  /* As in the window: the first notice (the newest) sits lowest and the others stack upward. */
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  width: min(340px, 100%);
+}
 .dev-part {
   margin-top: var(--sp-6);
   padding-top: var(--sp-3);

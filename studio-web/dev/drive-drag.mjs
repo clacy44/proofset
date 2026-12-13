@@ -1,7 +1,7 @@
 /*
  * Drives the press-and-drag on the editor canvas in a real browser against a real studio server (no mock): a press on the
  * product picture moves the product and nothing else, though a full-box polygon (the accent stripe) is drawn above it; the
- * same press-and-drag on the visible backdrop picture and on the painted part of the slanted colour panel moves that layer
+ * same press-and-drag on the visible backdrop picture and on the painted part of the slanted color panel moves that layer
  * alone; undo puts each back. Every check prints PASS or FAIL; the exit code is 1 when any failed.
  *
  *   node dev/drive-drag.mjs
@@ -17,7 +17,7 @@
  * one is added through the API and taken away again at the end.
  */
 // The seeded Summer Refresh campaign is the diagonal design: a slanted color panel and an accent stripe, each with a box as big as the
-// artboard, above the product picture (the owner's case). The library reads these at import, so they are set before it is loaded.
+// artboard, above the product picture (the case under test). The library reads these at import, so they are set before it is loaded.
 process.env.CAMPAIGN ??= 'summer-refresh'
 process.env.CREATIVE ??= 'citrus-sparkling-water/social-square/en'
 const L = await import('./drive-lib.mjs')
@@ -226,7 +226,7 @@ try {
   await page.waitForSelector('.ed-artboard[data-ready]', { timeout: 15000 })
   check('the editor opens the creative', (await page.locator('.ed-layer').count()) === before.layers.length)
 
-  // The topmost box over the product is the polygon's: the case the owner met.
+  // The topmost box over the product is the polygon's: the case being driven.
   const prodPoint = pointOn(before, 'product')
   const boxesOver = before.layers.filter(
     (l) =>
@@ -249,7 +249,7 @@ try {
   if (backdropId) await pressAndDrag('the backdrop picture', backdropId, before, 'drag-backdrop.png')
   else check('the creative has a backdrop picture', false)
   if (panel) await pressAndDrag('the slanted panel (' + panel.name + ')', panel.id, before, 'drag-panel.png')
-  else check('the creative has a colour panel', false)
+  else check('the creative has a color panel', false)
 
   // A click with no drag on the product selects the product; a second press on it, selected, still moves it.
   const at = pointOn(before, 'product')

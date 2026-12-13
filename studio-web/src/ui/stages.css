@@ -1,7 +1,11 @@
+/*
+ * The stages take the width their words need and no less, and the sentence after them is what gives way (it shortens with an ellipsis;
+ * see guide.css). The stages once sat in a container of their own with inline-size containment, which makes a box's content width count
+ * as nothing: they were given half of what was left whatever their words needed, and where the words were wider than that half they ran
+ * over the sentence beside them. The container is now the guide that holds them (guide.css).
+ */
 .stages {
-  flex: 1 1 auto;
-  min-width: 0;
-  container: stages / inline-size;
+  flex: 1 0 auto;
 }
 .stages ol {
   display: flex;
@@ -83,7 +87,7 @@
   background: var(--rule-2);
 }
 /* Where the band is too narrow for a line a person can see, there is no line (a stub beside the text reads as an underscore): the steps are spaced by a gap instead. */
-@container stages (max-width: 900px) {
+@container guide (max-width: 2000px) {
   .stages ol {
     gap: 12px;
   }

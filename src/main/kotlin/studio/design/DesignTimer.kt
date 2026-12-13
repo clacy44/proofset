@@ -1,37 +1,39 @@
 package io.github.clacy44.creative.studio.design
 
 import kotlin.time.Duration
-import kotlin.time.TimeSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** What a production's stopping timer waits for (the first saved design) and completes (the two stops). */
+/**
+ * What a production's stopping timer waits for (the first saved design) and completes (the three stops): [noNewCalls]
+ * when the budget is over, [stopAsking] and [outOfTime] when the calls on their way are abandoned.
+ */
 internal class DesignDue(
     val firstSaved: Deferred<Unit>,
+    val noNewCalls: CompletableDeferred<Unit>,
     val stopAsking: CompletableDeferred<Unit>,
     val outOfTime: CompletableDeferred<Unit>
 )
 
 /**
- * Tells a production's candidates to stop: those that have not passed the checks [grace] after the first design is
- * saved (or at the end of the [budget] when none is), and the looks too at the end of the [budget], counted from the
- * start of this function on the [clock].
+ * Tells a production's candidates to stop, counted from the start of this function: at the end of the [budget] no call
+ * of any kind is started (noNewCalls). A design saved by then ends the production there: the calls on their way are
+ * abandoned (stopAsking, and outOfTime for the looks). When none is saved, the calls on their way may still come back
+ * for [landing], and the first design saved in that time ends it at once.
  */
 internal suspend fun dueByClock(
     budget: Duration,
-    grace: Duration,
-    due: DesignDue,
-    clock: TimeSource = TimeSource.Monotonic
+    landing: Duration,
+    due: DesignDue
 ) {
-    val started = clock.markNow()
-    val firstSaved = withTimeoutOrNull(budget) { due.firstSaved.await() }
+    delay(budget)
+    due.noNewCalls.complete(Unit)
 
-    if (firstSaved != null)
-        delay(minOf(grace, budget - started.elapsedNow()))
+    if (!due.firstSaved.isCompleted)
+        withTimeoutOrNull(landing) { due.firstSaved.await() }
 
     due.stopAsking.complete(Unit)
-    delay(budget - started.elapsedNow())
     due.outOfTime.complete(Unit)
 }

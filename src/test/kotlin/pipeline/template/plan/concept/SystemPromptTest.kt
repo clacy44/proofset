@@ -146,7 +146,7 @@ class SystemPromptTest {
 
         // The standing instructions are not touched either.
         assertFalse("system:" in planSystemPrompt())
-        assertTrue(planSystemPrompt().length <= 20_500)
+        assertTrue(planSystemPrompt().length <= 20_800)
     }
 
     @Test

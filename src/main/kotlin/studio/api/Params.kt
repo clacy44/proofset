@@ -7,7 +7,7 @@ import io.github.clacy44.creative.pipeline.model.slugPattern
 import io.ktor.server.application.ApplicationCall
 import java.util.concurrent.ConcurrentHashMap
 
-// G.3: identifiers are checked here, before any use; a failure is a 400 that names the parameter.
+// Identifiers are checked here, before any use; a failure is a 400 that names the parameter.
 private val localePattern = Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}")
 private val prefixedIdPatterns = ConcurrentHashMap<String, Regex>()
 

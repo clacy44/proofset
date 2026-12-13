@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.generate.gemini.imageRetry
 import io.github.clacy44.creative.pipeline.generate.gemini.textRetry
 import io.github.clacy44.creative.pipeline.generate.openai.OpenAiClient
 import io.github.clacy44.creative.pipeline.generate.openai.openAiClient
+import io.github.clacy44.creative.pipeline.generate.openai.openAiTextClient
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
@@ -149,6 +150,9 @@ class FakeProvider private constructor(private val script: Send) {
     /** An OpenAI client on this provider (its address holds the API version, as the real one does). */
     internal fun openAi(maxReplyBytes: Long = MAX_IMAGE_REPLY_BYTES): OpenAiClient =
         openAiClient(TEST_KEY, "$baseUrl/v1", maxReplyBytes = maxReplyBytes)
+
+    /** An OpenAI client of the text callers on this provider, with no wait between tries. */
+    internal fun openAiText(retryWait: Duration = Duration.ZERO): OpenAiClient = openAiTextClient(TEST_KEY, "$baseUrl/v1", retryWait)
 
     companion object {
         private val counter = AtomicInteger()

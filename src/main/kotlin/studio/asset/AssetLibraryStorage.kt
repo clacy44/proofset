@@ -28,7 +28,7 @@ private val generatedName = Regex("($SLUG)/generated-(1x1|9x16|16x9)-[A-Za-z0-9]
 private val shapeOfFolder = AspectRatio.entries.associateBy { it.folder }
 
 /**
- * The pipeline's view of the asset library for one campaign (F.4): the Storage that the pipeline's prepareRun reads
+ * The pipeline's view of the asset library for one campaign: the Storage that the pipeline's prepareRun reads
  * heroes and reference photos from and writes generated heroes to, so a studio run follows the pipeline's own lookup
  * order exactly (the campaign's chosen hero, then a picture generated earlier for the same prompt, then generation).
  *

@@ -8,12 +8,6 @@ import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.RenderedDocument
 
 /**
- * How far glyph ink may reach past a layer's box before it is called overflow. Text bounds are the tight ink, which can
- * pass the box by the swing of a descender or an italic overhang, and the renderer pads the ink by half a pixel.
- */
-internal const val OVERFLOW_TOLERANCE_EM = 0.25
-
-/**
  * What the checks of one creative look at: the document, its pixels, the same pixels without the copy, and the render
  * context.
  */
@@ -43,7 +37,7 @@ internal class CheckInput(
 }
 
 /**
- * The checks of D.5 that read the document and its pixels; Review.kt adds the legal, brand-pixel and generated-image
+ * The checks that read the document and its pixels; Review.kt adds the legal, brand-pixel and generated-image
  * ones.
  */
 internal fun documentChecks(input: CheckInput): List<CheckOutcome> =
@@ -54,9 +48,11 @@ internal fun documentChecks(input: CheckInput): List<CheckOutcome> =
         addAll(textOverflow(input))
         addAll(copySpacing(input))
         addAll(safeArea(input))
+        addAll(productSafeArea(input))
         addAll(textContrast(input))
         addAll(logoMinSize(input))
         addAll(logoReadable(input))
+        addAll(logoNotMeasured(input))
         addAll(fontFallback(input))
         addAll(imageResolution(input))
         addAll(layoutDropped(input))

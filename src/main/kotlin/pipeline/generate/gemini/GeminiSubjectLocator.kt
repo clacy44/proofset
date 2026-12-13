@@ -35,7 +35,7 @@ const val LOCATE_MAX_OUTPUT_TOKENS = 4_096
 const val LOCATE_SYSTEM = "You locate one product in one photograph for a layout program. Answer only JSON."
 
 /**
- * What the model is asked for [name] and [description]: the text of the contract word for word, with the two texts
+ * What the model is asked for [name] and [description]: the prompt text word for word, with the two texts
  * filled in. Each is cut as the layout request cuts a product's texts ([cutPromptValue]: trimmed, then its first
  * characters), so that this request tells nothing of the campaign that the layout request
  * of the same job does not; then reduced to one line (every run of white space is one space) and trimmed, so that

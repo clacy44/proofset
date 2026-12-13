@@ -1,5 +1,5 @@
 /*
- * Approving a creative, and what to say when the studio refuses. The refusals are the studio's own (contract G.2):
+ * Approving a creative, and what to say when the studio refuses. The refusals are the studio's own:
  * 409 not_reviewed, 409 blocking_issues (with the blocking outcomes) and 409 revision_conflict.
  */
 import { approveDocument } from '../api/reviews'

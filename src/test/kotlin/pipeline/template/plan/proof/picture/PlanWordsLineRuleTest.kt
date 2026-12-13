@@ -36,7 +36,7 @@ private const val WORDS_LINE_PHRASE = " its line is drawn across "
 /**
  * The rule that a decoration's line must not be drawn across the panel the words sit on: an outline listed after a flat
  * opaque panel that holds the words is painted over that panel's edge, while one listed before it passes behind. The
- * plan of the live run (the "Golden Triangle Orbit" the owner marked) lists its triangle outline last, across the edge
+ * plan of the live run (the "Golden Triangle Orbit") lists its triangle outline last, across the edge
  * of the panel of the words in the square and landscape shapes.
  */
 @Tag("slow")
@@ -55,8 +55,8 @@ class PlanWordsLineRuleTest {
         println("MEASURED outline over the words panel: $sentences")
         assertEquals(
             listOf(
-                "square panel 4 (Medium rectangle 300x250): its line is drawn across panel 1, the panel the words sit on; move it off that panel, or give it that panel's overPicture and list it before the panel so that it passes behind",
-                "landscape panel 4 (Landscape social 1200x628): its line is drawn across panel 1, the panel the words sit on; move it off that panel, or give it that panel's overPicture and list it before the panel so that it passes behind"
+                "square panel 4 (Medium rectangle 300x250): its line is drawn across panel 1, the panel the words sit on; shorten it so that it ends at that panel's edge, or give it that panel's overPicture and list it before the panel so that it passes behind, or slide it off that panel",
+                "landscape panel 4 (Landscape social 1200x628): its line is drawn across panel 1, the panel the words sit on; shorten it so that it ends at that panel's edge, or give it that panel's overPicture and list it before the panel so that it passes behind, or slide it off that panel"
             ),
             sentences
         )

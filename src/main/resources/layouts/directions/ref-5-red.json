@@ -1,0 +1,10 @@
+{"name": "Red Cut", "idea": "A deep photograph cut on a steep diagonal; an accent band rides the cut; the first word in red.",
+ "direction": {"system": "red-geometric", "arrangement": "split",
+  "photo": {"end": "end", "square": "start", "strip": "start", "upright": "top", "share": "regular", "tone": "deep"},
+  "seam": {"shape": "diagonal", "lean": 30, "rise": "start"},
+  "riders": [{"kind": "band", "side": "photo", "color": "accent", "weight": "wide", "at": 35, "length": 60},
+             {"kind": "ghost", "side": "photo", "color": "accent", "at": 60, "length": 50},
+             {"kind": "outline", "side": "across", "color": "surface", "weight": "thin", "at": 70, "length": 40}],
+  "ground": "surface",
+  "type": {"set": "poster", "align": "start", "accent": "firstWord", "size": "large"},
+  "button": {"place": "column", "shape": "square", "icon": "none", "color": "accent"}}}

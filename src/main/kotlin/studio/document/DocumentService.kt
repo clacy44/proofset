@@ -4,7 +4,6 @@ import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.DOCUMENT_SCHEMA
 import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.legacyDropKind
-import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.document.trackOverrides
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.document.withLegacyDropKinds
@@ -50,7 +49,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 
 /**
- * The creative documents of a campaign: matrix, build, read, save, rebuild, delete (B.4, G.2). Every change to a
+ * The creative documents of a campaign: matrix, build, read, save, rebuild, delete. Every change to a
  * campaign's documents runs under that campaign's lock, so two requests cannot save over each other; reading and
  * drawing take no lock. Anything that changes a campaign hands the same operations to Propagation, which calls
  * [rebuildKeys].
@@ -154,7 +153,7 @@ class DocumentService(
     }
 
     /**
-     * The matrix of a campaign (G.2): the products and formats as rows and columns, the locales, and one cell for every
+     * The matrix of a campaign: the products and formats as rows and columns, the locales, and one cell for every
      * expected creative (products x formats x locales) whether or not it has been built. A review counts only for the
      * revision it was made on, and an approval of another revision is shown as stale.
      */
@@ -218,7 +217,7 @@ class DocumentService(
 
     /**
      * POST .../documents/build. Mode "missing" builds the keys that have no document; "rebuild" also rebuilds the ones
-     * that have (merged with the user's edits, B.4). Keys the template cannot lay out are recorded as failures and
+     * that have (merged with the user's edits). Keys the template cannot lay out are recorded as failures and
      * returned; a key that fails keeps its old document.
      */
     suspend fun build(campaignId: String, requested: List<String>?, mode: BuildMode): BuildDocumentsResponse {
@@ -486,20 +485,13 @@ class DocumentService(
         document: CreativeDocument
     ): CreativeDocument {
         val templateId = document.origin?.takeIf { it.templateOverridden }?.templateId ?: campaign.templateId
-        val fresh = documentBuilder.freshDocument(
-            campaign = campaign,
-            key = key,
-            templateId = templateId,
-            words = document
-        )
 
-        return when (fresh) {
-            is BuildResult.Failed -> throw layoutFailure(fresh.failure)
+        return when (val returned = documentBuilder.returnedDocument(campaign, key, templateId, document)) {
+            is BuildResult.Failed -> throw layoutFailure(returned.failure)
             is BuildResult.Built -> {
-                val merged = mergeRebuild(fresh = fresh.document, current = document, keepAll = true)
                 val overridden = document.origin?.templateOverridden == true
 
-                merged.copy(origin = merged.origin?.copy(templateOverridden = overridden))
+                returned.document.copy(origin = returned.document.origin?.copy(templateOverridden = overridden))
             }
         }
     }

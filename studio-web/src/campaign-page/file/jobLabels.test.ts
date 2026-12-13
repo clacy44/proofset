@@ -23,7 +23,7 @@ describe('jobLabel', () => {
     expect(jobLabel({ kind: 'designLayout', request: { fromLayoutId: '' } })).toBe('Redesign')
   })
 
-  it('says "No creatives created" when the studio counted none, whatever else it counted (ruling G4)', () => {
+  it('says "No creatives created" when the studio counted none, whatever else it counted', () => {
     expect(jobLabel({ kind: 'produce', request: {}, result: { built: 0, failed: 3 } })).toBe('No creatives created')
     expect(jobLabel({ kind: 'produce', request: {}, result: { built: 0, blocked: 2 } })).toBe('No creatives created')
     expect(jobLabel({ kind: 'produce', request: {}, result: { built: 0, failed: 0, blocked: 0 } })).toBe(
@@ -34,7 +34,7 @@ describe('jobLabel', () => {
     expect(jobLabel({ kind: 'produce', request: {} })).toBe('Creatives created')
   })
 
-  it('names a production by its status before its count: running, failed and cancelled ones are never "created" (ruling G4)', () => {
+  it('names a production by its status before its count: running, failed and cancelled ones are never "created"', () => {
     expect(jobLabel({ kind: 'produce', request: {}, status: 'succeeded', result: { built: 2 } })).toBe(
       '2 creatives created'
     )
@@ -51,7 +51,7 @@ describe('jobLabel', () => {
     )
   })
 
-  it('names a hero job by the product when the lookup knows it, and by nothing when it does not (ruling G3)', () => {
+  it('names a hero job by the product when the lookup knows it, and by nothing when it does not', () => {
     const job = { kind: 'generateHero' as const, request: { productId: 'p-1f3a' } }
     expect(jobLabel(job, () => 'Maple Syrup')).toBe('Flat picture for Maple Syrup')
     expect(jobLabel(job, () => '')).toBe('Flat picture')

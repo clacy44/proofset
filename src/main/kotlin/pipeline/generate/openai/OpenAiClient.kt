@@ -2,25 +2,22 @@ package io.github.clacy44.creative.pipeline.generate.openai
 
 import com.openai.client.OpenAIClient
 import com.openai.client.okhttp.OpenAIOkHttpClient
-import com.openai.core.JsonValue
 import com.openai.core.LogLevel
 import com.openai.core.Timeout
-import com.openai.errors.OpenAIInvalidDataException
-import com.openai.errors.OpenAIIoException
-import com.openai.errors.OpenAIServiceException
 import com.openai.models.images.ImageGenerateParams
+import com.openai.models.responses.ResponseCreateParams
 import io.github.clacy44.creative.pipeline.generate.CONNECT_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.generate.REQUEST_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.ReplyCap
 import io.github.clacy44.creative.pipeline.generate.cancellableCall
 import io.github.clacy44.creative.pipeline.generate.causes
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.gemini.MAX_LAYOUT_REPLY_BYTES
 import io.github.clacy44.creative.pipeline.generate.providerHttp
 import io.github.clacy44.creative.pipeline.generate.replyTooLarge
 import io.github.clacy44.creative.pipeline.generate.requireHeaderSafe
-import io.github.clacy44.creative.pipeline.generate.statusFailure
 import io.github.clacy44.creative.pipeline.generate.tooLarge
-import io.github.clacy44.creative.pipeline.generate.unreadableReply
 import java.net.SocketTimeoutException
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration
@@ -28,13 +25,9 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 // The official Java SDK (com.openai:openai-java) makes every call: the image generation (POST /v1/images/generations)
 // and the model listing that proves a key is accepted without making anything (GET /v1/models, as read on 2026-12-07):
@@ -48,6 +41,12 @@ internal const val OPENAI = "OpenAI"
 
 /** The most requests the SDK sends again after one that got no reply or a retryable status: two, so three in all. */
 private const val IMAGE_RETRIES = 2
+
+/** The most requests a text call sends again after no reply or a server error: two, so three in all. */
+private const val TEXT_RESENDS = 2
+
+/** How long the first resend of a text call waits; the second waits twice as long. */
+internal val TEXT_RETRY_WAIT = 2.seconds
 
 /** How much longer the SDK waits on a request than a call may take, so that our limit always ends a call first. */
 private val SDK_MARGIN = 10.seconds
@@ -65,7 +64,8 @@ internal fun openAiClient(
     baseUrl: String = OPENAI_BASE,
     retries: Int = IMAGE_RETRIES,
     timeout: Duration = REQUEST_TIMEOUT,
-    maxReplyBytes: Long? = null
+    maxReplyBytes: Long? = null,
+    retryWait: Duration = TEXT_RETRY_WAIT
 ): OpenAiClient {
     requireHeaderSafe(OPENAI, apiKey)
     val http = providerHttp.newBuilder().apply { maxReplyBytes?.let { addInterceptor(ReplyCap(it, OPENAI)) } }.build()
@@ -83,8 +83,19 @@ internal fun openAiClient(
                 .build()
         )
         .build()
-    return OpenAiClient(sdk, timeout)
+    return OpenAiClient(sdk, timeout, retryWait)
 }
+
+/**
+ * The client of the layout writer and the design looker: the SDK sends no request again (a 429 must end the call, and
+ * [OpenAiClient.askText] sends again after no reply or a server error as the Gemini callers do), and a reply is refused
+ * past [MAX_LAYOUT_REPLY_BYTES].
+ */
+internal fun openAiTextClient(
+    apiKey: String,
+    baseUrl: String = OPENAI_BASE,
+    retryWait: Duration = TEXT_RETRY_WAIT
+): OpenAiClient = openAiClient(apiKey, baseUrl, 0, LAYOUT_CALL_TIMEOUT, MAX_LAYOUT_REPLY_BYTES.toLong(), retryWait)
 
 /**
  * An SDK client and the calls made through it. Every blocking call of the SDK runs in [cancellableCall], and a call
@@ -93,7 +104,8 @@ internal fun openAiClient(
  */
 internal class OpenAiClient(
     private val sdk: OpenAIClient,
-    private val timeout: Duration
+    private val timeout: Duration,
+    private val retryWait: Duration = TEXT_RETRY_WAIT
 ) {
 
     /** The first image of the reply to [request] as Base64 text, or null when the reply holds none. */
@@ -104,7 +116,38 @@ internal class OpenAiClient(
     suspend fun listsModels(): Boolean = withTimeoutOrNull(timeout) { cancellableCall { sdk.models().list() } }
         ?.data()?.isPresent ?: throw SocketTimeoutException()
 
-    /** Runs [call] within [timeout]; a failure is told as [failureOf] says, or thrown as it is when it is no reply. */
+    /**
+     * Sends [request] as every text caller does, within [timeout], and reads the reply. A failed call is an outcome, not
+     * an exception ([openAiFailureOutcomeOf]); only a failure that is not the provider's reply is thrown (a
+     * cancellation passes through). A call that got no reply, or a server error, is sent again up to [TEXT_RESENDS]
+     * times, after [retryWait] and then twice that, with the time of the call running on; a 429 is never sent again.
+     */
+    suspend fun askText(request: ResponseCreateParams, timeout: Duration): OpenAiOutcome =
+        withTimeoutOrNull(timeout) {
+            var outcome = askOnce(request)
+            var resends = 0
+
+            while (resends < TEXT_RESENDS && outcome.canBeSentAgain) {
+                delay(retryWait * (1 shl resends))
+                resends++
+                outcome = askOnce(request)
+            }
+
+            outcome
+        } ?: OpenAiOutcome.TimedOut(timeout)
+
+    private suspend fun askOnce(request: ResponseCreateParams): OpenAiOutcome =
+        try {
+            openAiOutcomeOf(cancellableCall { sdk.responses().create(request) })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A call stopped by its job fails as an I/O error of its own; the time-out of the call is thrown then.
+            currentCoroutineContext().ensureActive()
+            openAiFailureOutcomeOf(e) ?: OpenAiOutcome.NotAsked(e)
+        }
+
+    /** Runs [call] within [timeout]; a failure is told as [openAiFailureOf] says, or thrown as it is when it is no reply. */
     private suspend fun <T> within(call: () -> T): T = withTimeoutOrNull(timeout) {
         try {
             cancellableCall(call)
@@ -118,41 +161,13 @@ internal class OpenAiClient(
                 throw SocketTimeoutException()
 
             e.tooLarge?.let { throw replyTooLarge(OPENAI, it.maxBytes) }
-            throw failureOf(e) ?: e
+            throw openAiFailureOf(e) ?: e
         }
     } ?: throw SocketTimeoutException()
-
-    /**
-     * The failure a call that threw [e] comes to, told from the status and the service's error body and never from the
-     * SDK's own message, which may quote the reply; null for a failure that is not the provider's reply (a mistake in
-     * this code).
-     */
-    private fun failureOf(e: Exception): ImageGenerationException? = when (e) {
-        is OpenAIServiceException -> statusFailure(OPENAI, e.statusCode(), e.errorBody())
-        is OpenAIInvalidDataException -> unreadableReply(OPENAI)
-        is OpenAIIoException -> statusFailure(OPENAI, 0)
-        else -> null
-    }
-
-    /** The service's reply to a failed request as the JSON of its error object, wrapped as the service wraps it. */
-    private fun OpenAIServiceException.errorBody(): String {
-        val error = body().accept(JsonValueReader)
-        return if (error == JsonNull) "" else JsonObject(mapOf("error" to error)).toString()
-    }
-
-    private object JsonValueReader : JsonValue.Visitor<JsonElement> {
-        override fun visitNull(): JsonElement = JsonNull
-
-        override fun visitMissing(): JsonElement = JsonNull
-
-        override fun visitBoolean(value: Boolean): JsonElement = JsonPrimitive(value)
-
-        override fun visitNumber(value: Number): JsonElement = JsonPrimitive(value)
-
-        override fun visitString(value: String): JsonElement = JsonPrimitive(value)
-
-        override fun visitArray(values: List<JsonValue>): JsonElement = JsonArray(values.map { it.accept(this) })
-
-        override fun visitObject(values: Map<String, JsonValue>): JsonElement = JsonObject(values.mapValues { it.value.accept(this) })
-    }
 }
+
+/** True for an outcome that is worth sending again: no reply at all, or a server error. */
+private val OpenAiOutcome.canBeSentAgain: Boolean
+    get() = this is OpenAiOutcome.Failed && (status == 0 || status in SERVER_ERRORS)
+
+private val SERVER_ERRORS = 500..599

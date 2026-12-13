@@ -81,7 +81,7 @@ internal fun pathIsPlain(rawPath: String): Boolean {
  *    OPTIONS reaches changes anything.
  * 3. A request under /api that the browser marks as coming from another page (Sec-Fetch-Site: cross-site or same-site)
  *    is refused, so that
- *    a page the owner has open elsewhere cannot make the studio draw a picture even though it cannot read the answer.
+ *    a page the user has open elsewhere cannot make the studio draw a picture even though it cannot read the answer.
  * 4. Every answer forbids being shown inside a frame, being read by another origin's page as a resource, and being
  *    sniffed.
  *

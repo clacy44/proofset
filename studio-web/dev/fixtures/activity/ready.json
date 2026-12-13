@@ -1,0 +1,55 @@
+{
+  "note": "Two jobs that have ended, as GET /api/activity lists them: a design job whose result the person has not seen, and a production they have. Written by hand in the shape the studio sends; the times are set by the script that serves them.",
+  "items": [
+    {
+      "job": {
+        "id": "job-ready-design",
+        "kind": "designLayout",
+        "campaignId": "summer-refresh",
+        "status": "succeeded",
+        "request": {},
+        "createdAt": "2026-12-09T10:00:00.000Z",
+        "startedAt": "2026-12-09T10:00:01.000Z",
+        "finishedAt": "2026-12-09T10:02:06.000Z",
+        "events": [],
+        "result": {
+          "layoutIds": ["layout-a", "layout-b", "layout-c"],
+          "refused": []
+        }
+      },
+      "campaignName": "Summer Refresh",
+      "origin": {
+        "surface": "matrixDesign",
+        "path": "/campaigns/summer-refresh"
+      },
+      "seen": false
+    },
+    {
+      "job": {
+        "id": "job-seen-produce",
+        "kind": "produce",
+        "campaignId": "summer-refresh",
+        "status": "succeeded",
+        "request": {
+          "provider": "placeholder"
+        },
+        "createdAt": "2026-12-09T10:00:00.000Z",
+        "startedAt": "2026-12-09T10:00:01.000Z",
+        "finishedAt": "2026-12-09T10:01:49.000Z",
+        "events": [],
+        "result": {
+          "runId": "run-1",
+          "built": 12,
+          "failed": 0,
+          "blocked": 0
+        }
+      },
+      "campaignName": "Summer Refresh",
+      "origin": {
+        "surface": "campaignCreatives",
+        "path": "/campaigns/summer-refresh"
+      },
+      "seen": true
+    }
+  ]
+}

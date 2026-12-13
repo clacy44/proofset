@@ -34,7 +34,7 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * What a saved change to a brand kit does to the creatives that exist (R7). A creative keeps brand colors as
+ * What a saved change to a brand kit does to the creatives that exist. A creative keeps brand colors as
  * references ("brand:accent"), so a color change reaches its picture with nothing to rebuild; a font change does not,
  * because the weight a face is drawn in and the width of a button are written into the document when it is built, so
  * the kit's save lays the brand's creatives out again, as a logo change does, keeping what was edited by hand.

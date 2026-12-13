@@ -246,7 +246,7 @@ class PlanButtonRuleTest {
     }
 
     @Test
-    fun `no built-in design is refused for its button, and the designs on file that are, are the ones listed here for the chair's ruling`() {
+    fun `no built-in design is refused for its button, and the designs on file that are, are the ones listed here for a reviewer to decide`() {
         val refused = designsRefusedFor(PictureRule.BUTTON)
         println("MEASURED designs refused for a button: $refused")
         assertEquals(emptyList(), refused)

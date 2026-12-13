@@ -284,7 +284,7 @@ class AssetRoutesTest {
     }
 
     @Test
-    fun `ids that break the rules of G3 are 400 on every asset route, and unknown ones are 404`() = testApplication {
+    fun `ids that break the id rules are 400 on every asset route, and unknown ones are 404`() = testApplication {
         application { studioModule(testApp(dir)) }
 
         for (bad in listOf("ast_SHORT", "x", "ast_ABCDEFGHIJKL", "ast_k2m9q4x1c8p7z", "job_k2m9q4x1c8p7", "con")) {
@@ -564,7 +564,7 @@ class AssetRoutesTest {
     }
 
     @Test
-    fun `accepting makes a candidate active, and with useAsHeroFor it sets the campaign hero and tells the run lane`() = testApplication {
+    fun `accepting makes a candidate active, and with useAsHeroFor it sets the campaign hero and tells the production code`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
         val saved = mutableListOf<Pair<Campaign?, Campaign>>()

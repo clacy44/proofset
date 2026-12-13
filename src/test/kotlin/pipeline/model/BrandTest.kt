@@ -191,7 +191,7 @@ class BrandTest {
     }
 
     @Test
-    fun `the example brand kits carry the colors, typography, template and ad copy of the contract`() {
+    fun `the example brand kits carry the colors, typography, template and ad copy the examples describe`() {
         val migasol = loadBrandKit(Path.of("examples/migasol/brand.json")).brand
         assertEquals(BrandColors("#49271A", "#B15219", "#FDF2E2", "#49271A", "#49271A"), migasol.colors)
         assertEquals(Typography(FontRef("Outfit", 800), FontRef("Outfit", 500)), migasol.typography)

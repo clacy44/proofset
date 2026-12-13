@@ -22,7 +22,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
-/** G.2 and D.4: the editor's sprites (one layer drawn alone) and the preview of an unsaved layout. */
+/** The editor's sprites (one layer drawn alone) and the preview of an unsaved layout. */
 fun Route.renderRoutes(app: StudioApp) {
     val renders = app.renderService
 

@@ -11,7 +11,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
 import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.nominalAspect
-import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_OPACITY
+import io.github.clacy44.creative.pipeline.template.plan.rules.DIAGONAL_DEGREES
 import io.github.clacy44.creative.pipeline.template.plan.rules.logoCells
 import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 import kotlin.math.min
@@ -71,43 +71,15 @@ private fun keepOut(layout: ShapeLayout, type: PlanType, shape: AspectClass): Li
     )
 
 /**
- * Whether the cell lies wholly under an opaque rect or rounded panel among [earlier] that is drawn over the picture, so
- * that a mark drawn on top of it lies on that panel and not on the photograph. The four corner cells of a rounded panel
- * do not count, because its corners are cut away.
+ * Whether [part] of a mark may be drawn: its reach lies wholly on the artboard and shares no cell with an area of
+ * [keepOut]. A mark may lie on the photograph; only the layout builder takes out the ones that meet the product
+ * (MarkProductClear.kt).
  */
-private fun covered(cell: Area, earlier: List<Panel>): Boolean = earlier.any { panel ->
-    val plain = panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED
-    val area = panel.area
-    val inside = cell.x >= area.x && cell.y >= area.y && cell.x + 1 <= area.x + area.w && cell.y + 1 <= area.y + area.h
-    val onSide = cell.x == area.x || cell.x == area.x + area.w - 1
-    val onEnd = cell.y == area.y || cell.y == area.y + area.h - 1
-    val corner = panel.shape == PanelShape.ROUNDED && onSide && onEnd
-
-    plain && panel.overPicture && panel.opacity == MAX_OPACITY && inside && !corner
-}
-
-/**
- * Whether the mark of the panel at [index] of [layout] may draw [part]: its reach lies wholly on the artboard and
- * shares no cell with an area of [keepOut], and, when the mark is drawn over the picture, no cell of the picture's area
- * that is not under an opaque panel drawn over the picture before it.
- */
-private fun keeps(part: MarkPart, index: Int, layout: ShapeLayout, keepOut: List<Area>): Boolean {
+private fun keeps(part: MarkPart, keepOut: List<Area>): Boolean {
     if (!part.reach.onArtboard())
         return false
 
-    val cells = part.reach.cells()
-
-    if (cells.any { cell -> keepOut.any { it.shares(cell) } })
-        return false
-
-    val picture = layout.picture?.area
-
-    if (picture == null || !layout.panels[index].overPicture)
-        return true
-
-    val earlier = layout.panels.take(index)
-
-    return cells.none { cell -> picture.shares(cell) && !covered(cell, earlier) }
+    return part.reach.cells().none { cell -> keepOut.any { it.shares(cell) } }
 }
 
 /** The shapes the plain panels of [panels] compile to: three for arcs, one for every other word that is not a mark. */
@@ -152,11 +124,12 @@ internal fun <T> thinned(parts: List<T>, count: Int): List<T> = when {
 
 /**
  * The small shapes of the mark panel [number] in the artboard shape [shape]: [panel]'s area filled with the pattern its
- * word names, in [panel]'s color and opacity, with the ones that would touch the words, the button, the badge, the
- * logo's corner or the product left out. [line] is the width of a line in the plan's type set; a rule and the arms of
- * cornerMarks are that thick. Every mark of [layout] is worked out together, so that the layout stays at
- * [MAX_LAYOUT_SHAPES] shapes: a mark that would take more than its share is thinned evenly. A [panel] that is not at
- * place [number] of [layout] is taken as the last of the panels before it. The same arguments give the same shapes.
+ * word names, in [panel]'s color and opacity, with the ones that would touch the words, the button, the badge or the
+ * logo's corner left out. [line] is the width of a line in the plan's type set; a rule and the arms of cornerMarks are
+ * that thick; [angle] is the plan's angle in degrees. Every mark of [layout] is worked out together, so that the layout
+ * stays at [MAX_LAYOUT_SHAPES] shapes: a mark that would take more than its share is thinned evenly. A [panel] that is
+ * not at place [number] of [layout] is taken as the last of the panels before it. The same arguments give the same
+ * shapes.
  */
 internal fun markShapes(
     number: Int,
@@ -164,7 +137,8 @@ internal fun markShapes(
     shape: AspectClass,
     layout: ShapeLayout,
     type: PlanType,
-    line: String
+    line: String,
+    angle: Int = DIAGONAL_DEGREES
 ): List<ShapeSpec> {
     val atPlace = layout.panels.getOrNull(number - 1) == panel
     val placed = if (atPlace) layout else layout.copy(panels = layout.panels.take(number - 1) + panel)
@@ -173,16 +147,9 @@ internal fun markShapes(
     val out = keepOut(placed, type, shape)
 
     val marks = placed.panels.withIndex().filter { it.value.shape.isMark }
-    val kept = marks.map { (i, markPanel) ->
-        val all = partsOf(markPanel.shape, MarkFrame(markPanel.area, aspect, line))
-        val left = all.filter {
-            keeps(
-                part = it,
-                index = i,
-                layout = placed,
-                keepOut = out
-            )
-        }
+    val kept = marks.map { (_, markPanel) ->
+        val all = partsOf(markPanel.shape, MarkFrame(markPanel.area, aspect, line, angle))
+        val left = all.filter { keeps(part = it, keepOut = out) }
 
         if (left.size < min(minimumParts.getValue(markPanel.shape), all.size)) emptyList() else left
     }

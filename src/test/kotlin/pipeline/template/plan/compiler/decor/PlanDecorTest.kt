@@ -48,8 +48,10 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.picture.picturePr
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import io.github.clacy44.creative.pipeline.template.plan.rules.DIAGONAL_DEGREES
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_PANELS
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.rules.panelAreaLimits
+import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import io.github.clacy44.creative.pipeline.template.templateProblems
 import java.nio.file.Path
@@ -358,7 +360,8 @@ class PlanDecorTest {
         val line = lines[at + 1]
         assertEquals(
             "A band's area is its bounding box, not its thickness: the band rises across the area and is as thick as what is left of the area's height. " +
-                "Least rows of the area for a width of 4, 6, 8, 10 and 12 columns: skyscraper 1, 1, 1, 2, 2; tall 2, 2, 3, 3, 4; portrait 2, 3, 3, 4, 5; square 2, 3, 4, 5, 6; landscape 4, 6, 8, 9, 11; each row more makes the band one row thicker.",
+                "Least rows of the area for a width of 4, 6, 8, 10 and 12 columns: skyscraper 1, 1, 1, 2, 2; tall 2, 2, 3, 3, 4; portrait 2, 3, 3, 4, 5; square 2, 3, 4, 5, 6; landscape 4, 6, 8, 9, 11; each row more makes the band one row thicker. " +
+                "A plan that names another angle needs the rows the band rule gives for it.",
             line
         )
         assertEquals(1, lines.count { it.startsWith("A band's area is its bounding box") })
@@ -386,12 +389,14 @@ class PlanDecorTest {
     }
 
     @Test
-    fun `a band behind the words, the legal line or a button's own area is refused like any shape that is not a plain rectangle, and so is a corner and a triangle`() {
-        val words = "panel 1 behind it is not a plain rectangle; use a rect or rounded panel there"
-
+    fun `a band behind the words, the legal line or a button's own area is let through like any device, and so is a corner and a triangle, and the words take the color of what is under it`() {
         for (word in listOf(PanelShape.BAND_UP, PanelShape.BAND_DOWN, PanelShape.CORNER_TOP_LEFT, PanelShape.CORNER_BOTTOM_RIGHT, PanelShape.TRIANGLE)) {
-            val found = checkPlan(basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = listOf(Panel(word, Area(0, 0, 12, 12), Role.PRIMARY, 100, false))) })
-            assertTrue("square text area: $words" in found && "square legal area: $words" in found, "${word.word}: $found")
+            val plan = basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = listOf(Panel(word, Area(0, 0, 12, 12), Role.PRIMARY, 100, false))) }
+            val found = checkPlan(plan)
+            assertTrue(found.none { it.startsWith("square text area") || it.startsWith("square legal area") }, "${word.word}: $found")
+            val square = checkNotNull(plan.layouts[AspectClass.SQUARE])
+            val under = underArea("square", "text area", square, square.text.area)
+            assertEquals(square.background, assertIs<Under.Measured>(under, word.word).role, "${word.word}: the ground under the device gives the color")
         }
     }
 
@@ -551,7 +556,7 @@ class PlanDecorTest {
             checkPlan(withFade(PanelShape.FADE_FROM_LEFT, Area(0, 0, 12, 12), Role.SECONDARY))
         )
         assertEquals(
-            both("panel 1 crosses it; the panel must cover all of the area or none of it"),
+            both("panel 1 crosses it; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort"),
             checkPlan(withFade(PanelShape.FADE_FROM_LEFT, Area(3, 0, 9, 12)))
         )
     }
@@ -628,7 +633,7 @@ class PlanDecorTest {
     }
 
     /**
-     * A full-bleed plan of the kind the contract names: the picture over the whole artboard, a tint over it, and a fade
+     * A full-bleed plan: the picture over the whole artboard, a tint over it, and a fade
      * under the words.
      */
     private fun fullBleedPlan(fadeWidth: Int): LayoutPlan {
@@ -755,12 +760,14 @@ class PlanDecorTest {
     }
 
     @Test
-    fun `an outline or the arcs behind the words, the legal line or a button's own area is refused like any shape that is not a plain rectangle`() {
-        val words = "panel 1 behind it is not a plain rectangle; use a rect or rounded panel there"
-
+    fun `an outline or the arcs behind the words, the legal line or a button's own area is let through like any device, and the words take the color of what is under it`() {
         for (word in outlines.keys + PanelShape.ARCS) {
-            val found = checkPlan(basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = listOf(Panel(word, Area(0, 0, 12, 12), Role.PRIMARY, 100, false))) })
-            assertTrue("square text area: $words" in found && "square legal area: $words" in found, "${word.word}: $found")
+            val plan = basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = listOf(Panel(word, Area(0, 0, 12, 12), Role.PRIMARY, 100, false))) }
+            val found = checkPlan(plan)
+            assertTrue(found.none { it.startsWith("square text area") || it.startsWith("square legal area") }, "${word.word}: $found")
+            val square = checkNotNull(plan.layouts[AspectClass.SQUARE])
+            val under = underArea("square", "text area", square, square.text.area)
+            assertEquals(square.background, assertIs<Under.Measured>(under, word.word).role, "${word.word}: the ground under the device gives the color")
         }
     }
 
@@ -772,7 +779,7 @@ class PlanDecorTest {
     }
 
     @Test
-    fun `the arcs are three ellipses of one center at 100, 72 and 44 percent of the largest circle, with no fill, the ring's line and the slots and names the contract gives`() {
+    fun `the arcs are three ellipses of one center at 100, 72 and 44 percent of the largest circle, with no fill, the ring's line and the slots and names the decoration words give`() {
         val specs = decorOf(3, Panel(PanelShape.ARCS, Area(6, 2, 6, 8), Role.SECONDARY, 100, true), AspectClass.SQUARE)
         assertEquals(listOf("panel-3", "panel-3-arc2", "panel-3-arc3"), specs.map { it.slot })
         assertEquals(listOf("Panel 3", "Panel 3 arc 2", "Panel 3 arc 3"), specs.map { it.name })

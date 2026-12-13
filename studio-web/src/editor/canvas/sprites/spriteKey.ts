@@ -1,5 +1,5 @@
 /*
- * The client's cache key for a layer sprite (contract D.4), and the small LRU that holds the sprites.
+ * The client's cache key for a layer sprite, and the small LRU that holds the sprites.
  *
  * key = type | stableStringify(layer without id, name, slot, groupId, x, y, rotation, opacity, visible, locked, link,
  * overrides) | scale | brandRevision | locale

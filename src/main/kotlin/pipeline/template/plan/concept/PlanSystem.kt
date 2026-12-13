@@ -165,24 +165,39 @@ val systemSpecs: List<SystemSpec> by lazy {
  * a cut-out over a backdrop ([cutOut]; the picture facts say so: a [PictureKind.PRODUCT], as the studio's Remove
  * background makes it, which is what the argument is when it is not given). Over one uncut photograph the product is
  * where the photograph puts it, and only a system that keeps off it can be drawn there; a campaign with no photograph
- * has no product to keep off.
+ * has no product to keep off. A pack shot's own photograph is never toned, but a system whose tone is not its idea (its
+ * bands, outlines and type are) is offered for a pack shot with the tone dropped ([dropsTone]); and where [cleared] is
+ * given (the studio's trial of each system on the campaign's measured pack shot, SystemTrial.kt) a pack shot is offered
+ * the systems it names in place of the cells test of [SystemSpec.needsFreeProduct].
  */
 fun systemsOffered(
     kind: PictureKind?,
     typeSets: List<TypeSet>,
     specs: List<SystemSpec> = systemSpecs,
-    cutOut: Boolean = kind == PictureKind.PRODUCT
+    cutOut: Boolean = kind == PictureKind.PRODUCT,
+    cleared: Set<String>? = null,
+    located: Boolean = false
 ): List<SystemSpec> {
     val families = familyOrderOf(kind)
-    val toned = kind == PictureKind.SCENE || kind == PictureKind.PRODUCT
+    // A scene whose product is located is never toned (a tone would recolor the product), so no system that tones it is offered.
+    val toned = (kind == PictureKind.SCENE && !located) || kind == PictureKind.PRODUCT
+    val packShot = kind == PictureKind.PACK_SHOT
 
     return specs.filter { spec ->
-        val toneShows = spec.tone == PictureTone.NONE || toned
-        val productFits = cutOut || kind == null || !spec.needsFreeProduct
+        val toneShows = spec.tone == PictureTone.NONE || toned || (packShot && spec.dropsTone())
+        val free = if (packShot && cleared != null) spec.id in cleared else !spec.needsFreeProduct
+        val productFits = cutOut || kind == null || free
 
         spec.family in families && toneShows && spec.typeSet in typeSets && productFits
     }
 }
+
+/**
+ * Whether a system keeps its idea when its photograph has no tone: a deep or mono tone is a darkening that carries light
+ * words, which the system's own bands, outlines and type do without; a tinted tone is the whole idea of the tinted-field
+ * system, so that one is not dropped.
+ */
+internal fun SystemSpec.dropsTone(): Boolean = tone != PictureTone.TINTED
 
 /**
  * The fewest of a system's devices an answer must draw in square, portrait and landscape together: half of them,
@@ -200,7 +215,8 @@ internal fun PictureTone.promptWord(): String {
 /**
  * Why [plan] does not carry the system that [concept] asks for: one sentence, empty when it does, when the concept
  * carries no system or when the system is not among [specs]. The plan must have the system's type set; where the system
- * has a tone, the picture of square, portrait and landscape must have it; and at least half of the system's devices
+ * has a tone, the picture of square, portrait and landscape must have it (the concept's stance names the tone where it
+ * has one: a pack shot's own photograph is never toned, so a system offered for one is asked for none); and at least half of the system's devices
  * (one at least) must be drawn in those three shapes together. The studio corrects an answer only by moving, trimming
  * and reordering panels, so a plan that passes this check before the corrections passes it after them.
  */
@@ -208,7 +224,8 @@ fun systemProblems(plan: LayoutPlan, concept: PlanConcept, specs: List<SystemSpe
     val spec = concept.system?.let { id -> specs.firstOrNull { it.id == id } } ?: return emptyList()
     val layouts = systemShapes.mapNotNull { plan.layouts[it] }
     val wrongType = plan.typeSet != spec.typeSet
-    val wrongTone = spec.tone != PictureTone.NONE && layouts.any { it.picture?.tone != spec.tone }
+    val tone = concept.stance?.tone ?: spec.tone
+    val wrongTone = tone != PictureTone.NONE && layouts.any { it.picture?.tone != tone }
     val used = spec.devices.count { device -> layouts.any { layout -> layout.panels.any { it.shape == device } } }
     val need = devicesNeeded(spec)
     val fewDevices = used < need
@@ -222,7 +239,7 @@ fun systemProblems(plan: LayoutPlan, concept: PlanConcept, specs: List<SystemSpe
         "its devices".takeIf { fewDevices }
     )
     val where = "in square, portrait and landscape"
-    val toneClause = "give the picture \"tone\": \"${spec.tone.promptWord()}\" $where"
+    val toneClause = "give the picture \"tone\": \"${tone.promptWord()}\" $where"
     val deviceNames = spec.devices.joinToString(", ") { it.word }
     val devicesClause = "use $need of $deviceNames ${if (wrongTone) "there" else where}"
     val clauses = listOfNotNull(

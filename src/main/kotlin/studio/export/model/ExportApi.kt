@@ -7,7 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Which creatives an export takes (G.2): the ones named, the ones approved at their current revision, or every one that
+ * Which creatives an export takes: the ones named, the ones approved at their current revision, or every one that
  * exists.
  */
 @Serializable
@@ -29,7 +29,7 @@ data class ExportRequest(
 @Serializable
 data class ExportStarted(val jobId: String)
 
-/** manifest.json in the ZIP (G.4): the ExportRecord, with each item's review and its hero's provenance. */
+/** manifest.json in the ZIP: the ExportRecord, with each item's review and its hero's provenance. */
 @Serializable
 data class ExportManifest(
     val id: String,

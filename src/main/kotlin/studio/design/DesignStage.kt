@@ -263,7 +263,7 @@ internal class DesignStage(
 
         val candidates = asked.saved.sortedBy { it.index }.map { it.layoutId }
 
-        for (design in chooseDesign(asked.saved)) {
+        for ((position, design) in chooseDesign(asked.saved).withIndex()) {
             when (val adopted = layoutLibrary.adoptForCampaign(campaign.id, design.layoutId, campaign.templateId)) {
                 is AdoptResult.Adopted -> {
                     // Outside the locks: the campaign's creatives follow its design (Propagation).
@@ -274,7 +274,8 @@ internal class DesignStage(
                         campaign = campaign,
                         after = adopted.after,
                         design = design,
-                        passed = asked.saved.size,
+                        saved = asked.saved,
+                        first = position == 0,
                         stopped = asked.stopped,
                         candidates = candidates,
                         writer = writer
@@ -433,23 +434,17 @@ internal class DesignStage(
         campaign: Campaign,
         after: Campaign,
         design: SavedDesign,
-        passed: Int,
+        saved: List<SavedDesign>,
+        first: Boolean,
         stopped: Int,
         candidates: List<String>,
         writer: LayoutWriter
     ): DesignRun {
         val provider = writer.id.replaceFirstChar { it.uppercase() }
 
-        val message = if (passed > 1)
-            "The creatives use ${design.name}, the design by $provider that leaves out and squeezes the least of the $passed that passed."
-        else if (stopped > 0)
-            "The creatives use ${design.name}, the first design by $provider that passed the checks."
-        else
-            "The creatives use ${design.name}, the one design by $provider that passed the checks."
-
         jobContext.emit(
             type = "stageFinished",
-            message = message,
+            message = choiceSentenceOf(design, provider, saved, first, stopped),
             stage = "design",
             data = buildJsonObject {
                 put("outcome", "made")
@@ -461,6 +456,8 @@ internal class DesignStage(
                 put("model", writer.model)
                 put("dropped", design.dropped)
                 put("squeezed", design.squeezed)
+                put("richness", design.richness)
+                put("gain", design.gain)
             }
         )
 
@@ -541,7 +538,7 @@ internal class DesignStage(
         proved: String? = null
     ): DesignRun {
         val info = withContext(Dispatchers.IO) { designDescriptions.labelOf(campaign.brandId, usedId) }
-        val message = fallbackMessage(reason, providerSentence, info.phrase()) + (proved?.let { " $it" } ?: "")
+        val message = fallbackMessage(reason, providerSentence, info.phrase(), layoutDesign.writerLabel()) + (proved?.let { " $it" } ?: "")
 
         jobContext.emit(
             type = "warning",

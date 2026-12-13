@@ -61,7 +61,7 @@ class ParamsTest {
     }
 
     @Test
-    fun `locales and layer ids follow G3`() {
+    fun `locales and layer ids follow the id rules`() {
         listOf("en", "es-MX", "zh-Hans-CN", "fil").forEach { assertEquals(it, requireLocale(it)) }
         listOf("e", "english", "es_MX", "es-", "en-US-x-y-z", "../en", "").forEach { rejected { requireLocale(it) } }
         listOf("headline", "orbit-disc", "Layer_1").forEach { assertEquals(it, requireLayerId(it)) }

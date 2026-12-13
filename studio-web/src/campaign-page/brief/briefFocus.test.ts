@@ -10,7 +10,7 @@ const ctx = (over: Partial<FocusContext> = {}): FocusContext => ({
 })
 
 describe('?focus=<key>: the key to the field', () => {
-  it('maps every key of the contract to a part and an element', () => {
+  it('maps every key of the brief to a part and an element', () => {
     const expected: Record<string, string> = {
       headline: 'bf-headline',
       supporting: 'bf-supporting',
@@ -27,7 +27,7 @@ describe('?focus=<key>: the key to the field', () => {
     })
   })
 
-  it('lists exactly the keys the contract names', () => {
+  it('lists exactly the keys the brief names', () => {
     expect([...FOCUS_KEYS]).toEqual([
       'problem',
       'headline',

@@ -5,6 +5,7 @@ import { urls } from '../api/http'
 import type { MadeLayoutView, TemplateInfo } from '../api/types'
 import { useCampaignFrame } from '../app/CampaignFrame'
 import { whenMissing } from '../shared/whenMissing'
+import { editorPath } from '../shared/paths'
 import { Button } from '../ui'
 import { findActiveJob } from '../jobs/jobView'
 import { useEditorEnv } from '../editor/context'
@@ -17,6 +18,7 @@ import { campaignSheet, campaignUsedNotice, LAYOUT_WORDS, previewScale, type Mak
 import { campaignCandidates } from './templateCatalog'
 import { useMakerAvailability } from './useMakerAvailability'
 import { useRemoveLayout } from './useRemoveLayout'
+import { useDesignResume } from './designResume'
 import './editor-layouts.css'
 
 /**
@@ -114,6 +116,8 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
     setOpen(true)
   }, [])
   const close = useCallback(() => setOpen(false), [])
+  // A notice or a row of the activity list brings the person back to the designs of this creative: the maker opens and shows that job.
+  const resumeJobId = useDesignResume(openMaker)
 
   // The designs that wait to be used or rejected: read again whenever the maker opens or closes and whenever a job starts or stops (the maker
   // forgets the shared answer itself each time it saves, accepts or rejects one), so the count in the section is never older than the dialog.
@@ -213,6 +217,7 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
             productId={ref.productId}
             locale={ref.locale}
             model={available.ready ? available.model : undefined}
+            provider={available.ready ? available.provider : undefined}
             canAsk={available.ready}
             reason={reason}
             note={available.ready ? undefined : available.note}
@@ -225,6 +230,8 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
             revise={revise}
             onClose={close}
             onWorking={setWorking}
+            origin={{ surface: 'editorDesign', path: editorPath(ref.campaignId, ref) }}
+            resumeJobId={resumeJobId}
           />
         </MakerDialog>
       ) : null}

@@ -1,0 +1,518 @@
+{
+  "name": "Warm Arc & Script",
+  "idea": "A curved split on warm cream with echo lines, dots, and a brush-script last line.",
+  "type": "arch",
+  "layouts": {
+    "skyscraper": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 6,
+          "w": 12,
+          "h": 5
+        },
+        "align": "center",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 11,
+          "w": 12,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "arc",
+        "bulge": "out",
+        "depth": "shallow"
+      },
+      "riders": [
+        {
+          "kind": "echo",
+          "side": "photo",
+          "color": "surface",
+          "weight": "thin",
+          "length": 80,
+          "opacity": 60
+        },
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "secondary",
+          "at": 62,
+          "length": 50
+        }
+      ]
+    },
+    "tall": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 6,
+          "w": 10,
+          "h": 5
+        },
+        "align": "center",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 11,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "arc",
+        "bulge": "out",
+        "depth": "shallow"
+      },
+      "riders": [
+        {
+          "kind": "echo",
+          "side": "photo",
+          "color": "surface",
+          "weight": "thin",
+          "length": 80,
+          "opacity": 60
+        },
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "secondary",
+          "at": 30,
+          "length": 50
+        }
+      ]
+    },
+    "portrait": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 6,
+          "w": 10,
+          "h": 5
+        },
+        "align": "center",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 11,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "arc",
+        "bulge": "out",
+        "depth": "shallow"
+      },
+      "riders": [
+        {
+          "kind": "echo",
+          "side": "photo",
+          "color": "surface",
+          "weight": "thin",
+          "length": 80,
+          "opacity": 60
+        },
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "secondary",
+          "at": 30,
+          "length": 50
+        }
+      ]
+    },
+    "square": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 6,
+          "y": 1,
+          "w": 6,
+          "h": 9
+        },
+        "align": "right",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 6,
+          "y": 11,
+          "w": 6,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "arc",
+        "bulge": "out",
+        "depth": "shallow"
+      },
+      "riders": [
+        {
+          "kind": "echo",
+          "side": "photo",
+          "color": "surface",
+          "weight": "thin",
+          "length": 80,
+          "opacity": 60
+        },
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "secondary",
+          "at": 12,
+          "length": 50
+        }
+      ]
+    },
+    "landscape": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 7,
+          "y": 1,
+          "w": 5,
+          "h": 9
+        },
+        "align": "right",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 7,
+          "y": 11,
+          "w": 5,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "arc",
+        "bulge": "out",
+        "depth": "shallow"
+      },
+      "riders": [
+        {
+          "kind": "echo",
+          "side": "photo",
+          "color": "surface",
+          "weight": "thin",
+          "length": 80,
+          "opacity": 60
+        },
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "secondary",
+          "at": 12,
+          "length": 50
+        }
+      ]
+    },
+    "wide": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 4,
+          "y": 0,
+          "w": 5,
+          "h": 10
+        },
+        "align": "right",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 4,
+          "y": 10,
+          "w": 5,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "small"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "arc",
+        "bulge": "out",
+        "depth": "shallow"
+      },
+      "riders": [
+        {
+          "kind": "echo",
+          "side": "photo",
+          "color": "surface",
+          "weight": "thin",
+          "opacity": 60
+        },
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "secondary",
+          "at": 12,
+          "length": 50
+        }
+      ]
+    },
+    "strip": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 2,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 2,
+          "y": 0,
+          "w": 4,
+          "h": 11
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": {
+          "x": 6,
+          "y": 1,
+          "w": 4,
+          "h": 10
+        },
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 2,
+          "y": 11,
+          "w": 4,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "small"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "arc",
+        "bulge": "out",
+        "depth": "shallow"
+      },
+      "riders": [
+        {
+          "kind": "echo",
+          "side": "photo",
+          "color": "surface",
+          "weight": "thin",
+          "opacity": 60
+        }
+      ]
+    }
+  },
+  "headlineAccent": "lastWord",
+  "direction": {
+    "photo": {
+      "end": "start",
+      "square": "start",
+      "strip": "start"
+    },
+    "seam": {
+      "shape": "arc",
+      "bulge": "out",
+      "depth": "shallow"
+    },
+    "riders": [
+      {
+        "kind": "echo",
+        "side": "ground",
+        "color": "secondary",
+        "weight": "thin",
+        "length": 80
+      },
+      {
+        "kind": "dots",
+        "side": "ground",
+        "color": "secondary",
+        "at": 30,
+        "length": 50
+      }
+    ],
+    "type": {
+      "align": "end",
+      "accent": "lastLine",
+      "accentFace": "script",
+      "size": "large"
+    },
+    "style": "organic",
+    "density": "rich"
+  },
+  "storyRows": 6,
+  "storyAtFoot": true
+}

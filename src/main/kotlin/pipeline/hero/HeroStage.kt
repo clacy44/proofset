@@ -42,8 +42,7 @@ private sealed interface HeroOutcome {
 }
 
 /**
- * Stage 4 for the whole brief: one hero per product and generation shape, at most three at a time. This is the only
- * place the tool does work in parallel. A hero that fails is returned as a failure line and reported as an event, never
+ * Stage 4 for the whole brief: one hero per product and generation shape, at most three at a time. A hero that fails is returned as a failure line and reported as an event, never
  * thrown, so one product failing does not stop the others. Each hero reports to [events] when it starts, before the
  * asset-library lookup so that its prompt is known whatever the source turns out to be, and again when it is resolved
  * or fails; the callback may be called from several threads. [shapes], when given, is the set of generation shapes to

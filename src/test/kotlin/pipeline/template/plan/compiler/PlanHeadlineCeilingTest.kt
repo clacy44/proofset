@@ -57,8 +57,8 @@ private fun filesOf(folder: String): List<String> = runCatching { Files.list(Pat
     .toList() } }.getOrDefault(emptyList())
 
 /**
- * Every plan on file: the worked plans, the plans of the other folders that read as plans, the four systems of this
- * lane and the six the model wrote.
+ * Every plan on file: the worked plans, the plans of the other folders that read as plans, the four systems
+ * and the six the model wrote.
  */
 private val plansOnFile: List<Pair<String, LayoutPlan>> by lazy {
     val folders = listOf("src/main/resources/layouts/worked", "src/test/resources/layout-fill-plans", "src/test/resources/layout-plans", "src/test/resources/layout-made-by-model", "src/test/resources/layout-mend")

@@ -21,6 +21,8 @@ import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.logoCells
+import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,6 +169,21 @@ class PlanFillTest {
     }
 
     @Test
+    fun `a legal line that the logo's corner keeps from the frame's edge stops short of it, and a refusal says why`() {
+        val plan = readPlan(FILL_DIR + "live1-3-orbit.json")
+        val written = plan.shape(AspectClass.TALL)
+        val filled = fillPlan(acceptedOf(plan))
+        val legal = filled.accepted.plan.shape(AspectClass.TALL).legal.area
+        val logo = checkNotNull(logoCells(plan.type, AspectClass.TALL, written.logo))
+        val atEdge = Area(x = legal.x, y = GRID - legal.h, w = legal.w, h = legal.h)
+        val refusals = filled.refusals.filter { it.shape == AspectClass.TALL && it.step == FillStep.LEGAL }
+
+        assertTrue(logo.shares(atEdge), "the logo's corner $logo lies where the legal line would be at the edge")
+        assertTrue(legal.y > written.legal.area.y && legal.bottom < GRID, "the legal line moved down and stopped short of the edge: $legal")
+        assertTrue(refusals.any { "logo's corner" in it.reason }, refusals.toString())
+    }
+
+    @Test
     fun `in the tall shape of every plan the model wrote the picture holds 50 cells or the refusal names why`() {
         for (file in fillFixtures) {
             val filled = fillPlan(acceptedOf(readPlan(file)))
@@ -199,11 +216,17 @@ class PlanFillTest {
     @Test
     fun `the airy sentence says the share, the empty rows and what to do with them`() {
         val plan = readPlan(FILL_DIR + "live2-1-orbit.json")
-        val layout = plan.shape(AspectClass.TALL).copy(
-            picture = null, text = plan.shape(AspectClass.TALL).text.copy(area = Area(1, 0, 10, 4)), legal = LegalBlock(Area(1, 4, 10, 1))
+        val written = plan.shape(AspectClass.TALL)
+        val layout = written.copy(
+            picture = null, text = written.text.copy(area = Area(1, 0, 10, 4)), legal = LegalBlock(Area(1, 4, 10, 1)), panels = emptyList()
         )
         val sentence = airyProblems(plan.copy(layouts = plan.layouts.copy(tall = layout))).first { it.startsWith("tall:") }
         assertEquals("tall: 65% of the grid holds nothing; rows 5 to 11 are empty: give them to the picture or the words.", sentence)
+
+        // The devices of the plan's own panels hold the cells they lie on, so the same room is not airy with them.
+        val withDevices = layout.copy(panels = written.panels)
+        assertTrue(written.panels.any { isDevice(it, withDevices) }, "the orbit's tall layout holds a device")
+        assertTrue(airyProblems(plan.copy(layouts = plan.layouts.copy(tall = withDevices))).none { it.startsWith("tall:") })
     }
 
     @Test

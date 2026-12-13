@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { createExport, getExport, listExports } from '../api/exports'
-import { listJobs } from '../api/jobs'
+import { getDeliverySettings } from '../api/delivery'
 import { urls } from '../api/http'
-import type { ExportFormat, ExportItem, ExportRecord, Format, Job, Product } from '../api/types'
+import type { ExportFormat, ExportRecord, Format, Job, Product } from '../api/types'
 import { CampaignFrame, stepPath, useCampaignFrame } from '../app/CampaignFrame'
+import { useKeysVersion } from '../shared/keysVersion'
 import { whenMissing } from '../shared/whenMissing'
 import { errorText } from '../shared/errors'
 import { dayAndTime, formatBytes, plural } from '../shared/text'
 import { languageName } from '../shared/languages'
-import { StateBadge } from '../shared/StateBadge'
-import { exportBucketPlace } from '../shared/storage'
-import { useStorage } from '../shared/useStorage'
 import {
   Button,
   buttonClass,
@@ -27,7 +25,6 @@ import {
 } from '../ui'
 import { useLoad } from '../shared/useLoad'
 import { JobProgress } from '../jobs/JobProgress'
-import { findActiveJob } from '../jobs/jobView'
 import {
   choices,
   creativeName,
@@ -38,16 +35,18 @@ import {
   exportIdOf,
   exportRequest,
   exportTitle,
-  exportTree,
   finishedExportTitle,
   formatName,
-  itemState,
   requestTitle,
   totalBytes,
-  unreviewedCount,
   type Choice,
   type ExportChoice
 } from './exportModel'
+import { DeliveryLine } from './DeliveryLine'
+import { deliveryNote } from './deliveryModel'
+import { FileList, Result, type Namer } from './ExportResult'
+import { ProductionNote } from './ProductionNote'
+import { useAttachedExport } from './useAttachedExport'
 import './export.css'
 
 /** The choices in the words of the review: Approved is the state, All and Selected say how many. */
@@ -87,154 +86,29 @@ function ChoiceRow({ choice, checked, onChoose }: { choice: Choice; checked: boo
   )
 }
 
-/** What a creative is called on this screen: the product, the format and the language by name, never the key. */
-type Namer = ((key: string) => string) & {
-  parts: (key: string) => { product: string; detail: string }
-  product: (productId: string) => string
-}
-
-/** The files of an export as the folders they sit in: the product, under it each aspect ratio with its count (what the ZIP holds, said without opening it). */
-function ExportTree({ record, name }: { record: ExportRecord; name: Namer }) {
-  const { products } = exportTree(record.items)
-  if (products.length === 0) return null
-  return (
-    <ul className="ex-tree" aria-label="Folders in the ZIP">
-      {products.map((p) => (
-        <li key={p.product}>
-          <span className="ex-tree-product" title={p.product + '/'}>
-            {name.product(p.product)}
-          </span>
-          <ul>
-            {p.ratios.map((r) => (
-              <li key={r.ratio}>
-                <span className="mono ex-tree-ratio">{r.ratio}/</span>
-                <span className="mono ex-tree-count">{plural(r.items.length, 'file')}</span>
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function FileRow({ item, name }: { item: ExportItem; name: Namer }) {
-  return (
-    <li>
-      <span className="ex-file" title={item.file}>
-        <span className="ex-file-name">{name.parts(item.key).product}</span>
-        <span className="ex-file-detail">{name.parts(item.key).detail}</span>
-      </span>
-      <StateBadge state={itemState(item)} />
-      <span className="mono ex-file-size">{formatBytes(item.bytes)}</span>
-    </li>
-  )
-}
-
-function FileList({ record, name }: { record: ExportRecord; name: Namer }) {
-  const { products, loose } = exportTree(record.items)
-  return (
-    <>
-      {products.map((p) =>
-        p.ratios.map((r) => (
-          <section key={p.product + '/' + r.ratio} className="ex-group">
-            <h4>
-              {name.product(p.product)}{' '}
-              <span className="mono">
-                {p.product}/{r.ratio}/
-              </span>
-            </h4>
-            <ul className="ex-files">
-              {r.items.map((i) => (
-                <FileRow key={i.key} item={i} name={name} />
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
-      {loose.length > 0 ? (
-        <ul className="ex-files">
-          {loose.map((i) => (
-            <FileRow key={i.key} item={i} name={name} />
-          ))}
-        </ul>
-      ) : null}
-      {record.skipped.length > 0 ? (
-        <div className="ex-skipped">
-          <h4>{plural(record.skipped.length, 'creative')} left out</h4>
-          <ul>
-            {record.skipped.map((s) => (
-              <li key={s.key}>
-                <b>{name(s.key)}</b>
-                {s.reason}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </>
-  )
-}
-
-function Result({ record, campaignId, name }: { record: ExportRecord; campaignId: string; name: Namer }) {
-  const notApproved = unreviewedCount(record)
-  // The export has just finished: the keyboard focus goes to the one thing to do next, so a person who started it by keyboard can download it by keyboard.
-  const download = useRef<HTMLAnchorElement>(null)
-  const inBucket = exportBucketPlace(useStorage(), campaignId, record.id)
-  useEffect(() => {
-    download.current?.focus()
-  }, [record.id])
-  return (
-    <Panel title="Your export" className="ex-result">
-      <div className="ex-result-head">
-        <div>
-          <p className="ex-result-line">
-            <b>{plural(record.items.length, 'creative')}</b> as {formatName(record.format)}
-          </p>
-          <p className="ex-result-sub mono">{formatBytes(totalBytes(record.items))} of files, packed in one ZIP</p>
-          {inBucket ? <p className="ex-result-sub mono ex-where">In Amazon S3: {inBucket}</p> : null}
-        </div>
-        <a
-          ref={download}
-          className={buttonClass({ variant: 'primary' })}
-          href={urls.exportZip(campaignId, record.id)}
-          download
-        >
-          <Icon name="down" />
-          Download ZIP
-        </a>
-      </div>
-      {notApproved > 0 ? (
-        <Notice tone="note" icon="warn">
-          {notApproved === record.items.length
-            ? 'None of these creatives is approved.'
-            : plural(notApproved, 'creative') + (notApproved === 1 ? ' is' : ' are') + ' not approved.'}{' '}
-          Each file below says where it stands.
-        </Notice>
-      ) : null}
-      <ExportTree record={record} name={name} />
-      <details className="ex-details" open={record.skipped.length > 0 || record.items.length <= 8}>
-        <summary>Files in the ZIP</summary>
-        <FileList record={record} name={name} />
-      </details>
-    </Panel>
-  )
-}
-
 function HistoryRow({
   record,
   campaignId,
   latest,
-  name
+  name,
+  revealed
 }: {
   record: ExportRecord
   campaignId: string
   latest: boolean
   name: Namer
+  /** A notice about this export's delivery took the person here: the row opens and takes the focus. */
+  revealed: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!revealed) return
+    setOpen(true)
+    row.current?.querySelector<HTMLElement>('button')?.focus()
+  }, [revealed])
   return (
-    <div className="ex-hrow">
+    <div className="ex-hrow" ref={row}>
       <div className="ex-hmain">
         <div className="ex-htext">
           <b>
@@ -258,7 +132,12 @@ function HistoryRow({
           Download ZIP
         </a>
       </div>
-      {open ? <FileList record={record} name={name} /> : null}
+      {open ? (
+        <>
+          <FileList record={record} name={name} />
+          <DeliveryLine campaignId={campaignId} exportId={record.id} name={name} />
+        </>
+      ) : null}
     </div>
   )
 }
@@ -278,21 +157,21 @@ function ExportScreen() {
   const [finished, setFinished] = useState<Job>()
   const [record, setRecord] = useState<ExportRecord>()
   const [recordError, setRecordError] = useState<string>()
-  const attached = useRef(false)
 
   const history = useLoad((signal) => whenMissing(listExports(campaignId, { signal }), []), [campaignId])
-  const jobs = useLoad((signal) => whenMissing(listJobs(campaignId, { signal }), []), [campaignId])
+  // Where exports are delivered, read again when the webhook is saved or removed in Settings; a studio that does not say shows no line.
+  const keysVersion = useKeysVersion()
+  const delivery = useLoad((signal) => getDeliverySettings({ signal }), [keysVersion])
+  const deliveryLine = deliveryNote(delivery.data, counts.approved)
 
-  // A reload while an export runs: the jobs list still holds it, so follow it again.
-  useEffect(() => {
-    if (attached.current || !jobs.data) return
-    attached.current = true
-    const active = findActiveJob(jobs.data, 'export')
-    if (active) {
-      setJobId(active.id)
-      setTitle(requestTitle(active.request))
-    }
-  }, [jobs.data])
+  // An export that is running when the screen opens, or one a notice took the person back to (running or ended), is followed here.
+  const { resumedJobId, revealedExportId, started } = useAttachedExport(campaignId, jobId, (id, header) => {
+    setFinished(undefined)
+    setRecord(undefined)
+    setRecordError(undefined)
+    setJobId(id)
+    setTitle(header)
+  })
 
   const options = useMemo(() => choices(counts), [counts])
   const chosen = options.find((o) => o.selection === selection) ?? options[options.length - 1]
@@ -313,6 +192,7 @@ function ExportScreen() {
           ? requestTitle({ selection: 'approved', format })
           : exportTitle(count, format)
       )
+      started(out.jobId)
       setJobId(out.jobId)
     } catch (e) {
       setJobId(undefined)
@@ -352,7 +232,7 @@ function ExportScreen() {
           Create the creatives first.
         </EmptyState>
         {(history.data ?? []).length > 0 ? (
-          <History records={history.data ?? []} campaignId={campaignId} name={name} />
+          <History records={history.data ?? []} campaignId={campaignId} name={name} revealedId={revealedExportId} />
         ) : null}
       </div>
     )
@@ -390,6 +270,7 @@ function ExportScreen() {
           </Panel>
 
           <div className="ex-start">
+            {deliveryLine ? <p className="ex-start-note">{deliveryLine}</p> : null}
             <Button
               variant="primary"
               size="lg"
@@ -401,6 +282,7 @@ function ExportScreen() {
             </Button>
             {running ? <span className="ex-start-note">An export is running. Start another when it ends.</span> : null}
           </div>
+          <ProductionNote campaignId={campaignId} />
           {refusal ? (
             <Notice tone="hold" title="The export did not start">
               {refusal}
@@ -420,9 +302,13 @@ function ExportScreen() {
                   : exportActionTitle(title || 'Exporting')
               }
               onFinished={onFinished}
+              focusOnStart={resumedJobId === jobId}
             />
           ) : null}
-          {record ? <Result record={record} campaignId={campaignId} name={name} /> : null}
+          {record ? (
+            <Result record={record} campaignId={campaignId} name={name} focusDownload={resumedJobId !== jobId} />
+          ) : null}
+          {record ? <DeliveryLine key={record.id} campaignId={campaignId} exportId={record.id} name={name} /> : null}
           {recordError ? (
             <Notice tone="hold" title="The export finished, but its files could not be listed">
               {recordError}
@@ -433,7 +319,13 @@ function ExportScreen() {
               <Spinner size={20} label="Loading earlier exports" />
             </div>
           ) : (history.data ?? []).length > 0 ? (
-            <History records={history.data ?? []} shownId={record?.id} campaignId={campaignId} name={name} />
+            <History
+              records={history.data ?? []}
+              shownId={record?.id}
+              campaignId={campaignId}
+              name={name}
+              revealedId={revealedExportId}
+            />
           ) : !jobId ? (
             <EmptyState frame="plain" title="No exports yet">
               Exports are listed here.
@@ -450,19 +342,28 @@ function History({
   records,
   shownId,
   campaignId,
-  name
+  name,
+  revealedId
 }: {
   records: ExportRecord[]
   shownId?: string
   campaignId: string
   name: Namer
+  revealedId?: string
 }) {
   const { list, latestId } = earlierExports(records, shownId)
   if (list.length === 0) return null
   return (
     <Panel title="Earlier exports" padding="none" className="ex-history">
       {list.map((r) => (
-        <HistoryRow key={r.id} record={r} campaignId={campaignId} latest={r.id === latestId} name={name} />
+        <HistoryRow
+          key={r.id}
+          record={r}
+          campaignId={campaignId}
+          latest={r.id === latestId}
+          name={name}
+          revealed={r.id === revealedId}
+        />
       ))}
     </Panel>
   )

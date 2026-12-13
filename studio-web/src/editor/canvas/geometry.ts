@@ -1,7 +1,7 @@
 /*
  * Box geometry for the editor: rotated boxes, handles, resizing and rotating. Document coordinates are artboard
  * pixels with the origin at the top left and y down. A layer's box (x, y, width, height) is the unrotated rectangle;
- * rotation turns it clockwise about its center (contract B.1), which is CSS translate(x, y) rotate(r) with the
+ * rotation turns it clockwise about its center, which is CSS translate(x, y) rotate(r) with the
  * transform origin at the center. Nothing in this file touches the DOM.
  */
 

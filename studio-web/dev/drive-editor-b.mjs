@@ -934,7 +934,7 @@ try {
 }
 
 await browser.close()
-// A sprite request the editor drops because a newer one replaced it is aborted on purpose (contract D.4).
+// A sprite request the editor drops because a newer one replaced it is aborted on purpose.
 {
   // The first-paint backdrop (render.png) is dropped the moment the live sprites are ready, which the browser reports the same way.
   const aborted = pageErrors.filter((e) =>
@@ -942,7 +942,7 @@ await browser.close()
   )
   for (const e of aborted) pageErrors.splice(pageErrors.indexOf(e), 1)
   console.log(
-    '     (' + aborted.length + ' superseded sprite or first-paint requests were aborted by the editor/browser (D.4))'
+    '     (' + aborted.length + ' superseded sprite or first-paint requests were aborted by the editor/browser)'
   )
 }
 // leave the creative as the template made it

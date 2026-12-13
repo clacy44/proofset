@@ -26,7 +26,7 @@ export interface Tally {
 
 /**
  * The tally from the studio's counts: "Not reviewed" is told apart from a review with nothing to fix by the counts' own `reviewed`
- * (contract S8), and from a review that is out of date by `stored`, how many reviews are on record (undefined: not read). The states are the review screen's own, counted by the same function (tallyStates over the matrix and the stored
+ *, and from a review that is out of date by `stored`, how many reviews are on record (undefined: not read). The states are the review screen's own, counted by the same function (tallyStates over the matrix and the stored
  * reviews); a creative whose review has not been read is counted as needing one.
  */
 export function tallyOf(counts: Counts, states?: StateTally, stored?: number): Tally {

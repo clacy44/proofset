@@ -1,10 +1,12 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.activity.routes.activityRoutes
 import io.github.clacy44.creative.studio.asset.routes.assetRoutes
 import io.github.clacy44.creative.studio.brand.routes.brandRoutes
 import io.github.clacy44.creative.studio.campaign.routes.campaignRoutes
 import io.github.clacy44.creative.studio.catalog.routes.catalogRoutes
+import io.github.clacy44.creative.studio.delivery.routes.deliveryRoutes
 import io.github.clacy44.creative.studio.design.routes.designRoutes
 import io.github.clacy44.creative.studio.design.routes.layoutRoutes
 import io.github.clacy44.creative.studio.document.routes.documentRoutes
@@ -13,6 +15,7 @@ import io.github.clacy44.creative.studio.job.routes.jobRoutes
 import io.github.clacy44.creative.studio.keys.routes.keyRoutes
 import io.github.clacy44.creative.studio.picture.routes.generationRoutes
 import io.github.clacy44.creative.studio.picture.routes.pictureRoutes
+import io.github.clacy44.creative.studio.render.routes.previewRoutes
 import io.github.clacy44.creative.studio.render.routes.renderRoutes
 import io.github.clacy44.creative.studio.review.routes.reviewRoutes
 import io.github.clacy44.creative.studio.translate.routes.translateRoutes
@@ -30,8 +33,8 @@ data class Health(
 )
 
 /**
- * Mounts every route file under /api. Each lane adds one call below the health route (campaigns, brands, assets and
- * catalog are the core; documents, render, generation, jobs, review and export are the run lane); anything under /api
+ * Mounts every route file under /api. Each group of routes adds one call below the health route (campaigns, brands, assets and
+ * catalog are the core; documents, render, generation, jobs, review and export are the production routes); anything under /api
  * that nothing answers is a JSON 404.
  */
 fun Route.installRoutes(app: StudioApp) {
@@ -47,7 +50,9 @@ fun Route.installRoutes(app: StudioApp) {
         catalogRoutes(app)
         documentRoutes(app)
         renderRoutes(app)
+        previewRoutes(app)
         jobRoutes(app)
+        activityRoutes(app)
         generationRoutes(app)
         layoutRoutes(app)
         designRoutes(app)
@@ -56,6 +61,7 @@ fun Route.installRoutes(app: StudioApp) {
         exportRoutes(app)
         storageRoutes(app)
         keyRoutes(app)
+        deliveryRoutes(app)
 
         route("{...}") {
             handle { throw notFound("There is no such endpoint: ${call.request.local.uri}") }

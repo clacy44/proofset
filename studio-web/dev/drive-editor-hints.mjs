@@ -1,7 +1,7 @@
 /*
  * The right panel of the editor after the pass that took the prose out of it. With an artboard selected the panel holds no
  * paragraph taller than one line (and, since its Safe area section went, no information button; the buttons themselves are
- * driven by drive-found); a layer that follows the campaign says "This size only" in one short line; and nothing overflows the panel, at the owner's screen (2320 x 1290), at
+ * driven by drive-found); a layer that follows the campaign says "This size only" in one short line; and nothing overflows the panel, at the 2320 x 1290 screen, at
  * 1440 x 900 and at 125 percent browser zoom (the same screens with 1.25 pixels to the point). The editor's shortcuts
  * must still work from the link of that line, and crop mode must still answer Esc and Enter when a slider
  * had the focus (it uses the editor's own rule for which keys a control owns).
@@ -340,7 +340,7 @@ for (const screen of SCREENS) {
     )
   }
 
-  // -- crop mode answers Esc and Enter when a slider had the focus (once, at the owner's screen)
+  // -- crop mode answers Esc and Enter when a slider had the focus (once, at the 2320 x 1290 screen)
   if (screen.name === '2320 x 1290') {
     const cropBtn = page.locator('.ed-inspector').getByRole('button', { name: 'Crop', exact: true })
     await pickLayer('Backdrop')

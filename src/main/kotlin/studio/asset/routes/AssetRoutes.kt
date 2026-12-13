@@ -183,7 +183,7 @@ private suspend fun ApplicationCall.receiveUpload(): UploadedFile {
     return UploadedFile(file, fileName, meta)
 }
 
-/** G.2 asset endpoints. */
+/** Asset endpoints. */
 fun Route.assetRoutes(app: StudioApp) {
     val acceptance = AssetAcceptance(
         assets = app.assets,

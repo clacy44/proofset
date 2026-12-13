@@ -72,7 +72,7 @@ export interface ContrastRow {
 }
 
 /**
- * A brand kit with no colors of its own has them derived by the server (contract D.2) and reports them as tokens.
+ * A brand kit with no colors of its own has them derived by the server and reports them as tokens.
  * This returns the brand with those derived colors filled in, so the form can show and edit them; it is only
  * used for what is shown, so a brand that is saved without a color change keeps its colors derived.
  */

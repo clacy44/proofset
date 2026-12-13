@@ -4,6 +4,7 @@ import { errorText } from '../shared/errors'
 import { useLoad } from '../shared/useLoad'
 import { useStorage } from '../shared/useStorage'
 import { Button, Notice, Spinner } from '../ui'
+import { DeliverySection } from './DeliverySection'
 import { KeySection } from './KeySection'
 import { SETTINGS_WORDS, storageWords, withView } from './settingsModel'
 import './settings.css'
@@ -68,6 +69,7 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
             </p>
           )}
         </section>
+        <DeliverySection signal={signal} />
         {storage ? (
           <section className="settings-part" aria-labelledby="settings-storage">
             <h4 id="settings-storage" className="sechead">

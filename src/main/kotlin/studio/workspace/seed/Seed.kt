@@ -62,8 +62,8 @@ internal val picturesJson = Json { ignoreUnknownKeys = true }
 fun willSeed(workspace: Workspace): Boolean = !Files.isRegularFile(workspace.workspaceFile)
 
 /**
- * First start (F.5): when workspace.json does not exist, seeds the workspace from the examples folder and writes it
- * last. [production] is step 5, run after steps 1 to 4 with the seeded campaigns (the run lane supplies it); step 6
+ * First start: when workspace.json does not exist, seeds the workspace from the examples folder and writes it
+ * last. [production] is step 5, run after steps 1 to 4 with the seeded campaigns (the production code supplies it); step 6
  * follows. Returns true when it seeded, false when the workspace was already seeded. A folder that has files but no
  * workspace.json is never repaired or overwritten: the exception names it. A bucket that refuses a write during the
  * seed stops it with a [StorageStartException] that names the location and says why.
@@ -80,7 +80,7 @@ private suspend fun seedWorkspace(app: StudioApp, production: suspend (List<Camp
     // Everything but the production step is blocking file and bucket work, so each stretch of it runs on the IO pool.
     val campaigns = withContext(Dispatchers.IO) { seedFolders(app) } ?: return false
 
-    // 5. Production (the run lane), then 6. the marker that says the seed is finished.
+    // 5. Production (the production code), then 6. the marker that says the seed is finished.
     production(withContext(Dispatchers.IO) { campaigns.map { app.campaigns.require(it.id) } })
     withContext(Dispatchers.IO) {
         ws.writeJsonAtomic(ws.workspaceFile, WorkspaceInfo(WORKSPACE_SCHEMA, nowIso(), SEED_VERSION))

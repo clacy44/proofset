@@ -13,6 +13,7 @@ import io.github.clacy44.creative.studio.design.layout.storeDesign
 import io.github.clacy44.creative.studio.design.layout.storeUsedDesigns
 import io.github.clacy44.creative.studio.design.layout.useDesign
 import io.github.clacy44.creative.studio.design.model.LayoutStatus
+import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.design.store.MAX_MADE_LAYOUTS
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
@@ -169,6 +170,30 @@ class LayoutReuseTest {
             "and not on the catalog of the brand it was taken from"
         )
         assertEquals(0, noCalls.calls.get(), "no provider was asked")
+    }
+
+    @Test
+    fun `a stored design that carries a direction is read back and taken as it is, and the same plan posted as an import is refused as an unknown key`() = testApplication {
+        val app = app()
+        application { studioModule(app) }
+        val source = client.acceptedDesign(GOLDEN)
+        val stored = app.layouts.peek(source)!!
+        val directed = JsonObject(stored.plan + ("direction" to JsonObject(emptyMap())))
+        app.layouts.write(stored.copy(plan = directed))
+        assertEquals(directed, app.layouts.peek(source)!!.plan, "the design is read back with its direction")
+        assertTrue(app.layouts.lookup(source) is LayoutLookup.Found, "and the lookup, which checks and compiles it, finds it")
+
+        val response = client.take(summer, source)
+        assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
+        assertEquals(directed, app.layouts.peek(response.bodyAsText().obj().str("id"))!!.plan, "the plan was taken as it was")
+
+        val refused = assertError(
+            client.postJson("/api/campaigns/$summer/layouts", "{\"plan\":$directed}"),
+            HttpStatusCode.UnprocessableEntity,
+            "layout_refused"
+        )
+        val problems = refused.getValue("details").jsonObject.getValue("problems").jsonArray.map { it.jsonPrimitive.content }
+        assertEquals(listOf("Not valid layout data: the top level has the key \"direction\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners, angle."), problems)
     }
 
     @Test

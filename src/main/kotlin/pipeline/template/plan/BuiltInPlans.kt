@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanForm
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
@@ -64,15 +65,16 @@ val systemPlanIds: List<String> = listOf("red-geometric", "flash-script", "tinte
 
 /**
  * The system plans: for each id of [ids], the plan the text at /layouts/systems/<id>.json holds, which [read] gives (a
- * missing text is a failure, as for the built-in plans), read with the same strict reader as the built-in plans and
- * with the same failure when it cannot be read.
+ * missing text is a failure, as for the built-in plans), read with the same strict reader as the built-in plans, as
+ * [PlanForm.STORED] because the studio wrote them and they may carry the keys a model's answer may not, and with the
+ * same failure when it cannot be read.
  */
 internal fun readSystemPlans(ids: List<String> = systemPlanIds, read: (String) -> String?): Map<String, LayoutPlan> =
     ids.associateWith { id ->
         val path = "/layouts/systems/$id.json"
         val text = read(path) ?: error("the system plan $path is missing from the resources")
 
-        when (val decoded = decodePlan(text)) {
+        when (val decoded = decodePlan(text, PlanForm.STORED)) {
             is PlanResult.Ok -> decoded.value
             is PlanResult.Refused -> {
                 error("the system plan $path cannot be read: ${decoded.problems.joinToString(" ")}")

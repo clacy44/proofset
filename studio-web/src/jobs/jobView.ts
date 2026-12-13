@@ -1,11 +1,12 @@
 /*
  * What a job's events say, as a view: pure functions, no fetching and no rendering.
  *
- * Everything here is read from what the server reported (contract G.2: the events of a job, its status and
+ * Everything here is read from what the server reported (the events of a job, its status and
  * its timestamps). Nothing is invented: a stage appears only when an event named it, a counter only when
  * the events carried an index or a total, and the wording of a warning or a failure is the server's own.
  */
 import type { Job, JobEvent, JobKind, JobStatus, JobSummary, JsonValue } from '../api/types'
+import { castPending, CHOOSING_HEADLINE } from '../design/castModel'
 
 export type Phase = 'waiting' | 'running' | 'succeeded' | 'failed' | 'cancelled'
 
@@ -78,7 +79,7 @@ export interface JobView {
 export const isFinishedStatus = (status: JobStatus): boolean =>
   status === 'succeeded' || status === 'failed' || status === 'cancelled'
 
-/** The plain words of each stage the studio's jobs report (contract E.6 stages and the export stages). */
+/** The plain words of each stage the studio's jobs report (the stages and the export stages). */
 const STAGE_LABELS: Record<string, string> = {
   localize: 'Preparing the languages',
   legalCheck: 'Checking the legal wording',
@@ -330,7 +331,7 @@ export function foldJob(events: readonly JobEvent[], status?: JobStatus, error?:
     warnings,
     failures,
     counter,
-    headline: headline(phase, list, error, designProgress(ordered))
+    headline: headline(phase, list, error, designProgress(ordered), castPending(ordered))
   }
 }
 
@@ -358,13 +359,21 @@ function failureNote(note: Note, data: JobEvent['data']): Note {
   return { ...note, message: note.message.length > 0 ? note.message + ' ' + reason : reason }
 }
 
-function headline(phase: Phase, stages: readonly StageView[], error?: string, design?: DesignProgress): string {
+function headline(
+  phase: Phase,
+  stages: readonly StageView[],
+  error?: string,
+  design?: DesignProgress,
+  choosing = false
+): string {
   switch (phase) {
     case 'waiting':
       return 'Waiting for its turn'
     case 'running': {
       // While the production designs, the line says how far: the stage's own name, and how many of the designs asked for are settled.
       const designing = stages.find((s) => s.id === DESIGN_STAGE && s.state === 'running')
+      if (choosing)
+        return designing ? designing.label + ' \u00b7 ' + CHOOSING_HEADLINE.toLowerCase() : CHOOSING_HEADLINE
       if (designing)
         return design ? designing.label + ' \u00b7 ' + design.done + ' of ' + design.count + ' done' : designing.label
       const open = [...stages].reverse().find((s) => s.state === 'running')

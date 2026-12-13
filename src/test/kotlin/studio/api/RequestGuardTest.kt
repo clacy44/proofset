@@ -43,7 +43,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
@@ -231,36 +234,49 @@ class RequestGuardTest {
         }
     }
 
+    /** Waits until every job in [ids] has ended, so that none still writes under the workspace when it is removed. */
+    private suspend fun settled(app: StudioApp, ids: List<String>) = withTimeout(60.seconds) {
+        while (ids.any { app.jobRunner.find(it)?.status?.isActive != false })
+            delay(20.milliseconds)
+    }
+
     @Test
     fun `the ninth job that is queued or running is refused 429 busy, before any job file is written`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
         val gates = List(MAX_ACTIVE_JOBS) { CompletableDeferred<Unit>() }
         val started = gates.mapIndexed { i, gate -> app.jobRunner.submit(JobKind.PRODUCE, "c$i", buildJsonObject {}) { gate.await(); null } }
-        val files = { Files.list(app.workspace.root.resolve("jobs")).use { it.toList().size } }
-        val before = files()
-        val refused = assertFailsWith<ApiException> { app.jobRunner.submit(JobKind.PRODUCE, "c9", buildJsonObject {}) { null } }
-        assertEquals(HttpStatusCode.TooManyRequests, refused.status)
-        assertEquals("busy", refused.code)
-        // The same through a route.
-        val answer = client.post("/api/campaigns/$GOLDEN/generations") {
-            contentType(ContentType.Application.Json)
-            setBody("{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}")
+        val ids = started.map { it.id }.toMutableList()
+
+        try {
+            val files = { Files.list(app.workspace.root.resolve("jobs")).use { it.toList().size } }
+            val before = files()
+            val refused = assertFailsWith<ApiException> { app.jobRunner.submit(JobKind.PRODUCE, "c9", buildJsonObject {}) { null } }
+            assertEquals(HttpStatusCode.TooManyRequests, refused.status)
+            assertEquals("busy", refused.code)
+            // The same through a route.
+            val answer = client.post("/api/campaigns/$GOLDEN/generations") {
+                contentType(ContentType.Application.Json)
+                setBody("{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}")
+            }
+            assertError(answer, HttpStatusCode.TooManyRequests, "busy")
+            assertEquals(before, files(), "no job file was written for a refused job")
+            // When one ends, there is room again.
+            gates.first().complete(Unit)
+            settled(app, listOf(ids.first()))
+            val accepted = client.post("/api/campaigns/$GOLDEN/generations") {
+                contentType(ContentType.Application.Json)
+                setBody("{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}")
+            }
+            val body = accepted.bodyAsText()
+            assertEquals(HttpStatusCode.Accepted, accepted.status, body)
+            ids += Json.parseToJsonElement(body).jsonObject.getValue("jobId").jsonPrimitive.content
+        } finally {
+            // The test ends only when the eight gated jobs and the accepted one have ended: the workspace is removed
+            // right after it, and a job still writing there would make that removal fail.
+            gates.forEach { it.complete(Unit) }
+            settled(app, ids)
         }
-        assertError(answer, HttpStatusCode.TooManyRequests, "busy")
-        assertEquals(before, files(), "no job file was written for a refused job")
-        // When one ends, there is room again.
-        gates.first().complete(Unit)
-        withTimeout(30.seconds) {
-            while (app.jobRunner.find(started.first().id)?.status?.isActive != false)
-                delay(20.milliseconds)
-        }
-        val accepted = client.post("/api/campaigns/$GOLDEN/generations") {
-            contentType(ContentType.Application.Json)
-            setBody("{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}")
-        }
-        assertEquals(HttpStatusCode.Accepted, accepted.status, accepted.bodyAsText())
-        gates.forEach { it.complete(Unit) }
     }
 
     @Test

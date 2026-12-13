@@ -2,8 +2,10 @@ package io.github.clacy44.creative.studio.design.library
 
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanForm
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
+import io.github.clacy44.creative.pipeline.template.plan.direct.rules.LIGHT_ROLES
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.proof.PlanProof
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
@@ -32,6 +34,7 @@ import io.github.clacy44.creative.studio.design.model.LayoutProofView
 import io.github.clacy44.creative.studio.design.model.LayoutProvenance
 import io.github.clacy44.creative.studio.design.model.LayoutSource
 import io.github.clacy44.creative.studio.design.model.LayoutStatus
+import io.github.clacy44.creative.studio.design.model.LayoutSystemView
 import io.github.clacy44.creative.studio.design.model.MadeLayout
 import io.github.clacy44.creative.studio.design.model.MadeLayoutView
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
@@ -180,16 +183,18 @@ class LayoutLibrary internal constructor(
      * The path an imported plan takes: the key check, the written rules, and the proof against [campaignId]'s own
      * words, fonts, languages and sizes, then saved as a new design of that campaign. [from] is set when the plan is
      * that of an accepted design of another brand, taken into this campaign: the new design is then accepted, and its
-     * provenance says which design it was taken from and keeps the writer's provider and model. [from] itself is never
-     * the design removed to make room.
+     * provenance says which design it was taken from and keeps the writer's provider and model; that plan is one the
+     * studio stored, so it is read as such and may carry a direction, which a plan imported from outside may not. [from]
+     * itself is never the design removed to make room.
      */
     internal suspend fun importPlan(campaignId: String, plan: JsonObject, from: MadeLayout?): MadeLayoutView {
         val context = layoutContexts.layoutContext(campaignId)
         requireRoom()
 
         val id = layouts.newId()
+        val form = if (from != null) PlanForm.STORED else PlanForm.ANSWER
 
-        val accepted = when (val gated = gateLayout(plan.toString(), id, secretSource.secretValues())) {
+        val accepted = when (val gated = gateLayout(plan.toString(), id, secretSource.secretValues(), form)) {
             is PlanResult.Ok -> gated.value
             is PlanResult.Refused -> throw layoutRefused(gated.problems.map(::clean))
         }
@@ -507,7 +512,7 @@ class LayoutLibrary internal constructor(
     }
 
     private fun view(found: LayoutLookup): MadeLayoutView = when (found) {
-        is LayoutLookup.Found -> viewOf(found.layout, found.accepted.plan.name, found.accepted.plan.idea)
+        is LayoutLookup.Found -> viewOf(found.layout, found.accepted.plan.name, found.accepted.plan.idea, systemOf(found))
         // The id shown is the file's own: a copy kept under another name must not pass for the layout it was copied
         // from. Nothing is repeated whole from a file that cannot be used: its words are cut short, and its notes are
         // left out.
@@ -541,10 +546,35 @@ class LayoutLibrary internal constructor(
         createdAt = shortText(layout.provenance.createdAt, MAX_SHOWN_WORD),
         attempts = layout.provenance.attempts,
         proof = LayoutProofView(sizes = layout.proof.sizes, notes = emptyList()),
-        problem = found.problem
+        problem = found.problem,
+        path = layout.provenance.path?.let { shortText(it, MAX_SHOWN_WORD) },
+        style = layout.provenance.style?.let { shortText(it, MAX_SHOWN_WORD) },
+        density = layout.provenance.density?.let { shortText(it, MAX_SHOWN_WORD) },
+        cast = layout.provenance.cast?.let { shortText(it, MAX_SHOWN_WORD) },
+        castReason = layout.provenance.castReason?.let { shortText(it, MAX_SHOWN_IDEA) }
     )
 
-    private fun viewOf(layout: MadeLayout, name: String, idea: String) = MadeLayoutView(
+    /**
+     * The system of the design [found] as its own art direction says it, or null for a plan that has none. The ground is
+     * read against the roles that are light in the brand's kit, as the cast read it; a brand that cannot be read leaves
+     * only the surface light. Like [reprove], this waits for the kit, which is nearly always loaded already.
+     */
+    private fun systemOf(found: LayoutLookup.Found): LayoutSystemView? {
+        if (found.accepted.plan.direction == null)
+            return null
+
+        val lightRoles = try {
+            runBlocking { layoutContexts.lightRolesFor(found.layout.provenance.brandId) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            LIGHT_ROLES
+        }
+
+        return systemViewOf(found.accepted.plan, lightRoles)
+    }
+
+    private fun viewOf(layout: MadeLayout, name: String, idea: String, system: LayoutSystemView? = null) = MadeLayoutView(
         id = layout.id,
         name = name,
         idea = idea,
@@ -556,6 +586,13 @@ class LayoutLibrary internal constructor(
         createdAt = layout.provenance.createdAt,
         attempts = layout.provenance.attempts,
         proof = LayoutProofView(layout.proof.sizes, layout.proof.notes),
-        problem = null
+        problem = null,
+        path = layout.provenance.path,
+        style = layout.provenance.style,
+        density = layout.provenance.density,
+        cast = layout.provenance.cast,
+        castReason = layout.provenance.castReason,
+        system = system,
+        arrangementNote = layout.provenance.arrangementNote
     )
 }

@@ -33,14 +33,7 @@ internal fun heroSpec(picture: Picture, background: Role, outline: String): Hero
 
     val round = picture.mask == PictureMask.CIRCLE || picture.mask == PictureMask.CIRCLE_OUTLINED
     val outlined = picture.mask == PictureMask.ARCH_OUTLINED || picture.mask == PictureMask.CIRCLE_OUTLINED
-
-    val (focusX, focusY) = when (picture.focus) {
-        PictureFocus.CENTER -> 0.5 to 0.5
-        PictureFocus.TOP -> 0.5 to 0.3
-        PictureFocus.BOTTOM -> 0.5 to 0.7
-        PictureFocus.LEFT -> 0.3 to 0.5
-        PictureFocus.RIGHT -> 0.7 to 0.5
-    }
+    val (focusX, focusY) = focusPointOf(picture.focus)
 
     val frameRole = if (background == Role.SURFACE) Role.INK else Role.SURFACE
 
@@ -72,31 +65,33 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
         LogoSize.LARGE -> 1.25
     }
 
-    val width = parseLength(base.logo.w).terms
-    val height = parseLength(scaled(base.logo.h, factor)).terms
+    return placedLogoBox(logo.place, base.logo.w, scaled(base.logo.h, factor))
+}
 
-    // Where the box starts so that it ends at an edge, or is centered: the artboard's far edge (or its middle) less the
-    // box's own length.
+/**
+ * The logo box of [width] and [height] (length expressions) set against the corner [place] of the artboard and anchored there: where the box starts so that it ends at an edge, or is
+ * centered, is the artboard's far edge (or its middle) less the box's own length. The one place that says it: the logo of a layout ([logoBox]) and the story's own scale of it (PlanStory.kt).
+ */
+internal fun placedLogoBox(place: LogoCorner, width: String, height: String): BoxSpec {
+    val widthTerms = parseLength(width).terms
+    val heightTerms = parseLength(height).terms
+
     fun far(edge: LengthTerm, length: List<LengthTerm>, share: Double) = lengthOf(
         listOf(edge) + length.map { LengthTerm(-it.value * share, it.unit) }
     )
 
-    val x = when (logo.place) {
+    val x = when (place) {
         LogoCorner.TOP_LEFT, LogoCorner.BOTTOM_LEFT -> "0w"
-        LogoCorner.TOP, LogoCorner.BOTTOM -> far(LengthTerm(0.5, LengthUnit.W), width, 0.5)
-        LogoCorner.TOP_RIGHT, LogoCorner.BOTTOM_RIGHT -> far(LengthTerm(1.0, LengthUnit.W), width, 1.0)
+        LogoCorner.TOP, LogoCorner.BOTTOM -> far(LengthTerm(0.5, LengthUnit.W), widthTerms, 0.5)
+        LogoCorner.TOP_RIGHT, LogoCorner.BOTTOM_RIGHT -> far(LengthTerm(1.0, LengthUnit.W), widthTerms, 1.0)
     }
 
-    val y = when (logo.place) {
+    val y = when (place) {
         LogoCorner.TOP_LEFT, LogoCorner.TOP, LogoCorner.TOP_RIGHT -> "0h"
-        LogoCorner.BOTTOM_LEFT, LogoCorner.BOTTOM, LogoCorner.BOTTOM_RIGHT -> far(
-            LengthTerm(1.0, LengthUnit.H),
-            height,
-            1.0
-        )
+        LogoCorner.BOTTOM_LEFT, LogoCorner.BOTTOM, LogoCorner.BOTTOM_RIGHT -> far(LengthTerm(1.0, LengthUnit.H), heightTerms, 1.0)
     }
 
-    val anchor = when (logo.place) {
+    val anchor = when (place) {
         LogoCorner.TOP_LEFT -> Anchor.TOP_LEFT
         LogoCorner.TOP -> Anchor.TOP
         LogoCorner.TOP_RIGHT -> Anchor.TOP_RIGHT
@@ -108,8 +103,8 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
     return BoxSpec(
         x = x,
         y = y,
-        w = base.logo.w,
-        h = lengthOf(height),
+        w = width,
+        h = lengthOf(heightTerms),
         anchor = anchor
     )
 }
@@ -138,4 +133,13 @@ internal fun badgeSpec(badge: Badge, base: ClassLayout): BadgeSpec {
         // area would be a lozenge).
         hug = badge.shape == BadgeStyle.PILL
     )
+}
+
+/** The point of a picture that a focus word keeps in view when the picture is zoomed: its x and y as shares of the picture (the one place that says it). */
+internal fun focusPointOf(focus: PictureFocus): Pair<Double, Double> = when (focus) {
+    PictureFocus.CENTER -> 0.5 to 0.5
+    PictureFocus.TOP -> 0.5 to 0.3
+    PictureFocus.BOTTOM -> 0.5 to 0.7
+    PictureFocus.LEFT -> 0.3 to 0.5
+    PictureFocus.RIGHT -> 0.7 to 0.5
 }

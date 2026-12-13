@@ -9,7 +9,7 @@ import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import java.util.Locale
 
 /**
- * The kit as the studio holds it before the owner picks a typography: none, so the brand's own font file is the brand
+ * The kit as the studio holds it before the user picks a typography: none, so the brand's own font file is the brand
  * font.
  */
 internal fun withoutTypography(kit: BrandKit) =

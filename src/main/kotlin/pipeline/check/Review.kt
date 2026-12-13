@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.check
 import io.github.clacy44.creative.pipeline.check.document.CheckInput
 import io.github.clacy44.creative.pipeline.check.document.documentChecks
 import io.github.clacy44.creative.pipeline.check.document.label
+import io.github.clacy44.creative.pipeline.check.document.strokeMovedSentences
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.model.BrandKit
@@ -26,7 +27,7 @@ data class CreativeFacts(
 )
 
 /**
- * Every check of D.5 on one creative, in the table's order. [rendered] is the document drawn as it will ship and
+ * Every check on one creative, in a fixed order. [rendered] is the document drawn as it will ship and
  * [background] the same document with every text, call-to-action and badge layer hidden, which is what the copy sits
  * on. A check that passes reports PASS, once for the whole creative, so a reviewer can see why it passed; a check that
  * finds problems reports each. The checks that only apply to some creatives (machine translation, a generated picture)
@@ -53,6 +54,7 @@ fun reviewCreative(
         addAll(of("text_overflow"))
         addAll(of("copy_spacing"))
         addAll(of("safe_area"))
+        addAll(of("product_safe_area"))
 
         val pixels = brandChecks(
             image = rendered.image,
@@ -72,6 +74,8 @@ fun reviewCreative(
         addAll(of("image_resolution"))
         addAll(of("layout_dropped"))
         addAll(of("text_squeezed"))
+        addAll(finishedLayout(input))
+        withholdUntrueFinish(input)
         addAll(machineTranslation(input, facts))
         addAll(generatedPicture(input, facts))
     }
@@ -244,4 +248,55 @@ private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<Chec
             )
         }
     }
+}
+
+/**
+ * What the finishing build changed in the layout, in one sentence a person reads: the plate's and the polish's sentences that the document's origin carries. It reports nothing when the
+ * origin carries neither, and never a pass, as no check stands behind it.
+ */
+private fun finishedLayout(input: CheckInput): List<CheckOutcome> {
+    val origin = input.document.origin ?: return emptyList()
+    val sentences = listOfNotNull(origin.plateNote, origin.polishNote) + strokeMovedSentences(input.document)
+
+    if (sentences.isEmpty())
+        return emptyList()
+
+    return listOf(
+        CheckOutcome(
+            check = "layout_finished",
+            status = Status.INFO,
+            message = sentences.joinToString(" "),
+            layerId = null
+        )
+    )
+}
+
+/** The slots the finishing build's plate sentences speak of: the logo and the plate under it. */
+internal val plateSlots = setOf("logo", "logo-plate")
+
+/** The slots the finishing build's polish sentences speak of: the legal line, the button and the subheadline. */
+private val polishSlots = setOf("legal", "cta", "subheadline")
+
+/** The properties of a layer that say where it stands and how large it is. */
+internal val placement = setOf("x", "y", "width", "height")
+
+/** Whether a person moved or resized a layer of [slots] by hand, or deleted one: what the finishing build placed there differs from what the document holds. */
+internal fun CreativeDocument.placedByHand(slots: Set<String>): Boolean =
+    slots.any { it in removedSlots } || layers.any { it.slot in slots && it.overrides.any { name -> name in placement } }
+
+/**
+ * Keeps the "layout_finished" outcome true of the document: the origin tells what the finishing build did, and a person's own edit or a rebuild that carries it over leaves that sentence
+ * behind. The plate's sentences are told only while the logo and its plate stand as the build placed them, and the polish's only while the legal line, the button and the subheadline do. Where a
+ * sentence is withheld nothing is told in its place.
+ */
+private fun MutableList<CheckOutcome>.withholdUntrueFinish(input: CheckInput) {
+    val document = input.document
+    val origin = document.origin ?: return
+    val told = origin.copy(
+        plateNote = toldPlateNote(document),
+        polishNote = origin.polishNote.takeUnless { document.placedByHand(polishSlots) }
+    )
+
+    removeAll { it.check == "layout_finished" }
+    addAll(finishedLayout(CheckInput(document.copy(origin = told), input.rendered, input.background, input.renderContext)))
 }

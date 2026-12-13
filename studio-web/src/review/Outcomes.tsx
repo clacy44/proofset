@@ -1,5 +1,7 @@
 import { Button, Icon, StatusBadge } from '../ui'
 import type { CheckOutcome } from '../api/types'
+import { leftOutName } from '../shared/deviceNames'
+import { slotName } from '../shared/slotNames'
 import { outcomeBadge } from './outcomeBadge'
 import { checkName, groupOutcomes, passedLine, type OutcomeGroup } from './outcomeWords'
 
@@ -21,14 +23,27 @@ function Layer({
   id,
   layers,
   action,
-  onLayer
+  onLayer,
+  leftOut,
+  sentence
 }: {
   id: string
   layers: OutcomesProps['layers']
   action: string
   onLayer: (id: string) => void
+  /** The outcome tells of an item the layout left out: its id is a slot, which has no layer to open. */
+  leftOut: boolean
+  /** The studio's sentence of the outcome: where it names the kind of a rider that was left out, the line says that and not the slot's number. */
+  sentence?: string
 }) {
   const name = layers?.get(id)
+  if (leftOut && name === undefined) {
+    return (
+      <span className="rv-out-layer">
+        Left out: <b>{leftOutName(id, sentence, slotName)}</b>
+      </span>
+    )
+  }
   if (layers && name === undefined) {
     return <span className="rv-out-layer">It names "{id}", a layer this creative does not have.</span>
   }
@@ -59,7 +74,14 @@ function OutcomeRow({ o, layers, layerAction, onLayer, showBadge, showLayer }: {
         </span>
         <p>{o.message}</p>
         {o.layerId && showLayer ? (
-          <Layer id={o.layerId} layers={layers} action={layerAction} onLayer={onLayer} />
+          <Layer
+            id={o.layerId}
+            layers={layers}
+            action={layerAction}
+            onLayer={onLayer}
+            leftOut={o.check === 'layout_dropped'}
+            sentence={o.message}
+          />
         ) : null}
       </div>
     </li>

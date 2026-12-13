@@ -12,7 +12,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { clearApprovals, reviewAll, snapshot, snapshotDiff } from './drive-lib.mjs'
+import { clearActivity, clearApprovals, reviewAll, snapshot, snapshotDiff } from './drive-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ORDER = [
@@ -38,7 +38,9 @@ const ORDER = [
   'drive-brief.mjs',
   'drive-layouts.mjs',
   'drive-design.mjs',
-  'drive-editor-pictures.mjs'
+  'drive-editor-pictures.mjs',
+  'drive-preview.mjs',
+  'drive-activity.mjs'
 ]
 const only = process.argv.slice(2)
 const scripts = only.length > 0 ? ORDER.filter((s) => only.some((w) => s.includes(w))) : ORDER
@@ -67,6 +69,7 @@ function run(script) {
 // The data as it is found: every creative of the two campaigns reviewed, none approved. Each script must leave it so.
 await clearApprovals()
 await reviewAll()
+await clearActivity()
 const found = await snapshot()
 console.log(
   'Data found: ' +
@@ -107,6 +110,8 @@ let failed = 0
 let broken = 0
 for (const script of scripts) {
   const r = await run(script)
+  // A job a script left ended with nobody looking would be a notice over the next script's screen: nothing waits to be seen between scripts.
+  await clearActivity()
   const diff = snapshotDiff(found, await snapshot())
   writeFileSync(join(logs, script.replace('.mjs', '.log')), r.out)
   const m = /(\d+) passed, (\d+) failed/.exec(r.out)

@@ -1,14 +1,14 @@
 /*
- * Crop mode (contract I.4, B.1). Entering it shows the whole picture, dimmed, round the layer's window; dragging moves
+ * Crop mode. Entering it shows the whole picture, dimmed, round the layer's window; dragging moves
  * the focus (the point of the picture that sits at the center of the window); the slider or the wheel zooms, 1 to 8.
  * Enter or "Done" keeps the crop as ONE undo step, Esc puts it back.
  *
  * The crop is a drag that stays open: crop mode opens a gesture on the session and every change is a preview of it,
  * so nothing becomes an undo entry (and nothing is saved) until Done. While the pointer moves the window shows the
- * picture itself, moved locally at once; the real sprite is requested through the session at the rates of D.4 (one in
+ * picture itself, moved locally at once; the real sprite is requested through the session at a limited rate (one in
  * flight, one every 120 ms, a last one on release), so it is already there when crop mode ends.
  *
- * The geometry is the server's (B.1): the picture is scaled to cover the box, then by the zoom; the point
+ * The geometry is the server's: the picture is scaled to cover the box, then by the zoom; the point
  * (focusX, focusY) of the picture goes to the center of the box; the offset is then held so that no part of the box
  * is empty. The functions at the top are that geometry, with no screen.
  */

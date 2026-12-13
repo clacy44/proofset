@@ -6,7 +6,7 @@ export const SETTLE_MS = 250
 
 /**
  * The sprite scale for the zoom the view has settled on: clamp(zoom x devicePixelRatio) rounded up to 0.25, 0.5, 1
- * or 2 (contract D.4). The zoom has to hold still for a moment first, so a wheel zoom does not refetch every sprite
+ * or 2. The zoom has to hold still for a moment first, so a wheel zoom does not refetch every sprite
  * at each step. Until `ready` (the stage has been measured, so the zoom is the real one) there is no scale: nothing
  * is fetched at a zoom nobody sees.
  */

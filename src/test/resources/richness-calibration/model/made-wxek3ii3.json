@@ -1,0 +1,462 @@
+{
+  "name": "Golden Slant",
+  "idea": "A primary block meets the photograph along a slanted edge with an accent ribbon beside it.",
+  "type": "diagonal",
+  "layouts": {
+    "skyscraper": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "bandUp",
+          "area": {
+            "x": 0,
+            "y": 6,
+            "w": 12,
+            "h": 2
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "cornerTopLeft",
+          "area": {
+            "x": 0,
+            "y": 6,
+            "w": 12,
+            "h": 2
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 6,
+          "w": 12,
+          "h": 5
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 115
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 2,
+          "w": 12,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 11,
+          "w": 12,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": null
+    },
+    "tall": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 0,
+            "y": 6,
+            "w": 12,
+            "h": 1
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 0,
+            "y": 7,
+            "w": 12,
+            "h": 1
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "cornerBottomLeft",
+          "area": {
+            "x": 0,
+            "y": 10,
+            "w": 4,
+            "h": 2
+          },
+          "color": "secondary",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 6,
+          "w": 12,
+          "h": 6
+        },
+        "mask": "none",
+        "focus": "top",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "bottom",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 5,
+          "w": 5,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": {
+        "area": {
+          "x": 9,
+          "y": 6,
+          "w": 3,
+          "h": 2
+        },
+        "shape": "circle",
+        "color": "accent",
+        "tilt": -8
+      }
+    },
+    "portrait": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 1
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 0,
+            "y": 5,
+            "w": 12,
+            "h": 1
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "cornerBottomLeft",
+          "area": {
+            "x": 0,
+            "y": 10,
+            "w": 4,
+            "h": 2
+          },
+          "color": "secondary",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 8,
+            "y": 11,
+            "w": 4,
+            "h": 1
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 4,
+          "w": 12,
+          "h": 8
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 115
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "bottom",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 8,
+          "y": 11,
+          "w": 4,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": {
+        "area": {
+          "x": 9,
+          "y": 4,
+          "w": 3,
+          "h": 2
+        },
+        "shape": "circle",
+        "color": "accent",
+        "tilt": -8
+      }
+    },
+    "square": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 6,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 5,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "bandUp",
+          "area": {
+            "x": -1,
+            "y": 0,
+            "w": 6,
+            "h": 3
+          },
+          "color": "secondary",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 120
+      },
+      "text": {
+        "area": {
+          "x": 7,
+          "y": 3,
+          "w": 5,
+          "h": 7
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 7,
+          "y": 10,
+          "w": 5,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "regular"
+      },
+      "badge": {
+        "area": {
+          "x": 0,
+          "y": 1,
+          "w": 2,
+          "h": 2
+        },
+        "shape": "circle",
+        "color": "accent",
+        "tilt": -8
+      }
+    },
+    "landscape": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 4,
+            "y": 0,
+            "w": 2,
+            "h": 12
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "slantUp",
+          "area": {
+            "x": 5,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "cornerTopLeft",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 3
+          },
+          "color": "secondary",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "right",
+        "zoom": 120
+      },
+      "text": {
+        "area": {
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 7
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 6,
+          "y": 10,
+          "w": 6,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "regular"
+      },
+      "badge": {
+        "area": {
+          "x": 0,
+          "y": 1,
+          "w": 2,
+          "h": 3
+        },
+        "shape": "circle",
+        "color": "accent",
+        "tilt": -8
+      }
+    }
+  }
+}

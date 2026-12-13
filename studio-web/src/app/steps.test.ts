@@ -23,7 +23,7 @@ describe('computeSteps', () => {
       text: '1 to fix',
       detail: '1 to fix, 5 of 8 approved, 1 warning'
     })
-    // the export page exports what is approved while another creative is to fix, so the step is not locked by it (W3.1)
+    // the export page exports what is approved while another creative is to fix, so the step is not locked by it
     expect(state(steps, 'export')).toMatchObject({ locked: false, text: '5 approved', detail: '5 approved' })
     expect(state(steps, 'export').lockedReason).toBeUndefined()
   })
@@ -34,7 +34,7 @@ describe('computeSteps', () => {
     for (const s of steps) expect(s.lockedReason).toBeUndefined()
   })
 
-  it('locks export only while nothing is created: the export page also exports what is not approved (W3.1, C1)', () => {
+  it('locks export only while nothing is created: the export page also exports what is not approved', () => {
     const exp = (v: ReturnType<typeof view>, exports = 0) =>
       state(computeSteps({ view: v, exportCount: exports }), 'export')
     // nothing created
@@ -93,7 +93,7 @@ describe('computeSteps', () => {
         'assets'
       )
     ).toMatchObject({ done: false, warn: true, text: '2 stand-ins', detail: '2 of 2 products have stand-in pictures' })
-    // a stand-in the person chose is a picture in the fraction; the amber says one is among them (W2.9)
+    // a stand-in the person chose is a picture in the fraction; the amber says one is among them
     expect(
       state(computeSteps({ view: view({ heroes: { pancake: 'standIn', syrup: 'none' } }), exportCount: 0 }), 'assets')
     ).toMatchObject({
@@ -123,7 +123,7 @@ describe('computeSteps', () => {
     expect(productsWithHero(v, 'none')).toEqual([{ id: 'p-1f3a', name: 'Product 1' }])
   })
 
-  it('tells a quiet draft what is left, and a campaign with creatives what is to fix (ruling G6)', () => {
+  it('tells a quiet draft what is left, and a campaign with creatives what is to fix', () => {
     const draft = view({ problems: ['a', 'b'], counts: counts({ documents: 0 }) })
     expect(state(computeSteps({ view: draft, exportCount: 0 }), 'brief')).toMatchObject({
       done: false,

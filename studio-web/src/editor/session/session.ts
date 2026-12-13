@@ -1,6 +1,6 @@
 /*
  * The editor's document store: one open creative. It holds the document, its history, the selection, the metrics
- * of the layers, the pending resets and the save state, and it runs autosave (contract I.4).
+ * of the layers, the pending resets and the save state, and it runs autosave.
  *
  *  - History: one entry per committed gesture (a drag, a run of typing) or command. In memory only, 100 entries.
  *  - Saving: 800 ms after the last commit, PUT with the revision the server last told us. The server's copy of the
@@ -517,6 +517,19 @@ export class EditorSession {
     // The rebuilt document is already the server's: nothing is waiting to be saved.
     this.replaceWith(view, options.clearHistory ? 'clear' : 'push', options.notice ?? null)
     return view
+  }
+
+  /**
+   * Takes the studio's copy of this creative when it is a newer one than ours and nothing of ours is waiting to be saved: what a production
+   * changed meanwhile. Resolves to true when the copy was taken (the undo history starts again and the notice is shown), false otherwise.
+   */
+  async adoptServer(notice: SessionNotice): Promise<boolean> {
+    await this.flush()
+    if (this.snapshot.save.status === 'failed') return false
+    const view = await this.api.get(this.ref)
+    if (view.document.revision === this.serverRevision) return false
+    this.replaceWith(view, 'clear', notice)
+    return true
   }
 
   /** Sends what is pending now and waits for the answer. */

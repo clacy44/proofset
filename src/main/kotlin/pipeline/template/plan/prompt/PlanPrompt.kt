@@ -4,14 +4,8 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.decorPromptLines
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
-import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
-import io.github.clacy44.creative.pipeline.template.plan.concept.groundIsChecked
-import io.github.clacy44.creative.pipeline.template.plan.concept.groundSentence
-import io.github.clacy44.creative.pipeline.template.plan.concept.motifSentence
 import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.concept.promptWord
-import io.github.clacy44.creative.pipeline.template.plan.concept.systemProblems
-import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
 import io.github.clacy44.creative.pipeline.template.plan.fill.referenceWords
 import io.github.clacy44.creative.pipeline.template.plan.model.BadgeStyle
 import io.github.clacy44.creative.pipeline.template.plan.model.ButtonIcon
@@ -94,9 +88,14 @@ import kotlinx.serialization.serializer
  *     with the square sizes, and the tall shape is the half-page alone, whose smallest text area is 10 by 4.
  * 17: the small-headline check (HeadlineReach.kt): the request gives the words area that lets the headline be large in
  * each shape, and says that a square split into two narrow columns sets a small one. 18: the instructions are spelled
- * in American English.
+ * in American English. 19: the headline accent has a third word, middleLine, and the instructions say what it does;
+ * the sentence of the band says what a plan that names another angle needs. 20: a candidate may be asked for an art
+ * direction (plan/prompt/direction) that the studio expands by its laws to every size; the plan's own instructions are
+ * unchanged. 21: the direction's sentence on the accent says that a brand color that would not stand out as letters is kept on a plate.
+ * 22: one candidate of a cut-out campaign may be assigned a toned backdrop in its cell (photo.tone "mono" or "deep"), and the direction's text says that the cut-out
+ * product stays in its colors on top. 23: the direction may ask for a tilted headline in the bold and geometric styles.
  */
-const val PROMPT_VERSION = 18
+const val PROMPT_VERSION = 23
 
 /**
  * The length of "idea" the instructions ask for. The rule ([MAX_IDEA_LENGTH], 120) is unchanged, so an answer that runs
@@ -274,8 +273,10 @@ private fun StringBuilder.appendAccentField() {
     appendLine(
         "headlineAccent: one of ${words<HeadlineAccent>()}. " +
             "It sets one line of the headline in the brand's accent color, or in its secondary color where the accent does not stand out, and the rest in the color of the words, in every size: \"firstLine\" the first line, \"lastLine\" the last. " +
-            "The studio breaks the headline into lines for each size and language, so you choose the line and never the words. " +
-            "The headline is drawn in one color where it fits on one line, and where neither color stands out against what the words sit on. " +
+            "\"middleLine\" the middle line, which needs three or more lines. " +
+            "\"firstWord\" and \"lastWord\" set only that one word, wherever the lines break. " +
+            "The studio breaks the headline into lines for each size and language, so you choose the line or the word at an end and never the words between. " +
+            "A line accent is drawn in one color where the headline fits on one line, and any accent is drawn in one color where neither color stands out against what the words sit on. " +
             "Write \"none\" for a headline in one color."
     )
     appendLine()
@@ -470,7 +471,7 @@ private inline fun <reified T : Enum<T>> words(): String {
     return (0 until descriptor.elementsCount).joinToString { "\"" + descriptor.getElementName(it) + "\"" }
 }
 
-private fun describe(color: Color): String {
+internal fun describe(color: Color): String {
     val hex = "#%02X%02X%02X".format(color.red, color.green, color.blue)
     return "$hex, ${if (luminance(color) > 0.4) "light" else "dark"}"
 }
@@ -595,71 +596,6 @@ private fun StringBuilder.appendPicture(note: PlanPictureNote) {
  * a word the decoder does not take.
  */
 internal fun TypeSet.promptWord(): String = TypeSet.serializer().descriptor.getElementName(ordinal)
-
-/** "a diagonal" or "an orbit": the article by the first letter of the word. */
-private fun article(word: String) = (if (word.first() in "aeiou") "an " else "a ") + "\"" + word + "\""
-
-private fun StringBuilder.appendConcept(concept: PlanConcept, brief: PlanBrief) {
-    val family = planTypeWord(concept.family)
-    val ground = brief.tokens.colors[concept.wordsOn.name.lowercase()]?.let { " (${describe(it)})" }.orEmpty()
-
-    appendLine("YOUR CONCEPT")
-    appendLine("family: \"$family\": write \"type\": \"$family\"")
-    appendLine("typeSet: write \"typeSet\": \"${concept.typeSet.promptWord()}\"")
-    appendSystem(concept)
-    appendLine("the words sit on: ${concept.wordsOn.name.lowercase()}$ground in every shape")
-    appendLine("button: ${concept.button.name.lowercase()}")
-    appendLine(concept.brief)
-
-    if (brief.others.isNotEmpty()) {
-        val others = brief.others.map { other ->
-            val system = other.system?.let { id -> " in the \"$id\" system" } ?: ""
-            article(planTypeWord(other.family)) + " layout with the words on " + other.wordsOn.name.lowercase() +
-                " in the \"" + other.typeSet.promptWord() + "\" type set" + system
-        }
-
-        val list = if (others.size == 1) {
-            others.single()
-        } else {
-            others.dropLast(1).joinToString(", ") + " and " + others.last()
-        }
-
-        appendLine("The other candidates of this request are $list; yours must not look like them.")
-    }
-
-    concept.motif?.let { appendLine("motif: ${motifSentence(it)}") }
-    concept.ground?.let { appendLine("ground: ${groundSentence(it)}") }
-
-    if (groundIsChecked(concept))
-        appendLine(DIRECTION_IS_CHECKED)
-
-    appendLine()
-}
-
-/**
- * What a candidate that carries a system is told of it, after its type set: the system and its idea, the devices, type
- * set and tone to keep, and that the studio refuses an answer without them ([systemProblems]). Nothing for a candidate
- * with no system, or whose system is no longer on file.
- */
-private fun StringBuilder.appendSystem(concept: PlanConcept) {
-    val spec = concept.system?.let { id -> systemSpecs.firstOrNull { it.id == id } } ?: return
-
-    val tone = if (spec.tone == PictureTone.NONE) "" else ", the photograph tone \"${spec.tone.promptWord()}\""
-    val devices = spec.devices.joinToString(", ") { it.word }
-    val typeSet = spec.typeSet.promptWord()
-
-    appendLine("system: \"${spec.id}\" (${spec.plan.name}): ${spec.plan.idea}")
-    appendLine(
-        "This candidate is a system: the worked example below is its target. " +
-            "Keep its devices: $devices, the type set \"$typeSet\"$tone. " +
-            "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. " +
-            "Where COMPOSITION in the standing instructions differs from the system, follow the system."
-    )
-}
-
-/** What a candidate is told of a ground the studio checks: it refuses an answer that does not have it. */
-private const val DIRECTION_IS_CHECKED =
-    "The studio refuses an answer that does not have this ground in square, portrait and landscape."
 
 private fun StringBuilder.appendExample(example: String, brief: PlanBrief) {
     appendLine("WORKED EXAMPLE")

@@ -11,7 +11,7 @@ import javax.imageio.ImageIO
 import javax.imageio.ImageWriteParam
 
 /**
- * A PNG of [image]. With [fast] the writer is told to deflate as little as possible (D.4: on localhost latency matters
+ * A PNG of [image]. With [fast] the writer is told to deflate as little as possible (on localhost latency matters
  * more than size), which is what a sprite or a preview wants; an export wants the default.
  */
 fun encodePng(image: BufferedImage, fast: Boolean = false): ByteArray {
@@ -37,7 +37,7 @@ fun encodePng(image: BufferedImage, fast: Boolean = false): ByteArray {
     return out.toByteArray()
 }
 
-/** A JPEG of [image] flattened on white (JPEG has no alpha), at [quality] (G.4: 0.92). */
+/** A JPEG of [image] flattened on white (JPEG has no alpha), at [quality] (0.92). */
 fun encodeJpeg(image: BufferedImage, quality: Float = 0.92f): ByteArray {
     val flat = BufferedImage(image.width, image.height, BufferedImage.TYPE_INT_RGB)
     val g = flat.createGraphics()
@@ -65,7 +65,7 @@ fun encodeJpeg(image: BufferedImage, quality: Float = 0.92f): ByteArray {
     return out.toByteArray()
 }
 
-/** G.4: the file name of one exported creative, `<campaignId>_<productId>_<formatId>_<W>x<H>_<locale>.<png|jpg>`. */
+/** The file name of one exported creative, `<campaignId>_<productId>_<formatId>_<W>x<H>_<locale>.<png|jpg>`. */
 fun exportFileName(campaignId: String, key: DocKey, width: Int, height: Int, jpeg: Boolean): String =
     "${campaignId}_${key.productId}_${key.formatId}_${width}x${height}_${key.locale}." + if (jpeg) "jpg" else "png"
 

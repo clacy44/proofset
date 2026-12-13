@@ -431,7 +431,7 @@ internal fun wordsLineFinding(m: WordsLineMeasure): Finding? {
         kind = Kind.WORDS_LINE,
         shape = m.shape,
         label = null,
-        sentence = "${m.shape.word} ${m.line} (${m.where}): its line is drawn across ${objectOf(m.panel)}, the panel the words sit on; move it off that panel, or give it that panel's overPicture and list it before the panel so that it passes behind"
+        sentence = "${m.shape.word} ${m.line} (${m.where}): its line is drawn across ${objectOf(m.panel)}, the panel the words sit on; shorten it so that it ends at that panel's edge, or give it that panel's overPicture and list it before the panel so that it passes behind, or slide it off that panel"
     )
 }
 

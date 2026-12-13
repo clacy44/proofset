@@ -11,7 +11,7 @@ import io.github.clacy44.creative.pipeline.model.AspectRatio
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The OpenAI image model used unless the owner names another. */
+/** The OpenAI image model used unless the user names another. */
 const val DEFAULT_OPENAI_IMAGE_MODEL = "gpt-image-2.5-sunburst"
 
 /**

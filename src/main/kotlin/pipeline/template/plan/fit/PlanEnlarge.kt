@@ -58,8 +58,8 @@ internal class PictureJob(
     val pictures: List<LabeledFacts>
 ) {
 
-    /** The sizes of [formats] that fall into [shape]. */
-    fun sizesOf(shape: AspectClass): List<Format> = formats.filter { layoutClassOf(it) == shape }
+    /** The sizes of [formats] that [template] lays out as [shape] (the story of a directed plan is a tall size). */
+    fun sizesOf(template: Template, shape: AspectClass): List<Format> = formats.filter { layoutClassOf(template, it) == shape }
 
     /** The faults the picture rules find in [template] in [sizes] (every size of the job when none is given). */
     fun findings(template: Template, sizes: List<Format> = formats): List<Finding> = pictureFindings(
@@ -141,7 +141,7 @@ internal fun enlargedWindow(
     val layout = accepted.plan.layouts[shape] ?: return null
     val picture = layout.picture ?: return null
 
-    val sizes = job.sizesOf(shape)
+    val sizes = job.sizesOf(accepted.template, shape)
     val room = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
     var area = picture.area
     repeat(GRID) {

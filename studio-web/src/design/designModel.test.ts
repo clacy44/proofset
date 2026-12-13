@@ -109,6 +109,17 @@ describe('who designs', () => {
     expect(writerState({ providers: undefined, failed: false })).toBe('loading')
     expect(writerState({ providers: undefined, failed: true })).toBe('unknown')
   })
+  it('reads the provider that writes layouts when the studio names one, not always Gemini', () => {
+    const openai = (over: Partial<ProviderInfo> = {}): ProviderInfo =>
+      gem({ id: 'openai', writesLayouts: true, ...over })
+    expect(writerState({ providers: [gem(), openai()], failed: false })).toBe('ready')
+    expect(writerState({ providers: [gem(), openai({ available: false, note: 'No key.' })], failed: false })).toBe(
+      'none'
+    )
+    expect(writerNote({ providers: [gem(), openai({ available: false, note: 'No key.' })], failed: false })).toBe(
+      'No key.'
+    )
+  })
 
   it("says the studio's own sentence for why the model cannot be used, and nothing when it can", () => {
     expect(writerNote({ providers: [gem({ available: false, note: NOTE })], failed: false })).toBe(NOTE)
@@ -158,6 +169,8 @@ describe('who designs', () => {
     expect(designWords('ai', made('m', { name: 'Harbor', provider: 'gemini' }))).toBe('Harbor')
     expect(designWords('ai', std('diagonal'))).toBe('Gemini will design')
     expect(designWords('ai', undefined)).toBe('Gemini will design')
+    expect(designWords('ai', std('diagonal'), 'OpenAI')).toBe('OpenAI will design')
+    expect(designWords('ai', made('m', { name: 'Harbor', provider: 'openai' }), 'OpenAI')).toBe('Harbor')
   })
 })
 
@@ -177,6 +190,8 @@ describe('the lead of the Design part', () => {
       spark: false
     })
     expect(designLead('ai', undefined, 'ready', undefined)?.title).not.toContain('Designed by')
+    // the provider that writes layouts is named by its display name
+    expect(designLead('ai', std('diagonal'), 'ready', undefined, 'OpenAI')?.title).toBe('OpenAI will design')
     // a design imported from a file has no maker to name
     expect(designLead('ai', made('m'), 'ready', undefined)).toEqual({ title: 'Imported design', spark: false })
     // with no key the studio keeps that design: the lead names it and carries no "Not available" line
@@ -378,6 +393,7 @@ describe("the matrix's Design row", () => {
     const own = { source: 'standard' as const }
     const model = { source: 'model' as const }
     expect(nextWords({ next: 'design', current: own })).toBe('Gemini designs next')
+    expect(nextWords({ next: 'design', current: own }, 'OpenAI')).toBe('OpenAI designs next')
     expect(nextWords({ next: 'fallback', current: model })).toBe('Standard design next')
     expect(nextWords({ next: 'fallback', current: own })).toBeUndefined() // a standard design again: nothing new
     expect(nextWords({ next: 'keep', current: model })).toBeUndefined()

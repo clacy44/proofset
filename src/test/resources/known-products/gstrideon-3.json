@@ -1,0 +1,36 @@
+{
+  "name": "Framed Trail Print",
+  "idea": "A framed trail photograph at the end on a light ground with heavy capitals and an accented word.",
+  "direction": {
+    "arrangement": "inset",
+    "photo": {
+      "end": "end",
+      "square": "end",
+      "upright": "bottom",
+      "share": "regular",
+      "tone": "none",
+      "mask": "framed"
+    },
+    "ground": "surface",
+    "type": {
+      "set": "caps",
+      "align": "start",
+      "accent": "lastWord",
+      "size": "large",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "regular"
+    },
+    "badge": {
+      "shape": "pill",
+      "color": "primary"
+    }
+  }
+}

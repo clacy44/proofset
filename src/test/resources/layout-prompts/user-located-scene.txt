@@ -46,6 +46,11 @@ family: "fullbleed": write "type": "fullbleed"
 typeSet: write "typeSet": "kicker"
 the words sit on: primary (#0C3B49, dark) in every shape
 button: accent
+the words: aligned left in all five shapes
+the logo: topLeft in every shape
+the button: "shape": "pill", "icon": "arrow" in every shape
+the photograph: tone "none" in every shape
+The studio writes the alignment, the logo place, the button form, the type set and the tone of this candidate itself; spend your answer on where the picture goes, where the words go and what the decoration is.
 The photograph covers most of the artboard; the words sit on a block or a fade of one color that keeps clear of the product. Picture on the right in square and landscape, above the words in tall, portrait and skyscraper.
 motif: triangles: use at least two of cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight, triangle, triangleOutline in each of square, portrait and landscape and at least one in tall and skyscraper, and none of the words of another motif but texture marks. Put triangles of color in opposite corners of the artboard and one or two thin triangle outlines behind the edge of the picture.
 ground: faded: the photograph covers 100 or more of the 144 cells, and a fade over it holds the text area, in square, portrait and landscape.

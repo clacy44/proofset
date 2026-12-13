@@ -47,9 +47,12 @@ private fun refusal(status: HttpStatusCode, code: String, message: String) = Api
  * another page's request): no answer is kept by a cache, no request has a query string (a key is never in an address),
  * and a request that changes something is refused unless it names exactly the studio's own origin (the Origin header,
  * when there is one, is
- * "http://" and the Host header) and, when the browser says what kind of page asked, a page of the same origin.
+ * "http://" and the Host header) and, when the browser says what kind of page asked, a page of the same origin. The 403
+ * says [KeyRouteGuardConfig.refusal], which is the sentence for keys unless the route names another.
  */
-private val KeyRouteGuard = createRouteScopedPlugin("KeyRouteGuard") {
+internal val KeyRouteGuard = createRouteScopedPlugin("KeyRouteGuard", ::KeyRouteGuardConfig) {
+    val sentence = pluginConfig.refusal
+
     onCall { call ->
         call.response.header(HttpHeaders.CacheControl, "no-store")
 
@@ -64,12 +67,12 @@ private val KeyRouteGuard = createRouteScopedPlugin("KeyRouteGuard") {
         val ownOrigin = "http://" + call.request.headers[HttpHeaders.Host]
 
         if (origin != null && !origin.equals(ownOrigin, ignoreCase = true))
-            throw refusal(HttpStatusCode.Forbidden, "forbidden", "Keys can be changed only from the studio's own pages.")
+            throw refusal(HttpStatusCode.Forbidden, "forbidden", sentence)
 
         val fetchSite = call.request.headers["Sec-Fetch-Site"]?.trim()?.lowercase()
 
         if (fetchSite != null && fetchSite != "same-origin")
-            throw refusal(HttpStatusCode.Forbidden, "forbidden", "Keys can be changed only from the studio's own pages.")
+            throw refusal(HttpStatusCode.Forbidden, "forbidden", sentence)
     }
 }
 
@@ -135,7 +138,7 @@ private suspend fun ApplicationCall.typedKey(): String {
 }
 
 /** Throws the 409 of [lock], when there is one. */
-private fun refuseWhenLocked(lock: KeyLock?) {
+internal fun refuseWhenLocked(lock: KeyLock?) {
     if (lock != null)
         throw conflict(lock.code, lock.sentence)
 }

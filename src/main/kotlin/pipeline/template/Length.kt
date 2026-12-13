@@ -43,7 +43,7 @@ data class Length(val terms: List<LengthTerm>) {
 private val termPattern = Regex("(-?\\d+(?:\\.\\d+)?)\\s*(px|w|h|u)")
 
 /**
- * Parses `expr := term (("+" | "-") term)*` (C.3), for example "0.62w - 0.02u". Spaces are allowed between tokens.
+ * Parses `expr := term (("+" | "-") term)*`, for example "0.62w - 0.02u". Spaces are allowed between tokens.
  * Anything else, including an empty text or a unit other than w, h, u and px, throws [LengthException].
  */
 fun parseLength(text: String): Length {

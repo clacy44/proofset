@@ -582,7 +582,7 @@ class DocumentRoutesTest {
             assertEquals(HttpStatusCode.BadRequest, response.status, path + " -> " + response.bodyAsText())
         }
 
-        // An encoded dot is a spelling the guard refuses before any identifier is looked at (R1).
+        // An encoded dot is a spelling the guard refuses before any identifier is looked at.
         assertEquals(HttpStatusCode.NotFound, client.get("/api/campaigns/$GOLDEN/documents/%2e%2e/social-square/en").status)
         assertEquals(HttpStatusCode.BadRequest, client.delete("/api/campaigns/$GOLDEN/documents/con/social-square/en").status)
         assertEquals(HttpStatusCode.BadRequest, client.get("$SQUARE_ES_PATH/render.png?scale=3").status)

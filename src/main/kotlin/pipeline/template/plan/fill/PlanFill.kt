@@ -44,13 +44,15 @@ data class FillRefusal(
 /**
  * The plan [accepted] after the fill: [shapes] are the shapes that changed, [mends] say what was done in each (one
  * sentence per shape), and [refusals] are the growths the written rules refused. A plan the fill changes nothing in
- * comes back as it was.
+ * comes back as it was. [kept] are the shapes of a clearing of the full photographs ([clearFullPhotographs]) whose photograph was placed or cropped and whose layout is the one the words' fit chose: what the
+ * fit told of such a layout is still true (ThenCleared.kt); empty for every other fill.
  */
 class FilledPlan(
     val accepted: AcceptedPlan,
     val shapes: List<AspectClass>,
     val mends: List<Mend>,
-    val refusals: List<FillRefusal>
+    val refusals: List<FillRefusal>,
+    val kept: List<AspectClass> = emptyList()
 )
 
 /**
@@ -112,9 +114,9 @@ internal fun areasOf(layout: ShapeLayout): List<Area> = listOfNotNull(
     layout.badge?.area
 )
 
-/** The cells of the grid that lie in none of [layout]'s areas: (column, row) pairs. */
+/** The cells of the grid that lie in none of [layout]'s occupied areas (see [occupiedAreas]): (column, row) pairs. */
 internal fun freeCells(layout: ShapeLayout): List<Pair<Int, Int>> {
-    val areas = areasOf(layout)
+    val areas = occupiedAreas(layout)
     val cells = (0 until GRID).flatMap { row -> (0 until GRID).map { col -> col to row } }
 
     return cells.filter { (col, row) ->
@@ -128,9 +130,9 @@ internal fun freeCells(layout: ShapeLayout): List<Pair<Int, Int>> {
 
 /**
  * The sentences, one for each shape the plan writes, that say the shape is airy: more than [AIRY_CELLS] of its 144
- * cells lie in no area. Each names the empty rows, or the empty columns where no whole row is empty, and asks for them
- * to be given to the picture or the words. Only the designer asks this; the written rules never do, so a stored plan
- * still passes.
+ * cells lie in no area and under no device. Each names the empty rows, or the empty columns where no whole row is
+ * empty, and asks for them to be given to the picture or the words. Only the designer asks this; the written rules
+ * never do, so a stored plan still passes.
  */
 fun airyProblems(plan: LayoutPlan): List<String> = planShapes.mapNotNull { shape ->
     val layout = plan.layouts[shape] ?: return@mapNotNull null

@@ -123,13 +123,14 @@ class PlanPromptTest {
         serializer<T>().descriptor.let { d: SerialDescriptor -> (0 until d.elementsCount).map { d.getElementName(it) } }
 
     @Test
-    fun `the version is 18 until a wording or a limit changes`() = assertEquals(18, PROMPT_VERSION, "version 18: the instructions are spelled in American English; version 17: the request gives the words area that lets the headline be large, and the studio measures a small headline")
+    fun `the version is 23 until a wording or a limit changes`() = assertEquals(23, PROMPT_VERSION, "version 23: the direction may ask for a tilted headline in the bold and geometric styles; version 22: one candidate of a cut-out campaign may be assigned a toned backdrop in its cell, and the direction's text says the cut-out product stays in its colors on top; version 21: the direction's sentence on the accent says that a brand color that would not stand out as letters is kept on a plate; version 20: a candidate may be asked for an art direction that the studio expands by its laws, and the plan's own instructions are unchanged; version 19: the headline accent has the word middleLine and the instructions say what it does; version 18: the instructions are spelled in American English; version 17: the request gives the words area that lets the headline be large, and the studio measures a small headline")
 
     /**
      * The most characters the standing instructions take: the limit of version 10 (20 000) and the room for the three
-     * sentences of version 11 (script, brush, a level pill); version 12 (the banners) stays inside it.
+     * sentences of version 11 (script, brush, a level pill); version 12 (the banners) stays inside it. Version 19 adds
+     * the room for two sentences more (the plan's angle, the accent's middle line).
      */
-    private val PROMPT_LIMIT = 20_500
+    private val PROMPT_LIMIT = 20_800
 
     private fun recorded(name: String): String =
         (object {}.javaClass.getResourceAsStream("/layout-prompts/$name") ?: error("there is no recorded prompt $name")).use { String(it.readAllBytes(), Charsets.UTF_8) }
@@ -267,7 +268,7 @@ class PlanPromptTest {
     }
 
     @Test
-    fun `the standing instructions explain every decoration word in the words the contract gives, the one angle and the tint`() {
+    fun `the standing instructions explain every decoration word in the words the prompt specifies, the one angle and the tint`() {
         val text = planSystemPrompt()
 
         for (word in PanelShape.entries.filter { it.isDecor })
@@ -473,8 +474,13 @@ class PlanPromptTest {
         assertEquals("typeSet: write \"typeSet\": \"poster\"", lines[at + 2])
         assertEquals("the words sit on: primary ($primary, dark) in every shape", lines[at + 3])
         assertEquals("button: accent", lines[at + 4])
-        assertEquals(concepts[1].brief, lines[at + 5])
-        assertEquals("The other candidates of this request are an \"arch\" layout with the words on surface in the \"caps\" type set and an \"orbit\" layout with the words on accent in the \"kicker\" type set; yours must not look like them.", lines[at + 6])
+        assertEquals("the words: aligned right in square and landscape, centered in tall, portrait and skyscraper", lines[at + 5])
+        assertEquals("the logo: topRight in every shape", lines[at + 6])
+        assertEquals("the button: \"shape\": \"square\", \"icon\": \"none\" in every shape", lines[at + 7])
+        assertEquals("the photograph: tone \"none\" in every shape", lines[at + 8])
+        assertEquals("The studio writes the alignment, the logo place, the button form, the type set and the tone of this candidate itself; spend your answer on where the picture goes, where the words go and what the decoration is.", lines[at + 9])
+        assertEquals(concepts[1].brief, lines[at + 10])
+        assertEquals("The other candidates of this request are an \"arch\" layout with the words on surface in the \"caps\" type set and an \"orbit\" layout with the words on accent in the \"editorial\" type set; yours must not look like them: theirs put the picture on the right and on top in square, with the words aligned left and centered.", lines[at + 11])
         assertTrue("CANDIDATE 2 OF 3" in lines)
     }
 

@@ -214,7 +214,7 @@ try {
   const candidate = (await api('GET', BASE + '/api/assets/' + job1.result.assetIds[0])).json
   const sent = lastPost()
   check(
-    'Generate on Picture runs a real job: the request is the contract\'s and has no "purpose"',
+    'Generate on Picture runs a real job: the request is the API\'s and has no "purpose"',
     gotCandidate &&
       sent.productId === P1 &&
       sent.shape === '1:1' &&

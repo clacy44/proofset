@@ -3,6 +3,7 @@
  * action that helps. The reasons come from the studio (DocumentView.notShown); this file only words them.
  */
 import type { DropKind, NotShownSlot, RestoreOutcome } from '../../api/types'
+import { leftOutName } from '../../shared/deviceNames'
 import { slotName } from '../../shared/slotNames'
 import { briefHref } from '../inspectors/reach'
 import { picturesPath } from '../../shared/paths'
@@ -18,9 +19,12 @@ const ROW_NAMES: Readonly<Record<string, string>> = {
   logo: 'Logo lockup'
 }
 
-/** The name a layer of this slot has in the layers list, for the "Not shown" rows and what is said about them. */
-export function notShownName(slot: string): string {
-  return ROW_NAMES[slot] ?? slotName(slot)
+/**
+ * The name a layer of this slot has in the layers list, for the "Not shown" rows and what is said about them. [reason] is the layout's sentence about the slot: a
+ * decoration's slot alone does not say what it is, and where the sentence names its kind ("the seam's band was left out") the row says that, as the review's "Left out" line does.
+ */
+export function notShownName(slot: string, reason?: string): string {
+  return ROW_NAMES[slot] ?? leftOutName(slot, reason, slotName)
 }
 
 /** One or two words for why a slot is not shown. */

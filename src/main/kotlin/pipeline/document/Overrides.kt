@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 
-/** Properties that are never recorded as overrides: identity, linkage and bookkeeping (B.4). */
+/** Properties that are never recorded as overrides: identity, linkage and bookkeeping. */
 private val neverOverrides = setOf("type", "id", "name", "slot", "link", "overrides", "groupId", "locked")
 
 /** Properties a rebuild always keeps from the current document, whatever the template says. */
@@ -19,7 +19,7 @@ private fun encodeLayer(layer: Layer): JsonObject = documentJson.encodeToJsonEle
 private fun decodeLayer(obj: JsonObject): Layer = documentJson.decodeFromJsonElement(Layer.serializer(), obj)
 
 /**
- * What a save changes about overrides (B.4), for the server to run on every save: for each slot layer present in both
+ * What a save changes about overrides, for the server to run on every save: for each slot layer present in both
  * documents, every top-level property whose encoded value changed is added to the layer's overrides; a slot layer of
  * [old] missing from [new] adds its slot to removedSlots. Overrides already recorded are kept, so a client cannot clear
  * them with a save (resetting goes through its own route). Layers without a slot, and every other field, pass through.
@@ -69,7 +69,7 @@ private fun withOverrides(layer: Layer, overrides: Set<String>): Layer {
 }
 
 /**
- * Rebuilds a document from the template's new output without losing hand edits (B.4). [fresh] is what the template
+ * Rebuilds a document from the template's new output without losing hand edits. [fresh] is what the template
  * makes now for the same format, product and locale; [current] is what is saved. The result has every slot layer of
  * [fresh] that the user did not delete, each property named in the matching current layer's overrides copied from
  * current; the user-added layers unchanged; current's order, with a new slot layer placed directly above the nearest

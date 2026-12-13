@@ -102,7 +102,7 @@ internal data class BrandLook(
     val typography: Typography?
 )
 
-/** G.2 brand endpoints. */
+/** Brand endpoints. */
 fun Route.brandRoutes(app: StudioApp) {
     route("/brands") {
         get { call.respond(app.brands.ids().map { brandView(app, it) }) }

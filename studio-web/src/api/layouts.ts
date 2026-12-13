@@ -2,6 +2,7 @@
 import type {
   GenerateLayoutsRequest,
   JobStarted,
+  LayoutChoicesAnswer,
   LayoutList,
   LayoutQuery,
   MadeLayoutView,
@@ -12,6 +13,10 @@ import { type RequestOptions, request, seg } from './http'
 /** 202: a job of kind designLayout. Refusals before it (409 provider_unavailable, 422 invalid and legal_required, 409 conflict and layout_limit, 429 busy) start no job. */
 export const designLayouts = (campaignId: string, body: GenerateLayoutsRequest = {}, o?: RequestOptions) =>
   request<JobStarted>('POST', '/api/campaigns/' + seg(campaignId) + '/layouts/generate', body, o)
+
+/** Which style goes with which density, from the studio. 404 from a studio that does not have the route yet. */
+export const layoutChoices = (o?: RequestOptions) =>
+  request<LayoutChoicesAnswer>('GET', '/api/layouts/choices', undefined, o)
 
 /** Newest first. campaignId is the campaign a layout was made for, not the brand. */
 export const listLayouts = (query: LayoutQuery = {}, o: RequestOptions = {}) =>

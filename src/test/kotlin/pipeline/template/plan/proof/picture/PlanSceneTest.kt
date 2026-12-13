@@ -135,7 +135,7 @@ class PlanSceneTest {
         // The example plan's tall panels: the second lies over the picture, in the third row of the window.
         val accepted = AcceptedPlan(basePlan, compiled(basePlan))
         val told = problems(accepted)
-        assertTrue(told.any { it.startsWith("tall panel 2 (Half-page 300x600): it covers 38% of the product, which lies in columns 4 to 7 and rows 0 to 3 (counted from 0); move panel 2 off the product") }, told.toString())
+        assertTrue(told.any { it.startsWith("tall panel 2 (Half-page 300x600): it covers 38% of the product, which lies in columns 4 to 7 and rows 0 to 3 (counted from 0); slide panel 2 along its edge") }, told.toString())
         assertEquals(told.filter { " it covers " in it }, problems(fit(accepted).accepted).filter { " it covers " in it }, "the fit leaves the panel where the model put it")
     }
 

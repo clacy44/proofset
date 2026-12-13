@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.design
 
+import io.github.clacy44.creative.pipeline.generate.AnswerSchema
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.LayoutReply
 import io.github.clacy44.creative.pipeline.generate.LayoutWriter
@@ -10,6 +11,7 @@ import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.design.layout.plainPath
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.job.JobFailure
@@ -58,14 +60,15 @@ class DesignStageUnexpectedFailureTest {
             system: String,
             prompt: String,
             pictures: List<PromptPicture>,
-            thinking: String?
+            thinking: String?,
+            schema: AnswerSchema
         ): LayoutReply = error("no call is made")
     }
 
     private fun appWith(writer: LayoutWriter, built: AtomicInteger = AtomicInteger()): StudioApp {
         val app = StudioApp(
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder),
-            mapOf("GEMINI_API_KEY" to FAKE_KEY),
+            plainPath + mapOf("GEMINI_API_KEY" to FAKE_KEY),
             // recorded before systems (prompt 12 and earlier)
             designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("only the placeholder picture provider is built here") },

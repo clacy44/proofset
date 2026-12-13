@@ -3,8 +3,11 @@ package io.github.clacy44.creative.pipeline.template.plan.concept
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.model.FillRole
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureTone
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanLayouts
 import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
 import io.github.clacy44.creative.pipeline.template.plan.model.Role
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.prompt.ExampleKind
 import io.github.clacy44.creative.pipeline.template.plan.systemPlan
@@ -74,7 +77,7 @@ class SystemConceptsTest {
 
     @Test
     fun `the diagonal candidate alternates between the two diagonal systems from one request to the next`() {
-        for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT))
+        for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT, PictureKind.PACK_SHOT))
             for (count in 1..3) {
                 // The rounds whose candidates hold the diagonal family.
                 val systems = (0..11).flatMap { round -> withSystems(count, kind, round)
@@ -85,9 +88,8 @@ class SystemConceptsTest {
                 systems.zipWithNext().forEach { (a, b) -> assertTrue(a != b && a != null && b != null, "$kind $count: $systems") }
             }
 
-        // A pack shot and a campaign with no photograph are offered the script system only, so it is the one every
-        // time.
-        for (kind in listOf(PictureKind.PACK_SHOT, null)) {
+        // A campaign with no photograph is offered the script system only, so it is the one every time.
+        for (kind in listOf(null)) {
             val systems = (0..11).flatMap { round -> withSystems(3, kind, round)
                 .filter { it.family == PlanType.DIAGONAL }
                 .map { it.system } }
@@ -129,6 +131,50 @@ class SystemConceptsTest {
             "the picture facts of a product on its own backdrop say it is a cut-out"
         )
     }
+
+    @Test
+    fun `a pack shot carries the red system when its trial cleared it, and its stance asks for no tone, while with no trial only the script system is carried`() {
+        val cleared = setOf("red-geometric", "flash-script", "calm-round")
+        val tried = (0..11).flatMap { round ->
+            conceptsFor(3, PictureKind.PACK_SHOT, tokens, round, TypeSet.entries, systemSpecs, cutOut = false, cleared = cleared)
+        }
+        val untried = (0..11).flatMap { round ->
+            conceptsFor(3, PictureKind.PACK_SHOT, tokens, round, TypeSet.entries, systemSpecs, cutOut = false)
+        }
+
+        assertEquals(setOf("red-geometric", "flash-script", "calm-round"), tried.mapNotNull { it.system }.toSet())
+        assertEquals(setOf("flash-script"), untried.mapNotNull { it.system }.toSet())
+        for (concept in tried.filter { it.system != null }) assertEquals(PictureTone.NONE, concept.stance?.tone, concept.id)
+        assertEquals(
+            PictureTone.DEEP,
+            systemSpecs.single { it.id == "red-geometric" }.tone,
+            "the premise: the red system's own plan has a deep tone, which the stance drops"
+        )
+    }
+
+    @Test
+    fun `the tone a system is checked for is the stance's, so a pack shot's red system passes with an untoned picture and a scene's red system does not`() {
+        val red = systemSpecs.single { it.id == "red-geometric" }
+        val untoned = red.plan.copy(
+            layouts = PlanLayouts(
+                skyscraper = red.plan.layouts.skyscraper.untoned(),
+                tall = red.plan.layouts.tall.untoned(),
+                portrait = red.plan.layouts.portrait.untoned(),
+                square = red.plan.layouts.square.untoned(),
+                landscape = red.plan.layouts.landscape.untoned()
+            )
+        )
+        val onPack = conceptsFor(8, PictureKind.PACK_SHOT, tokens, 0, TypeSet.entries, systemSpecs, cutOut = false, cleared = setOf("red-geometric"))
+            .single { it.system == "red-geometric" }
+        val onScene = conceptsFor(8, PictureKind.SCENE, tokens, 0, TypeSet.entries, systemSpecs, cutOut = true)
+            .single { it.system == "red-geometric" }
+
+        assertEquals(emptyList(), systemProblems(untoned, onPack), "no tone is asked of a pack shot's photograph")
+        assertTrue(systemProblems(untoned, onScene).single().contains("the photograph tone"), "a scene's red system keeps the tone of its plan")
+        assertEquals(emptyList(), systemProblems(red.plan, onScene))
+    }
+
+    private fun ShapeLayout.untoned(): ShapeLayout = copy(picture = picture?.copy(tone = PictureTone.NONE))
 
     @Test
     fun `a system can sit on the first candidate`() {

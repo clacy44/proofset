@@ -60,7 +60,7 @@ const val DEFAULT_ASSET_PAGE = 60
 const val MAX_ASSET_PAGE = 100
 
 /**
- * The asset library (F.1): assets/<id>/asset.json, original.png|jpg (written once, never rewritten) and thumb.jpg. An
+ * The asset library: assets/<id>/asset.json, original.png|jpg (written once, never rewritten) and thumb.jpg. An
  * asset exists once its asset.json does, which is written last. The index of asset.json files is read from disk on
  * first use and kept in memory; the server is a single process, so every change goes through here.
  */

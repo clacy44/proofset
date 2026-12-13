@@ -4,7 +4,6 @@ import io.github.clacy44.creative.pipeline.document.style.ImageTone
 import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import java.awt.image.BufferedImage
 import java.util.WeakHashMap
-import kotlin.math.pow
 
 /**
  * A tone with its tint color looked up: what [toned] needs and what the cache of toned pictures is keyed by, with the
@@ -30,32 +29,15 @@ internal fun resolveTone(tone: ImageTone, tokens: BrandTokens): ResolvedTone? = 
     else -> ResolvedTone(mode = ToneMode.MONO, tint = 0, amount = 0)
 }
 
-/**
- * The gamma that [deepLevels] darkens the grays by, and the contrast it then stretches them by around [DEEP_PIVOT] (a
- * gray of 0 to 1).
- */
-private const val DEEP_GAMMA = 2.0
-private const val DEEP_CONTRAST = 1.4
-private const val DEEP_PIVOT = 0.45
-
-/**
- * What each gray of 0 to 255 becomes in a deep tone: the gray raised to [DEEP_GAMMA], then moved away from [DEEP_PIVOT]
- * by [DEEP_CONTRAST], held between black and white.
- */
-private val deepLevels: IntArray = IntArray(256) { gray ->
-    val dark = (gray / 255.0).pow(DEEP_GAMMA)
-    (((dark - DEEP_PIVOT) * DEEP_CONTRAST + DEEP_PIVOT) * 255 + 0.5).toInt().coerceIn(0, 255)
-}
-
 // Toned copies of pictures, held as long as the picture is: a photograph is toned once however many sizes are drawn
 // from it. Weak keys: they go with the picture.
 private val tonedCopies = WeakHashMap<BufferedImage, MutableMap<ResolvedTone, BufferedImage>>()
 
 /**
  * [image] in [tone]: every pixel's red, green and blue are its luminance (0.299, 0.587 and 0.114 of them, so a gray
- * stays the same gray), for a deep tone that gray is then darkened and stretched by [deepLevels], and for a tinted tone
- * each is moved towards the tint's channel by the tone's share. Alpha is kept. The copy is cached by picture and tone;
- * a null tone gives [image] itself.
+ * stays the same gray), for a deep tone that gray is then darkened and stretched by [deepLevels] (DeepCurve.kt), and for a
+ * tinted tone each is moved toward the tint's channel by the tone's share. Alpha is kept. The copy is cached by picture
+ * and tone; a null tone gives [image] itself.
  */
 internal fun toned(image: BufferedImage, tone: ResolvedTone?): BufferedImage {
     if (tone == null)

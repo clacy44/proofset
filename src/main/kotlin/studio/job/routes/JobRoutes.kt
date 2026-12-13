@@ -24,7 +24,7 @@ private fun statusText(status: JobStatus) = studioJson
     .trim('"')
 
 /**
- * G.2 jobs: a campaign's job list (without events), one job, its event stream and its cancellation. The stream is
+ * Jobs: a campaign's job list (without events), one job, its event stream and its cancellation. The stream is
  * text/event-stream: each event is "id: <seq>", "event: <type>", "data: <JobEvent JSON>"; a request with Last-Event-ID
  * gets only the events after that number; a comment line is sent whenever nothing happened for 15 seconds; "event: end"
  * closes it after the job has ended.

@@ -1,0 +1,9 @@
+{
+  "event": "export.finished",
+  "campaignId": "spring-tea",
+  "exportId": "exp_0123456789ab",
+  "format": "jpeg",
+  "sent": 1,
+  "held": 0,
+  "skipped": []
+}

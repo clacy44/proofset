@@ -67,7 +67,7 @@ fun pausableApp(dir: Path, pause: SavePause): StudioApp =
 fun changedKit(brand: Brand, meta: BrandKitMeta): Pair<Brand, BrandKitMeta> =
     brand.copy(name = brand.name + " (changed)", accentColor = "#00AA55") to meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1)
 
-/** A brand kit's content and its revision are one saved pair (R2). */
+/** A brand kit's content and its revision are one saved pair. */
 class BrandPairTest {
     @TempDir
     lateinit var dir: Path

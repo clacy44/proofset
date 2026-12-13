@@ -47,6 +47,7 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
   const writer = useWriter()
   const toast = useToast()
   const [params, setParams] = useSearchParams()
+  const routeState = useLocation().state
   const base = useRef<Campaign>(view.campaign)
   // How many approvals count, as the studio last said: what the frame holds at this render (the page, then each answer to a save).
   const approvedNow = useRef(view.counts.approved)
@@ -215,9 +216,10 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
           n.delete('lang')
           return n
         },
-        { replace: true }
+        // The router state stays: a notice that brought the person here has left an intent for the Design part, which is drawn once its designs are read.
+        { replace: true, state: routeState }
       ),
-    [setParams]
+    [setParams, routeState]
   )
 
   return (

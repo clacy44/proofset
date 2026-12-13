@@ -1,0 +1,417 @@
+/*
+ * The activity indicator, its list and its notices. Paper and ink; the vermilion only for marks and rings. Every value is a token of
+ * app/theme.css. Quiet by intent: nothing moves except one ring when a job ends and the notice's short slide in, and neither moves
+ * under reduced motion.
+ */
+
+/* ---- the indicator ------------------------------------------------------------------------------------------------------------ */
+.act {
+  position: relative;
+  display: inline-flex;
+}
+.act-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  max-width: 260px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 var(--fs-small) var(--f-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--t) var(--ease),
+    border-color var(--t) var(--ease),
+    color var(--t) var(--ease);
+}
+.act-pill:hover {
+  background: var(--paper-2);
+}
+.act-pill:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.act-pill:not([data-state='idle']) {
+  background: var(--sheet);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+.act-pill:not([data-state='idle']):hover {
+  background: var(--paper-2);
+}
+.act-pill .spin {
+  color: var(--vm);
+}
+.act-pill-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.act-pill .mono {
+  font-size: var(--fs-caption);
+}
+.act-dot {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vm);
+}
+.act-pill[data-tone='block'] .act-dot {
+  background: var(--block);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .act-pill[data-flash] {
+    animation: act-flash 900ms var(--ease-out);
+  }
+}
+@keyframes act-flash {
+  from {
+    box-shadow: 0 0 0 0 var(--vm-t);
+  }
+  40% {
+    box-shadow: 0 0 0 6px var(--vm-t);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-pill .spin {
+    animation: none;
+    border-top-color: currentColor;
+    opacity: 0.55;
+  }
+  .act .prog-indeterminate > i {
+    animation: none;
+    width: 100%;
+    opacity: 0.35;
+  }
+}
+/* Narrow windows keep the mark and the label for a screen reader, and drop the words. */
+@media (max-width: 700px) {
+  .act-pill {
+    padding: 0 10px;
+  }
+  .act-pill-text {
+    display: none;
+  }
+}
+
+/* ---- the list ----------------------------------------------------------------------------------------------------------------- */
+.act-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-menu);
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  background: var(--sheet);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-sheet);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
+}
+.act-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 12px 16px 4px;
+}
+.act-head-title {
+  margin: 0;
+  font: 600 var(--fs-h4) / 1.2 var(--f-title);
+  color: var(--ink);
+}
+.act-empty {
+  margin: 0;
+  padding: 8px 16px 18px;
+  font: 400 var(--fs-small) / 1.5 var(--f-ui);
+  color: var(--ink-3);
+}
+.act-section-h {
+  margin: 0;
+  padding: 8px 16px 4px;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.act-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.act-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 16px;
+  border-top: 1px solid var(--rule-soft);
+}
+.act-row:hover {
+  background: var(--paper-2);
+}
+.act-row-mark {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  color: var(--vm);
+}
+.act-row .act-ok {
+  color: var(--ok);
+}
+.act-row .act-bad {
+  color: var(--block);
+}
+.act-dash {
+  width: 10px;
+  height: 1.5px;
+  background: var(--ink-4);
+}
+.act-row-main {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.act-open {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.act-open:disabled {
+  cursor: default;
+}
+.act-open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.act-row-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 var(--fs-ui) / 1.3 var(--f-ui);
+  color: var(--ink);
+}
+.act-row-title .act-dot {
+  width: 6px;
+  height: 6px;
+}
+.act-row-ctx {
+  font: 400 var(--fs-small) / 1.35 var(--f-ui);
+  color: var(--ink-3);
+}
+.act-row-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.act-row-line .mono {
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+.act-row-meta {
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+/* ---- the notices -------------------------------------------------------------------------------------------------------------- */
+.act-notices {
+  position: fixed;
+  /* Bottom left, just above the strip that says where everything is saved (app/shell.css, --storage-line-h). */
+  bottom: calc(var(--storage-line-h, 24px) + var(--sp-3));
+  left: var(--sp-4);
+  z-index: var(--z-toast);
+  /* Reversed: the newest notice is the first child and sits nearest the corner; the others stack upward. */
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  width: min(340px, calc(100vw - 32px));
+  pointer-events: none;
+}
+/* While the list is open the notices rest: each of them is a row in it, and they would cover it. */
+:root:has(.act-panel) .act-notices {
+  display: none;
+}
+.act-notice {
+  position: relative;
+  display: grid;
+  /* Row one: the mark, the title, the close. Row two: the place with the time, and the action at the right. */
+  grid-template-columns: 32px minmax(0, 1fr) 20px;
+  grid-template-areas:
+    'mark title x'
+    'foot foot foot';
+  gap: 8px 12px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 12px 12px 18px;
+  overflow: hidden;
+  background: var(--sheet);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-2);
+  pointer-events: auto;
+}
+.act-notice::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--vm);
+}
+.act-notice.is-failed::before {
+  background: var(--block);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .act-notice {
+    animation: act-in 220ms var(--ease-out);
+  }
+}
+@keyframes act-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.act-pic {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--paper-2);
+}
+.act-mark {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--vm-t);
+  color: var(--vm);
+}
+.act-mark.is-failed {
+  background: var(--block-tint);
+  color: var(--block);
+}
+.act-body {
+  display: contents;
+}
+.act-notice > :is(.act-pic, .act-mark) {
+  grid-area: mark;
+}
+.act-notice .act-title {
+  grid-area: title;
+}
+.act-notice .act-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.act-notice .act-sub {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.act-notice > .act-x {
+  grid-area: x;
+}
+.act-notice .act-title,
+.act-notice .act-ctx,
+.act-notice .act-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.act-notice .act-pic {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+.act-notice .act-ctx,
+.act-notice .act-line {
+  margin: 0;
+}
+.act-title {
+  margin: 0;
+  font: 600 var(--fs-body) / 1.25 var(--f-title);
+  color: var(--ink);
+}
+.act-ctx {
+  margin: 1px 0 0;
+  font: 400 var(--fs-small) / 1.3 var(--f-ui);
+  color: var(--ink-3);
+}
+.act-line {
+  margin: 2px 0 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.act-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-4);
+  cursor: pointer;
+}
+.act-x:hover {
+  color: var(--ink);
+}
+.act-x:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.act-more {
+  align-self: flex-end;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sheet);
+  box-shadow: var(--lift-1);
+  color: var(--ink-2);
+  font: 600 var(--fs-small) var(--f-ui);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.act-more:hover {
+  color: var(--ink);
+}
+.act-more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

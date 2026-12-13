@@ -74,6 +74,16 @@ class KeyStore(
     /** Every key value held since the start, replaced and removed ones included. */
     fun held(): List<String> = heldValues.toList()
 
+    /**
+     * Holds [value] as [held] does the keys: it is cleaned from every message from here on, and stays held until the
+     * studio is started again, also when the setting it came from is replaced or removed. For a secret that is not a
+     * provider key (the delivery webhook's key and the secret part of its address); a blank value is not held.
+     */
+    fun hold(value: String) {
+        if (value.isNotBlank())
+            heldValues.add(value)
+    }
+
     /** The key of [key] now and the version it has, read together. */
     fun snapshotOf(key: ProviderKey): KeySnapshot {
         val now = state.get()

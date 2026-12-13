@@ -101,7 +101,7 @@ export interface EffectsSectionProps {
   outline?: { value: Stroke | undefined; onChange: (value: Stroke | undefined, coalesce: boolean) => void }
 }
 
-/** Shadow, and for text an outline (contract I.4). */
+/** Shadow, and for text an outline. */
 export function EffectsSection({ shadow, onShadow, outline }: EffectsSectionProps) {
   return (
     <Section title="Effects">

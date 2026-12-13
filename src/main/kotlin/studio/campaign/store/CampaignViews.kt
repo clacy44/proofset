@@ -36,7 +36,7 @@ import io.github.clacy44.creative.studio.workspace.UnsafePathException
 fun isFailedCell(built: Boolean, failure: LayoutFailure?): Boolean = !built && failure != null
 
 /**
- * Builds the read models of a campaign: its status and counts (F.2), the expected keys, and the list summary. Status is
+ * Builds the read models of a campaign: its status and counts, the expected keys, and the list summary. Status is
  * computed on every read and never stored, so it cannot go out of date.
  */
 class CampaignViews(

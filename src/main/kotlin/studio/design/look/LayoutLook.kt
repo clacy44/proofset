@@ -145,7 +145,7 @@ private fun grayBox(layer: Layer) = Layer.Shape(
 
 /**
  * [DesignPictures.lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no
- * other picture is ever asked for.
+ * other picture is ever asked for. The look draws [formats]; a repair request draws the sizes of the shapes it names.
  */
 internal suspend fun lookRendersOf(
     template: Template,
@@ -154,7 +154,8 @@ internal suspend fun lookRendersOf(
     fonts: FontRegistry,
     images: ImageSource,
     heroAsset: String,
-    sent: SentWords
+    sent: SentWords,
+    formats: List<Format> = lookFormats()
 ): List<LookRender> = withContext(Dispatchers.Default) {
     val only = ImageSource { ref -> if (ref == heroAsset) images.image(ref) else null }
     val renderContext = RenderContext(
@@ -164,7 +165,7 @@ internal suspend fun lookRendersOf(
         locale = Locale.forLanguageTag(content.locale)
     )
 
-    lookFormats().mapIndexed { i, format ->
+    formats.mapIndexed { i, format ->
         val result = buildDocument(
             template = template,
             format = format,
@@ -179,7 +180,7 @@ internal suspend fun lookRendersOf(
 
         LookRender(
             format = format,
-            shape = layoutClassOf(format),
+            shape = layoutClassOf(template, format),
             size = size,
             picture = PromptPicture(
                 encodePng(renderDocument(drawn, renderContext, scale).image),

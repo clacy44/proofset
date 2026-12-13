@@ -207,7 +207,7 @@ private class GenerationPlan(
 }
 
 /**
- * Hero image generation (H.1): a GENERATE_HERO job that asks a provider for [GenerateHeroRequest.count] pictures, at
+ * Hero image generation: a GENERATE_HERO job that asks a provider for [GenerateHeroRequest.count] pictures, at
  * most two at once, and saves each as a CANDIDATE asset the moment it arrives, so a cancelled job keeps what had
  * finished. The prompt is the pipeline's (hero/HeroPrompt.kt: [heroPromptFrom] of the creative part, which the person
  * may edit); the generator is the pipeline's (generate/Generators.kt chooseGenerator, through
@@ -262,7 +262,7 @@ class HeroGeneration(
         return PromptSuggestion(creative, fullPrompt)
     }
 
-    /** Checks [request] and queues the job (400, 404, 409 provider_unavailable, 422 as G.2 says). */
+    /** Checks [request] and queues the job (400, 404, 409 provider_unavailable, 422). */
     suspend fun start(campaignId: String, request: GenerateHeroRequest): Job {
         val plan = plan(campaignId, request)
         val asJson = studioJson.encodeToJsonElement(GenerateHeroRequest.serializer(), request) as JsonObject

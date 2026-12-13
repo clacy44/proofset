@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.design.layout
 
+import io.github.clacy44.creative.pipeline.generate.AnswerSchema
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.generate.LayoutCallFacts
 import io.github.clacy44.creative.pipeline.generate.LayoutCutOff
@@ -20,6 +21,8 @@ import io.github.clacy44.creative.pipeline.generate.SubjectUnusable
 import io.github.clacy44.creative.pipeline.generate.gemini.RateLimitedFailure
 import io.github.clacy44.creative.pipeline.template.plan.codec.MAX_PLAN_TEXT
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
+import io.github.clacy44.creative.pipeline.template.plan.prompt.cast.castSystemPrompt
+import io.github.clacy44.creative.pipeline.template.plan.prompt.direction.directionSystemPrompt
 import io.github.clacy44.creative.pipeline.template.plan.prompt.planSystemPrompt
 import io.github.clacy44.creative.studio.design.model.LayoutAnswerFile
 import io.github.clacy44.creative.studio.design.picture.LocateCall
@@ -38,6 +41,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+/** What the providerCall event and the answer file call a call that asked for an art direction. */
+private const val DIRECTION_ANSWER = "direction"
+
+/** What the providerCall event and the answer file call a call that asked for the cast of a request. */
+private const val CAST_ANSWER = "cast"
+
+/** The word that names [answer] in the providerCall event and the answer file; null for a plan, which is not named. */
+private fun answerWordOf(answer: AnswerSchema): String? = when (answer) {
+    AnswerSchema.PLAN -> null
+    AnswerSchema.DIRECTION -> DIRECTION_ANSWER
+    AnswerSchema.CAST -> CAST_ANSWER
+}
 
 /**
  * The calls of a layout job to the provider: the locating call and the layout calls, with the providerCall event, the
@@ -70,7 +86,7 @@ class ProviderCalls(
      */
     private fun locateCall(jobContext: JobContext, plan: DesignPlan, locator: SubjectLocator, call: LocateCall) {
         val seconds = "%.1f".format(Locale.ROOT, call.ms / 1000.0)
-        val provider = locator.id.replaceFirstChar { it.uppercase() }
+        val provider = providerLabelOf(locator.id)
         val location = call.location
 
         val failure = when (location) {
@@ -113,7 +129,10 @@ class ProviderCalls(
         return original is RateLimitedFailure
     }
 
-    /** One call, reported with a providerCall event that holds its measured time, whether it came back or not. */
+    /**
+     * One call, reported with a providerCall event that holds its measured time, whether it came back or not. [renderMs]
+     * is the time the drawings that go with a repair request took, in the event as "renderMs" when there were some.
+     */
     internal suspend fun call(
         jobContext: JobContext,
         plan: DesignPlan,
@@ -123,16 +142,23 @@ class ProviderCalls(
         pictures: List<PromptPicture>,
         kind: String,
         thinking: String?,
-        layout: Int? = null
+        layout: Int? = null,
+        renderMs: Long? = null,
+        answer: AnswerSchema = AnswerSchema.PLAN
     ): LayoutReply {
         val started = TimeSource.Monotonic.markNow()
 
         try {
             val reply = plan.writer.write(
-                system = planSystemPrompt(),
+                system = when (answer) {
+                    AnswerSchema.PLAN -> planSystemPrompt()
+                    AnswerSchema.DIRECTION -> directionSystemPrompt()
+                    AnswerSchema.CAST -> castSystemPrompt()
+                },
                 prompt = prompt,
                 pictures = pictures,
-                thinking = thinking
+                thinking = thinking,
+                schema = answer
             )
             providerCall(
                 jobContext = jobContext,
@@ -146,7 +172,9 @@ class ProviderCalls(
                 kind = kind,
                 pictures = pictures.size,
                 thinking = thinking,
-                layout = layout
+                layout = layout,
+                renderMs = renderMs,
+                answer = answer
             )
 
             return reply
@@ -166,7 +194,9 @@ class ProviderCalls(
                 kind = kind,
                 pictures = pictures.size,
                 thinking = thinking,
-                layout = layout
+                layout = layout,
+                renderMs = renderMs,
+                answer = answer
             )
 
             throw e
@@ -185,14 +215,16 @@ class ProviderCalls(
         kind: String,
         pictures: Int,
         thinking: String?,
-        layout: Int? = null
+        layout: Int? = null,
+        renderMs: Long? = null,
+        answer: AnswerSchema = AnswerSchema.PLAN
     ) {
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
 
         val message = if (failure == null) {
-            "Gemini returned a layout in $seconds s."
+            "${providerName(plan.writer)} returned a layout in $seconds s."
         } else {
-            "Gemini did not return a layout after $seconds s: $failure"
+            "${providerName(plan.writer)} did not return a layout after $seconds s: $failure"
         }
 
         emitProviderCall(
@@ -209,7 +241,11 @@ class ProviderCalls(
             kind = kind,
             pictures = pictures,
             thinking = thinking
-        ) { layout?.let { put("layout", it) } }
+        ) {
+            layout?.let { put("layout", it) }
+            renderMs?.let { put("renderMs", it) }
+            answerWordOf(answer)?.let { put("answer", it) }
+        }
     }
 
     /**
@@ -276,9 +312,9 @@ class ProviderCalls(
 
     /**
      * What a person may be told of a failed call: the status line and the service's own reason, or what kind of failure
-     * it was, and never a class name.
+     * it was, and never a class name. A call that is not for a layout says what it was asked to do with [verb] and [what].
      */
-    internal fun failureSentence(writer: LayoutWriter, failure: Exception): String {
+    internal fun failureSentence(writer: LayoutWriter, failure: Exception, verb: String = "make", what: String = "a layout"): String {
         // A call that failed after its schema was dropped is told as the failure it came to.
         val e = (failure as? SchemaDroppedFailure)?.original ?: failure
         val known = e is ImageGenerationException || e is IOException
@@ -288,18 +324,19 @@ class ProviderCalls(
                 providerId = providerName(writer),
                 e = e,
                 secrets = secretSource.secretValues(),
-                what = "a layout"
+                what = what,
+                verb = verb
             )
 
         // Only the kind of failure is logged: the message of an unexpected exception may hold what a provider or a
         // transport echoed, a key among it.
         serverLog.error("A layout call failed with an unexpected ${e.javaClass.name}.")
 
-        return "${providerName(writer)} could not make a layout."
+        return "${providerName(writer)} could not $verb $what."
     }
 
-    /** The provider as a person reads it: "Gemini". */
-    private fun providerName(writer: LayoutWriter) = writer.id.replaceFirstChar { it.uppercase() }
+    /** The provider as a person reads it: "Gemini", "OpenAI". */
+    private fun providerName(writer: LayoutWriter) = providerLabelOf(writer.id)
 
     /**
      * The text of an answer, for the file and for a repair: what the provider said, cut to what is read, and with no
@@ -323,6 +360,10 @@ class ProviderCalls(
         return redactSecrets(shown.take(MAX_PLAN_TEXT), secrets)
     }
 
+    /**
+     * Keeps the answer of call [attempt] of the candidate (or, for [index] 0, of the job's own cast) in its file, with what came
+     * of it; the file says which instructions asked by [promptVersion], the plan's unless the call has its own.
+     */
     internal fun record(
         plan: DesignPlan,
         jobContext: JobContext,
@@ -337,11 +378,13 @@ class ProviderCalls(
         kind: String = "compose",
         pictures: List<PromptPicture> = emptyList(),
         thinking: String? = null,
-        fitted: List<String> = emptyList()
+        fitted: List<String> = emptyList(),
+        schema: AnswerSchema = AnswerSchema.PLAN,
+        promptVersion: Int = PROMPT_VERSION
     ) {
         val secrets = secretSource.secretValues()
         val file = LayoutAnswerFile(
-            promptVersion = PROMPT_VERSION,
+            promptVersion = promptVersion,
             provider = plan.writer.id,
             model = plan.writer.model,
             userPrompt = redactSecrets(prompt, secrets),
@@ -353,7 +396,8 @@ class ProviderCalls(
             kind = kind,
             pictures = pictures.map { it.label },
             thinkingLevel = thinking,
-            fitted = fitted
+            fitted = fitted,
+            answerKind = answerWordOf(schema)
         )
 
         layouts.writeAnswer(

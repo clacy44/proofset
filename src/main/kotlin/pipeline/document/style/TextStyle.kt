@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.pipeline.document.style
 
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -14,18 +15,38 @@ data class FontRef(
 )
 
 /**
- * One line of a text in another color: the first or the last of the lines with words that the text is set in
- * (DrawText.kt, accentLineIndex).
+ * One line or one word of a text in another color. By default ([target] LINE) it is the first, the middle or the last
+ * of the lines with words that the text is set in (DrawText.kt, accentLineIndex), named by [line]. For FIRST_WORD and
+ * LAST_WORD it is the first or the last word of the text, wherever the lines break, and [line] is not read; [font],
+ * when it is set, is the face that word is set in (the line's own face where it is null, or where the face has no
+ * glyph for the word). [target] is never written when it is LINE and [font] never when it is null, so a document with a
+ * line accent keeps its bytes. A [plate] puts a solid plate of its color behind what the accent colors, which is then set in [color]; it
+ * is never written when it is null.
  */
 @Serializable
 data class TextAccent(
     val line: AccentLine,
-    val color: ColorRef
+    val color: ColorRef,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val target: AccentTarget = AccentTarget.LINE,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val font: FontRef? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val plate: AccentPlate? = null
 )
+
+/** What an accent colors: a whole line, or the first or the last word of the text. */
+@Serializable
+enum class AccentTarget {
+    @SerialName("line") LINE,
+    @SerialName("firstWord") FIRST_WORD,
+    @SerialName("lastWord") LAST_WORD,
+}
 
 @Serializable
 enum class AccentLine {
     @SerialName("first") FIRST,
+    @SerialName("middle") MIDDLE,
     @SerialName("last") LAST,
 }
 

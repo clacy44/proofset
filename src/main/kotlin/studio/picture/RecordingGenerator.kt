@@ -102,14 +102,15 @@ fun providerFailureMessage(generator: ImageGenerator, e: Throwable, secrets: Col
     providerFailureMessage(generator.id, e, secrets)
 
 /**
- * [providerFailureMessage] for any provider, a writer of layouts included: [providerId] names it, and [what] says what
- * it was asked to make.
+ * [providerFailureMessage] for any provider, a writer of layouts included: [providerId] names it, and [verb] and [what] say
+ * what it was asked to do ("make the picture" unless the caller says otherwise).
  */
 fun providerFailureMessage(
     providerId: String,
     e: Throwable,
     secrets: Collection<String> = emptyList(),
-    what: String = "the picture"
+    what: String = "the picture",
+    verb: String = "make"
 ): String {
     val message = when (e) {
         is ImageGenerationException -> {
@@ -118,11 +119,11 @@ fun providerFailureMessage(
             if (failure != null)
                 failure.summary + (failure.reason?.let { ": " + cleanReason(it) } ?: "")
             else
-                e.message?.lineSequence()?.first()?.take(MAX_MESSAGE) ?: "$providerId could not make $what."
+                e.message?.lineSequence()?.first()?.take(MAX_MESSAGE) ?: "$providerId could not $verb $what."
         }
         is SocketTimeoutException -> "$providerId did not answer in time."
         is IOException -> "$providerId could not be reached."
-        else -> "$providerId could not make $what (" + e.javaClass.simpleName + ")."
+        else -> "$providerId could not $verb $what (" + e.javaClass.simpleName + ")."
     }
 
     return redactSecrets(links.replace(message, "[link removed]"), secrets)

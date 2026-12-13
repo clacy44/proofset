@@ -152,7 +152,9 @@ class PlanMendTest {
     @Test
     fun `a panel that is trimmed or moved keeps off every word area and moves at most two cells`() {
         val tall = answerPlan("mend-crossing-trim-one-cell")
-        fun withOval(area: Area) = tall.withShape(AspectClass.TALL) { layout -> layout.copy(panels = layout.panels.mapIndexed { i, panel -> if (i == 1) panel.copy(area = area) else panel }) }
+        // The oval of the recording is a device, which the words may lie over and the proof measures; a plain panel of the
+        // same cells is still refused for crossing the words, and it is what these corrections are for.
+        fun withOval(area: Area) = tall.withShape(AspectClass.TALL) { layout -> layout.copy(panels = layout.panels.mapIndexed { i, panel -> if (i == 1) panel.copy(shape = PanelShape.RECT, opacity = 100, area = area) else panel }) }
         val plans = buildList {
             recorded.mapTo(this) { it to answerPlan(it) }
             add("oval 5 rows" to withOval(Area(4, 0, 8, 5)))
@@ -324,14 +326,23 @@ class PlanMendTest {
         assertSame(plan, mendPlan(plan).plan)
     }
 
+    /**
+     * [this] with panel [index] of [shape] made a plain opaque rectangle: a device that crosses the words is measured
+     * on the built document, and a plain panel across them is still refused and corrected here.
+     */
+    private fun LayoutPlan.withPlainPanel(shape: AspectClass, index: Int): LayoutPlan =
+        withShape(shape) { layout ->
+            layout.copy(panels = layout.panels.mapIndexed { i, panel -> if (i == index) panel.copy(shape = PanelShape.RECT, opacity = 100) else panel })
+        }
+
     // The crossings.
 
     @Test
     fun `a panel that crosses the text area, with a plain panel holding the whole area under it, is listed just before that panel so that it passes behind it`() {
         val plan = answerPlan("mend-crossing-behind-panel")
         assertEquals(
-            listOf("tall text area: panel 3 crosses it; the panel must cover all of the area or none of it"),
-            checkPlan(plan).map { it.substringBefore(';') + "; the panel must cover all of the area or none of it" }
+            listOf("tall text area: panel 3 crosses it; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort"),
+            checkPlan(plan).map { it.substringBefore(';') + "; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort" }
         )
         val before = plan.layouts.tall.panels
         val (mended, mends) = mendPlan(plan)
@@ -350,14 +361,17 @@ class PlanMendTest {
     }
 
     @Test
-    fun `a panel that crosses a word area by one cell is trimmed on the side that touches the words`() {
-        val plan = answerPlan("mend-crossing-trim-one-cell")
+    fun `a plain panel that crosses a word area by one cell is trimmed on the side that touches the words, and the oval of the recording is left to the proof`() {
+        val recorded = answerPlan("mend-crossing-trim-one-cell")
+        assertEquals(emptyList(), checkPlan(recorded).filter { "crosses it" in it }, "an oval is a device: it is measured, not refused")
+        assertTrue(mendPlan(recorded).mends.none { it.kind == MendKind.DECOR_CROSSES_WORDS })
+        val plan = recorded.withPlainPanel(AspectClass.TALL, 1)
         val (mended, mends) = mendPlan(plan)
         assertEquals(Area(4, 0, 8, 5), plan.layouts.tall.panels[1].area)
         assertEquals(
             Area(4, 0, 8, 4),
             mended.layouts.tall.panels[1].area,
-            "the bottom edge of the oval is a row higher, so it ends where the text area begins"
+            "the bottom edge of the panel is a row higher, so it ends where the text area begins"
         )
         assertEquals(
             plan.layouts.tall.panels.map { it.copy(area = Area(0, 0, 0, 0)) },
@@ -369,38 +383,35 @@ class PlanMendTest {
     }
 
     @Test
-    fun `a panel that crosses by two cells is trimmed by two`() {
-        val plan = answerPlan("mend-crossing-trim-two-cells")
+    fun `a plain panel that crosses by two cells is trimmed by two`() {
+        val plan = answerPlan("mend-crossing-trim-two-cells").withPlainPanel(AspectClass.TALL, 2)
         val (mended, mends) = mendPlan(plan)
         assertEquals(Area(8, 3, 4, 3), plan.layouts.tall.panels[2].area)
         assertEquals(
             Area(10, 3, 2, 3),
             mended.layouts.tall.panels[2].area,
-            "the left edge of the triangle outline moves in by two cells, to where the text area ends"
+            "the left edge of the panel moves in by two cells, to where the text area ends"
         )
         assertEquals(emptyList(), checkPlan(mended))
         assertTrue("2 cells" in mends.single().sentence, mends.single().sentence)
     }
 
     @Test
-    fun `a band that would break its band rule if it were trimmed is moved by the same amount instead`() {
+    fun `a band across the legal line is a device that is not refused for crossing and not moved, and the proof measures the ground under the words`() {
         val plan = answerPlan("mend-crossing-move-band")
         val band = plan.layouts.portrait.panels[3]
         assertEquals(PanelShape.BAND_UP, band.shape)
         assertEquals(Area(6, 6, 6, 3), band.area)
+        assertEquals(emptyList(), checkPlan(plan).filter { "crosses it" in it })
         val (mended, mends) = mendPlan(plan)
-        val moved = mended.layouts.portrait.panels[3]
-        assertEquals(band.area.w, moved.area.w)
-        assertEquals(band.area.h, moved.area.h)
-        assertEquals(Area(6, 7, 6, 3), moved.area, "the band is moved down by the one row it crossed the legal line by, and keeps its size")
-        assertEquals(null, bandProblem(AspectClass.PORTRAIT, 4, moved))
-        assertEquals(emptyList(), checkPlan(mended))
-        assertTrue("moved 1 cell" in mends.single().sentence, mends.single().sentence)
+        assertEquals(band.area, mended.layouts.portrait.panels[3].area, "no crossing, so nothing is moved")
+        assertTrue(mends.none { it.kind == MendKind.DECOR_CROSSES_WORDS }, mends.toString())
+        assertEquals(null, bandProblem(AspectClass.PORTRAIT, 4, band))
     }
 
     @Test
-    fun `a panel that crosses a word area by three cells or more is left to the model`() {
-        val plan = answerPlan("mend-crossing-trim-one-cell")
+    fun `a plain panel that crosses a word area by three cells or more is left to the model`() {
+        val plan = answerPlan("mend-crossing-trim-one-cell").withPlainPanel(AspectClass.TALL, 1)
         val deep = plan.withShape(AspectClass.TALL) { layout -> layout.copy(panels = layout.panels.mapIndexed { i, panel -> if (i == 1) panel.copy(area = Area(4, 0, 8, 7)) else panel }) }
         assertTrue(checkPlan(deep).any { it.startsWith("tall text area: panel 2 crosses it") }, "three rows of the oval lie in the text area")
         val (mended, mends) = mendPlan(deep)
@@ -498,14 +509,15 @@ class PlanMendTest {
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence })
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
         assertEquals(setOf(AspectClass.TALL, AspectClass.PORTRAIT), made.mends.map { checkNotNull(it.shape) }.toSet())
-        assertTrue(made.mends.all { it.kind == MendKind.DECOR_OVER_PICTURE })
+        // The ladder (a panel is faded before the strip it leaves is mended) goes before these mends.
+        assertTrue(made.mends.all { it.kind == MendKind.PANEL_FADED || it.kind == MendKind.DECOR_OVER_PICTURE }, made.mends.toString())
 
         for (shape in planShapes) {
             val before = checkNotNull(accepted.plan.layouts[shape])
             val after = checkNotNull(made.accepted.plan.layouts[shape])
             assertEquals(
-                before.panels.map { it.copy(overPicture = false) },
-                after.panels.map { it.copy(overPicture = false) },
+                before.panels.map { it.copy(overPicture = false, opacity = 0) },
+                after.panels.map { it.copy(overPicture = false, opacity = 0) },
                 "${shape.word}: only layers changed"
             )
             assertEquals(

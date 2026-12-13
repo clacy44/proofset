@@ -1,5 +1,5 @@
 /*
- * The sprite protocol of contract D.4, client side. A sprite is one layer drawn alone by the server; the browser
+ * The sprite protocol, client side. A sprite is one layer drawn alone by the server; the browser
  * places it with CSS. This store decides what to fetch and when, keeps the answers in an LRU under the client key,
  * and tells each layer what to show.
  *

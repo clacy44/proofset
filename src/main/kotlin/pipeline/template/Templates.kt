@@ -1,10 +1,12 @@
 package io.github.clacy44.creative.pipeline.template
 
+import io.github.clacy44.creative.pipeline.document.MAX_POLYGON_POINTS
 import io.github.clacy44.creative.pipeline.document.Point
 import io.github.clacy44.creative.pipeline.document.checkColor
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.template.seam.seamProblems
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
@@ -71,6 +73,7 @@ fun templateProblems(template: Template): List<String> = buildList {
     template.layouts.forEach { (aspectClass, layout) ->
         addAll(classProblems("${template.id}/${aspectClass.name.lowercase()}", layout))
     }
+    template.story?.let { addAll(classProblems("${template.id}/story", it)) }
 }
 
 private fun MutableList<String>.length(where: String, text: String) {
@@ -117,6 +120,8 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
 
     if (layout.stacks.size > MAX_STACKS)
         add("$where: at most $MAX_STACKS text columns")
+
+    addAll(seamProblems(where, layout.seam, layout.shapes.size))
 
     layout.shapes.forEach { shape ->
         val at = "$where shape \"${shape.slot}\""
@@ -170,8 +175,8 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
             length("$at stroke", it.width)
         }
 
-        if (shape.shape == ShapeKind.POLYGON && shape.points.size !in 3..16)
-            add("$at: a polygon needs 3 to 16 points")
+        if (shape.shape == ShapeKind.POLYGON && shape.points.size !in 3..MAX_POLYGON_POINTS)
+            add("$at: a polygon needs 3 to $MAX_POLYGON_POINTS points")
 
         shape.points.forEach { point ->
             if (point.isOutsideUnitSquare())
@@ -214,8 +219,8 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
                 max = MAX_PIXEL_TERM
             )
 
-            if (mask.shape == ShapeKind.POLYGON && mask.points.size !in 3..16)
-                add("$where hero mask: a polygon needs 3 to 16 points")
+            if (mask.shape == ShapeKind.POLYGON && mask.points.size !in 3..MAX_POLYGON_POINTS)
+                add("$where hero mask: a polygon needs 3 to $MAX_POLYGON_POINTS points")
 
             if (mask.points.any { it.isOutsideUnitSquare() })
                 add("$where hero mask: polygon points are relative to the box and must be 0 to 1")
@@ -289,6 +294,9 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
                 accent.colors.forEach { checkColor("$at accent", it) }
                 checkColor("$at accent ground", accent.on)
             }
+
+            if (item.style.tilt && item.slot != "headline")
+                add("$at: only the headline may tilt")
 
             if (item.style.maxLines !in 1..MAX_LINES)
                 add("$at: maxLines must be 1 to $MAX_LINES")

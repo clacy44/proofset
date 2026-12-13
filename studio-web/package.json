@@ -1,7 +1,7 @@
 {
   "name": "studio-web",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "description": "Web application of the creative production studio",
   "engines": {
@@ -16,6 +16,7 @@
     "format:check": "prettier --check .",
     "drive": "node dev/drive-all.mjs",
     "drive:found": "node dev/drive-found.mjs",
+    "drive:preview": "node dev/drive-preview.mjs",
     "drive:desktop": "node dev/drive-desktop.mjs"
   },
   "dependencies": {

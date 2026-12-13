@@ -1,5 +1,5 @@
 /*
- * The review of the creative that is open in the editor (contract I.4, "Review in the editor"): its outcomes grouped by
+ * The review of the creative that is open in the editor ("Review in the editor"): its outcomes grouped by
  * severity, a click on one that names a layer selects that layer, and Approve / Remove approval with the studio's own
  * refusals. It reads the review when the creative opens and after a save has settled, never on every keystroke.
  */
@@ -73,7 +73,7 @@ export function EditorReview({ selectLayer, onFlag }: EditorReviewProps) {
     reload.current()
   }, [settled])
 
-  const layers = useMemo(() => new Map(doc.layers.map((l) => [l.id, layerLabel(l)] as const)), [doc.layers])
+  const layers = useMemo(() => new Map(doc.layers.map((l) => [l.id, layerLabel(l, doc.layers)] as const)), [doc.layers])
   const cell = frame.matrix?.cells.find((c) => c.key === key)
   const unsaved = save.status !== 'saved' || settled !== revision
   const edited = result != null && (result.stale === true || result.revision !== revision || unsaved)

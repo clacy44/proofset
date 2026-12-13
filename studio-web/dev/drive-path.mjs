@@ -15,7 +15,7 @@
  *   4. creatives nobody reviewed: the tally reads "Not reviewed"; the band sends the person to Review, where it shows the work
  *      and no button; reviewing for real turns the tally into the review screen's own states (To fix, To look at, Ready,
  *      Approved: the same words, order, numbers and colors, a zero for "To fix" shown), and the word "issues" is nowhere
- *   5. "Create creatives" is one flow (ruling G1): from the band of another screen and from the pane of the brief page it
+ *   5. "Create creatives" is one flow: from the band of another screen and from the pane of the brief page it
  *      arrives at the matrix with the production card running, exactly one production exists, the brief page's band shows
  *      no second button where the pane has one, a reload, Back and Forward start nothing, a product with no picture is
  *      asked about first, a request that cannot start is dropped; "Create missing" still builds in place; an edit the
@@ -356,7 +356,7 @@ try {
     await page.locator('.guide .g-next button').click()
     const seen = await addresses()
     check(
-      '"Show me" goes to the address that opens the brief at its first problem (contract A4)',
+      '"Show me" goes to the address that opens the brief at its first problem',
       seen.includes('/campaigns/' + id + '?focus=problem'),
       JSON.stringify(seen)
     )
@@ -387,7 +387,7 @@ try {
     check('a second "Show me" moves the focus there again', !!again)
     const len1 = await page.evaluate(() => history.length)
     check(
-      '"Show me" adds no history entry on the brief page, so Back still leaves it (ruling G2)',
+      '"Show me" adds no history entry on the brief page, so Back still leaves it',
       len1 === len0,
       len0 + ' before the first press, ' + len1 + ' after the second'
     )
@@ -688,7 +688,7 @@ try {
         !!(await arrived(id))
       )
       check(
-        'and the keyboard focus is in the card, not lost on the page that is gone (ruling G1)',
+        'and the keyboard focus is in the card, not lost on the page that is gone',
         await page.evaluate(() => !!document.activeElement?.closest('.mx-production')),
         await page.evaluate(() => document.activeElement?.tagName + '.' + document.activeElement?.className)
       )
@@ -806,7 +806,7 @@ try {
         puts.length + ' saves'
       )
       check(
-        'and the keyboard focus is in the card here too (ruling G1)',
+        'and the keyboard focus is in the card here too',
         await page.evaluate(() => !!document.activeElement?.closest('.mx-production')),
         await page.evaluate(() => document.activeElement?.tagName + '.' + document.activeElement?.className)
       )
@@ -1598,7 +1598,7 @@ try {
         return null
       }, sel)
 
-    // --- W3.1 and W2.4: something to fix and something approved: the Export step follows the Export page, and the state has one name
+    // --- something to fix and something approved: the Export step follows the Export page, and the state has one name
     {
       const id = ids.standin
       await A('POST', '/campaigns/' + id + '/review', {})
@@ -1780,7 +1780,7 @@ try {
       await shot('export-locked-no-creative')
     }
 
-    // --- W2.9 and W2.3: pictures the person chose, stand-ins included
+    // --- pictures the person chose, stand-ins included
     {
       const id = ids.mix
       const [p1, p2] = (await A('GET', '/campaigns/' + id)).json.campaign.brief.products
@@ -1846,7 +1846,7 @@ try {
       await go('/campaigns/' + id + '/generate')
       await page.locator('.guide .g-next button').click()
       await page.waitForURL('**/campaigns/' + id, { timeout: 20000 })
-      // every product is on a stand-in the person chose, so the pane asks nothing: the studio's refusal of stand-ins is answered by starting with them (W2.3)
+      // every product is on a stand-in the person chose, so the pane asks nothing: the studio's refusal of stand-ins is answered by starting with them
       await page.waitForSelector('.mx-production, dialog[open]', { timeout: 30000 })
       check(
         'the band\'s "Create creatives" arrives at the campaign page and the production starts with no question: the stand-ins were the person\'s own choice',
@@ -1862,7 +1862,7 @@ try {
       await shot('band-standins-campaign')
     }
 
-    // --- W1.4: a brief save that rebuilds creatives: the band and the tally say the same, and the same after a reload
+    // --- a brief save that rebuilds creatives: the band and the tally say the same, and the same after a reload
     {
       const id = ids.edited
       await A('POST', '/campaigns/' + id + '/review', {})
@@ -1921,7 +1921,7 @@ try {
       )
     }
 
-    // --- W2.6: a campaign that does not exist
+    // --- a campaign that does not exist
     {
       await page.goto(BASE + '/campaigns/no-such-campaign')
       await page.waitForSelector('.stub .empty', { timeout: 20000 })
@@ -1982,7 +1982,7 @@ try {
       )
     }
 
-    // --- W2.16, W2.15: the list sits on the paper, and the search field shows where the keyboard is
+    // --- the list sits on the paper, and the search field shows where the keyboard is
     {
       await page.goto(BASE + '/campaigns')
       await page.waitForSelector('.lg-row')
@@ -2013,7 +2013,7 @@ try {
       await shot('list-search-focus')
     }
 
-    // --- W1.10: the joins between steps are lines a person can see, or are not drawn
+    // --- the joins between steps are lines a person can see, or are not drawn
     {
       const joins = () =>
         page.evaluate(() =>

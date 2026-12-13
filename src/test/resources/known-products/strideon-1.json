@@ -1,0 +1,59 @@
+{
+  "name": "Ridgeline Slash",
+  "idea": "A slate band drives the split uphill; tight capitals hit hard and the trail shot stays clear.",
+  "direction": {
+    "arrangement": "split",
+    "photo": {
+      "end": "end",
+      "square": "top",
+      "strip": "end",
+      "upright": "bottom",
+      "share": "generous",
+      "tone": "none",
+      "mask": "none"
+    },
+    "seam": {
+      "shape": "diagonal",
+      "lean": 18,
+      "rise": "start",
+      "bulge": "in",
+      "depth": "regular"
+    },
+    "riders": [
+      {
+        "kind": "band",
+        "side": "ground",
+        "color": "secondary",
+        "weight": "regular",
+        "at": 50,
+        "length": 100,
+        "opacity": null
+      }
+    ],
+    "ground": "primary",
+    "type": {
+      "set": "poster",
+      "align": "start",
+      "accent": "lastWord",
+      "accentFace": "same",
+      "size": "large",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "regular"
+    },
+    "badge": {
+      "shape": "ribbon",
+      "color": "primary"
+    },
+    "system": null,
+    "style": null,
+    "density": null
+  }
+}

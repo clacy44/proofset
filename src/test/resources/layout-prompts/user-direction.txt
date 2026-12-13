@@ -40,8 +40,13 @@ family: "diagonal": write "type": "diagonal"
 typeSet: write "typeSet": "poster"
 the words sit on: primary (#49271A, dark) in every shape
 button: accent
+the words: aligned right in square and landscape, centered in tall, portrait and skyscraper
+the logo: topRight in every shape
+the button: "shape": "square", "icon": "none" in every shape
+the photograph: tone "none" in every shape
+The studio writes the alignment, the logo place, the button form, the type set and the tone of this candidate itself; spend your answer on where the picture goes, where the words go and what the decoration is.
 A block of color carries the words and meets the photograph along a slanted edge, drawn over the photograph's edge in the block's color: a slantUp, a slantDown or a bottom corner (cornerBottomLeft, cornerBottomRight) where the block lies below the photograph, a cornerTopLeft or cornerTopRight where it lies above it, a corner where it lies beside it. A thin accent band runs beside the slanted edge. Picture on the left in square and landscape, below the words in tall and portrait.
-The other candidates of this request are an "arch" layout with the words on surface in the "caps" type set and an "orbit" layout with the words on accent in the "kicker" type set; yours must not look like them.
+The other candidates of this request are an "arch" layout with the words on surface in the "caps" type set and an "orbit" layout with the words on accent in the "editorial" type set; yours must not look like them: theirs put the picture on the right and on top in square, with the words aligned left and centered.
 motif: bands: use at least two of slantUp, slantDown, bandUp, bandDown, cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight, bandUpOutline, bandDownOutline, leanRight, leanLeft, chevrons in each of square, portrait and landscape and at least one in tall and skyscraper, and none of the words of another motif but texture marks. Lay them as ribbons: a wide one and a thin one side by side in two colors, running off the edges of the artboard; leans stand a ribbon up and chevrons add a row of arrow heads.
 ground: split: the photograph spans the full height or the full width of the artboard and covers 40 to 70 percent of it, and the words sit on the background or on an opaque panel, in square, portrait and landscape.
 

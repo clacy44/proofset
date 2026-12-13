@@ -18,7 +18,7 @@ import type {
   TemplateInfo
 } from '../api/types'
 import { providerName } from '../pictures/generateModel'
-import { LAYOUT_WORDS } from './layoutModel'
+import { LAYOUT_WORDS, designerWords, layoutProvider } from './layoutModel'
 
 /** Where a design comes from: a model wrote it, a file brought it, or it is one that comes with the studio. */
 export type DesignSource = 'model' | 'imported' | 'standard'
@@ -136,18 +136,18 @@ export interface Writer {
   failed: boolean
 }
 
-/** "ready": the studio can ask Gemini for designs; "none": it cannot (the provider says so); "loading": not read yet; "unknown": the read failed. */
+/** "ready": the studio can ask its provider (Gemini or OpenAI) for designs; "none": it cannot (the provider says so); "loading": not read yet; "unknown": the read failed. */
 export type WriterState = 'loading' | 'ready' | 'none' | 'unknown'
 
 export function writerState(w: Writer): WriterState {
-  if (w.providers !== undefined) return w.providers.find((p) => p.id === 'gemini')?.available ? 'ready' : 'none'
+  if (w.providers !== undefined) return layoutProvider(w.providers)?.available ? 'ready' : 'none'
   return w.failed ? 'unknown' : 'loading'
 }
 
-/** The studio's own sentence about why Gemini cannot be used (the provider's note); undefined when it can, or when the studio says nothing. */
+/** The studio's own sentence about why the provider that writes designs cannot be used (the provider's note); undefined when it can, or when the studio says nothing. */
 export function writerNote(w: Writer): string | undefined {
-  const gemini = w.providers?.find((p) => p.id === 'gemini')
-  return gemini && !gemini.available && gemini.note.trim() !== '' ? gemini.note : undefined
+  const writer = layoutProvider(w.providers)
+  return writer && !writer.available && writer.note.trim() !== '' ? writer.note : undefined
 }
 
 /**
@@ -185,9 +185,10 @@ export const hasRadio = (templates: readonly Pick<TemplateInfo, 'source'>[], sho
 /** The closed row's words for the design: the design's name; with the model designing and no design of its own yet, who will design. */
 export function designWords(
   mode: DesignMode,
-  template: Pick<TemplateInfo, 'name' | 'source'> | undefined
+  template: Pick<TemplateInfo, 'name' | 'source'> | undefined,
+  writerName?: string
 ): string | undefined {
-  if (mode === 'ai' && !(template && isMade(template))) return LAYOUT_WORDS.willDesign
+  if (mode === 'ai' && !(template && isMade(template))) return designerWords(writerName).willDesign
   return template?.name
 }
 
@@ -202,7 +203,8 @@ export function designLead(
   mode: DesignMode,
   current: Pick<TemplateInfo, 'source' | 'provider'> | undefined,
   state: WriterState,
-  note: string | undefined
+  note: string | undefined,
+  writerName?: string
 ): Lead | undefined {
   if (state === 'loading') return undefined
   if (mode === 'standard')
@@ -216,7 +218,7 @@ export function designLead(
       spark: true
     }
   if (source === 'imported') return { title: LAYOUT_WORDS.importedDesign, spark: false }
-  return { title: LAYOUT_WORDS.willDesign, line: LAYOUT_WORDS.fromBrief, spark: false }
+  return { title: designerWords(writerName).willDesign, line: LAYOUT_WORDS.fromBrief, spark: false }
 }
 
 // ---------------------------------------------------------------- banners follow a standard design
@@ -330,11 +332,12 @@ export const listedOf = (
 
 /** What the next production does about the design, in a few words; nothing when it just uses the design the campaign has. */
 export function nextWords(
-  v: Pick<CampaignDesignView, 'next'> & { current: Pick<DesignInfo, 'source'> }
+  v: Pick<CampaignDesignView, 'next'> & { current: Pick<DesignInfo, 'source'> },
+  writerName?: string
 ): string | undefined {
   // A campaign that has a standard design already and will use one again has nothing new to say.
   return v.next === 'design'
-    ? LAYOUT_WORDS.nextDesign
+    ? designerWords(writerName).nextDesign
     : v.next === 'fallback' && v.current.source !== 'standard'
       ? LAYOUT_WORDS.nextStandard
       : undefined

@@ -175,17 +175,17 @@ class PlanConceptTest {
     fun `a pack shot in rounds 0 to 3 gives these colors under the words, motifs and grounds with the MigaSol tokens`() {
         assertEquals(
             listOf(
-                listOf("arch-1 surface rounds windowed", "diagonal-2 primary bands split", "orbit-3 accent rays flat"),
+                listOf("arch-1 surface rounds windowed", "diagonal-2 primary bands split", "orbit-3 accent ticket flat"),
                 listOf(
                     "fullbleed-1 primary triangles faded",
                     "arch-2 surface print flat",
-                    "diagonal-3 accent screen split"
+                    "diagonal-3 accent rays split"
                 ),
                 listOf("orbit-1 accent rays flat", "fullbleed-2 ink ticket split", "arch-3 surface frames windowed"),
                 listOf(
                     "diagonal-1 accent triangles flat",
                     "orbit-2 surface ticket windowed",
-                    "fullbleed-3 primary bands split"
+                    "fullbleed-3 primary quiet split"
                 )
             ),
             rounds(PictureKind.PACK_SHOT, 0..3).map { round -> round.map { line(it) } }
@@ -495,10 +495,10 @@ class PlanConceptTest {
             assertEquals(TypeSet.entries.toSet() - TypeSet.SCRIPT, preference.toSet(), motif.name)
         }
 
-        // Round 0 of a pack shot: the arch's rounds ask for caps, the diagonal's bands for poster, the orbit's rays for
-        // kicker.
+        // Round 0 of a pack shot: the arch's rounds ask for caps, the diagonal's bands for poster, and the orbit's ticket (its
+        // rays are of the style of the rounds, so a request of no style skips them) for caps, which is taken, so editorial.
         assertEquals(
-            listOf(TypeSet.CAPS, TypeSet.POSTER, TypeSet.KICKER),
+            listOf(TypeSet.CAPS, TypeSet.POSTER, TypeSet.EDITORIAL),
             setsOf(conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens))
         )
     }
@@ -589,10 +589,10 @@ class PlanConceptTest {
             listOf(PlanMotif.ROUNDS, PlanMotif.BANDS),
             conceptsFor(2, PictureKind.PACK_SHOT, migasol.tokens).map { it.motif }
         )
-        // Scene, round 0: the full-bleed's triangles, the diagonal's bands and then, the round having no texture, the
-        // arch's first texture motif: print.
+        // Scene, round 0: the full-bleed's triangles, the diagonal's rays (its bands are of the style of the triangles, so a
+        // request of no style skips them) and the arch's print (its rounds are of the style of the rays).
         assertEquals(
-            listOf(PlanMotif.TRIANGLES, PlanMotif.BANDS, PlanMotif.PRINT),
+            listOf(PlanMotif.TRIANGLES, PlanMotif.RAYS, PlanMotif.PRINT),
             conceptsFor(3, PictureKind.SCENE, migasol.tokens).map { it.motif }
         )
     }
@@ -601,10 +601,10 @@ class PlanConceptTest {
     fun `the type sets of a pack shot in rounds 0 to 3 are these, with the MigaSol tokens`() {
         assertEquals(
             listOf(
-                listOf(TypeSet.CAPS, TypeSet.POSTER, TypeSet.KICKER),
-                listOf(TypeSet.EDITORIAL, TypeSet.KICKER, TypeSet.CAPS),
-                listOf(TypeSet.POSTER, TypeSet.EDITORIAL, TypeSet.KICKER),
-                listOf(TypeSet.CAPS, TypeSet.KICKER, TypeSet.EDITORIAL)
+                listOf(TypeSet.CAPS, TypeSet.POSTER, TypeSet.EDITORIAL),
+                listOf(TypeSet.EDITORIAL, TypeSet.KICKER, TypeSet.POSTER),
+                listOf(TypeSet.POSTER, TypeSet.EDITORIAL, TypeSet.CAPS),
+                listOf(TypeSet.CAPS, TypeSet.KICKER, TypeSet.POSTER)
             ),
             rounds(PictureKind.PACK_SHOT, 0..3).map { round -> setsOf(round) }
         )

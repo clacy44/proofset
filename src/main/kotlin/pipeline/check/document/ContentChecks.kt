@@ -3,7 +3,6 @@ package io.github.clacy44.creative.pipeline.check.document
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.slotSentenceName
 import io.github.clacy44.creative.pipeline.document.style.LinkField
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.render.Box
@@ -182,11 +181,4 @@ internal fun safeArea(input: CheckInput): List<CheckOutcome> {
 // ---- what the layout left out
 
 internal fun layoutDropped(input: CheckInput): List<CheckOutcome> =
-    input.document.origin?.dropped.orEmpty().map { dropped ->
-        CheckOutcome(
-            check = "layout_dropped",
-            status = Status.INFO,
-            message = "${slotSentenceName(dropped.slot).capitalized()} was left out: ${dropped.reason}.",
-            layerId = dropped.slot
-        )
-    }.orPass("layout_dropped", "Nothing was left out of the layout.")
+    leftOutOutcomes(input.document).orPass("layout_dropped", "Nothing was left out of the layout.")

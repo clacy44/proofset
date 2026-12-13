@@ -129,7 +129,7 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
   const toCreate = cellsToCreate(matrix?.cells ?? [])
   const doNotFit = cellsThatDoNotFit(matrix?.cells ?? [])
 
-  // "Create creatives" is one flow, run here: the pane's button, or the step band's from another page, starts it (ruling G1).
+  // "Create creatives" is one flow, run here: the pane's button, or the step band's from another page, starts it.
   const startsHere = createDoes({ at: 'pane', campaignId, documents: made, problems, noPictures })
   // While this pane offers a button for it, the band above does not show a second one.
   useOffersCreate(products.length > 0 && (startsHere.does !== 'hide' || (made > 0 && toCreate.length > 0)))

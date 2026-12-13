@@ -29,6 +29,7 @@ import io.github.clacy44.creative.studio.design.layout.locateApp
 import io.github.clacy44.creative.studio.design.layout.locateFound
 import io.github.clacy44.creative.studio.design.layout.locateNotFound
 import io.github.clacy44.creative.studio.design.layout.modelReply
+import io.github.clacy44.creative.studio.design.layout.plainPath
 import io.github.clacy44.creative.studio.design.layout.problems
 import io.github.clacy44.creative.studio.design.layout.recordedAnswer
 import io.github.clacy44.creative.studio.design.layout.recordedText
@@ -36,6 +37,7 @@ import io.github.clacy44.creative.studio.design.layout.seededCanBox
 import io.github.clacy44.creative.studio.design.layout.seededLocate
 import io.github.clacy44.creative.studio.design.layout.startLayouts
 import io.github.clacy44.creative.studio.design.layout.withoutSmallHeadline
+import io.github.clacy44.creative.studio.design.layout.withoutStances
 import io.github.clacy44.creative.studio.design.placeholderBody
 import io.github.clacy44.creative.studio.design.startedProduction
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
@@ -82,11 +84,11 @@ import org.junit.jupiter.api.io.TempDir
  * is the can, so the product is "the product").
  */
 private val PANEL_SENTENCES = listOf(
-    "skyscraper panel 1 (Wide skyscraper 160x600): it covers 38% of the product, which lies in columns 2 to 9 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
-    "tall panel 1 (Half-page 300x600): it covers 100% of the product, which lies in columns 3 to 8 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
-    "portrait panel 1 (Portrait social 1080x1350): it covers 38% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
-    "square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
-    "landscape panel 1 (Landscape social 1200x628): it covers 50% of the product, which lies in columns 4 to 7 and rows 1 to 11 (counted from 0); move panel 1 off the product or move the window"
+    "skyscraper panel 1 (Wide skyscraper 160x600): it covers 38% of the product, which lies in columns 2 to 9 and rows 3 to 9 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
+    "tall panel 1 (Half-page 300x600): it covers 100% of the product, which lies in columns 3 to 8 and rows 3 to 9 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
+    "portrait panel 1 (Portrait social 1080x1350): it covers 38% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
+    "square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
+    "landscape panel 1 (Landscape social 1200x628): it covers 50% of the product, which lies in columns 4 to 7 and rows 1 to 11 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"
 )
 
 private const val LARKWELL = "summer-refresh"
@@ -144,8 +146,8 @@ class SceneLocationTest {
     // ---- what it changes ----
 
     @Test
-    fun `a plan whose panel covers the located product is refused at the picture stage with the sentence, and is saved as the owner saw it when nothing is located`() {
-        val answer = answerText("owner-run-panel-over-half-the-product")
+    fun `a plan whose panel covers the located product is refused at the picture stage with the sentence, and is saved as drawn when nothing is located`() {
+        val answer = answerText("recorded-run-panel-over-half-the-product")
         val scripted = writing(answer)
         val locate = seededLocate(bar = locateNotFound())
         val app = locateApp(dir, scripted, locate)
@@ -232,6 +234,36 @@ class SceneLocationTest {
         assertEquals(JobStatus.SUCCEEDED, saved.status, saved.error)
         val unchanged = (before.layouts.lookup(saved.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found).accepted.plan
         assertEquals(PictureFocus.TOP to 130, checkNotNull(unchanged.layouts.portrait.picture).let { it.focus to it.zoom })
+    }
+
+    @Test
+    fun `with no locator a stored answer for the photograph is read, the request says where the product is, a panel over it is refused, and with no stored file it is as before`() {
+        val answer = answerText("recorded-run-panel-over-half-the-product")
+
+        // A job that has a locator stores the two answers (the can is found, the bar is not).
+        val seeded = locateApp(dir.resolve("seeded"), writing(answer), seededLocate(bar = locateNotFound()))
+        jobOf(seeded)
+        val stored = subjectFiles(seeded)
+        assertEquals(2, stored.size)
+
+        // A studio with no locator is given the same files.
+        val scripted = writing(answer)
+        val bare = layoutApp(dir.resolve("bare"), scripted)
+        assertNull(bare.providerService.subjectLocatorFor())
+        val subjects = bare.workspace.root.resolve("layouts/subjects")
+        Files.createDirectories(subjects)
+        stored.forEach { Files.copy(it, subjects.resolve(it.fileName.toString())) }
+        val job = jobOf(bare)
+
+        assertEquals(JobStatus.FAILED, job.status)
+        assertEquals(listOf("picture", "picture", "picture", "picture"), job.refused().map { it.data!!.getValue("stage").jsonPrimitive.content })
+        assertEquals(PANEL_SENTENCES, job.refused().first().problems(), "the picture is judged by the hero findings")
+        assertTrue("the product spans 41 to 59 percent of the width and 32 to 76 percent of the height" in scripted.inputs.first())
+        assertEquals(emptyList(), job.locateCalls(), "there is no locator to call")
+
+        // The same job with no stored file is as it was: a scene has no subject, and the panel is saved.
+        val without = jobOf(layoutApp(dir.resolve("without"), writing(answer)))
+        assertEquals(JobStatus.SUCCEEDED, without.status, without.error)
     }
 
     // ---- once per photograph ----
@@ -492,7 +524,7 @@ class SceneLocationTest {
     ): StudioApp {
         val app = StudioApp(
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, photographExamples),
-            mapOf("GEMINI_API_KEY" to FAKE_KEY),
+            plainPath + mapOf("GEMINI_API_KEY" to FAKE_KEY),
             // recorded before systems (prompt 12 and earlier)
             designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a production test builds the placeholder only") },
@@ -507,7 +539,7 @@ class SceneLocationTest {
         )
         // These productions are about the writer and the locator: the recorded good answers are narrow-column designs
         // that the small-headline check (measured with the engine's builds) now refuses, so it is off here.
-        app.layoutDesign.corrections = Corrections().withoutSmallHeadline()
+        app.layoutDesign.corrections = Corrections().withoutSmallHeadline().withoutStances()
         runBlocking { seedIfNeeded(app) }
         return app
     }

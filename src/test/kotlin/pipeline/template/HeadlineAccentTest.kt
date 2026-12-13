@@ -201,4 +201,50 @@ class HeadlineAccentTest {
             assertEquals(0, inBand(0), format.id + ": accent pixels in the first line")
         }
     }
+
+    @Test
+    fun `the middle line of the accented diagonal headline is drawn in the accent color where the headline has three lines, and a headline on fewer lines is drawn in one color`() {
+        val accented = builtInTemplate("diagonal")!!.withAccent(AccentLine.MIDDLE)
+        val ctx = RenderContext(
+            migasol.tokens,
+            exampleFonts,
+            flatHeroes(migasol, Color(0x80, 0x80, 0x80)),
+            Locale.forLanguageTag("en")
+        )
+        val target = Color(0xEE, 0xA3, 0x2E)
+        fun near(c: Color) = abs(c.red - target.red) <= 40 && abs(c.green - target.green) <= 40 && abs(c.blue - target.blue) <= 40
+        var threeLines = 0
+
+        for (format in sizes) {
+            val document = build(accented, format)
+            val headline = headlineOf(document)
+            val rendered = renderDocument(document, ctx)
+            val text = assertNotNull(rendered.metrics.getValue("headline").text)
+
+            fun inBand(index: Int): Int {
+                val top = (text.baselines[index] - 0.7 * text.fontSize).toInt().coerceAtLeast(0)
+                var count = 0
+
+                for (y in top..text.baselines[index].toInt())
+                    for (x in headline.x.toInt() until (headline.x + headline.width).toInt())
+                        if (near(Color(rendered.image.argb(x, y))))
+                            count++
+
+                return count
+            }
+
+            if (text.lines >= 3) {
+                threeLines++
+                assertEquals(TextAccent(AccentLine.MIDDLE, "brand:accent"), headline.accent, format.id)
+                assertTrue(inBand(text.lines / 2) > 20, format.id + ": accent pixels in the middle line")
+
+                for (other in (0 until text.lines).filter { it != text.lines / 2 })
+                    assertEquals(0, inBand(other), format.id + ": accent pixels in line " + other)
+            } else
+                for (line in 0 until text.lines)
+                    assertEquals(0, inBand(line), format.id + ": accent pixels in line " + line)
+        }
+
+        assertTrue(threeLines > 0, "no size set the headline on three lines")
+    }
 }

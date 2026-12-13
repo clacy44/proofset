@@ -14,6 +14,8 @@
   box-shadow:
     0 0 0 1px var(--rule-soft),
     var(--lift-panel);
+  /* What the stages inside it ask about (stages.css): how wide the strip is. */
+  container: guide / inline-size;
 }
 .top .guide {
   margin-top: 0;
@@ -34,8 +36,18 @@
   gap: var(--sp-4);
   min-width: 0;
 }
+/*
+ * The stages are as wide as their words. The sentence with its button is as wide as its own words (a basis of auto, which the wrapping
+ * counts): it stays on the stages' row only when the whole of it fits there, and otherwise drops to a row of its own, at the right, where
+ * it reads whole. Only a row too narrow even for that shortens it with an ellipsis (its full words are its tooltip).
+ */
+.guide-steps {
+  flex-wrap: wrap;
+  row-gap: var(--sp-2);
+}
 .guide-steps .g-next {
-  flex: 1 1 0;
+  flex: 0 1 auto;
+  margin-left: auto;
   justify-content: flex-end;
   gap: var(--sp-3);
 }

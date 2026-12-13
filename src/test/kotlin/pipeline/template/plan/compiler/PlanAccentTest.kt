@@ -1,7 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.AccentTarget
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.generate.gemini.geminiPlanSchema
+import io.github.clacy44.creative.pipeline.render.text.SCRIPT_FAMILY
 import io.github.clacy44.creative.pipeline.template.AccentSpec
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.decodeTemplate
@@ -10,6 +13,9 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.planSchema
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.AccentFace
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.ArtDirection
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.TypeDirection
 import io.github.clacy44.creative.pipeline.template.plan.model.HeadlineAccent
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
@@ -88,7 +94,7 @@ class PlanAccentTest {
 
     @Test
     fun `a plan that asks for the first or the last line reads back to the same plan from its stored and its compact text`() {
-        for ((word, accent) in listOf("firstLine" to HeadlineAccent.FIRST_LINE, "lastLine" to HeadlineAccent.LAST_LINE)) {
+        for ((word, accent) in listOf("firstLine" to HeadlineAccent.FIRST_LINE, "middleLine" to HeadlineAccent.MIDDLE_LINE, "lastLine" to HeadlineAccent.LAST_LINE)) {
             val read = plan(withKey(examplePlanText, word))
             assertEquals(accent, read.headlineAccent)
             assertEquals(read, plan(encodePlan(read)))
@@ -105,15 +111,15 @@ class PlanAccentTest {
     }
 
     @Test
-    fun `a word that is not one of the three, a null and a number are refused with the sentences that name the three words`() {
+    fun `a word that is not one of the six, a null and a number are refused with the sentences that name the six words`() {
         fun refusal(raw: String): List<String> {
             val tree = Json.parseToJsonElement(examplePlanText).jsonObject + ("headlineAccent" to Json.parseToJsonElement(raw))
             return (decodePlan(Json.encodeToString(JsonObject.serializer(), JsonObject(tree))) as PlanResult.Refused).problems
         }
 
-        assertEquals(listOf("Not valid layout data: $.headlineAccent is \"middle\", which is not one of: none, firstLine, lastLine."), refusal("\"middle\""))
-        assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, lastLine, not null."), refusal("null"))
-        assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, lastLine, not a number."), refusal("3"))
+        assertEquals(listOf("Not valid layout data: $.headlineAccent is \"second\", which is not one of: none, firstLine, middleLine, lastLine, firstWord, lastWord."), refusal("\"second\""))
+        assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, middleLine, lastLine, firstWord, lastWord, not null."), refusal("null"))
+        assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, middleLine, lastLine, firstWord, lastWord, not a number."), refusal("3"))
     }
 
     private fun optionalPaths(descriptor: SerialDescriptor, path: String): List<String> = when (descriptor.kind) {
@@ -125,21 +131,33 @@ class PlanAccentTest {
         else -> emptyList()
     }
 
+    /**
+     * The story's optional keys are all set by the studio and never asked of a model: the side the photograph is laid on (storyAtTop beside storyAtFoot), the two anchor fractions inside storyCrop (anchorX and anchorY) and storyLogoScale. The
+     * clearing of the full photographs added pictureAnchors, with an optional anchor for each of the seven classes (each anchor's x and y are required inside it).
+     */
     @Test
-    fun `the only keys anywhere in a plan that may be left out are the tone of each picture, the straddle of each button, the headline accent, the type set and the banners with their three choices, and the digest of the example plan is the one it had before`() {
+    fun `the only keys anywhere in a plan that may be left out are the tone of each picture, the straddle of each button, the headline accent, the type set, the banners with their three choices, the angle, the art direction with every key of it, the rows of the story, its foot, its top, its crop with the crop's two anchors and its logo scale, set by the studio, the wide and the strip of the layouts, the seam and the riders of every shape with every key of them, and the digest of the example plan is the one it had before`() {
+        val seamAndRiders = { shape: String ->
+            listOf("seam", "seam.lean", "seam.rise", "seam.bulge", "seam.depth", "riders", "riders[].weight", "riders[].at", "riders[].length", "riders[].opacity")
+                .map { "$shape.$it" }
+        }
+        val keysOfShape = { shape: String -> listOf("$shape.picture.tone", "$shape.button.straddle") + seamAndRiders(shape) }
         assertEquals(
-            planShapes.flatMap { listOf("$.layouts." + it.word + ".picture.tone", "$.layouts." + it.word + ".button.straddle") } + listOf("$.headlineAccent", "$.typeSet", "$.banners") +
-                listOf("wide", "strip").flatMap { shape -> listOf("$.banners.$shape") + listOf("familyDecor", "button", "badge").map { "$.banners.$shape.$it" } },
+            planShapes.flatMap { keysOfShape("$.layouts." + it.word) } + listOf("$.layouts.wide") + keysOfShape("$.layouts.wide") +
+                listOf("$.layouts.strip") + keysOfShape("$.layouts.strip") + listOf("$.headlineAccent", "$.typeSet", "$.banners") +
+                listOf("wide", "strip").flatMap { shape -> listOf("$.banners.$shape") + listOf("familyDecor", "button", "badge").map { "$.banners.$shape.$it" } } +
+                listOf("$.angle", "$.direction") + optionalPaths(ArtDirection.serializer().descriptor, "$.direction") + listOf("$.storyRows", "$.storyAtFoot", "$.storyAtTop", "$.storyCrop", "$.storyCrop.anchorX", "$.storyCrop.anchorY", "$.storyLogoScale") +
+                listOf("$.pictureAnchors") + listOf("skyscraper", "tall", "portrait", "square", "landscape", "wide", "strip").map { "$.pictureAnchors.$it" },
             optionalPaths(LayoutPlan.serializer().descriptor, "$")
         )
         assertEquals("de0bbdb62830e1a2f543c1432bf9b84b84847b520fd59ff8d35531bd2fe43769", planDigest(examplePlan))
     }
 
     @Test
-    fun `the schema lists the headline accent as a property that is not required, with its three words, and so does the schema the provider is sent`() {
+    fun `the schema lists the headline accent as a property that is not required, with its six words, and so does the schema the provider is sent`() {
         val schema = planSchema
         assertEquals(
-            listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"),
+            listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners", "angle"),
             schema.getValue("properties").jsonObject.keys.toList()
         )
         assertEquals(
@@ -148,7 +166,7 @@ class PlanAccentTest {
         )
         val accent = schema.getValue("properties").jsonObject.getValue("headlineAccent").jsonObject
         assertEquals(
-            listOf("none", "firstLine", "lastLine"),
+            listOf("none", "firstLine", "middleLine", "lastLine", "firstWord", "lastWord"),
             accent.getValue("enum").jsonArray.map { it.jsonPrimitive.content }
         )
         assertEquals("string", accent.getValue("type").jsonPrimitive.content)
@@ -167,7 +185,7 @@ class PlanAccentTest {
         }
 
         for (base in plans)
-            for ((word, line) in listOf(HeadlineAccent.LAST_LINE to AccentLine.LAST, HeadlineAccent.FIRST_LINE to AccentLine.FIRST)) {
+            for ((word, line) in listOf(HeadlineAccent.LAST_LINE to AccentLine.LAST, HeadlineAccent.FIRST_LINE to AccentLine.FIRST, HeadlineAccent.MIDDLE_LINE to AccentLine.MIDDLE)) {
                 val asked = base.copy(headlineAccent = word)
                 val template = compiled(asked)
 
@@ -190,6 +208,61 @@ class PlanAccentTest {
 
                 assertEquals(template, decodeTemplate(encodeTemplate(template)))
             }
+    }
+
+    private fun withFace(base: LayoutPlan, word: HeadlineAccent, face: AccentFace): LayoutPlan =
+        base.copy(headlineAccent = word, direction = ArtDirection(type = TypeDirection(accentFace = face)))
+
+    @Test
+    fun `a plan that asks for the first or the last word gives every headline the word as its target, and the second face of the direction with it`() {
+        val plans = listOf("diagonal", "orbit", "arch", "fullbleed").map { builtInPlan(it)!! } + examplePlan
+        val words = listOf(HeadlineAccent.FIRST_WORD to AccentTarget.FIRST_WORD, HeadlineAccent.LAST_WORD to AccentTarget.LAST_WORD)
+
+        for (base in plans)
+            for ((word, target) in words) {
+                for (face in AccentFace.entries) {
+                    val template = compiled(withFace(base, word, face))
+
+                    for ((shape, layout) in template.layouts) {
+                        val headline = layout.stacks.flatMap { it.items }.single { it.slot == "headline" }
+
+                        val font = when (face) {
+                            AccentFace.SAME -> null
+                            AccentFace.TEXT -> FontRef("brand:text", headline.style.weight)
+                            AccentFace.SCRIPT -> FontRef(SCRIPT_FAMILY, 400)
+                        }
+
+                        val line = if (target == AccentTarget.FIRST_WORD) AccentLine.FIRST else AccentLine.LAST
+                        val expected = AccentSpec(line, listOf("brand:accent", "brand:secondary"), groundOfWords(headline.style.color)!!, target, font)
+                        assertEquals(expected, headline.style.accent, base.name + " " + shape + " " + word + " " + face)
+                    }
+                }
+            }
+    }
+
+    @Test
+    fun `a line accent has no second face whatever the direction says, and a plan without a direction has none for a word`() {
+        val line = compiled(withFace(examplePlan, HeadlineAccent.LAST_LINE, AccentFace.SCRIPT))
+        val spec = line.layouts.values.flatMap { layout -> layout.stacks.flatMap { it.items } }.first { it.slot == "headline" }.style.accent!!
+        assertEquals(AccentTarget.LINE, spec.target)
+        assertNull(spec.font)
+        val plain = compiled(examplePlan.copy(headlineAccent = HeadlineAccent.LAST_WORD))
+        val word = plain.layouts.values.flatMap { layout -> layout.stacks.flatMap { it.items } }.first { it.slot == "headline" }.style.accent!!
+        assertEquals(AccentTarget.LAST_WORD, word.target)
+        assertNull(word.font)
+    }
+
+    @Test
+    fun `the target and the font of an accent are written only when they are not the line and no face, so a template with a line accent keeps its bytes`() {
+        val line = encodeTemplate(compiled(examplePlan.copy(headlineAccent = HeadlineAccent.LAST_LINE)))
+        assertTrue("\"accent\":" in line.replace(Regex("\\s"), ""), "the accent is written")
+        assertFalse("\"target\"" in line)
+        assertFalse("\"font\":{" in line.replace(Regex("\\s"), ""))
+        val script = compiled(withFace(examplePlan, HeadlineAccent.LAST_WORD, AccentFace.SCRIPT))
+        val text = encodeTemplate(script).replace(Regex("\\s"), "")
+        assertTrue("\"target\":\"lastWord\"" in text)
+        assertTrue("\"font\":{\"family\":\"KaushanScript\"" in text, "white space is stripped from the text before it is searched")
+        assertEquals(script, decodeTemplate(encodeTemplate(script)))
     }
 
     @Test

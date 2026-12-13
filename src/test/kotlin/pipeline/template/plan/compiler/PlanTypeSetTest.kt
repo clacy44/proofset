@@ -151,7 +151,7 @@ class PlanTypeSetTest {
 
                         val type = when (was.slot) {
                             "eyebrow" -> style.eyebrow
-                            "headline" -> if (shape == AspectClass.STRIP) SlotType(weight = style.headline.weight, font = style.headline.font) else style.headline
+                            "headline" -> if (shape == AspectClass.STRIP) style.headline.inStrip() else style.headline
                             "cta" -> style.button
                             else -> null
                         }
@@ -189,16 +189,27 @@ class PlanTypeSetTest {
     }
 
     @Test
-    fun `the headline of the strip keeps the family's case and spacing, and a headline of capitals gets more space above it than the family's, in the wide`() {
+    fun `the headline of the strip is in the set's case and line height with the family's tracking, and a headline of capitals gets more space above it than the family's, in the wide`() {
         for (family in planFamilyIds)
             for (typeSet in otherSets) {
                 val classic = compiled(plan(family, TypeSet.CLASSIC)).layouts.getValue(AspectClass.STRIP).item("headline")
                 val strip = compiled(plan(family, typeSet)).layouts.getValue(AspectClass.STRIP).item("headline")
-                assertEquals(classic.style.transform, strip.style.transform, "$family ${typeSet.name}")
-                assertEquals(classic.style.letterSpacing, strip.style.letterSpacing, "$family ${typeSet.name}")
-                assertEquals(classic.gapBefore, strip.gapBefore, "$family ${typeSet.name}")
+                val style = typeSetStyles.getValue(typeSet)
+                assertEquals(style.headline.transform ?: classic.style.transform, strip.style.transform, "$family ${typeSet.name} case")
+                assertEquals(classic.style.letterSpacing, strip.style.letterSpacing, "$family ${typeSet.name} tracking")
+                assertEquals(style.headline.lineHeight ?: classic.style.lineHeight, strip.style.lineHeight, "$family ${typeSet.name} line height")
+                assertEquals(
+                    lengthOf(parseLength(classic.gapBefore).terms + LengthTerm(style.headline.gap * headlineShare(classic.style.maxSize, classic.style.headroom), LengthUnit.U)).takeIf { style.headline.gap != 0.0 } ?: classic.gapBefore,
+                    strip.gapBefore,
+                    "$family ${typeSet.name} gap"
+                )
             }
 
+        // The positive control: a set of capitals sets its strip in capitals and the family's own strip does not.
+        val poster = compiled(plan("diagonal", TypeSet.POSTER)).layouts.getValue(AspectClass.STRIP).item("headline").style.transform
+        val classic = compiled(plan("diagonal", TypeSet.CLASSIC)).layouts.getValue(AspectClass.STRIP).item("headline").style.transform
+        assertEquals(TextTransform.UPPERCASE, poster)
+        assertNotEquals(TextTransform.UPPERCASE, classic)
         val wide = { typeSet: TypeSet -> compiled(plan("diagonal", typeSet))
             .layouts
             .getValue(AspectClass.WIDE)

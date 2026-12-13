@@ -47,6 +47,17 @@ enum class PictureTone {
     @SerialName("deep") DEEP
 }
 
+/** The crop of the story's own picture ([LayoutPlan.storyCrop]): the [focus] and [zoom] (a percentage) that the story draws the photograph at. */
+@Serializable
+data class StoryCrop(
+    val focus: PictureFocus,
+    val zoom: Int,
+    // may be left out: the exact point of the photograph that the window is centered on, as fractions of its width and height (the image layer's own focus, 0 to 1), which the
+    // story's law finds by geometry (StoryAnchorGeometry.kt); null for both, which is never written, draws the named [focus] as it always has
+    val anchorX: Double? = null,
+    val anchorY: Double? = null
+)
+
 /**
  * The picture window; [zoom] is a percentage. A [tone] of none may be left out and is never written, so a stored plan
  * keeps its digest (PlanStrict.kt).

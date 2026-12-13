@@ -1,12 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { acceptAsset, rejectAsset } from '../api/assets'
-import { generateHero, getPrompt, listJobs } from '../api/jobs'
+import { useActivity } from '../activity/activityContext'
+import type { JobOrigin } from '../api/activityTypes'
+import { generateHero, getPrompt } from '../api/jobs'
 import { listProviders } from '../api/catalogs'
-import { urls } from '../api/http'
 import type { Asset, Job, JobEvent, ProviderInfo } from '../api/types'
 import { errorText } from '../shared/errors'
-import { Button, ConfirmSheet, cx, Disclosure, EmptyState, GroupedList, ListRow, MenuButton, MoreMenu, Notice, SegmentedControl, Spinner, StatusBadge, Stepper, TextArea, useKeepFocus, useToast } from '../ui'
-import { whenMissing } from '../shared/whenMissing'
+import { Button, ConfirmSheet, cx, Disclosure, EmptyState, GroupedList, ListRow, MenuButton, Notice, SegmentedControl, Spinner, Stepper, TextArea, useKeepFocus, useToast } from '../ui'
 import { useKeysVersion } from '../shared/keysVersion'
 import { useLoad } from '../shared/useLoad'
 import { AssetPicker } from '../assets/AssetPicker'
@@ -18,14 +18,12 @@ import {
   MIN_COUNT,
   SHAPES,
   cancelSentence,
-  candidateLine,
   cannotMake,
   countRule,
   defaultProvider,
   earlierPicture,
   fixedPart,
   generationRequest,
-  jobHasPurpose,
   matchesPurpose,
   offersCurrentPicture,
   orderCandidates,
@@ -36,16 +34,17 @@ import {
   resultAssetIds,
   roleOfPurpose,
   savedCandidateIds,
-  shapeLabel,
   takesReference,
   usableProviders,
   type Purpose,
   type Shape,
 } from './generateModel'
 import { reviewAgainLine } from './heroModel'
-import { findActiveJob } from '../jobs/jobView'
 import { JobProgress } from '../jobs/JobProgress'
 import { useHeroChoice } from './useHeroChoice'
+import { useAttachedJob } from './useAttachedJob'
+import { Candidate, CurrentTile, type Decision } from './CandidateTile'
+import { PreviewSwitch } from './preview/PreviewSwitch'
 import { plural } from '../shared/text'
 import './generate-panel.css'
 
@@ -96,104 +95,20 @@ export interface GeneratePanelProps {
   onChooseLibrary?: () => void
   /** What the outcome notice offers after "Use for every format" when the caller has more to do (the editor reloads its creative). */
   afterEveryFormat?: ReactNode
+  /** Where the panel was opened from: a generation started here is registered with the activity layer, so a notice or a row of its list can bring the person back. */
+  origin?: JobOrigin
+  /** A job to show again (a notice or a row of the activity list took the person back to it): the panel follows it, running or ended, and its pictures stand first as new. Given for one render, then cleared by the caller. */
+  resumeJobId?: string
   className?: string
 }
-
-type Decision = 'here' | 'every' | 'reject'
 
 const cap = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1)
 
 /** The title of the notice after a picture was used in every format: what changed for the product. */
 const changedTitle = (purpose: Purpose): string => (purpose === 'background' ? 'Backdrop changed' : purpose === 'product' ? 'Product changed' : 'Flat picture changed')
 
-function Candidate({
-  asset,
-  fresh,
-  busy,
-  locked,
-  everyLabel,
-  hereLabel,
-  onHere,
-  onEvery,
-  onReject,
-  onAgain,
-}: {
-  asset: Asset
-  fresh: boolean
-  busy: Decision | undefined
-  /** Another candidate is being accepted: this one waits, so one press makes one change. */
-  locked: boolean
-  everyLabel: string
-  hereLabel: string
-  onHere?: () => void
-  onEvery?: () => void
-  onReject: () => void
-  onAgain: () => void
-}) {
-  const p = asset.provenance
-  const stand = p.placeholder
-  const made = candidateLine(asset)
-  return (
-    <article className={cx('gp-cand', fresh && 'fresh')} data-asset={asset.id} data-placeholder={stand || undefined} aria-busy={busy !== undefined || undefined}>
-      <div className="gp-cand-img">
-        <AssetThumb asset={asset} fit="contain" />
-        {fresh ? <span className="gp-new">New</span> : null}
-        <a className="gp-full" href={urls.assetOriginal(asset.id)} target="_blank" rel="noreferrer" aria-label={'Open ' + asset.name + ' at full size'}>
-          Full size
-        </a>
-      </div>
-      <div className="gp-cand-meta">
-        <b>
-          {shapeLabel(p.shape)}
-          {p.shape ? ' ' : ''}
-          <span className="mono">{asset.file.width + ' \u00d7 ' + asset.file.height}</span>
-        </b>
-        {made ? <small>{made}</small> : null}
-        {stand ? <StatusBadge status="warning" label="Stand-in" /> : null}
-      </div>
-      <div className={cx('gp-cand-act', onHere && !onEvery && 'gp-cand-act-one')}>
-        {onHere ? (
-          <Button size="sm" variant={onEvery ? 'secondary' : 'primary'} loading={busy === 'here'} disabled={busy !== undefined || locked} onClick={onHere}>
-            {hereLabel}
-          </Button>
-        ) : null}
-        {onEvery ? (
-          <Button size="sm" variant={onHere ? 'secondary' : 'primary'} loading={busy === 'every'} disabled={busy !== undefined || locked} onClick={onEvery}>
-            {everyLabel}
-          </Button>
-        ) : null}
-        <MoreMenu
-          label={'More for this picture'}
-          className="gp-cand-more"
-          disabled={busy !== undefined || locked}
-          items={[
-            { label: 'Start from this', icon: 'regen', onSelect: onAgain },
-            { label: 'Reject', tone: 'danger', onSelect: onReject },
-          ]}
-        />
-      </div>
-    </article>
-  )
-}
-
-/** The picture the layer shows now, first among the candidates: a label and its size, and nothing to press. */
-function CurrentTile({ asset }: { asset: Asset }) {
-  return (
-    <article className="gp-current" data-current={asset.id}>
-      <div className="gp-cand-img">
-        <AssetThumb asset={asset} fit="contain" />
-      </div>
-      <div className="gp-cand-meta">
-        <b>
-          Current <span className="mono">{asset.file.width + ' \u00d7 ' + asset.file.height}</span>
-        </b>
-      </div>
-    </article>
-  )
-}
-
 /**
- * Makes hero pictures for one product (contract H.1) and lets the person choose among them: the prompt, the shape, who
+ * Makes hero pictures for one product and lets the person choose among them: the prompt, the shape, who
  * makes them (and a reference photo when that one can use it), the pictures side by side with the earlier ones that were
  * never used, and one card for the job while it runs. Used by the Hero pictures sheet and by the editor.
  */
@@ -204,6 +119,7 @@ export function GeneratePanel(props: GeneratePanelProps) {
   const noun = PURPOSE_NOUNS[purpose]
   const hereLabel = props.hereLabel ?? 'Use in this creative'
   const toast = useToast()
+  const activity = useActivity()
   const ids = useId()
 
   const keys = useKeysVersion()
@@ -267,23 +183,22 @@ export function GeneratePanel(props: GeneratePanelProps) {
   }, [listed.data, freshAssets, freshIds, productId, purpose])
   const { fresh, earlier } = useMemo(() => orderCandidates(freshIds, assets, hidden), [freshIds, assets, hidden])
 
-  // A reload while this product's pictures are being made: follow the job again.
-  const attached = useRef(false)
-  useEffect(() => {
-    if (attached.current) return
-    attached.current = true
-    let alive = true
-    whenMissing(listJobs(campaignId), []).then(
-      (jobs) => {
-        const active = findActiveJob(jobs, 'generateHero')
-        if (alive && active && active.request?.productId === productId && jobHasPurpose(active.request, purpose)) setJobId(active.id)
-      },
-      () => undefined,
-    )
-    return () => {
-      alive = false
-    }
-  }, [campaignId, productId, purpose])
+  // A reload while this product's pictures are being made, or a notice that brings the person back to a job: follow it again.
+  const followed = useRef(jobId)
+  followed.current = jobId
+  useAttachedJob({
+    campaignId,
+    productId,
+    purpose,
+    resumeJobId: props.resumeJobId,
+    onJob: (id) => {
+      if (id === followed.current) return
+      setFinished(undefined)
+      setEvents([])
+      setRefusal(undefined)
+      setJobId(id)
+    },
+  })
 
   const start = async () => {
     if (!provider) return
@@ -296,6 +211,7 @@ export function GeneratePanel(props: GeneratePanelProps) {
     setEvents([])
     try {
       const out = await generateHero(campaignId, generationRequest({ productId, shape, count: wanted, provider, edited, suggestion: prompt.data, referenceAssetId: reference, purpose }))
+      if (props.origin) activity?.started(out.jobId, props.origin)
       setJobId(out.jobId)
     } catch (e) {
       setJobId(undefined)
@@ -571,6 +487,7 @@ export function GeneratePanel(props: GeneratePanelProps) {
           {cap(noun.many)}
           {pictures > 0 ? <span className="mono">{pictures}</span> : null}
         </h4>
+        <PreviewSwitch />
         {currentAsset || pictures > 0 ? (
           <div className="gp-grid">
             {currentAsset ? <CurrentTile asset={currentAsset} /> : null}

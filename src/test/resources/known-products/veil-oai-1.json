@@ -1,0 +1,43 @@
+{
+  "name": "Pale Divide",
+  "idea": "A clean edge separates the unobstructed bottle photo from airy type and a cool accent line.",
+  "direction": {
+    "arrangement": "split",
+    "photo": {
+      "end": "end",
+      "square": "end",
+      "strip": null,
+      "upright": "top",
+      "share": "regular",
+      "tone": "none",
+      "mask": "none"
+    },
+    "seam": null,
+    "riders": [],
+    "ground": "surface",
+    "type": {
+      "set": "classic",
+      "align": "start",
+      "accent": "lastLine",
+      "accentFace": "same",
+      "size": "small",
+      "eyebrow": "asWritten"
+    },
+    "button": {
+      "place": "column",
+      "shape": "rounded",
+      "icon": "none",
+      "color": "primary"
+    },
+    "logo": {
+      "size": "small"
+    },
+    "badge": {
+      "shape": "pill",
+      "color": "accent"
+    },
+    "system": null,
+    "style": null,
+    "density": null
+  }
+}

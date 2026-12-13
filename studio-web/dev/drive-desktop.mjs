@@ -958,7 +958,7 @@ async function main() {
     }
   }
 
-  // ---- 11 (not in the contract's list): closing while the first start is still seeding hides the window, lets the seed finish, then exits 0 ----
+  // ---- 11 (not in the main list): closing while the first start is still seeding hides the window, lets the seed finish, then exits 0 ----
   if (!skip.has(11)) {
     const fresh = dataFolder + '-seeding'
     mkdirSync(fresh, { recursive: true })

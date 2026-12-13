@@ -1,5 +1,5 @@
 /*
- * The kinds of shape and of image mask the editor offers (contract I.4 and the addendum): what each one writes into
+ * The kinds of shape and of image mask the editor offers: what each one writes into
  * the document, and how to tell which one a layer is. Polygons come from presets only; an outline that came from a
  * template and matches no preset is shown as "Custom" and left alone until a preset replaces it.
  */

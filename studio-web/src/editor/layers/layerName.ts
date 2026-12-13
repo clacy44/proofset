@@ -6,6 +6,7 @@
  * renaming starts from the shown name (see renameTo) and writes only a name that is different.
  */
 import type { Layer } from '../../api/types'
+import { deviceName, deviceSlotOfName, isDeviceName } from '../../shared/deviceNames'
 
 /** The names the studio gives a layer of a type when it makes one, and what the screen says in their place. */
 const DEFAULT_NAMES: readonly { type: Layer['type']; stored: string; shown: string }[] = [
@@ -15,10 +16,31 @@ const DEFAULT_NAMES: readonly { type: Layer['type']; stored: string; shown: stri
   { type: 'image', stored: 'Hero', shown: 'Flat picture' }
 ]
 
-/** The name to show for a layer: every list, heading, tooltip, aria-label and announcement goes through here. */
-export function layerLabel(layer: Pick<Layer, 'type' | 'name'>): string {
+/** What the label of a layer needs to know of the others: the slots of the creative, so that the parts of a device can be counted. */
+type Sibling = Pick<Layer, 'name'> & { slot?: string }
+
+const slotOf = (l: Sibling): string | undefined => l.slot ?? deviceSlotOfName(l.name)
+
+/**
+ * The name to show for a layer: every list, heading, tooltip, aria-label and announcement goes through here. A layer the engine
+ * named for one of a seam's devices ("Rider 2 swath 1") is shown by its kind ("Corner stroke 1 of 2"); `all` is the creative's
+ * layers, which the count of parts is read from. A name the person typed is shown as typed.
+ */
+export function layerLabel(layer: Pick<Layer, 'type' | 'name'> & { slot?: string }, all?: readonly Sibling[]): string {
   const d = DEFAULT_NAMES.find((n) => n.type === layer.type && n.stored === layer.name)
-  return d ? d.shown : layer.name
+  if (d) return d.shown
+  if (isDeviceName(layer.name)) {
+    const slot = slotOf(layer)
+    const plain =
+      slot === undefined
+        ? undefined
+        : deviceName(
+            slot,
+            all?.flatMap((l) => slotOf(l) ?? [])
+          )
+    if (plain !== undefined) return plain
+  }
+  return layer.name
 }
 
 /**
@@ -26,8 +48,12 @@ export function layerLabel(layer: Pick<Layer, 'type' | 'name'>): string {
  * nothing: writing "Button" over the stored "CTA" would turn a default into a name the person never gave. A blank field writes
  * nothing either. A different name is written as typed, without the spaces around it.
  */
-export function renameTo(layer: Pick<Layer, 'type' | 'name'>, typed: string): string | undefined {
+export function renameTo(
+  layer: Pick<Layer, 'type' | 'name'> & { slot?: string },
+  typed: string,
+  all?: readonly Sibling[]
+): string | undefined {
   const name = typed.trim()
-  if (name === '' || name === layerLabel(layer) || name === layer.name) return undefined
+  if (name === '' || name === layerLabel(layer, all) || name === layer.name) return undefined
   return name
 }

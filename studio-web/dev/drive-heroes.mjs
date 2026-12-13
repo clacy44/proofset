@@ -757,7 +757,7 @@ try {
       (await page.locator(production).getByRole('button', { name: 'Cancel' }).count()) === 0
   )
   await shot('production-cancelled')
-  // a production that was stopped made nothing to call "created" (ruling G4), and the card puts itself away from one place: its header
+  // a production that was stopped made nothing to call "created", and the card puts itself away from one place: its header
   check(
     'a cancelled card is titled "Create creatives", not "Creating creatives" and not "Creatives created", and has one Dismiss, in its header',
     (await text(production + ' h3')) === 'Create creatives' &&
@@ -907,7 +907,7 @@ try {
     await page.unroute(/\/produce$/, staleRefusal)
   }
 
-  // ---- 16. nothing created is not "created" (ruling G4), and a job has one name everywhere (ruling G3). The studio's answers are
+  // ---- 16. nothing created is not "created", and a job has one name everywhere. The studio's answers are
   // replayed with the shapes it sends: a production that made none, and jobs for a product it does not know.
   {
     const real = (await apiAt('GET', camp + '/jobs')).json.find((j) => j.kind === 'produce' && j.status === 'succeeded')
@@ -1086,7 +1086,6 @@ try {
   }
 
   // ---- 17. what the sheet shows of the picture in use; a stand-in the person chose is not asked about again; the card counts to the end
-  // (W1.3, W1.1, W1.7 of the first-time-user round)
   {
     // (a) a product with a picture: the sheet shows it first, as "Current", and never says "No pictures yet". (A stand-in made and chosen in the
     //     sheet staying on show beside "Backdrop changed" is checked in part 5, where the backdrop's stand-in is made.)

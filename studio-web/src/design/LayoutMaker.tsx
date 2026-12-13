@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useActivity } from '../activity/activityContext'
+import type { JobOrigin } from '../api/activityTypes'
 import { acceptLayout, designLayouts, listLayouts, rejectLayout } from '../api/layouts'
-import { listJobs } from '../api/jobs'
-import type { Format, Job, MadeLayoutView } from '../api/types'
+import { getJob, listJobs } from '../api/jobs'
+import type { Format, Job, JsonObject, MadeLayoutView } from '../api/types'
 import { errorText } from '../shared/errors'
 import { whenMissing } from '../shared/whenMissing'
-import { Button, ConfirmSheet, cx, Disclosure, Field, Icon, InfoTip, Notice, Spinner, useToast } from '../ui'
+import { Button, ConfirmSheet, cx, InfoTip, Notice, useToast } from '../ui'
 import { useLoad } from '../shared/useLoad'
 import { findActiveJob, isFinishedStatus } from '../jobs/jobView'
-import { useJobFollower } from '../jobs/useJobFollower'
 import {
   actionWords,
   countOf,
@@ -15,27 +16,36 @@ import {
   generateBody,
   LAYOUT_WORDS,
   layoutPreviewUrl,
+  layoutIdsOf,
   outcomeOf,
   previewFormats,
   previewLayout,
   refusalOf,
   requestedOf,
-  slotsFromEvents,
-  slotWords,
   sourceWords,
-  writerFromEvents,
   writerLine,
   type CampaignSheet,
   type Outcome,
   type PreviewSubject,
   type Refusal,
-  type Revision,
-  type Slot
+  type Revision
 } from './layoutModel'
 import { layoutProblem } from './layoutProblem'
+import { Run } from './MakerRun'
+import { DesignChoices } from './DesignChoices'
+import { choicesOf, useDesignChoices, useLayoutChoices } from './choicesModel'
+import { DirectionField } from './DirectionField'
+import { ArrangementNote } from './ArrangementNote'
+import { CastLine } from './CastLine'
+import { ProofNotes } from './ProofNotes'
+import { castFromView, type CastInfo } from './castModel'
+import { firstMadeCard } from './resumeFocus'
 import { forgetCandidates, forgetTemplates } from './templateCatalog'
 import { plural } from '../shared/text'
 import './layout-maker.css'
+
+// The slots of a job live in MakerRun.tsx; the tests of their words import them from here.
+export { SlotRow } from './MakerRun'
 
 /** One way to use a candidate: the brief has one ("Use"), the editor has two ("Use here", "Use for campaign"). */
 export interface UseAction {
@@ -71,6 +81,8 @@ export interface LayoutMakerProps {
   locale: string
   /** Who writes the layouts, as the studio's provider list says (the job's own events say it once it starts). */
   model: string | undefined
+  /** The provider that writes them ("gemini" or "openai"), as the studio's provider list says; gemini when it does not. */
+  provider?: string
   /** Whether a layout can be asked for now; when not, the reason replaces the writer's name beside the button. */
   canAsk: boolean
   reason?: string
@@ -92,6 +104,10 @@ export interface LayoutMakerProps {
   revise?: { layoutId: string; name: string; n: number }
   /** Inside a dialog that has its own title and Close: no heading, frame or margin of its own. */
   bare?: boolean
+  /** Where the maker was opened from: a layout asked for here is registered with the activity layer, so a notice or a row of its list can bring the person back. */
+  origin?: JobOrigin
+  /** A job to show again (a notice or a row of the activity list took the person back to it): the maker follows it, running or ended, and a finished one puts the cursor on the first design it made. */
+  resumeJobId?: string
   onClose: () => void
   /** A job is running or has just stopped: the tile can say so while the maker is closed. */
   onWorking: (working: boolean) => void
@@ -148,9 +164,11 @@ interface CardProps {
   onUse: (a: UseAction) => void
   onRevise: () => void
   onReject: () => void
+  /** Who chose this design's system, when the job that made it said. */
+  cast?: CastInfo
 }
 
-function CandidateCard({
+export function CandidateCard({
   layout,
   subject,
   formats,
@@ -160,7 +178,8 @@ function CandidateCard({
   reviseOff,
   onUse,
   onRevise,
-  onReject
+  onReject,
+  cast
 }: CardProps) {
   const arrangement = previewLayout(formats)
   const mine = busy?.id === layout.id ? busy.what : undefined
@@ -186,12 +205,29 @@ function CandidateCard({
       </div>
       <div className="lm-meta">
         <h5 className="lm-name">{layout.name}</h5>
-        {layout.idea ? <InfoTip label={layout.name}>{layout.idea}</InfoTip> : null}
+        {layout.idea || layout.proof.sizes > 0 || layout.proof.notes.length > 0 ? (
+          <InfoTip label={layout.name}>
+            {layout.idea ? <span className="lm-idea">{layout.idea}</span> : null}
+            <ProofNotes proof={layout.proof} />
+          </InfoTip>
+        ) : null}
       </div>
       <p className="lm-from">
         {sourceWords(layout)}
-        {layout.proof.sizes > 0 ? ' \u00b7 ' + plural(layout.proof.sizes, 'size') + ' checked' : null}
+        {layout.proof.sizes > 0 ? (
+          <>
+            {' \u00b7 '}
+            <InfoTip
+              label={plural(layout.proof.sizes, 'size') + ' checked'}
+              text={plural(layout.proof.sizes, 'size') + ' checked'}
+            >
+              <ProofNotes proof={layout.proof} />
+            </InfoTip>
+          </>
+        ) : null}
       </p>
+      <ArrangementNote note={layout.arrangementNote} />
+      {cast ? <CastLine cast={cast} /> : null}
       {problem ? (
         <p className="hint hint-error" role="alert">
           {problem}
@@ -263,143 +299,6 @@ function CurrentCard({ creative, subject }: { creative: MakerCreative; subject: 
   )
 }
 
-// ---------------------------------------------------------------- the job while it runs, and after
-
-export function SlotRow({ slot, failedMessage }: { slot: Slot; failedMessage: string | undefined }) {
-  const stopped = slot.state === 'refused' || slot.state === 'notMade' || slot.state === 'stopped'
-  const working =
-    slot.state === 'waiting' || slot.state === 'asking' || slot.state === 'checking' || slot.state === 'retrying'
-  // A call's own failure is said once: when the notice above already says it (the job failed with that sentence), the row keeps only its word.
-  const said = slot.state === 'notMade' && failedMessage !== undefined && slot.error === failedMessage
-  // A design that is ready says what the look at it came to, in its own sentence, in the row's one line (a failed call's line comes first).
-  const [first, ...rest] =
-    slot.state === 'refused'
-      ? slot.reasons
-      : slot.error && !said
-        ? [slot.error]
-        : slot.state === 'ready' && slot.look
-          ? [slot.look]
-          : []
-  return (
-    <li className={cx('lm-slot', stopped && 'stopped')} data-slot={slot.index} data-state={slot.state}>
-      <span className="lm-slot-mark" aria-hidden="true">
-        {working ? (
-          <Spinner size={14} label="" />
-        ) : slot.state === 'ready' ? (
-          <Icon name="check" size={14} strokeWidth={2.2} />
-        ) : (
-          <span className="lm-dash" />
-        )}
-      </span>
-      <span className="lm-slot-name">{slot.state === 'ready' && slot.name ? slot.name : 'Design ' + slot.index}</span>
-      <span className="lm-slot-word">{slotWords(slot.state)}</span>
-      {slot.mendedLead || (slot.mended && slot.mended.length > 0) ? (
-        <div className="lm-slot-mended" data-mended="">
-          {slot.mendedLead ? <p>{slot.mendedLead}</p> : null}
-          {slot.mended && slot.mended.length > 0 ? (
-            <ul>
-              {slot.mended.map((m, i) => (
-                <li key={i}>{m}</li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-      {first ? <p className="lm-slot-why">{first}</p> : null}
-      {rest.length > 0 ? (
-        <Disclosure variant="plain" className="lm-slot-more" title={LAYOUT_WORDS.why}>
-          <ul>
-            {rest.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
-        </Disclosure>
-      ) : null}
-    </li>
-  )
-}
-
-interface RunProps {
-  jobId: string
-  requested: number
-  /** The model the provider list names, until the job's own first stage says it. */
-  model: string | undefined
-  /** Layout ids that already have a card of their own. */
-  carded: ReadonlySet<string>
-  /** The sentence the failed job's notice already says: a row that failed with the same sentence does not say it again. */
-  failedMessage: string | undefined
-  onSaved: () => void
-  onFinished: (job: Job) => void
-  onLost: (message: string) => void
-  /** The studio has answered for this job: its Cancel can be pressed (and so can be given the focus). */
-  onKnown: () => void
-}
-
-/** The slots of the job, with Cancel while it runs. It follows what the studio reports and nothing else. */
-function Run({ jobId, requested, model, carded, failedMessage, onSaved, onFinished, onLost, onKnown }: RunProps) {
-  const follower = useJobFollower(jobId, onFinished)
-  const { job, events, error } = follower
-  const ended = job ? isFinishedStatus(job.status) : false
-  const slots = useMemo(() => slotsFromEvents(events, requested), [events, requested])
-  const writer = writerFromEvents(events)
-  const [cancelProblem, setCancelProblem] = useState<string>()
-  const saved = slots.filter((s) => s.state === 'ready').length
-  const seen = useRef(0)
-  useEffect(() => {
-    if (saved > seen.current) onSaved()
-    seen.current = saved
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [saved])
-  const known = useRef(onKnown)
-  known.current = onKnown
-  useEffect(() => {
-    if (job) known.current()
-  }, [job])
-  const lost = useRef(onLost)
-  lost.current = onLost
-  useEffect(() => {
-    if (error && !job) lost.current(error)
-  }, [error, job])
-  // The studio's own words for the step it is at, read out politely.
-  const step = [...events].reverse().find((e) => e.type === 'stageStarted' || e.type === 'stageFinished')?.message
-  const shown = slots.filter((s) => !(s.state === 'ready' && s.layoutId && carded.has(s.layoutId)))
-
-  return (
-    <div className="lm-run" data-phase={ended ? 'ended' : 'running'}>
-      {!ended ? (
-        <div className="lm-act">
-          <Button
-            variant="secondary"
-            loading={follower.cancelling}
-            disabled={!job}
-            onClick={async () => setCancelProblem(await follower.cancel())}
-          >
-            {LAYOUT_WORDS.cancel}
-          </Button>
-          <span className="lm-writer">
-            {writer ? writerLine(writer.provider, writer.model) : writerLine('gemini', model)}
-          </span>
-        </div>
-      ) : null}
-      {cancelProblem ? (
-        <p className="hint hint-error" role="alert">
-          {cancelProblem}
-        </p>
-      ) : null}
-      {shown.length > 0 ? (
-        <ul className="lm-slots" aria-label="Designs being made">
-          {shown.map((s) => (
-            <SlotRow key={s.index} slot={s} failedMessage={failedMessage} />
-          ))}
-        </ul>
-      ) : null}
-      <p className="sr-only" role="status">
-        {step}
-      </p>
-    </div>
-  )
-}
-
 // ---------------------------------------------------------------- the maker
 
 type Last = Outcome | Refusal
@@ -429,6 +328,7 @@ export function LayoutMaker({
   productId,
   locale,
   model,
+  provider,
   canAsk,
   reason,
   note,
@@ -440,18 +340,25 @@ export function LayoutMaker({
   creative,
   revise,
   bare,
+  origin,
+  resumeJobId,
   onClose,
   onWorking
 }: LayoutMakerProps) {
   const toast = useToast()
+  const activity = useActivity()
   const field = useId()
   const [direction, setDirection] = useState('')
+  const [choices, setChoices] = useDesignChoices(campaignId)
+  const choicesTable = useLayoutChoices()
   const [revising, setRevising] = useState<Revision>()
   const [run, setRun] = useState<{ jobId: string; ended: boolean; requested: number }>()
   const [starting, setStarting] = useState(false)
   const [last, setLast] = useState<Last>()
   const [said, setSaid] = useState('')
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set())
+  const [casts, setCasts] = useState<Readonly<Record<string, CastInfo>>>({})
+  const onCasts = useCallback((c: Readonly<Record<string, CastInfo>>) => setCasts((p) => ({ ...p, ...c })), [])
   const [busy, setBusy] = useState<{ id: string; what: string }>()
   const [problems, setProblems] = useState<Record<string, string>>({})
   /** The studio refused the step after a layout was accepted: the layout is in the lists, and this says why it was not used. */
@@ -464,6 +371,11 @@ export function LayoutMaker({
   /** A press is being handled: a second press of the same moment does nothing. */
   const working = useRef(false)
   const running = run !== undefined && !run.ended
+  const follow = (job: { id: string; request: JsonObject }) => {
+    setChoices(choicesOf(job.request))
+    setKnown(false)
+    setRun({ jobId: job.id, ended: false, requested: requestedOf(job) })
+  }
 
   const listed = useLoad((signal) => listLayouts({ campaignId, status: 'candidate' }, { signal }), [campaignId])
   const items = useMemo(() => (listed.data?.items ?? []).filter((l) => !gone.has(l.id)), [listed.data, gone])
@@ -493,7 +405,7 @@ export function LayoutMaker({
     whenMissing(listJobs(campaignId), []).then(
       (jobs) => {
         const active = findActiveJob(jobs, 'designLayout')
-        if (alive && active) setRun({ jobId: active.id, ended: false, requested: requestedOf(active) })
+        if (alive && active) follow(active)
       },
       () => undefined
     )
@@ -545,13 +457,17 @@ export function LayoutMaker({
       next = Array.from(root.current?.querySelectorAll<HTMLElement>('.lm-act button') ?? []).find(
         (b) => !b.closest('.lm-run')
       )
-    } else next = root.current?.querySelector<HTMLElement>('[data-layout-card="' + focusNext + '"] .lm-actions button')
+    } else {
+      next = root.current?.querySelector<HTMLElement>('[data-layout-card="' + focusNext + '"] .lm-actions button')
+      // A card of a job the person was taken back to may not be listed yet: the focus waits for the list.
+      if (!next && listed.loading) return
+    }
     next?.focus()
     setFocusNext(undefined)
   }, [focusNext, items, known])
 
   const start = async () => {
-    if (working.current) return
+    if (working.current || !canAsk || blocked || running) return
     working.current = true
     const source = revising
     setStarting(true)
@@ -560,7 +476,8 @@ export function LayoutMaker({
     setSaid('')
     setAfter(undefined)
     try {
-      const out = await designLayouts(campaignId, generateBody(direction, source))
+      const out = await designLayouts(campaignId, generateBody(direction, source, choices))
+      if (origin) activity?.started(out.jobId, origin)
       setKnown(false)
       setRun({ jobId: out.jobId, ended: false, requested: countOf(source) })
       setFocusNext('cancel')
@@ -575,8 +492,7 @@ export function LayoutMaker({
             )
           : undefined
       if (active) {
-        setKnown(false)
-        setRun({ jobId: active.id, ended: false, requested: requestedOf(active) })
+        follow(active)
         setFocusNext('cancel')
       } else {
         setRun(undefined)
@@ -588,11 +504,38 @@ export function LayoutMaker({
     }
   }
 
+  // A job the person was taken back to: the cursor goes to the first design it made that is still waiting, else to the one action.
+  const resumed = useRef<string | undefined>(undefined)
+  const waiting = useRef({ ids: [] as string[], loading: true })
+  waiting.current = { ids: items.map((l) => l.id), loading: listed.loading }
+  const focusMade = (job: Job) =>
+    setFocusNext(firstMadeCard(layoutIdsOf(job.result), waiting.current.ids, waiting.current.loading))
+  const runRef = useRef(run)
+  runRef.current = run
+  // The parent clears resumeJobId once the maker has seen it, so the same job can be asked for again.
+  useEffect(() => {
+    if (!resumeJobId) return
+    resumed.current = resumeJobId
+    getJob(resumeJobId).then(
+      (job) => {
+        if (job.kind !== 'designLayout') return
+        if (runRef.current?.jobId === job.id) {
+          if (isFinishedStatus(job.status)) focusMade(job)
+          return
+        }
+        follow(job)
+      },
+      () => undefined
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeJobId])
+
   const finished = (job: Job) => {
     const outcome = outcomeOf(job, job.events)
     setRun((r) => (r && r.jobId === job.id ? { ...r, ended: true } : r))
     setLast(outcome)
-    setFocusNext('action')
+    if (resumed.current === job.id) focusMade(job)
+    else setFocusNext('action')
     listed.reload()
     // A made revision is the answer to the line: the maker is plain again. A failed one keeps its source, so it can be tried again.
     if (outcome.kind === 'made' && outcome.saved > 0) {
@@ -766,21 +709,16 @@ export function LayoutMaker({
           </Button>
         </p>
       ) : null}
-      <Field
+      {revising ? null : (
+        <DesignChoices value={choices} table={choicesTable} disabled={running || starting} onChange={setChoices} />
+      )}
+      <DirectionField
         id={field}
-        label={revising ? LAYOUT_WORDS.whatShouldChange : LAYOUT_WORDS.direction}
-        optional={!revising}
+        revising={revising !== undefined}
         value={direction}
-        placeholder={revising ? LAYOUT_WORDS.reviseHint : LAYOUT_WORDS.directionHint}
         disabled={running || starting}
-        autoComplete="off"
-        onChange={(e) => setDirection(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing && canAsk && !blocked && !running && !starting) {
-            e.preventDefault()
-            void start()
-          }
-        }}
+        onChange={setDirection}
+        onEnter={() => void start()}
       />
       {!running ? (
         <div className="lm-act">
@@ -793,7 +731,7 @@ export function LayoutMaker({
           >
             {actionWords(last, revising)}
           </Button>
-          <span className="lm-writer">{canAsk ? writerLine('gemini', model) : reason}</span>
+          <span className="lm-writer">{canAsk ? writerLine(provider ?? 'gemini', model) : reason}</span>
         </div>
       ) : null}
       {noticeFor(last)}
@@ -802,11 +740,14 @@ export function LayoutMaker({
         <Run
           key={run.jobId}
           jobId={run.jobId}
+          visible={open}
           requested={run.requested}
           model={model}
+          provider={provider ?? 'gemini'}
           carded={carded}
           failedMessage={failedMessage}
           onSaved={onSaved}
+          onCasts={onCasts}
           onFinished={onFinished}
           onLost={lost}
           onKnown={onKnown}
@@ -832,6 +773,7 @@ export function LayoutMaker({
                 onUse={(a) => void press(l, a)}
                 onRevise={() => reviseThis(l)}
                 onReject={() => void reject(l)}
+                cast={casts[l.id] ?? castFromView(l)}
               />
             ))}
           </ul>

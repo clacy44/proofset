@@ -186,8 +186,11 @@ internal class ShapeFiller(
         return false
     }
 
-    /** True when no area of this layout other than the ones in [except] shares a cell with [strip]. */
-    private fun isFree(strip: Area, vararg except: Area?): Boolean = areasOf(layout)
+    /**
+     * True when no occupied area of this layout (its areas and its devices) other than the ones in [except] shares a
+     * cell with [strip].
+     */
+    private fun isFree(strip: Area, vararg except: Area?): Boolean = occupiedAreas(layout)
         .filter { area -> except.none { it === area } }
         .none { it.shares(strip) }
 
@@ -195,6 +198,7 @@ internal class ShapeFiller(
      * The legal line to the frame's edge. Below the words it goes as far down as the rules let it (the lowest row where
      * its cells are in no other area). Between the words and the picture it goes to the edge beyond whichever of the
      * two has free cells there, the bottom edge first, so that it never ends between the headline and the photograph.
+     * Where it stops short of the edge, a refusal says what held the rows beyond it.
      */
     private fun legalToEdge() {
         val legal = layout.legal.area
@@ -227,12 +231,20 @@ internal class ShapeFiller(
             return
         }
 
+        val mark = refusals.size
         takeFirst(
             options = free.map { y -> layout.copy(legal = layout.legal.copy(area = legal.copy(y = y))) },
             step = FillStep.LEGAL,
             ranked = true,
             check = Check.NO_WORSE
         )
+
+        // A row that was left out above is the reason the line stopped short of the edge: say so when no refusal does.
+        val stopped = layout.legal.area
+        val onEdge = stopped.y == 0 || stopped.bottom == GRID || stopped.x == 0 || stopped.right == GRID
+
+        if (refusals.size == mark && !onEdge)
+            refusals += FillRefusal(shape, FillStep.LEGAL, "the legal line stops at row ${stopped.y}: the rows beyond it are not free of the picture, the words, the button, the badge and the logo's corner")
     }
 
     /**
@@ -497,7 +509,7 @@ internal class ShapeFiller(
             if (picture.area.visibleCells() >= PICTURE_FILL_CELLS)
                 return
 
-            val room = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
+            val room = occupiedAreas(layout).filter { it !== picture.area }
             val everySide = picture.area.grownInto(room, Side.entries.toSet())
             val oneSide = Side.entries.mapNotNull { picture.area.grownInto(room, setOf(it)) }
             val steps = listOfNotNull(everySide) + oneSide

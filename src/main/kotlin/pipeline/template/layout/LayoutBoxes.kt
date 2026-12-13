@@ -23,7 +23,7 @@ internal class Frame(
 
     fun length(expression: String): Double = evaluateLength(expression, width, height)
 
-    /** A box spec in artboard pixels, shrunk to its aspect when it has one (C.3). */
+    /** A box spec in artboard pixels, shrunk to its aspect when it has one. */
     fun box(spec: BoxSpec, aspect: Double? = spec.aspect): Box {
         val raw = Box(
             x = length(spec.x),
@@ -90,7 +90,7 @@ internal fun intersect(a: Box, b: Box): Box? {
 }
 
 /**
- * [box] moved inside [area], and cut to it on an axis where it is larger (C.3). With an [aspect] the cut box is shrunk
+ * [box] moved inside [area], and cut to it on an axis where it is larger. With an [aspect] the cut box is shrunk
  * back to that shape, kept at the side [anchor] names, so a logo is never stretched.
  */
 internal fun moveInside(box: Box, area: Box, aspect: Double? = null, anchor: Anchor = Anchor.CENTER): Box {

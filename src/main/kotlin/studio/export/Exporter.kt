@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.studio.MachinePaths
+import io.github.clacy44.creative.studio.StudioHooks
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.asset.store.AssetStore
@@ -42,6 +43,7 @@ import io.github.clacy44.creative.studio.review.creativeState
 import io.github.clacy44.creative.studio.review.model.Approval
 import io.github.clacy44.creative.studio.review.model.ReviewResult
 import io.github.clacy44.creative.studio.review.store.ReviewStore
+import io.github.clacy44.creative.studio.serverLog
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.workspace.UploadBatch
 import io.github.clacy44.creative.studio.workspace.Workspace
@@ -51,11 +53,13 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 /** The most creatives one export may name; a campaign is far below it (formats x products x locales). */
@@ -68,7 +72,7 @@ private class Plan(
 )
 
 /**
- * G.4: writes the creatives of a campaign as image files and a ZIP. Each is drawn from its saved revision at scale 1
+ * Writes the creatives of a campaign as image files and a ZIP. Each is drawn from its saved revision at scale 1
  * (no layer is added, and nothing is drawn onto the ad besides its layers), named as in
  * [exportFileName], and recorded with the review of exactly that revision (or
  * "not reviewed"), its approval and its hero's provenance. The work is a job (kind EXPORT) on the runner: [start]
@@ -92,7 +96,8 @@ class Exporter(
     private val computeGate: ComputeGate,
     private val docKeys: DocKeys,
     private val documentService: DocumentService,
-    private val renderService: RenderService
+    private val renderService: RenderService,
+    private val hooks: StudioHooks = StudioHooks()
 ) {
 
     /** Checks [request] (a 400 saying what is wrong) and queues the job; the returned job is QUEUED. */
@@ -102,8 +107,35 @@ class Exporter(
         val asJson = studioJson.encodeToJsonElement(ExportRequest.serializer(), request) as JsonObject
 
         return jobRunner.submit(JobKind.EXPORT, campaign.id, asJson) { jobContext ->
-            run(jobContext, campaign.id, request, plan)
+            val result = run(jobContext, campaign.id, request, plan)
+
+            if (!jobContext.isCancelled)
+                result["exportId"]?.jsonPrimitive?.content?.let { startDelivery(jobContext, campaign.id, it) }
+
+            result
         }
+    }
+
+    /**
+     * Tells the delivery that [exportId] is whole. This runs after [run] has returned, outside the try that removes the
+     * export's folder, so nothing it does can remove an export. A refusal of the delivery is not an error of the export: it
+     * is a warning event of the export job, and the job's result does not change. Only a class name of an unexpected
+     * failure is logged, never its message.
+     */
+    private fun startDelivery(jobContext: JobContext, campaignId: String, exportId: String) {
+        val told = try {
+            hooks.exportFinished(campaignId, exportId)
+            return
+        } catch (e: ApiException) {
+            e.message.orEmpty()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            serverLog.warn("The delivery could not be started after an export ({}).", e.javaClass.simpleName)
+            "The delivery hit a problem on the server."
+        }
+
+        jobContext.emit("warning", "The delivery was not started: $told Choose Deliver on this export.", "export")
     }
 
     private fun plan(campaign: Campaign, request: ExportRequest): Plan {

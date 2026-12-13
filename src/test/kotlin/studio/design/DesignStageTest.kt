@@ -32,6 +32,7 @@ import io.github.clacy44.creative.studio.design.store.staleLayoutProblem
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.job.model.Job
+import io.github.clacy44.creative.studio.job.model.JobEvent
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.obj
@@ -49,6 +50,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -71,7 +73,9 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -105,6 +109,29 @@ class DesignStageTest {
         while (!condition())
             delay(25.milliseconds)
     }
+
+    /** The design a layoutSaved event tells, with the counts of its stored proof. */
+    private fun savedDesignOf(app: StudioApp, event: JobEvent): SavedDesign {
+        val data = event.data!!
+        val layout = layoutOf(app, data.str("layoutId"))
+
+        return SavedDesign(
+            layoutId = layout.id,
+            index = event.number("index"),
+            name = layout.name,
+            dropped = layout.proof.dropped,
+            squeezed = layout.proof.squeezed,
+            campaignDropped = event.number("campaignDropped"),
+            campaignSqueezed = event.number("campaignSqueezed"),
+            richness = data.getValue("richness").jsonPrimitive.double,
+            standard = data.getValue("standard").jsonPrimitive.double,
+            gain = data.getValue("gain").jsonPrimitive.double,
+            measured = data.getValue("richnessMeasured").jsonPrimitive.boolean,
+            alikeEarlier = data.getValue("alikeEarlier").jsonPrimitive.boolean
+        )
+    }
+
+    private fun decimals(value: Double) = String.format(Locale.ROOT, "%.2f", value)
 
     // A campaign that uses a standard design is produced as it always was.
 
@@ -186,17 +213,20 @@ class DesignStageTest {
 
         val saved = job.events("layoutSaved").map { it.data!!.str("layoutId") to it.number("index") }
         assertEquals(3, saved.size)
-        val expected = saved.sortedWith(
-            compareBy(
-                { layoutOf(app, it.first).proof.dropped },
-                { layoutOf(app, it.first).proof.squeezed },
-                { it.second }
-            )
-        ).first()
-        assertNotEquals(1, expected.second, "the choice is not the lowest number by luck of the order")
+        val designs = job.events("layoutSaved").map { savedDesignOf(app, it) }
+        // The diagonal, the second candidate: its gain is in the same step as the first candidate's, as many of the campaign's
+        // words are left out in both, and it squeezes fewer.
+        val expectedDesign = designs.single { it.index == 2 }
+        val expected = expectedDesign.layoutId to expectedDesign.index
+        assertEquals(listOf(2, 1, 3), chooseDesign(designs).map { it.index }, "the order of the designs that passed")
+
+        for (design in designs) {
+            assertTrue(design.standard > 0.0 && design.richness > 0.0, "the design was scored: ${design.layoutId} ${design.richness}")
+            assertEquals(design.gain, Math.round((design.richness - design.standard) * 1000) / 1000.0, 1e-9, "the gain is the richness less the standard")
+        }
+
         val campaign = app.campaigns.require(GOLDEN)
-        assertTrue(saved.filter { it.first != expected.first }.all { layoutOf(app, it.first).proof.dropped > layoutOf(app, expected.first).proof.dropped }, "the choice leaves out strictly fewer than each of the others, so it is not the lowest number by a tie")
-        assertEquals(expected.first, campaign.templateId, "the design that leaves out and squeezes the least, then the lowest number")
+        assertEquals(expected.first, campaign.templateId, "the diagonal design, the second candidate, is adopted")
         assertTrue(campaign.revision > before.revision, "the adoption is a save of the campaign")
         assertEquals(LayoutStatus.ACCEPTED, layoutOf(app, expected.first).status)
         assertNotNull(layoutOf(app, expected.first).decidedAt)
@@ -239,8 +269,13 @@ class DesignStageTest {
             job.events[askFinished].message
         )
         val end = job.events[finished]
-        assertEquals("The creatives use ${layoutOf(app, expected.first).name}, the design by Gemini that leaves out and squeezes the least of the 3 that passed.", end.message)
-        assertEquals(setOf("outcome", "templateId", "name", "index", "candidates", "provider", "model", "dropped", "squeezed"), end.data!!.keys)
+        assertEquals(
+            "The creatives use ${layoutOf(app, expected.first).name}, a design by Gemini of the 3 that passed (richness ${decimals(expectedDesign.richness)}, gain ${decimals(expectedDesign.gain)} over the standard design of its kind). It leaves out the fewest of the campaign's words, and no other design is richer by a full step of the measure.",
+            end.message
+        )
+        assertEquals(setOf("outcome", "templateId", "name", "index", "candidates", "provider", "model", "dropped", "squeezed", "richness", "gain"), end.data!!.keys)
+        assertEquals(expectedDesign.richness, end.data.getValue("richness").jsonPrimitive.double, 1e-9)
+        assertEquals(expectedDesign.gain, end.data.getValue("gain").jsonPrimitive.double, 1e-9)
         assertEquals(layoutOf(app, expected.first).proof.dropped, end.number("dropped"), "the stage tells what the stored proof of the adopted design says was left out")
         assertEquals(layoutOf(app, expected.first).proof.squeezed, end.number("squeezed"), "and what it says was squeezed")
         assertTrue(end.number("dropped") > 0, "the proof of the recorded answers does leave something out, so a swap of the two counts is seen")
@@ -262,28 +297,6 @@ class DesignStageTest {
             assertEquals(job.id, layoutOf(app, id).provenance.jobId)
             assertEquals(GOLDEN, layoutOf(app, id).provenance.campaignId)
         }
-    }
-
-    @Test
-    fun `the fewest left out, then the fewest squeezed, then the lowest number chooses the design to try first`() {
-        fun design(index: Int, dropped: Int, squeezed: Int) = SavedDesign(
-            "made-$index",
-            index,
-            "Design $index",
-            dropped,
-            squeezed
-        )
-        assertEquals(
-            listOf(3, 2, 1),
-            chooseDesign(listOf(design(1, 4, 0), design(2, 2, 5), design(3, 2, 1))).map { it.index }
-        )
-        assertEquals(
-            listOf(1, 2, 3),
-            chooseDesign(listOf(design(3, 0, 0), design(1, 0, 0), design(2, 0, 0))).map { it.index },
-            "on a tie the lowest number wins"
-        )
-        assertEquals(listOf(2, 1), chooseDesign(listOf(design(1, 1, 3), design(2, 1, 2))).map { it.index })
-        assertEquals(emptyList(), chooseDesign(emptyList()))
     }
 
     @Test
@@ -622,16 +635,28 @@ class DesignStageTest {
     }
 
     @Test
-    fun `a production stops asking the grace after its first design is saved, uses that design and says why`() = testApplication {
+    fun `a production keeps asking the others after the first design is saved and stops them when the budget is over`() = testApplication {
+        val jobId = CompletableDeferred<String>()
+        val noneStoppedYet = CompletableDeferred<Boolean>()
         val scripted = ScriptedGemini { _, input, _ -> if (candidateOf(input) == 1) goodAnswerFor(input) else awaitCancellation() }
         val app = designApp(dir, scripted)
-        app.layoutDesign.designGrace = 300.milliseconds
+        // The timer is the budget's clock, driven by its own signals: it waits for the first saved design, records
+        // whether the job holds a stopped candidate by then, and ends the budget with its three stops.
+        app.layoutDesign.productionTimer = { due ->
+            due.firstSaved.await()
+            noneStoppedYet.complete(checkNotNull(app.jobRunner.find(jobId.await())).events("candidateStopped").isEmpty())
+            due.noNewCalls.complete(Unit)
+            due.stopAsking.complete(Unit)
+            due.outOfTime.complete(Unit)
+        }
         application { studioModule(app) }
         app.asAi(GOLDEN)
-        val started = TimeSource.Monotonic.markNow()
-        val job = app.awaitJob(client.startedProduction(GOLDEN))
-        assertTrue(started.elapsedNow() < 60.seconds, "the stage did not wait for the candidates that never answer: ${started.elapsedNow()}")
+        val id = client.startedProduction(GOLDEN)
+        jobId.complete(id)
+        val job = app.awaitJob(id)
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertTrue(noneStoppedYet.getCompleted(), "no candidate was stopped before the first design was saved")
+        val budget = app.layoutDesign.designBudget.inWholeSeconds
         val design = job.designBlock()
         assertEquals("made", design.str("outcome"))
         assertEquals(1, design.getValue("index").jsonPrimitive.content.toInt())
@@ -642,11 +667,11 @@ class DesignStageTest {
             assertEquals("designReady", event.data!!.str("reason"))
             assertEquals(1, event.number("attempt"))
             assertTrue(event.data.containsKey("ms"), "the time the abandoned call had run is told")
-            assertEquals("Layout ${event.number("index")} was stopped: another design had passed the checks.", event.message)
+            assertEquals("Layout ${event.number("index")} was stopped: the $budget s were over, and another design had passed the checks.", event.message)
         }
 
         val asked = job.events.single { it.type == "stageFinished" && it.stage == "ask" }.message
-        assertTrue(Regex("Made 1 of 3 designs in [0-9]+ s\\. A design had passed the checks, so the studio stopped asking for 2 more\\.").matches(asked), asked)
+        assertTrue(Regex("Made 1 of 3 designs in [0-9]+ s\\. The $budget s were over, so the studio stopped asking for 2 more\\.").matches(asked), asked)
         assertEquals(
             "The creatives use ${layoutOf(app, design.str("templateId")).name}, the first design by Gemini that passed the checks.",
             job.events.single { it.type == "stageFinished" && it.stage == "design" }.message
@@ -663,10 +688,100 @@ class DesignStageTest {
     }
 
     @Test
+    fun `a call on its way when the budget is over, and no more call may start, is not stopped, and lands and is saved before the calls on their way are abandoned`() = testApplication {
+        val asked = AtomicInteger()
+        val allAsked = CompletableDeferred<Unit>()
+        val budgetOver = CompletableDeferred<Unit>()
+        val scripted = ScriptedGemini { _, input, _ ->
+            if (asked.incrementAndGet() == 3)
+                allAsked.complete(Unit)
+
+            if (candidateOf(input) == 1) {
+                budgetOver.await()
+                goodAnswerFor(input)
+            } else
+                awaitCancellation()
+        }
+        val app = designApp(dir, scripted)
+        // Only noNewCalls is complete while the call of candidate 1 comes back; the other two stops follow its save.
+        app.layoutDesign.productionTimer = { due ->
+            allAsked.await()
+            due.noNewCalls.complete(Unit)
+            budgetOver.complete(Unit)
+            due.firstSaved.await()
+            due.stopAsking.complete(Unit)
+            due.outOfTime.complete(Unit)
+        }
+        application { studioModule(app) }
+        app.asAi(GOLDEN)
+        val job = app.awaitJob(client.startedProduction(GOLDEN))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(3, scripted.calls.get(), "no call was started after the budget was over")
+        val design = job.designBlock()
+        assertEquals("made", design.str("outcome"))
+        assertEquals(1, design.getValue("index").jsonPrimitive.content.toInt())
+        val saved = job.events("layoutSaved").single()
+        assertEquals(1, saved.number("index"))
+        assertEquals(1, saved.number("attempts"))
+        val stopped = job.events("candidateStopped")
+        assertEquals(listOf(2, 3), stopped.map { it.number("index") }.sorted(), "candidate 1 was not stopped in the window")
+        assertEquals(setOf("designReady"), stopped.map { it.data!!.str("reason") }.toSet())
+        assertTrue(stopped.all { job.events.indexOf(saved) < job.events.indexOf(it) }, "they were abandoned only after the save")
+    }
+
+    @Test
+    fun `an answer refused after no new call may start is refused for good, with no asking again and no repair request`() = testApplication {
+        val jobId = CompletableDeferred<String>()
+        val calling = CompletableDeferred<Unit>()
+        val budgetOver = CompletableDeferred<Unit>()
+        val asked = AtomicInteger()
+        val allAsked = CompletableDeferred<Unit>()
+        // Candidate 1's answer comes back when no new call may start, and is one that could be repaired (not a design).
+        val scripted = ScriptedGemini { _, input, _ ->
+            if (asked.incrementAndGet() == 3)
+                allAsked.complete(Unit)
+
+            if (candidateOf(input) == 1) {
+                budgetOver.await()
+                okRecorded("not-json")
+            } else
+                awaitCancellation()
+        }
+        val app = designApp(dir, scripted)
+        app.layoutDesign.productionTimer = { due ->
+            allAsked.await()
+            due.noNewCalls.complete(Unit)
+            budgetOver.complete(Unit)
+            val id = jobId.await()
+            waitFor { checkNotNull(app.jobRunner.find(id)).events("layoutRefused").any { it.number("index") == 1 } }
+            due.stopAsking.complete(Unit)
+            due.outOfTime.complete(Unit)
+        }
+        application { studioModule(app) }
+        app.asAi(GOLDEN)
+        val id = client.startedProduction(GOLDEN)
+        jobId.complete(id)
+        val job = app.awaitJob(id)
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(1, scripted.inputs.count { candidateOf(it) == 1 }, "one call for candidate 1, and no repair request")
+        val refused = job.events("layoutRefused").single { it.number("index") == 1 }
+        assertEquals(1, refused.number("attempt"))
+        assertEquals(true, refused.data!!.getValue("final").jsonPrimitive.boolean, "refused for good")
+        assertEquals(
+            emptyList(),
+            job.events("warning").filter { it.message.startsWith("Layout 1: asking again") },
+            "nothing was asked again"
+        )
+        assertEquals(listOf(2, 3), job.events("candidateStopped").map { it.number("index") }.sorted(), "candidate 1 is refused, not stopped")
+        assertEquals("fallback", job.designBlock().str("outcome"))
+    }
+
+    @Test
     fun `a production whose designs have not passed within the budget builds the standard design and says so`() = testApplication {
         val scripted = ScriptedGemini { _, _, _ -> awaitCancellation() }
         val app = designApp(dir, scripted)
         app.layoutDesign.designBudget = 1.seconds
+        app.layoutDesign.designLanding = 300.milliseconds
         application { studioModule(app) }
         app.asAi(GOLDEN)
         val started = TimeSource.Monotonic.markNow()

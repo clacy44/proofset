@@ -50,7 +50,7 @@ export function GuideBand({ step, title, why, action, done, kicker, lead, steps,
       {title ? (
         <div className="g-next" title={hasSteps ? why : undefined}>
           <div className="g-text">
-            <span className="g-t">
+            <span className="g-t" title={(done ? 'Done: ' : (kicker ?? 'Next') + ': ') + title}>
               <span className="g-k">{done ? 'Done:' : (kicker ?? 'Next') + ':'}</span> {title}
             </span>
             {why ? <span className="g-why">{why}</span> : null}

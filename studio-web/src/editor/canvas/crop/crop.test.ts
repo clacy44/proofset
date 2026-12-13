@@ -15,7 +15,7 @@ import {
 const IMG = { width: 2000, height: 1000 }
 const BOX = { width: 500, height: 500 }
 
-describe('crop geometry (contract B.1)', () => {
+describe('crop geometry', () => {
   it('scales the picture to cover the box, then by the zoom', () => {
     const g = cropGeometry(BOX, IMG, DEFAULT_CROP)
     expect(g.scale).toBeCloseTo(0.5)

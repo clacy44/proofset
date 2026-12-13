@@ -15,7 +15,7 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.design.layout.Corrections
-import io.github.clacy44.creative.studio.design.layout.FIRST_DESIGN_GRACE
+import io.github.clacy44.creative.studio.design.layout.LAST_CALL_LANDING
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.events
 import io.github.clacy44.creative.studio.design.layout.layoutApp
@@ -23,6 +23,7 @@ import io.github.clacy44.creative.studio.design.layout.modelReply
 import io.github.clacy44.creative.studio.design.layout.noAiry
 import io.github.clacy44.creative.studio.design.layout.noFill
 import io.github.clacy44.creative.studio.design.layout.noSmallHeadline
+import io.github.clacy44.creative.studio.design.layout.noStance
 import io.github.clacy44.creative.studio.design.layout.number
 import io.github.clacy44.creative.studio.design.layout.problems
 import io.github.clacy44.creative.studio.design.layout.startLayouts
@@ -96,7 +97,7 @@ class LayoutVarietyTest {
                 )
             }
         },
-        fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline
+        fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline, stance = noStance
     )
 
     private fun answerFile(app: StudioApp, job: Job): JsonObject =
@@ -280,10 +281,10 @@ class LayoutVarietyTest {
     }
 
     @Test
-    fun `a production waits 25 seconds for the other designs after the first one passes, and a studio is built with that wait`() = testApplication {
-        assertEquals(25, FIRST_DESIGN_GRACE.inWholeSeconds)
+    fun `a production asks until its budget and lets a call on its way land for 30 seconds when nothing has passed, and a studio is built with that landing`() = testApplication {
+        assertEquals(30, LAST_CALL_LANDING.inWholeSeconds)
         val app = layoutApp(dir, ScriptedGemini { _, _, _ -> modelReply("not a plan") })
-        assertEquals(FIRST_DESIGN_GRACE, app.layoutDesign.designGrace)
+        assertEquals(LAST_CALL_LANDING, app.layoutDesign.designLanding)
     }
 }
 

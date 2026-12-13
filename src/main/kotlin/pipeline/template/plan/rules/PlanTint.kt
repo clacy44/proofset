@@ -5,8 +5,12 @@ import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
+import io.github.clacy44.creative.pipeline.render.color.limitRatio
+import io.github.clacy44.creative.pipeline.render.color.missedRatio
 import io.github.clacy44.creative.pipeline.render.color.neededContrast
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
+import io.github.clacy44.creative.pipeline.render.layerBox
+import io.github.clacy44.creative.pipeline.render.turnedAbout
 import java.awt.Color
 import java.util.Locale
 
@@ -18,7 +22,7 @@ internal data class TintExtremes(
 
 /**
  * The two colors a tinted photograph can be at its extremes: its tint color over a black photograph and over a white
- * one. A tinted picture is drawn in grays moved towards the tint by [amount] percent (render/ImageTone.kt), so every
+ * one. A tinted picture is drawn in grays moved toward the tint by [amount] percent (render/ImageTone.kt), so every
  * point of it lies between these two, and words that read against both read against the whole photograph.
  */
 internal fun tintExtremes(tint: Color, amount: Int): TintExtremes {
@@ -59,13 +63,19 @@ internal fun tintGroundProblems(document: CreativeDocument, renderContext: Rende
                 if (black >= needed && white >= needed)
                     null
                 else
-                    "${text.id}: its words lie on a tinted photograph whose tint is too near their color: they have contrast ${ratio(black)} to 1 against the tint over black and ${ratio(white)} to 1 over white and need ${ratio(needed)} to 1; use a darker or a lighter background color in this shape, so that its tint sets the words apart"
+                    "${text.id}: its words lie on a tinted photograph whose tint is too near their color: they have contrast ${reading(black, needed)} to 1 against the tint over black and ${reading(white, needed)} to 1 over white and need ${limitRatio(needed, 1)} to 1; use a darker or a lighter background color in this shape, so that its tint sets the words apart"
             }
         }
 }
 
 private fun ratio(value: Double): String = String.format(Locale.ROOT, "%.1f", value)
 
-/** Whether the box of this picture and the box of [text] share any area. */
-private fun Layer.Image.meets(text: Layer.Text): Boolean =
-    x < text.x + text.width && text.x < x + width && y < text.y + text.height && text.y < y + height
+/** [value] as the sentence writes it: one that is under what [needed] asks is never written so that it reads as enough. */
+private fun reading(value: Double, needed: Double): String = if (value < needed) missedRatio(value, needed, 1) else ratio(value)
+
+/** Whether the box of this picture and the box of [text], turned as the text is, share any area. */
+private fun Layer.Image.meets(text: Layer.Text): Boolean {
+    val box = turnedAbout(layerBox(text), text)
+
+    return x < box.x + box.width && box.x < x + width && y < box.y + box.height && box.y < y + height
+}

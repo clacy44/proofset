@@ -113,9 +113,14 @@ class ProviderWireTest {
     // those two additions taken out again (checked by removing them from the text of the merged body and hashing it),
     // so every other byte is as it was. The schema then grew by one thing and nothing else: the optional "tone" key of
     // a picture (none, mono, tinted), which is written once for each of the five shapes. The digest of the body with
-    // those five properties taken out again is the one pinned before, so every other byte is as it was.
+    // those five properties taken out again is the one pinned before, so every other byte is as it was. The headline
+    // accent then gained the word middleLine, between firstLine and lastLine, and nothing else changed: the plan's
+    // direction is not stated in the schema (PlanSchemaTest). The body with that one word taken out again hashes to the
+    // digest pinned before it (0466d5be..., checked on 2026-12-09), so the outer pin below is the new one and the inner
+    // pin is unchanged. The accent then gained firstWord and lastWord at the end of its list (the one new pin, the
+    // outer one, recorded 2026-12-09), and the inner pin is unchanged again: the chain below takes the two words out too.
     @Test
-    fun `a layout request with the plan's schema is the bytes it has always been, with the type set, the new panel words, the picture's tone and the button's straddle and circle`() {
+    fun `a layout request with the plan's schema is the bytes it has always been, with the type set, the new panel words, the picture's tone, the button's straddle and circle and the headline accent's middle line`() {
         val body = geminiLayoutRequestBody("m", "S", "P", geminiPlanSchema())
         fun digestOf(text: String) = MessageDigest
             .getInstance("SHA-256")
@@ -130,20 +135,33 @@ class ProviderWireTest {
         val banners = ",\"banners\":" + geminiPlanSchema().getValue("properties").jsonObject.getValue("banners").toString()
         val straddle = ",\"straddle\":{\"type\":\"boolean\"}"
         val circle = "[\"pill\",\"rounded\",\"square\",\"circle\"]"
+        // The schema then grew by the optional "angle" key of the plan (a whole number), written once, after banners.
+        val angle = ",\"angle\":{\"type\":\"integer\"}"
+        assertEquals(1, body.split(angle).size - 1, "the angle is one property of the plan")
+        val middleLine = "\"firstLine\",\"middleLine\",\"lastLine\""
+        // The headline accent then gained the words firstWord and lastWord, at the end of its list, and nothing else
+        // changed: with those two words taken out again the body hashes to the digest pinned before them, which is the
+        // inner pin below.
+        val words = ",\"firstWord\",\"lastWord\""
+        assertEquals(1, body.split(words).size - 1, "firstWord and lastWord are the last words of the one headline accent")
         assertEquals(1, body.split(banners).size - 1, "banners is one property of the plan")
         assertEquals(5, body.split(straddle).size - 1, "the straddle is a property of each of the five buttons")
         assertEquals(5, body.split(circle).size - 1, "the circle is a word of the shape of each of the five buttons")
+        assertEquals(1, body.split(middleLine).size - 1, "middleLine is a word of the one headline accent")
         assertEquals(
             "11a7426deba857016b6beb73f6315f88f4c8717e63e43bd7ca03a9187ff1eb2a",
             digestOf(
                 body
+                    .replace(angle, "")
                     .replace(banners, "")
                     .replace(tone, "")
                     .replace(straddle, "")
                     .replace(circle, "[\"pill\",\"rounded\",\"square\"]")
+                    .replace(words, "")
+                    .replace(middleLine, "\"firstLine\",\"lastLine\"")
             )
         )
-        assertEquals("0466d5be5a867eed42fd98fbf0901276be8d6d6f029e5ba6eef5098c78c0f0af", digestOf(body))
+        assertEquals("571e193937ffe73cf2e01ff2e8db4f5a4c59e942dc0636d71c0a7b6a7f4e6568", digestOf(body))
     }
 
     @Test

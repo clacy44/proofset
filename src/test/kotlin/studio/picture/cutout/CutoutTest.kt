@@ -191,7 +191,7 @@ class CutoutTest {
     private val keys = mapOf("magenta" to 0xE6007E, "green" to 0x00B140, "blue" to 0x024DB1)
 
     /**
-     * The key share the ruling defines, worked out here from the pixel's own color: the smallest of (p_i - p_z) / (k_i
+     * The key share the cut-out rule defines, worked out here from the pixel's own color: the smallest of (p_i - p_z) / (k_i
      * - k_z) over the channels the key leads z by 64 or more, and 0 when it is negative.
      */
     private fun keyShare(p: Int, key: Int): Double {

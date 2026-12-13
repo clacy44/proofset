@@ -20,7 +20,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * are changed on purpose to use the new words, and BuiltInPlanTest holds them.
  */
 class PlanDigestGoldenTest {
-    // good-arch-and-sun and owner-run-arch-window-three-rows-tall were re-pinned when the wide and strip shapes took
+    // good-arch-and-sun and recorded-run-arch-window-three-rows-tall were re-pinned when the wide and strip shapes took
     // the plan's landscape colors (PlanBanner.kt): their landscape ground and button colors are not the arch family's
     // (surface and accent), so only their wide and strip layouts changed (before the padding below). Every plan here
     // was pinned again when the compiler began to pad the words (PlanInsets.kt, a fifth of a cell: TEXT_PADDING_CELLS):
@@ -29,9 +29,9 @@ class PlanDigestGoldenTest {
     // edge only, not by where its solid half ends). Measured: with the padding at 0.0 each plan compiles to the bytes
     // it was pinned to before the padding, except the three named next. decor-framed-print-with-offset-shadow-and-bands
     // is the third plan whose wide and strip shapes took the plan's landscape colors (PlanBanner.kt, with
-    // good-arch-and-sun and owner-run-arch-window-three-rows-tall above): its landscape ground is accent and its button
+    // good-arch-and-sun and recorded-run-arch-window-three-rows-tall above): its landscape ground is accent and its button
     // primary, the diagonal family's own are primary and accent, so its wide and strip layouts are drawn in the plan's
-    // colors. With the padding at 0.0 and the banner colors turned off its bytes are the pin of before (968492fe...).
+    // colors. With the padding at 0.0 and the banner colors turned off its bytes are the ones it was pinned to before (968492fe...).
     // Every plan here was pinned again when words that touch another area of words were padded (PlanInsets.kt, case
     // (d)): in each plan the text column sits directly above the legal line (or beside the button or the legal line),
     // and the two now move the sides they share in by a fifth of a cell each, so the proof's spacing rule (copy too
@@ -54,8 +54,8 @@ class PlanDigestGoldenTest {
     // design is proved again when it is next read. Pinned again when a pill badge came to hug its words
     // (LayoutEngine.kt, hugBox): a plan's pill badge compiles with "hug": true. Pinned again on the merge of the two
     // changes above with the banner picture share and the hugging pill: each plan carries all of them at once, so each
-    // pin is of the merged compiler. Pinned again on the merge of lane-w1 (the small-headline check, the size word's
-    // higher headline ceiling) with the lane that recomposed the tall shapes, the story frame and the product-clear
+    // pin is of the merged compiler. Pinned again on the merge of the small-headline check and the size word's
+    // higher headline ceiling with the change that recomposed the tall shapes, the story frame and the product-clear
     // rail: every compiled plan carries the headline headroom, the banner picture share, the hugging pill and the
     // virtual frame at once, so each pin is of the merged compiler. Nothing else about a plan changed: the plan files
     // are untouched.
@@ -63,9 +63,9 @@ class PlanDigestGoldenTest {
         "src/main/resources/layouts/example-plan.json" to ("083987684943cc5577fd76c9e9dfd0474735865575254e658b993bb7a73c6390" to "3ab3f12652204142e89cf73b87bd701555084a169d5d87a29d51ba3b28ba0821"),
         "src/test/resources/layout-plans/good-arch-and-sun.json" to ("ac0dc9310fde4423eaf2a703a70d12eee6ca0f1cf397fae7009aadfc920dcb55" to "2ff9a3c3b85218e19ab0b079809d22c7506395233ce39ff5c2c45536ac977eeb"),
         "src/test/resources/layout-plans/good-edge-to-edge.json" to ("e7e3069d7756d1e1125faea7c9477b47dd4658dbc096f1f7cf28cae2422dddc2" to "a40082458b94e9960d812d451c54d357083412bebf4ef506833205ac0ec2449a"),
-        "src/test/resources/layout-plans/owner-run-arch-window-three-rows-tall.json" to ("3611c61b11c49d8fff238377e49d11a429a0e9fdbe8341568aa4e9c97241d33d" to "a99bb2b078f2e90d3e7ed7964163e7f664bed25cb12822884085438bd71f5233"),
-        "src/test/resources/layout-plans/owner-run-opaque-panel-over-half-the-product.json" to ("21854fafd7aa0581066aa34313b4c40d444c696b0a94c3234c6f73298f81e718" to "6e9af6577f4ceb591833e46523849e6c5f19dc43784cbf51ec41930c39968594"),
-        "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json" to ("bd5ce5b3af021e03611d2e5bde20f62e4c02713d895a88bf44a73b5d8c48f35c" to "6ca29b87e9fb0400d46fe38703696a679229dca18d60efeb60149a45ae28aaf5"),
+        "src/test/resources/layout-plans/recorded-run-arch-window-three-rows-tall.json" to ("3611c61b11c49d8fff238377e49d11a429a0e9fdbe8341568aa4e9c97241d33d" to "a99bb2b078f2e90d3e7ed7964163e7f664bed25cb12822884085438bd71f5233"),
+        "src/test/resources/layout-plans/recorded-run-opaque-panel-over-half-the-product.json" to ("21854fafd7aa0581066aa34313b4c40d444c696b0a94c3234c6f73298f81e718" to "6e9af6577f4ceb591833e46523849e6c5f19dc43784cbf51ec41930c39968594"),
+        "src/test/resources/layout-plans/recorded-run-product-cut-to-a-strip.json" to ("bd5ce5b3af021e03611d2e5bde20f62e4c02713d895a88bf44a73b5d8c48f35c" to "6ca29b87e9fb0400d46fe38703696a679229dca18d60efeb60149a45ae28aaf5"),
         // The two built-in plans as they were before they were changed to use the new words; pinned after the new words
         // were added, with the compiler paths of the old words untouched.
         "src/test/resources/layout-plans/built-in-arch-before-the-new-words.json" to ("2b20fa32ff405fff080238b7e7d45016652a2ff9444d0d6671a67bc8a784cd87" to "966ce4d134f531fd67bce0b184c39b68b67e8fc950d0123687a087bcc0b0cfac"),

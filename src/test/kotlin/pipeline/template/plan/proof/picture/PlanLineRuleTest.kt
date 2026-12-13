@@ -56,7 +56,7 @@ class PlanLineRuleTest {
     fun `an outline drawn over the picture whose line crosses the product is refused by name, with the cells the product lies in`() {
         assertEquals(
             listOf(
-                "square panel 1 (Square social 1080x1080): its line crosses the product, which lies in columns 7 to 10 and rows 3 to 10 (counted from 0); move panel 1 off the product or move the window"
+                "square panel 1 (Square social 1080x1080): its line crosses the product, which lies in columns 7 to 10 and rows 3 to 10 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"
             ),
             squareLines(listOf(outline))
         )
@@ -161,7 +161,7 @@ class PlanLineRuleTest {
             sentences.single().startsWith("square panel 1 (Square social 1080x1080): its line crosses the product, "),
             sentences.single()
         )
-        assertTrue(sentences.single().endsWith("; move panel 1 off the product or move the window"), sentences.single())
+        assertTrue(sentences.single().endsWith("; slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"), sentences.single())
     }
 
     @Test
@@ -184,9 +184,9 @@ class PlanLineRuleTest {
         println("MEASURED live run outline across the can: $sentences")
         assertEquals(
             listOf(
-                "portrait panel 3 (Portrait social 1080x1350): its line crosses the product, which lies in columns 5 to 6 and rows 7 to 11 (counted from 0); move panel 3 off the product or move the window",
-                "square panel 3 (Square social 1080x1080): its line crosses the product, which lies in columns 2 to 3 and rows 3 to 8 (counted from 0); move panel 3 off the product or move the window",
-                "landscape panel 2 (Landscape social 1200x628): its line crosses the product, which lies in columns 2 to 3 and rows 3 to 8 (counted from 0); move panel 2 off the product or move the window"
+                "portrait panel 3 (Portrait social 1080x1350): its line crosses the product, which lies in columns 5 to 6 and rows 7 to 11 (counted from 0); slide panel 3 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
+                "square panel 3 (Square social 1080x1080): its line crosses the product, which lies in columns 2 to 3 and rows 3 to 8 (counted from 0); slide panel 3 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
+                "landscape panel 2 (Landscape social 1200x628): its line crosses the product, which lies in columns 2 to 3 and rows 3 to 8 (counted from 0); slide panel 2 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"
             ),
             sentences
         )

@@ -9,6 +9,7 @@ import io.github.clacy44.creative.studio.api.receiveBodyOr
 import io.github.clacy44.creative.studio.api.receiveLimitedText
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
+import io.github.clacy44.creative.studio.design.choices.layoutChoices
 import io.github.clacy44.creative.studio.design.library.layoutRefused
 import io.github.clacy44.creative.studio.design.model.GenerateLayoutsRequest
 import io.github.clacy44.creative.studio.design.model.ImportLayoutRequest
@@ -55,7 +56,8 @@ private fun statusOf(raw: String?): LayoutStatus? = when (raw) {
  * 201 with the candidate or 422 layout_refused with the sentences that say why; listing the accepted designs of other
  * brands answers them (GET reusable), and taking one into the campaign (POST from/{layoutId}) answers 201 with the new
  * accepted design or 422 layout_refused as an import does; accepting and rejecting answer the layout; deleting answers
- * 204. Every mistake a request can contain is answered before any work starts.
+ * 204; the choices answer which style goes with which density (GET choices). Every mistake a request can contain is
+ * answered before any work starts.
  */
 fun Route.layoutRoutes(app: StudioApp) {
     route("/campaigns/{campaignId}/layouts") {
@@ -88,6 +90,8 @@ fun Route.layoutRoutes(app: StudioApp) {
     }
 
     route("/layouts") {
+        get("/choices") { call.respond(layoutChoices()) }
+
         get {
             val campaignId = call.request.queryParameters["campaignId"]?.let { requireSlug("campaignId", it) }
             val status = statusOf(call.request.queryParameters["status"])

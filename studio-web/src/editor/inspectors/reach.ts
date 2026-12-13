@@ -28,7 +28,7 @@ export function briefHref(campaignId: string, slot: string | undefined, locale: 
   return briefPath(campaignId, key, locale)
 }
 
-/** The layer property each kind of link fills (contract B.3). */
+/** The layer property each kind of link fills. */
 export const LINK_PROPERTY: Readonly<Record<LinkField, string>> = {
   eyebrow: 'text',
   headline: 'text',

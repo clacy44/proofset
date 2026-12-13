@@ -22,7 +22,7 @@ import kotlin.jvm.optionals.getOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The Gemini image model used unless the owner names another. */
+/** The Gemini image model used unless the user names another. */
 const val DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
 
 /**

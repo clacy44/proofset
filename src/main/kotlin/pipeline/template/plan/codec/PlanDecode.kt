@@ -29,14 +29,16 @@ private val fence = Regex("^```[A-Za-z]*[ \\t]*\\r?\\n(.*?)\\r?\\n?```$", RegexO
  * and nothing else is cleaned up. The plan is read strictly (PlanStrict.kt) before the decoder sees it: a key given
  * twice, an unknown or missing key, a word outside its list, a value of the wrong kind (a number or true or false
  * written as a string, text where a number goes), and a whole number with a fraction, an exponent, a plus sign, a
- * leading zero or too large for an Int are all refused, in a sentence that names the JSON path.
+ * leading zero or too large for an Int are all refused, in a sentence that names the JSON path. A text of the [form]
+ * ANSWER, the default, does not know the key direction and refuses it as an unknown key; a stored plan is read as
+ * [PlanForm.STORED].
  */
-fun decodePlan(text: String): PlanResult<LayoutPlan> {
+fun decodePlan(text: String, form: PlanForm = PlanForm.ANSWER): PlanResult<LayoutPlan> {
     if (text.length > MAX_PLAN_TEXT)
         return PlanResult.Refused(listOf("The answer has ${text.length} characters; at most $MAX_PLAN_TEXT are read."))
 
     val body = text.trim().let { trimmed -> fence.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed }
-    strictProblem(body)?.let { return PlanResult.Refused(listOf(it)) }
+    strictProblem(body, form)?.let { return PlanResult.Refused(listOf(it)) }
 
     return try {
         PlanResult.Ok(planJson.decodeFromString(LayoutPlan.serializer(), body))

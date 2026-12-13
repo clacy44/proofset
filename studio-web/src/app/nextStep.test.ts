@@ -15,7 +15,7 @@ describe('nextStep', () => {
     })
   })
 
-  it('offers "Show me" on the brief itself, where the button keeps working (ruling G2), and "Open the brief" elsewhere', () => {
+  it('offers "Show me" on the brief itself, where the button keeps working, and "Open the brief" elsewhere', () => {
     const action = nextStep({ view: view({ problems: ['x'] }), exportCount: 0 })?.action
     expect(action).toMatchObject({
       label: 'Open the brief',
@@ -85,7 +85,7 @@ describe('nextStep', () => {
       title: 'Replace 2 stand-in pictures',
       action: { label: 'Replace pictures', to: '/campaigns/golden/generate' }
     })
-    // with no creative yet a stand-in the person chose is a picture: the next step is to create them (W2.3)
+    // with no creative yet a stand-in the person chose is a picture: the next step is to create them
     const none = view({ heroes: { pancake: 'standIn', syrup: 'standIn' }, counts: counts({ documents: 0 }) })
     expect(nextStep({ view: none, exportCount: 0 })).toMatchObject({
       step: 3,
@@ -190,7 +190,7 @@ describe('nextStep', () => {
     expect(nextStep({ view: clean, exportCount: 0 })?.why).toBeUndefined()
   })
 
-  it('says "Fix 1 creative in Review", never "blocking issue" (W2.4)', () => {
+  it('says "Fix 1 creative in Review", never "blocking issue"', () => {
     const one = nextStep({ view: view({ counts: counts({ blocking: 1, reviewed: 8 }) }), exportCount: 0 })
     expect(one).toMatchObject({
       title: 'Fix 1 creative in Review',

@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.template.CreativeContent
@@ -8,6 +9,9 @@ import io.github.clacy44.creative.pipeline.template.ItemSpec
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.larkwell
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
+import io.github.clacy44.creative.pipeline.template.limitCopy
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
@@ -18,6 +22,8 @@ import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
 import io.github.clacy44.creative.pipeline.template.plan.model.LogoCorner
 import io.github.clacy44.creative.pipeline.template.plan.model.LogoSize
 import io.github.clacy44.creative.pipeline.template.plan.model.PlanLogo
+import io.github.clacy44.creative.pipeline.template.plan.proof.ProofCampaign
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.PROOF_HERO
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
@@ -124,7 +130,8 @@ class PlanProofTest {
         val optional = proveTemplate(compiled(plan), proofCampaignOf(larkwell))
         assertEquals(emptyList(), optional.problems)
         assertTrue(optional.dropped > 0, "dropped ${optional.dropped}, squeezed ${optional.squeezed}, notes ${optional.notes}")
-        assertTrue(optional.notes.any { "legal is left out" in it }, optional.notes.toString())
+        assertTrue(optional.notes.any { it.startsWith("At ") && " sizes the legal line is left out: " in it && "8 px" !in it }, optional.notes.toString())
+        assertTrue(optional.notes.none { "legal is left out" in it }, "told once, not size by size: ${optional.notes}")
     }
 
     @Test
@@ -212,5 +219,43 @@ class PlanProofTest {
         }
         assertFailsWith<CancellationException> { job.await() }
         assertEquals(3, copy.reads.get(), "the proof built again after the cancel, or did not reach it")
+    }
+
+    @Test
+    fun `a legal line that only the copy at the limits leaves out is told in a sentence of its own, and one the campaign's copy leaves out is told once`() = runBlocking {
+        var limitOnly = 0
+
+        // The campaign in every locale of the brand, and the same campaign in English alone: a size one locale's copy leaves the line out at is the campaign's own, so the second one is where the copy at the limits alone can leave it out.
+        for (file in goodPlanFiles)
+            for (brand in exampleBrands)
+                for (englishOnly in listOf(false, true)) {
+                    val template = compiled(readPlan(file))
+                    val whole = proofCampaignOf(brand)
+
+                    val campaign = if (!englishOnly) whole else
+                        ProofCampaign(whole.tokens, whole.fonts, listOf("en"), whole.customFormats, mapOf("en" to whole.copy.getValue("en")))
+
+                    val copies = campaign.copy.values.map { it.copy(hero = PROOF_HERO) }
+                    val proof = proveTemplate(template, campaign)
+
+                    fun leaves(content: CreativeContent, format: Format) =
+                        (buildDocument(template, format, content, campaign.tokens, campaign.fonts) as? BuildResult.Built)
+                            ?.document?.origin?.dropped.orEmpty().any { it.slot == "legal" }
+
+                    // The proof builds every locale, so a size is the campaign's own when any locale's campaign copy leaves the line out there.
+                    val formats = builtInFormats()
+                    val only = formats.filter { format ->
+                        copies.any { leaves(limitCopy(it), format) } && copies.none { leaves(it, format) }
+                    }
+                    limitOnly += only.size
+
+                    if (only.isNotEmpty())
+                        assertTrue(proof.notes.any { "sizes the legal line is left out with copy at the limits: " in it && it.startsWith("At ${only.size} of ${formats.size} ") }, "$file ${brand.id}: only=${only.map { it.id }} ${proof.notes}")
+                    else
+                        assertTrue(proof.notes.none { "with copy at the limits" in it }, "$file ${brand.id}: ${proof.notes}")
+                }
+
+        println("LIMIT-ONLY legal sizes over the good plans: $limitOnly")
+        assertTrue(limitOnly > 0, "no size is left without its legal line by the copy at the limits alone, so the sentence has not been exercised")
     }
 }

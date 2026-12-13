@@ -69,7 +69,7 @@ class StackFitTest {
         val two = fitted(fitStack(300.0, 45.0, items, order, VAlign.TOP))
         assertEquals(listOf("subheadline", "eyebrow"), two.dropped.map { it.slot })
         assertEquals(listOf("headline"), two.items.map { it.slot })
-        assertEquals("not enough room at 300 x 45 px", two.dropped.first().reason)
+        assertEquals(NO_ROOM_REASON, two.dropped.first().reason)
         assertEquals(listOf(DropKind.NO_ROOM, DropKind.NO_ROOM), two.dropped.map { it.kind })
         // After a drop the rest is fitted again from full size, so the headline takes the largest step that fits 45 px.
         assertEquals(44.0, two.items.single().size, 0.001)
@@ -223,7 +223,7 @@ class StackFitTest {
         assertEquals(listOf("headline"), result.items.map { it.slot })
         assertEquals(100.0, result.items.single().size)
         assertEquals(listOf("legal"), result.dropped.map { it.slot })
-        assertTrue(result.dropped.single().reason.startsWith("not enough room at"), result.dropped.single().reason)
+        assertEquals(NO_ROOM_REASON, result.dropped.single().reason)
     }
 
     @Test
@@ -303,6 +303,77 @@ class StackFitTest {
         assertTrue(last.y + last.height <= 40.01, "the stack ends at ${last.y + last.height} px")
         assertEquals(shrunk.items[0].height + 9.01, last.y, 1e-9)
         assertTrue(shrunk.items.first().size < 20.0, "the items had to shrink for the widened gap")
+    }
+
+    @Test
+    fun `with growHeadline the headline alone takes the height left over, within a half pixel of the largest size that fits`() {
+        // Full size needs 20 + 100 + 20 = 140 px and the column 125: the scale stops at 0.85 (17, 85, 17 px, 119 px), which leaves 6 px.
+        val items = listOf(item("eyebrow", 10.0, 20.0), item("headline", 20.0, 100.0), item("cta", 10.0, 20.0))
+        val plain = fitted(fitStack(300.0, 125.0, items, emptyList(), VAlign.TOP))
+        val grown = fitted(fitStack(300.0, 125.0, items, emptyList(), VAlign.TOP, growHeadline = true))
+
+        assertEquals(listOf(17.0, 85.0, 17.0), plain.items.map { it.size })
+        assertEquals(plain.items.first().size, grown.items.first().size, 1e-9)
+        assertEquals(plain.items.last().size, grown.items.last().size, 1e-9)
+
+        val headline = grown.items[1].size
+        assertTrue(headline > 85.0, "the headline took nothing of the 6 px left over")
+        assertTrue(headline <= 91.01, "the headline is $headline px, the largest that fits is 91")
+        assertTrue(headline > 91.0 - HEADLINE_GROW_STEP_PX, "the headline is $headline px, not within the step of 91")
+        assertTrue(grown.items.sumOf { it.height } <= 125.01)
+    }
+
+    @Test
+    fun `a headline that grows never passes what its measure allows, and a stack with no leftover keeps the walk's sizes`() {
+        // A headline whose measure refuses a size above 88 px, as a fourth line over its limit would.
+        val capped = FitItem("headline", 0.0, 20.0, 100.0) { size ->
+            if (size > 88.0) ItemFit.Misfit { MisfitDetail("a fourth line") } else ItemFit.Fits(size * 5, size)
+        }
+        val items = listOf(item("eyebrow", 10.0, 20.0), capped, item("cta", 10.0, 20.0))
+        val grown = fitted(fitStack(300.0, 125.0, items, emptyList(), VAlign.TOP, growHeadline = true))
+        val headline = grown.items[1].size
+
+        assertTrue(headline <= 88.0, "the headline is $headline px")
+        assertTrue(headline > 88.0 - HEADLINE_GROW_STEP_PX, "the headline is $headline px")
+
+        val full = listOf(item("eyebrow", 10.0, 20.0), item("headline", 20.0, 100.0), item("cta", 10.0, 20.0))
+        val roomy = fitted(fitStack(300.0, 200.0, full, emptyList(), VAlign.TOP, growHeadline = true))
+
+        assertEquals(listOf(20.0, 100.0, 20.0), roomy.items.map { it.size })
+    }
+
+    @Test
+    fun `a headline that grows is accepted only where it fits the column, whatever rounding the plain fit allows`() {
+        // The column is 125.3 px: the largest headline that fits is 91.3 px, and the rounding of a directed template's fit (half a pixel) would let it reach 91.8.
+        val items = listOf(item("eyebrow", 10.0, 20.0), item("headline", 20.0, 100.0), item("cta", 10.0, 20.0))
+        val plain = fitted(fitStack(300.0, 125.3, items, emptyList(), VAlign.TOP))
+        val grown = fitted(fitStack(300.0, 125.3, items, emptyList(), VAlign.TOP, growHeadline = true))
+        val total = grown.items.sumOf { it.height }
+
+        assertTrue(grown.items[1].size > plain.items[1].size, "positive control: the headline took some of the room left over (${grown.items[1].size} from ${plain.items[1].size})")
+        assertTrue(total <= 125.3 + 0.01, "the grown stack is $total px high in a column of 125.3")
+    }
+
+    @Test
+    fun `a squeezed stack has no leftover, so its headline is not grown`() {
+        val headline = FitItem("headline", 0.0, 30.0, 60.0, 15.0) { size -> ItemFit.Fits(size * 5, size) }
+        val plain = fitted(fitStack(300.0, 20.0, listOf(headline), emptyList(), VAlign.TOP))
+        val grown = fitted(fitStack(300.0, 20.0, listOf(headline), emptyList(), VAlign.TOP, growHeadline = true))
+
+        assertEquals(plain.items.single().size, grown.items.single().size, 0.0)
+        assertEquals(listOf("headline"), grown.squeezed.map { it.slot })
+    }
+
+    @Test
+    fun `a directed stack that fits within the rounding at a size well above its floors is set there, and not at its floors when no size fits exactly`() {
+        // Heights are a fifth of the size: the headline fits the column within the half pixel at 15.5 px and at no size exactly, and the button's own steps would reach an exact fit only below that.
+        val headline = FitItem("headline", 0.0, 20.0, 40.0, 14.0) { size -> ItemFit.Fits(size * 5, size * 0.2) }
+        val button = FitItem("cta", 0.0, 12.0, 24.0, 10.0) { size -> ItemFit.Fits(size * 5, size * 0.2) }
+        val result = fitted(fitStack(300.0, 5.05, listOf(headline, button), emptyList(), VAlign.TOP, growHeadline = true))
+
+        assertEquals(15.5, result.items.first { it.slot == "headline" }.size, 0.0, "the headline keeps the first size that fits within the rounding")
+        assertEquals(12.0, result.items.first { it.slot == "cta" }.size, 0.0, "and the button is not squeezed for a half pixel")
+        assertEquals(listOf("headline"), result.squeezed.map { it.slot })
     }
 
     /**

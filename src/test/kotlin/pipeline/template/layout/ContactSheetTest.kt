@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Tag
 /**
  * Renders every template at every preset for both example brands and both locales, with the real example pictures, and
  * lays each (template, brand, locale) out on one contact sheet under build/contact-sheet/, plus one PNG per
- * creative at full size under .../full/. The pictures are the way the owner's bar is judged: a person looks at them.
+ * creative at full size under .../full/. The pictures are how the result is judged: a person looks at them.
  *
  * Environment (for tuning only; the default writes everything): CONTACT_TEMPLATES (comma-separated ids),
  * CONTACT_BRANDS, CONTACT_LOCALES, CONTACT_FULL=0 to skip the full-size files, CONTACT_FONT=inter to set every brand in

@@ -1,9 +1,9 @@
 /*
  * The logic of generating pictures and producing a campaign, as pure functions: no fetching, no rendering.
  *
- * Everything shown comes from what the server reported (contract G.2 and H.1): the providers and what each can
+ * Everything shown comes from what the server reported: the providers and what each can
  * take, the prompt it composed, the events of a job, the assets it saved, the jobs it holds. Where a rule of the
- * contract is applied here (the placeholder makes one picture), the sentence says why.
+ * studio's API is applied here (the placeholder makes one picture), the sentence says why.
  */
 import { isApiError } from '../api/http'
 import type {
@@ -41,7 +41,7 @@ export const SHAPES: readonly ShapeChoice[] = [
   { value: '16:9', label: 'Wide', detail: '16:9, banners and covers' }
 ]
 
-/** The shape whose proportions are closest to a box (contract C.9: the smallest difference of logarithms, a tie goes to the square). */
+/** The shape whose proportions are closest to a box (the smallest difference of logarithms, a tie goes to the square). */
 export function shapeForBox(width: number, height: number): Shape {
   if (!(width > 0) || !(height > 0)) return '1:1'
   const want = Math.log(width / height)
@@ -240,7 +240,7 @@ export interface CountRule {
   reason?: string
 }
 
-/** The placeholder draws the same picture every time, so it makes one whatever is asked (contract H.1 step 4). */
+/** The placeholder draws the same picture every time, so it makes one whatever is asked. */
 export function countRule(provider: ProviderInfo | undefined, wanted: number): CountRule {
   if (provider?.isPlaceholder) return { count: 1, fixed: true, reason: 'The placeholder always makes one picture.' }
   return { count: Math.max(MIN_COUNT, Math.min(MAX_COUNT, Math.round(wanted) || MIN_COUNT)), fixed: false }
@@ -390,15 +390,16 @@ export const JOB_KIND_LABELS: Record<JobKind, string> = {
   generateHero: 'Product pictures',
   produce: 'Creatives created',
   export: 'Export',
-  designLayout: 'Redesign'
+  designLayout: 'Redesign',
+  deliver: 'Delivery'
 }
 
-/** A production under way, and one that ended with nothing to report: the action it was, never "created" (ruling G4). */
+/** A production under way, and one that ended with nothing to report: the action it was, never "created". */
 const PRODUCING_TITLE = 'Creating creatives'
 const PRODUCE_ACTION_TITLE = 'Create creatives'
 
 /**
- * What a production is called once it ended (ruling G4): "Creatives created" when it made some, or when the job carries no count
+ * What a production is called once it ended: "Creatives created" when it made some, or when the job carries no count
  * (an old one); "No creatives created" when the studio counted none. A count of 0 is the studio's own, never a guess.
  */
 export function producedTitle(result: Job['result']): string {
@@ -418,7 +419,7 @@ export function pictureJobTitle(request: Job['request'] | undefined, productName
 
 /**
  * The job's kind in plain words, with the product's name when the request names one and the lookup knows it (never its
- * identifier: without a name, no product is named). A production is named by how it stands (ruling G4): "Creating
+ * identifier: without a name, no product is named). A production is named by how it stands: "Creating
  * creatives" while it waits or runs; once it failed or was cancelled, "Create creatives" (it made nothing to call
  * "created") unless the studio counted some ("Creatives created") or none ("No creatives created"); once it finished,
  * by what it made (producedTitle).

@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.AccentTarget
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
@@ -62,6 +63,26 @@ class DocumentChecksAccentTest {
         val found = outcomes(onWhite(headline(words, 200.0, TextAccent(AccentLine.LAST, "#C00000"))))
         assertEquals(1, found.size)
         assertEquals(Status.PASS, found.single().status)
+        assertEquals(ALL_READABLE, found.single().message)
+    }
+
+    @Test
+    fun `a pale accent word is warned about as a word, by the rule a line is held to, and a dark one passes`() {
+        val pale = onWhite(headline(words, 400.0, TextAccent(AccentLine.LAST, "#FFE000", AccentTarget.LAST_WORD)))
+        val found = outcomes(pale)
+        assertEquals(1, found.size, "found: " + found)
+        assertEquals(Status.WARNING, found.single().status)
+        assertEquals("headline", found.single().layerId)
+        assertTrue(found.single().message.startsWith("The accent word of \"headline\" has contrast "), found.single().message)
+        assertTrue(found.single().message.endsWith("change the accent color or remove the accent."))
+        val dark = outcomes(onWhite(headline(words, 400.0, TextAccent(AccentLine.LAST, "#C00000", AccentTarget.FIRST_WORD))))
+        assertEquals(listOf(Status.PASS), dark.map { it.status })
+    }
+
+    @Test
+    fun `an accent word on a headline of one word is not drawn, so it gives no accent warning`() {
+        val found = outcomes(onWhite(headline("Golden", 400.0, TextAccent(AccentLine.LAST, "#FFE000", AccentTarget.LAST_WORD))))
+        assertEquals(listOf(Status.PASS), found.map { it.status })
         assertEquals(ALL_READABLE, found.single().message)
     }
 

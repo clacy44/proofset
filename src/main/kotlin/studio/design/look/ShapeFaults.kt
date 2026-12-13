@@ -20,12 +20,17 @@ internal class Fault(
     val sentence: String
 )
 
+/** The two banner classes, which are no shape of the plan: a plan writes them only in its banners, and the family draws them else. */
+private val bannerClasses = listOf(AspectClass.WIDE, AspectClass.STRIP)
+
 /**
  * The shape a sentence of the rules, the concept, the picture rules or the look is about: its first word, when that is
- * the word of a shape. Null for a sentence about the plan as a whole.
+ * the word of a shape or of a banner class. A sentence of the picture rules at a banner ("strip picture (...)", "strip logo
+ * plate (...)", "wide picture (...)") is filed under that banner class, which is how the fall-back to the family's banner
+ * finds it (BannerFallback.kt). Null for a sentence about the plan as a whole.
  */
 internal fun shapeOfSentence(sentence: String): AspectClass? =
-    planShapes.firstOrNull { sentence.startsWith(it.word + " ") || sentence.startsWith(it.word + ":") }
+    (planShapes + bannerClasses).firstOrNull { sentence.startsWith(it.word + " ") || sentence.startsWith(it.word + ":") }
 
 /** [sentences] as faults, each filed under the shape its first word names. */
 internal fun faultsOf(sentences: List<String>): List<Fault> = sentences.map { Fault(shapeOfSentence(it), it) }
@@ -80,10 +85,11 @@ private fun PlanLayouts.replacing(shape: AspectClass, layout: ShapeLayout): Plan
 /**
  * The shapes every stage judged on this answer and found nothing in: those with no fault, when the plan compiled (the
  * picture rules and the proof run only then) and when no fault is about the plan as a whole other than its name or idea
- * (a wrong family means every shape was judged against the wrong one). Empty otherwise.
+ * (a wrong family means every shape was judged against the wrong one) or about a banner (the wide and the strip follow the
+ * family, which only a new family changes). Empty otherwise.
  */
 internal fun keptShapes(faults: List<Fault>, compiled: Boolean): Set<AspectClass> {
-    if (!compiled || faults.any { it.shape == null && !it.sentence.isNameOrIdea() })
+    if (!compiled || faults.any { (it.shape == null && !it.sentence.isNameOrIdea()) || (it.shape != null && it.shape !in planShapes) })
         return emptySet()
 
     return planShapes.filter { shape -> faults.none { it.shape == shape } }.toSet()

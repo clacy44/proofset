@@ -136,7 +136,7 @@ describe('fills', () => {
     expect(moveStop(stops, 2, 0.2)[2]?.offset).toBe(0.5)
   })
 
-  it('draws a gradient with the contract angle (0 is left to right, 90 top to bottom)', () => {
+  it('draws a gradient with the document angle (0 is left to right, 90 top to bottom)', () => {
     const fill: LinearFill = {
       type: 'linear',
       angle: 90,

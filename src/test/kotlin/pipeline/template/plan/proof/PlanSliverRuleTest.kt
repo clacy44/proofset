@@ -118,7 +118,10 @@ class PlanSliverRuleTest {
     fun `the band of the live run that lies half off the artboard is refused in tall with the share that is on it, and no other shape of that plan is`() {
         val sentences = cutSentences(compiled(liveRunPlan(NEEDLE_PLAN)))
         println("MEASURED live run needle and cut band: $sentences")
-        assertEquals(listOf("tall panel 1 (Half-page 300x600): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"), sentences)
+        assertEquals(
+            listOf("tall panel 1 (Half-page 300x600): only 50% of it is on the artboard; keep an angular shape inside the artboard: slide it in or shrink it until three quarters of it is on the artboard; leave it out only as a last resort"),
+            sentences
+        )
     }
 
     @Test
@@ -183,7 +186,7 @@ class PlanSliverRuleTest {
     @Test
     fun `a band that runs off one edge only and leaves half of itself on the artboard is refused, and a rect that does the same is not`() {
         assertEquals(
-            listOf("square panel 1 (Square social 1080x1080): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"),
+            listOf("square panel 1 (Square social 1080x1080): only 50% of it is on the artboard; keep an angular shape inside the artboard: slide it in or shrink it until three quarters of it is on the artboard; leave it out only as a last resort"),
             cutSentences(square(listOf(panel(PanelShape.BAND_UP, Area(-2, 0, 4, 3)))))
         )
         assertEquals(
@@ -442,7 +445,7 @@ class PlanSliverRuleTest {
         assertEquals(emptyList(), cutSentences(square(listOf(panel(PanelShape.ROUNDED, Area(10, 0, 4, 3))))), "a rounded rect cut by the edge")
         assertEquals(emptyList(), cutSentences(square(listOf(panel(PanelShape.FADE_FROM_LEFT, Area(10, 0, 4, 3))))), "a fade cut by the edge")
         assertEquals(
-            listOf("square panel 1 (Square social 1080x1080): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"),
+            listOf("square panel 1 (Square social 1080x1080): only 50% of it is on the artboard; keep an angular shape inside the artboard: slide it in or shrink it until three quarters of it is on the artboard; leave it out only as a last resort"),
             cutSentences(square(listOf(panel(PanelShape.BAND_UP, Area(-2, 0, 4, 3)))))
         )
     }
@@ -474,7 +477,7 @@ class PlanSliverRuleTest {
         val tenth = cutMeasures(cornerAt(874.0), AspectClass.SQUARE, "test").single()
         assertEquals(0.099, tenth.share, 0.001)
         assertEquals(
-            listOf("square panel 1 (test): only 9% of it is on the artboard; keep an angular shape inside the artboard or remove it"),
+            listOf("square panel 1 (test): only 9% of it is on the artboard; keep an angular shape inside the artboard: slide it in or shrink it until three quarters of it is on the artboard; leave it out only as a last resort"),
             cutFindings(listOf(tenth)).map { it.sentence }
         )
     }

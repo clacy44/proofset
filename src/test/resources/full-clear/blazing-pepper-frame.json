@@ -1,0 +1,44 @@
+{
+  "name": "Blazing Pepper Frame",
+  "idea": "Full pepper scene under a dark red scrim, compact poster type with script accent and corner swath.",
+  "direction": {
+    "arrangement": "full",
+    "photo": {
+      "end": "start",
+      "square": "end",
+      "upright": "bottom",
+      "share": "generous",
+      "tone": "none"
+    },
+    "riders": [
+      {
+        "kind": "swath",
+        "side": "corner",
+        "color": "accent",
+        "weight": "regular",
+        "at": 25,
+        "length": 30
+      }
+    ],
+    "ground": "primary",
+    "type": {
+      "set": "poster",
+      "accent": "lastWord",
+      "accentFace": "script",
+      "size": "small"
+    },
+    "button": {
+      "place": "own",
+      "shape": "pill",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "large"
+    },
+    "badge": {
+      "shape": "burst",
+      "color": "accent"
+    }
+  }
+}

@@ -10,7 +10,7 @@ import io.github.clacy44.creative.studio.catalog.store.FormatStore
 import io.github.clacy44.creative.studio.document.store.DocumentStore
 
 /**
- * What uses an asset (G.2 usage, and the guard on delete): campaign heroes, product cut-outs, backdrops and reference
+ * What uses an asset (the usage view, and the guard on delete): campaign heroes, product cut-outs, backdrops and reference
  * photos, documents that draw it and brand kits that hold it as a logo or a reference. An asset with any dependent is
  * never deleted. Every dependent says in fields which campaign and product use the asset, in what role, and for a
  * creative which size and language, so a page never has to read the label.

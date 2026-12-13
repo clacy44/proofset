@@ -530,7 +530,7 @@ try {
   )
   await openPart('copy')
   await page.locator('#bf-headline').fill('')
-  // create it: while the request is on its way the large button keeps its height, with its label and spinner inside it (W2.5)
+  // create it: while the request is on its way the large button keeps its height, with its label and spinner inside it
   const createLook = () =>
     create.evaluate((b) => {
       const cs = getComputedStyle(b)
@@ -1561,7 +1561,7 @@ try {
       usual + ' / ' + early
     )
     await shot('12-brief-draft-' + w)
-    // each layout has its own key (ruling W1.9): the width dragged for a campaign with creatives is not touched by the draft's, and the reverse
+    // each layout has its own key: the width dragged for a campaign with creatives is not touched by the draft's, and the reverse
     const widthOf = () => page.locator('.cp-brief').evaluate((e) => e.getBoundingClientRect().width)
     await page.evaluate(() => localStorage.setItem('proofset.brief.width', '520'))
     await openBrief(SEEDED_ID)

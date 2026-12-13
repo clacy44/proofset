@@ -15,7 +15,7 @@ data class Job(
     val startedAt: String? = null,
     val finishedAt: String? = null,
     val events: List<JobEvent> = emptyList(),
-    // GENERATE_HERO {"assetIds"}; PRODUCE {"runId","built","failed"}; EXPORT {"exportId"}
+    // GENERATE_HERO {"assetIds"}; PRODUCE {"runId","built","failed"}; EXPORT {"exportId"}; DELIVER {"delivered","held"}
     val result: JsonObject? = null,
     val error: String? = null
 )
@@ -26,6 +26,7 @@ enum class JobKind {
     @SerialName("produce") PRODUCE,
     @SerialName("export") EXPORT,
     @SerialName("designLayout") DESIGN_LAYOUT,
+    @SerialName("deliver") DELIVER,
 }
 
 @Serializable

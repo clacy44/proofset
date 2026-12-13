@@ -7,6 +7,7 @@ import io.github.clacy44.creative.pipeline.document.DroppedSlot
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.Origin
+import io.github.clacy44.creative.pipeline.document.PICTURE_WINDOW_SLOTS
 import io.github.clacy44.creative.pipeline.document.SqueezedSlot
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.Crop
@@ -17,6 +18,7 @@ import io.github.clacy44.creative.pipeline.document.style.LinkField
 import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.style.Stroke
+import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.defaultSafeArea
@@ -28,6 +30,7 @@ import io.github.clacy44.creative.pipeline.render.draw.planBadge
 import io.github.clacy44.creative.pipeline.render.draw.shapePath
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
+import io.github.clacy44.creative.pipeline.render.turnedAbout
 import io.github.clacy44.creative.pipeline.template.BadgeSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.CreativeContent
@@ -35,14 +38,25 @@ import io.github.clacy44.creative.pipeline.template.HeroSpec
 import io.github.clacy44.creative.pipeline.template.LengthException
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
 import io.github.clacy44.creative.pipeline.template.Template
+import io.github.clacy44.creative.pipeline.template.layout.seam.SeamEchoes
+import io.github.clacy44.creative.pipeline.template.layout.seam.closerAdmits
+import io.github.clacy44.creative.pipeline.template.layout.seam.closerClearance
+import io.github.clacy44.creative.pipeline.template.layout.seam.closerCrop
+import io.github.clacy44.creative.pipeline.template.layout.seam.closerKeepIn
+import io.github.clacy44.creative.pipeline.template.layout.seam.drawEchoesOnGround
+import io.github.clacy44.creative.pipeline.template.layout.seam.heroCrop
+import io.github.clacy44.creative.pipeline.template.layout.seam.placeMarks
+import io.github.clacy44.creative.pipeline.template.layout.seam.placeSeam
 import io.github.clacy44.creative.pipeline.template.product.ProductCut
 import io.github.clacy44.creative.pipeline.template.product.placeProduct
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.heroWindowOfLayers
 import io.github.clacy44.creative.pipeline.template.product.placeProductClear
 import java.awt.geom.Area as OutlineArea
 import java.awt.geom.Rectangle2D
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** The state of one layout run; the stacks' part of it is in LayoutStacks.kt. */
 internal class LayoutBuilder(
@@ -63,10 +77,27 @@ internal class LayoutBuilder(
      */
     val lowStripFloor: Boolean = false,
     /**
+     * True for the try of a strip of a directed design whose copy would not fit under its logo (LayoutEngine.kt): a column that overlaps the logo sideways stands beside the logo and its plate, on the side of the logo it is on,
+     * as the column of a strip that gives way does, whether or not the logo had to be widened.
+     */
+    val besideStrip: Boolean = false,
+    /**
      * The share of the banner's width its picture takes, for the tries of [buildDocument] that look for a larger one
      * (BannerShare.kt); null builds the layout as the template has it.
      */
-    val bannerShare: Double? = null
+    val bannerShare: Double? = null,
+    /** What a test hands to this build: the trace sink and the steps it turns off; the real ones by default ([BuildOptions]). */
+    val options: BuildOptions = BuildOptions(),
+    /**
+     * The px from the seam's edge at which each column of words begins, for the build that gives the product room to stand across the seam
+     * (SeamRoom.kt); null builds the columns as the layout has them.
+     */
+    val seamRoom: Double? = null,
+    /**
+     * True for the build of [tiltDecided] that sets the headline at an angle where the template asks for one (LayoutTiltFit.kt); false builds
+     * the headline level, as every other build does.
+     */
+    val tiltHeadline: Boolean = false
 ) {
 
     val frame = frameOf(format)
@@ -80,6 +111,15 @@ internal class LayoutBuilder(
     val dropped = mutableListOf<DroppedSlot>()
     val squeezed = mutableListOf<SqueezedSlot>()
 
+    /** The px that the words' gaps were spread by ([spreadGaps]); a reading of the words' height takes it off, so that it stays the stack's. */
+    var wordsSpread = 0.0
+
+    /** The sentence that says the strip set its headline in the family's case ([STRIP_FAMILY_NOTE]); else null. */
+    var stripNote: String? = null
+
+    /** True while the headline of a strip is set without its plate ([STRIP_PLAIN_NOTE]); the accent then takes the first color that stands out. */
+    var platesOff = false
+
     /** What a badge must not cover: the logo and the extent of each text and button actually placed. */
     val copyBoxes = mutableListOf<Box>()
 
@@ -87,16 +127,67 @@ internal class LayoutBuilder(
     var logoBox: Box? = null
 
     /**
-     * Set with the logo when it cannot be read on its ground and the kit has no variant that can; [addLogoPlate] then
-     * sets a plate under it.
+     * Set with the logo when [logoTreatment] gives it a plate; [addLogoPlate] then sets a plate under it.
      */
     var logoNeedsPlate = false
+
+    /**
+     * Set with the logo of a directed design that will stand on a plate: the logo is seated with the plate's reach to spare, and the words keep the usual gap from the
+     * plate and not from the logo alone (LayoutStacks.kt).
+     */
+    var logoPlated = false
+
+    /** Set with the logo of a directed design that is drawn smaller so that its plate keeps its air from the frame's edges ([PLATE_FIT_NOTE]). */
+    var logoFitted = false
+
+    /** Set with the logo of a directed design whose box lies over the picture's window and that stands on a flat color it can be read on, so that no plate is drawn ([LOGO_BARE_NOTE]). */
+    var logoPlateLeftOut = false
+
+    /** Set with the logo of a directed story that stood bare where it was given and that the band seating moved onto the photograph, where it takes a plate: it is seated again with the padding of the plate ([logoLayer]). */
+    var logoPlatedBySeating = false
 
     /**
      * Set with the logo when it is drawn in a box wider than the template's, because it would otherwise be under the
      * minimum height.
      */
     var logoWidened = false
+
+    /** The size the headline was set at, to which the button of a strip's own column is held (LayoutStacks.kt); null until placed. */
+    var headlineSize: Double? = null
+
+    /** The sentence that says why the wash was left out, when the contrast of the copy on it decided so (seam/WashLayers.kt); else null. */
+    var washNote: String? = null
+
+    /** Where the words of a directed template end, by the id of the stack that stands below them in its columns (StackFollow.kt). */
+    val followed = mutableMapOf<String, Double>()
+
+    /** The sentence that says a swath's stroke slid along an edge of its corner (seam/CornerSlide.kt); else null. */
+    var slideNote: String? = null
+
+    /** The zoom the photograph is drawn at where its window was drawn closer on a small located product (seam/ProductCloser.kt); null where it was not. */
+    var closerZoom: Double? = null
+
+    /** The box the product of a cut-out was let stand in when it crosses the seam's edge (product/ProductBreakout.kt); null in every other build. */
+    var productReach: Box? = null
+
+    /** The sentence that says the seam's outline was left out because the product stands over most of it (OutlineUnderProduct.kt); else null. */
+    var outlineNote: String? = null
+
+    /** The sentence that says a seam's ghost was left out because the product stands over most of it (GhostUnderProduct.kt); else null. */
+    var ghostNote: String? = null
+    var ringNote: String? = null
+
+    /** The echoes of the seam that lie on the photograph's side as planned, with the seam line they follow (seam/GroundEcho.kt); null where the seam draws none. */
+    var seamEchoes: SeamEchoes? = null
+
+    /** The sentences that say why a device of a seam's rider was left out whole: it could not be shown to read, or the product would cut it (DeviceStrength.kt). */
+    val deviceNotes = mutableListOf<String>()
+
+    /** Set when a word accent asked for a second face that cannot set the word, which then keeps its line's face. */
+    var droppedAccentFace = false
+
+    /** The sentence that says the headline fell on one line and its line accent stands on a word ([accentKeptOnOneLine]); else null. */
+    var accentNote: String? = null
 
     /**
      * The font a layer is written with: the template's family and weight, the weight moved to the brand's (see
@@ -135,21 +226,32 @@ internal class LayoutBuilder(
         val layout = template.layouts[shape] ?: return BuildResult.Failed(failure("template", noLayout))
 
         return try {
+            // A banner the plan wrote has its words beside its logo and its photograph widened where it can be (WrittenBannerRoom.kt); the family's own banner gets the family's share.
+            val written = roomyWritten()
+            val roomy = if (written && shape == AspectClass.WIDE) layout.withWordsToLogoSide(frame) else layout
+
             val laid = if (bannerShare == null) {
-                layout
+                roomy
             } else {
                 val buttonWidth = layout.stacks.firstNotNullOfOrNull { stack -> buttonWidthOf(stack) }
-                val widened = layout.withBannerShare(
-                    share = bannerShare,
-                    frame = frame,
-                    shape = shape,
-                    buttonWidth = buttonWidth
-                )
-                val noPicture = "this layout has no picture on the right to widen"
+
+                val widened = if (written) {
+                    roomy.withWrittenShare(share = bannerShare, frame = frame, shape = shape, buttonWidth = buttonWidth)
+                } else {
+                    layout.withBannerShare(share = bannerShare, frame = frame, shape = shape, buttonWidth = buttonWidth)
+                }
+
+                val noPicture = "this layout has no picture on the side to widen"
                 widened ?: return BuildResult.Failed(failure("template", noPicture))
             }
 
-            BuildResult.Built(build(laid))
+            // A skyscraper whose window is drawn down to the first line of words (TallWindowRoom.kt); the window that cannot be drawn there fails the build, so the finish keeps the plan's own.
+            val footed = options.windowFoot?.let { foot -> laid.withWindowFoot(foot, frame) ?: return BuildResult.Failed(failure("template", "the window cannot be drawn down to this foot")) } ?: laid
+
+            // A strip that gives way lays its parts side by side: the words reach the button (StripYield.kt).
+            val reached = options.stripYield.buttonStart?.let { footed.withWordsToButton(frame, it) } ?: footed
+
+            BuildResult.Built(build(reached))
         } catch (e: LayoutAbort) {
             BuildResult.Failed(e.failure)
         } catch (e: LengthException) {
@@ -157,6 +259,22 @@ internal class LayoutBuilder(
         } catch (_: IllegalArgumentException) {
             BuildResult.Failed(failure("template", "a box in the layout cannot be placed at this size"))
         }
+    }
+
+    /**
+     * Places what the picture's crop must stay clear of, in the order [build] does: the logo, the text columns and the
+     * badge (what [heroCrop] reads the badge from).
+     */
+    fun placeCopy(layout: ClassLayout) {
+        layers += logoLayer(layout.logo)
+
+        accountForSlotsWithoutPlace(layout)
+        // In a directed template the stacks of words come first, so that what follows them can stand under them (StackFollow.kt).
+        val ordered = if (template.directed) layout.stacks.sortedBy { stack -> if (stack.items.any { it.slot == "headline" }) 0 else 1 } else layout.stacks
+
+        ordered.forEach { layers += stackLayers(it, layout) }
+        keepLegalApartFromButton()
+        layout.badge?.let { badgeLayer(it) }?.let { layers += it }
     }
 
     fun build(layout: ClassLayout): CreativeDocument {
@@ -173,16 +291,33 @@ internal class LayoutBuilder(
         )
         layout.shapes.filter { !it.aboveHero }.forEach { layers += shapeLayer(it) }
         layers += pictureLayers(layout)
-        layout.shapes.filter { it.aboveHero }.forEach { layers += shapeLayer(it) }
-        layers += logoLayer(layout.logo)
-
-        accountForSlotsWithoutPlace(layout)
-        layout.stacks.forEach { layers += stackLayers(it, layout) }
-        layout.badge?.let { badgeLayer(it) }?.let { layers += it }
+        val aboveHero = layout.shapes.filter { it.aboveHero }
+        val beneath = fadesBeneathProduct(layout, aboveHero)
+        val productAt = layers.indexOfFirst { it is Layer.Image && it.slot == "product" }
+        // The scrim of a full photograph lies between the Backdrop and the Product, so that the product stands over it and is never tinted by it.
+        beneath.forEachIndexed { index, spec -> layers.add(productAt + index, shapeLayer(spec)) }
+        val picturesEnd = layers.size
+        // Where the picture is a Backdrop and a Product (a cut-out) the seam's wedge and riders lie between the two, so that the
+        // product stands over the bands; with a single photograph they lie right after it.
+        val seamAt = layers.indexOfFirst { it is Layer.Image && it.slot == "product" }.takeIf { it >= 0 } ?: picturesEnd
+        (aboveHero - beneath.toSet()).forEach { layers += shapeLayer(it) }
+        placeCopy(layout)
+        val marksAt = placeSeam(layout, seamAt, picturesEnd)
 
         addLogoPlate(layout)
         placeProductClear()
+        placeMarks(layout, marksAt)
+        dropOutlineStrips()
+        dropOutlinesUnderProduct()
+        dropGhostsUnderProduct()
+        dropMarksOnWords()
+        dropMarksOnProduct()
+        drawEchoesOnGround()
+        dropRidersOnStoryCopy()
+        holdDeviceStrength()
+        paintOneColor()
         dropBannerDevices()
+        drawCloser(layout)
 
         val safeArea = format.safeArea ?: defaultSafeArea(format.width, format.height)
         val insets = Insets(
@@ -207,9 +342,48 @@ internal class LayoutBuilder(
                 locale = content.locale,
                 dropped = dropped.toList(),
                 squeezed = squeezed.toList(),
-                legalRequired = content.legalRequired
+                legalRequired = content.legalRequired,
+                accentFaceDropped = droppedAccentFace,
+                washNote = washNote,
+                wordsSpread = wordsSpread,
+                stripNote = stripNote,
+                productReach = productReach,
+                slideNote = slideNote,
+                outlineNote = outlineNote,
+                ghostNote = ghostNote,
+                ringNote = ringNote,
+                deviceNote = deviceNotes.distinct().joinToString(" ").ifEmpty { null },
+                plateNote = if (logoFitted) PLATE_FIT_NOTE else null,
+                logoNote = if (logoPlateLeftOut) LOGO_BARE_NOTE else null,
+                accentNote = accentNote,
+                closerZoom = closerZoom,
+                heroSubject = content.heroSubject
             )
         )
+    }
+
+    /**
+     * The last step of a build: a located product that is small in the photograph's window is drawn closer ([closerCrop]), now that everything over the picture is final. The window is read from the layers as they
+     * stand, the geometry the picture rules measure with, so the crop chosen is clean in the same way the template's own crop was and no finding is made or lost by it.
+     */
+    private fun drawCloser(layout: ClassLayout) {
+        val spec = layout.hero ?: return
+        val subject = content.heroSubject ?: return
+
+        if (!closerAdmits(options, template, format, spec, content))
+            return
+
+        val at = layers.indexOfFirst { it is Layer.Image && it.slot in PICTURE_WINDOW_SLOTS && it.visible }
+
+        if (at < 0)
+            return
+
+        val hero = layers[at] as Layer.Image
+        val window = heroWindowOfLayers(layers, aspectClassOf(format), "", Box(x = 0.0, y = 0.0, width = frame.width, height = frame.height)) ?: return
+        val crop = closerCrop(window, subject, hero.crop, closerClearance(format, frame.u), options.counts, closerKeepIn(format, frame.u)) ?: return
+
+        layers[at] = hero.copy(crop = crop)
+        closerZoom = crop.zoom
     }
 
     /**
@@ -229,7 +403,7 @@ internal class LayoutBuilder(
         val ink = if (bannerShare == null) {
             emptyList()
         } else {
-            layers.filter { it is Layer.Text || it is Layer.Cta }.map { measureLayer(it, renderContext).bounds }
+            layers.filter { it is Layer.Text || it is Layer.Cta }.map { turnedAbout(measureLayer(it, renderContext).bounds, it) }
         }
 
         val others = buildList {
@@ -276,7 +450,7 @@ internal class LayoutBuilder(
     }
 
     /** Whether the outline of [layer] shares any area with [box]. */
-    private fun meets(layer: Layer.Shape, box: Box): Boolean {
+    internal fun meets(layer: Layer.Shape, box: Box): Boolean {
         val layerBox = Box(
             x = layer.x,
             y = layer.y,
@@ -366,12 +540,7 @@ internal class LayoutBuilder(
                 height = frame.height
             )
         } else {
-            Box(
-                x = window.x + PRODUCT_EDGE_BAND * frame.width,
-                y = 0.0,
-                width = window.width - PRODUCT_EDGE_BAND * frame.width,
-                height = frame.height
-            )
+            outerPartOf(window)
         }
 
         val place = placeProduct(
@@ -447,7 +616,7 @@ internal class LayoutBuilder(
             width = box.width,
             height = box.height,
             asset = asset,
-            crop = Crop(spec.focusX, spec.focusY, spec.zoom),
+            crop = heroCrop(spec, layout),
             mask = spec.mask,
             stroke = spec.stroke?.let { Stroke(it.color, frame.length(it.width)) },
             tone = spec.tone
@@ -467,10 +636,11 @@ internal class LayoutBuilder(
 
         // The badge carries words, so the box it covers when it is turned (the review measures it so) lies inside the
         // safe area.
-        val area = frame.box(spec.box)
+        val isSeal = template.directed && (spec.shape == BadgeShape.CIRCLE || spec.shape == BadgeShape.BURST)
+        val area = frame.box(spec.box).let { if (isSeal) sealBox(it, frame) else it }
         val raw = if (spec.hug && spec.shape == BadgeShape.PILL) hugBox(spec, area, lines) else area
         val turnedRaw = turned(raw, spec.rotation)
-        val inside = moveInside(turnedRaw, frame.safe)
+        val inside = moveInside(turnedRaw, if (inBands()) betweenBands(0.0) else frame.safe)
         val box = Box(
             x = raw.x + inside.x - turnedRaw.x,
             y = raw.y + inside.y - turnedRaw.y,
@@ -511,6 +681,17 @@ internal class LayoutBuilder(
 
         if (drawn != null && drawn.overflow) {
             dropped += DroppedSlot("badge", "too small for its words", DropKind.NO_ROOM)
+            return null
+        }
+
+        // In a directed plan a badge whose words are set under the least size the layout keeps its type at is left out, as
+        // the sheets read it: such words cannot be read.
+        val least = sizeFloors.getValue("badge")
+
+        if (template.directed && drawn != null && drawn.fontSize < least - BADGE_SIZE_TOLERANCE) {
+            val set = "%.1f".format(Locale.ROOT, drawn.fontSize)
+            val reason = "its words would be set at $set px, under the ${least.roundToInt()} px they are read at"
+            dropped += DroppedSlot("badge", reason, DropKind.NO_ROOM)
             return null
         }
 
@@ -613,6 +794,9 @@ internal class LayoutBuilder(
         return Box(x, y, width, height)
     }
 }
+
+/** How far under the badge's least size its drawn words may be and still count as at it: the rounding of the drawing. */
+private const val BADGE_SIZE_TOLERANCE = 0.01
 
 /**
  * A hugging pill is a label like the button, so its type is at most this many times the button's: a big area must not

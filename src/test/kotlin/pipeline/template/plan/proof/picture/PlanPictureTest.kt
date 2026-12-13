@@ -69,9 +69,9 @@ private const val CITRUS_FILE = "examples/larkwell/assets/citrus-sparkling-water
 private const val CHOCOLATE_FILE = "examples/larkwell/assets/sea-salt-dark-chocolate/generated-1x1-14fb5dc6.jpg"
 
 private val PROBLEM_FILES = listOf(
-    "src/test/resources/layout-plans/owner-run-opaque-panel-over-half-the-product.json",
-    "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json",
-    "src/test/resources/layout-plans/owner-run-arch-window-three-rows-tall.json"
+    "src/test/resources/layout-plans/recorded-run-opaque-panel-over-half-the-product.json",
+    "src/test/resources/layout-plans/recorded-run-product-cut-to-a-strip.json",
+    "src/test/resources/layout-plans/recorded-run-arch-window-three-rows-tall.json"
 )
 
 @Tag("slow")
@@ -551,7 +551,7 @@ class PlanPictureTest {
         val over = Panel(PanelShape.RECT, Area(6, 3, 6, 6), Role.PRIMARY, 100, true)
         val sentence = squareSentences(squarePlan(panels = listOf(over))).single { it.startsWith("square panel 1 ") }
         assertEquals(
-            "square panel 1 (Square social 1080x1080): it covers 79% of the product, which lies in columns 7 to 10 and rows 3 to 10 (counted from 0); move panel 1 off the product or move the window",
+            "square panel 1 (Square social 1080x1080): it covers 79% of the product, which lies in columns 7 to 10 and rows 3 to 10 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
             sentence
         )
         // The same panel at 40 percent opacity shows the product through it, and a panel under the picture covers
@@ -641,16 +641,16 @@ class PlanPictureTest {
         assertTrue(found.any { "product 1 is cut" in it }, found.toString())
     }
 
-    // ---- what the owner saw this morning ----
+    // ---- the recorded plans the picture stage refuses ----
 
     @Test
     fun `the opaque panel over half of the pack shot, as the model drew it, is refused in the square and landscape and the other shapes with a sentence that says why`() {
         val plan = readPlan(PROBLEM_FILES[0])
-        assertEquals(emptyList(), checkPlan(plan), "the checks that ran this morning let it through")
+        assertEquals(emptyList(), checkPlan(plan), "the plan checks before the picture stage let it through")
         val found = planProblems(PROBLEM_FILES[0])
         val square = found.single { it.startsWith("square panel 1 ") }
         assertEquals(
-            "square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 4 to 7 and rows 3 to 10 (counted from 0); move panel 1 off the product or move the window",
+            "square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 4 to 7 and rows 3 to 10 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it",
             square
         )
         assertTrue(
@@ -665,7 +665,7 @@ class PlanPictureTest {
         assertEquals(
             emptyList(),
             checkPlan(readPlan(PROBLEM_FILES[1])),
-            "the checks that ran this morning let it through"
+            "the plan checks before the picture stage let it through"
         )
         val found = planProblems(PROBLEM_FILES[1])
         assertEquals(
@@ -680,7 +680,7 @@ class PlanPictureTest {
         assertEquals(
             emptyList(),
             checkPlan(readPlan(PROBLEM_FILES[2])),
-            "the checks that ran this morning let it through"
+            "the plan checks before the picture stage let it through"
         )
         val found = planProblems(PROBLEM_FILES[2])
         assertTrue(
@@ -851,8 +851,8 @@ class PlanPictureTest {
     }
 
     @Test
-    fun `no sentence for the owner's three plans, nor for the diagonal plan, speaks of the zoom or the focus, whatever the zoom of the window, which the studio sets`() {
-        // The first two of the owner's plans are at zoom 100 and the third (the arch window three rows tall) is at zoom
+    fun `no sentence for the three recorded plans, nor for the diagonal plan, speaks of the zoom or the focus, whatever the zoom of the window, which the studio sets`() {
+        // The first two of the recorded plans are at zoom 100 and the third (the arch window three rows tall) is at zoom
         // 110: the studio sets zoom and focus of a pack shot, so the sentences name the window, which is what the model
         // can change, at either zoom.
         for (file in PROBLEM_FILES.take(3)) {
@@ -906,7 +906,7 @@ class PlanPictureTest {
 
     @Test
     fun `a product that runs a little past a window edge inside the artboard is refused with its own wording, as the product just inside that edge is`() {
-        val file = "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json"
+        val file = "src/test/resources/layout-plans/recorded-run-product-cut-to-a-strip.json"
         fun square(x: Double) = planProblems(
             file,
             listOf(

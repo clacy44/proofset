@@ -47,10 +47,10 @@ class RendererTextTest {
 
 
     @Test
-    fun `B5 text metrics match the contract's geometry`() {
+    fun `text metrics match the expected geometry`() {
         val m = renderDocument(b5Document(), migasolContext()).metrics
         val headline = assertNotNull(m.getValue("headline").text)
-        // The contract's 81 px and four lines were an estimate ("the renderer's metrics are authoritative"): Outfit 800
+        // An earlier 81 px and four lines were an estimate ("the renderer's metrics are authoritative"): Outfit 800
         // shrinks inside the fit.
         assertTrue(headline.fontSize in 54.0..81.0, "fit size ${headline.fontSize}")
         assertTrue(headline.lines in 2..4)
@@ -64,7 +64,7 @@ class RendererTextTest {
 
 
     @Test
-    fun `the CTA hug size matches the width the contract's example has`() {
+    fun `the CTA hug size matches the width the example has`() {
         val layer = b5Document().layers.filterIsInstance<Layer.Cta>().single()
         val ctx = migasolContext()
         val (width, height) = ctaHugSize(layer, ctx)
@@ -72,7 +72,7 @@ class RendererTextTest {
         // label + 0.4 em gap + 0.6 em icon, then the horizontal padding on both sides.
         assertEquals(content + 2 * layer.paddingX, width, 0.01)
         assertEquals(1.2 * layer.fontSize + 2 * layer.paddingY, height, 0.01)
-        // The contract's 301.5 was estimated with another font; the real width is within 10 percent of it.
+        // The expected 301.5 was estimated with another font; the real width is within 10 percent of it.
         assertEquals(layer.width, width, layer.width * 0.1)
     }
 

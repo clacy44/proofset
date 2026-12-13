@@ -29,12 +29,13 @@ import { tallyOf } from './tally'
 import { plural } from '../shared/text'
 import { Button, EmptyState, Spinner, useToast, type GuideBandProps, type StepInfo } from '../ui'
 import { useLoad } from '../shared/useLoad'
+import { setPageTitle } from '../activity/pageTitle'
+import { useReloadOnProduction } from './useReloadOnProduction'
 import { assetsPath, campaignPath, CAMPAIGNS_PATH, exportPath, reviewPath } from '../shared/paths'
 
 /**
  * Where each screen of the path lives: the asset library of the campaign for 'assets' (where a picture is uploaded), the
- * campaign page (its creatives pane) for 'design', and so on. The Assets STEP of the step bar is the Hero pictures screen, not the library (contract
- * A3): the bar uses `stepAddress` from steps.ts, which is the one place that says so.
+ * campaign page (its creatives pane) for 'design', and so on. The Assets STEP of the step bar is the Hero pictures screen, not the library: the bar uses `stepAddress` from steps.ts, which is the one place that says so.
  */
 export function stepPath(campaignId: string, key: StepKey): string {
   switch (key) {
@@ -137,7 +138,7 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
   const toast = useToast()
   const [building, setBuilding] = useState(false)
   const [paneOffers, setPaneOffers] = useState(false)
-  // A second press of "Create creatives" before the first move has landed would push a second entry that starts a production (ruling G1).
+  // A second press of "Create creatives" before the first move has landed would push a second entry that starts a production.
   const leaving = useRef(false)
   const beforeCreate = useRef<(() => Promise<SaveResult>) | null>(null)
   const setBeforeCreate = useCallback((fn: (() => Promise<SaveResult>) | null) => {
@@ -161,6 +162,9 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
     reviewList.reload()
   }, [campaign, matrix, exports, reviewList])
 
+  // A production of this campaign that ends while the screen is open (started anywhere) changes its creatives: read the campaign again.
+  useReloadOnProduction(campaignId, reload)
+
   // An answer the caller already holds (a saved brief) can change which creatives exist and which reviews count, so the matrix AND
   // the stored reviews are read again: the band and the top bar's tally are worked out from both, and one that is not read again
   // keeps saying what was true before the save.
@@ -175,7 +179,7 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
 
   const view = campaign.data
   useEffect(() => {
-    document.title = view ? view.campaign.name + ' \u00b7 Proofset' : 'Proofset'
+    setPageTitle(view ? view.campaign.name + ' \u00b7 Proofset' : 'Proofset')
   }, [view])
 
   const reviews = reviewList.data
@@ -316,7 +320,7 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
               label: building ? 'Creating' : onPage && action.hereLabel ? action.hereLabel : action.label,
               disabled: building,
               onClick: () => {
-                // On the brief page itself "Show me" only moves focus: it adds no history entry, so Back still leaves the page (ruling G2).
+                // On the brief page itself "Show me" only moves focus: it adds no history entry, so Back still leaves the page.
                 if (action.to) navigate(action.to, { replace: onPage && action.here === true })
                 else if (create?.does === 'start') {
                   if (leaving.current) return

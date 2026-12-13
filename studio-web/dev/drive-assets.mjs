@@ -263,17 +263,17 @@ try {
   await goLibrary()
   await shot('01-library')
 
-  // ---- 1b. W3.5 the tab says what it holds; W3.14 the name under a picture selects it; W2.13 the pane ends where the page's margin does
+  // ---- 1b. the tab says what it holds; the name under a picture selects it; the pane ends where the page's margin does
   {
     const tabs = (await page.locator('.al-filters .seg button').allInnerTexts()).map((t) => t.trim())
     check(
-      'W3.5 the status tabs are Library, Candidates, Rejected, and Library is the one open',
+      'the status tabs are Library, Candidates, Rejected, and Library is the one open',
       tabs.join('|') === 'Library|Candidates|Rejected' &&
         (await page.locator('.al-filters .seg button[data-value="active"]').getAttribute('aria-pressed')) === 'true',
       tabs.join('|')
     )
     check(
-      'W3.5 no tab is called "In use" (a picture uploaded a moment ago is in the Library, used nowhere)',
+      'no tab is called "In use" (a picture uploaded a moment ago is in the Library, used nowhere)',
       !tabs.includes('In use')
     )
     const justUploaded = created[0]
@@ -284,12 +284,12 @@ try {
       .click()
     await page.waitForSelector('.al-detail .ad-name')
     check(
-      'W3.14 clicking the name under a thumbnail selects the picture, and its pane opens',
+      'clicking the name under a thumbnail selects the picture, and its pane opens',
       (await paneName()) === justName && (await tile(justName).getAttribute('aria-pressed')) === 'true',
       (await paneName()) + ' / ' + justName
     )
     check(
-      'W3.14 the name looks clickable (pointer cursor)',
+      'the name looks clickable (pointer cursor)',
       (await page
         .locator('.al-tile', { has: page.locator('button[aria-label="Select ' + justName + '"]') })
         .locator('.al-cap')
@@ -300,7 +300,7 @@ try {
       margin: innerWidth - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter'))
     }))
     check(
-      "W2.13 the pane ends exactly at the page's right margin (the same edge as the top bar's content), not past it",
+      "the pane ends exactly at the page's right margin (the same edge as the top bar's content), not past it",
       Math.abs(edges.pane - edges.margin) < 0.6,
       JSON.stringify(edges)
     )
@@ -1012,7 +1012,7 @@ try {
   }
   await page.getByRole('button', { name: 'Close' }).click()
 
-  // ---- 9b. W2.11 the studio cannot be read: the card has the page's margins and names what failed
+  // ---- 9b. the studio cannot be read: the card has the page's margins and names what failed
   {
     const before = pageErrors.length
     await page.route('**/api/brands', (route) =>
@@ -1039,12 +1039,12 @@ try {
       }
     })
     check(
-      'W2.11 the failure card says "The asset library could not be loaded" (not the brand kits)',
+      'the failure card says "The asset library could not be loaded" (not the brand kits)',
       box.text.includes('The asset library could not be loaded') && !/brand kits/.test(box.text),
       box.text
     )
     check(
-      "W2.11 and it has the page's margins: the gutter at both sides and room under the top bar, not edge to edge",
+      "and it has the page's margins: the gutter at both sides and room under the top bar, not edge to edge",
       Math.abs(box.left - box.gutter) < 1 && Math.abs(box.right - box.gutter) < 1 && box.gap >= 20,
       JSON.stringify(box)
     )
@@ -1052,7 +1052,7 @@ try {
     await page.unroute('**/api/brands')
     await page.getByRole('button', { name: 'Try again' }).click()
     await page.waitForSelector('.al-thumb', { timeout: 15000 })
-    check('W2.11 Try again reads the library once the studio answers', (await page.locator('.al-fail').count()) === 0)
+    check('Try again reads the library once the studio answers', (await page.locator('.al-fail').count()) === 0)
     pageErrors.length = before // the 500 was made on purpose
   }
 
@@ -1141,7 +1141,7 @@ try {
       band: document.querySelector('.guide').getBoundingClientRect().right
     }))
     check(
-      'W2.13 inside a campaign the pane ends where the step band ends',
+      'inside a campaign the pane ends where the step band ends',
       Math.abs(e.pane - e.band) < 0.6,
       JSON.stringify(e)
     )
@@ -1163,7 +1163,7 @@ try {
       margin: innerWidth - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter'))
     }))
     check(
-      "W2.13 at 2320 x 1290 the pane ends at the page's right margin, as at 1440",
+      "at 2320 x 1290 the pane ends at the page's right margin, as at 1440",
       Math.abs(e.pane - e.margin) < 0.6,
       JSON.stringify(e)
     )

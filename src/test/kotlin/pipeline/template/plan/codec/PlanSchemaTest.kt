@@ -110,13 +110,13 @@ class PlanSchemaTest {
     fun `every object lists all of its properties as required`() {
         for (node in nodes(planSchema).filter { it["type"]?.jsonPrimitive?.content == "object" }) {
             // The keys that may be left out are properties and not among the required keys: at the top headlineAccent,
-            // typeSet and banners; in banners its two shapes; in a banner shape its familyDecor, button and badge; the
+            // typeSet, banners and angle; in banners its two shapes; in a banner shape its familyDecor, button and badge; the
             // tone of a picture; and the straddle of a button. Each set is named by the object it belongs to, so a
             // missing key anywhere else is still found.
             val keys = node.getValue("properties").jsonObject.keys.toList()
 
             val optional = when {
-                "layouts" in keys -> setOf("headlineAccent", "typeSet", "banners")
+                "layouts" in keys -> setOf("headlineAccent", "typeSet", "banners", "angle")
                 "wide" in keys && "strip" in keys -> setOf("wide", "strip")
                 "familyDecor" in keys -> setOf("familyDecor", "button", "badge")
                 else -> setOf("tone", "straddle")

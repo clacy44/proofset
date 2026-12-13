@@ -26,6 +26,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
 import io.github.clacy44.creative.pipeline.template.plan.model.PlanBanners
 import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.rules.DIAGONAL_DEGREES
 import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 
@@ -38,17 +39,18 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
  * here moves a box or changes a size, so a layout that fits today still fits. When `T` and `K` are the family's own
  * ground and button color, [base] itself is returned and the compiled bytes do not change. [devices], when the plan
  * has them for this banner [shape], are added on top of that (see [withDevices]); without them the result is exactly
- * what it always was.
+ * what it always was. [angle] is the plan's angle in degrees.
  */
 internal fun bannerLayout(
     base: ClassLayout,
     landscape: ShapeLayout,
     devices: BannerDevices? = null,
     shape: AspectClass = AspectClass.WIDE,
-    line: String = RING_WIDTH
+    line: String = RING_WIDTH,
+    angle: Int = DIAGONAL_DEGREES
 ): ClassLayout {
     val drawn = familyBanner(base, landscape)
-    return if (devices == null) drawn else withDevices(drawn, base, landscape, devices, shape, line)
+    return if (devices == null) drawn else withDevices(drawn, base, landscape, devices, shape, line, angle)
 }
 
 /** The devices of the banner shape [shape], or null when the plan has none for it. */
@@ -117,7 +119,8 @@ private fun withDevices(
     landscape: ShapeLayout,
     devices: BannerDevices,
     shape: AspectClass,
-    line: String
+    line: String,
+    angle: Int
 ): ClassLayout {
     val groundColor = base.background
 
@@ -133,13 +136,14 @@ private fun withDevices(
     }
 
     val plain = devices.panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
-    val counts = devices.panels.filter { it.shape.isMark }.map { bannerMarkCount(it, shape, line) }
+    val counts = devices.panels.filter { it.shape.isMark }.map { bannerMarkCount(it, shape, line, angle) }
     val shares = shareOut(counts, (MAX_LAYOUT_SHAPES - kept.size - plain).coerceAtLeast(0)).iterator()
     val added = devices.panels.flatMapIndexed { i, panel ->
         bannerDecorShapes(
             number = i + 1,
             panel = panel,
             shape = shape,
+            angle = angle,
             line = line,
             marks = if (panel.shape.isMark) shares.next() else 0
         )
@@ -172,6 +176,17 @@ private fun withDevices(
         }
     )
 }
+
+/**
+ * [layout], a banner the family draws, with the corners of the plan's [button] on its buttons: a design's button has one shape at every size, the family's own banner at the strips and the wide sizes included. Only the corners
+ * are taken (a pill stays as round as the button is high, a square stays square); the icon, the fill, the label color and the padding stay the banner's own.
+ */
+internal fun ClassLayout.withButtonCorners(button: Button): ClassLayout =
+    copy(
+        stacks = stacks.map { stack ->
+            stack.copy(items = stack.items.map { item -> item.cta?.let { look -> item.copy(cta = look.copy(radius = planCtaLook(look, button).radius)) } ?: item })
+        }
+    )
 
 /** This item with the look of [button] (corners and icon) on its button; every other item is returned as it is. */
 private fun ItemSpec.withButtonOf(button: Button): ItemSpec = cta?.let { copy(cta = planCtaLook(it, button)) } ?: this

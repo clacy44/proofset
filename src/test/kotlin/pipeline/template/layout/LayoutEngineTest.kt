@@ -33,7 +33,7 @@ private fun build(template: String, formatId: String, content: CreativeContent, 
         exampleFonts
     )
 
-/** The invariants the old ComposerTest held for the one composition, held here for every template and format (E.5). */
+/** The invariants the old ComposerTest held for the one composition, held here for every template and format. */
 @Tag("slow")
 class LayoutEngineTest {
     private val templates = builtInTemplates()

@@ -33,7 +33,7 @@ import kotlinx.serialization.json.JsonObject
 const val MAX_ACTIVE_JOBS = 8
 
 /**
- * The job queue (A.3): at most [maxConcurrent] jobs run at once, the rest wait in the order they came; each job is a
+ * The job queue: at most [maxConcurrent] jobs run at once, the rest wait in the order they came; each job is a
  * suspend block given a [JobContext]. Events are numbered from 1, kept with the job (and so replayable after the job
  * ends and after a restart), and streamed to watchers. A job found running at start-up belongs to a studio that
  * stopped, and is marked failed.
@@ -72,8 +72,13 @@ class JobRunner(
     private val permits = Semaphore(maxConcurrent)
 
     init {
-        val reason = "The studio was restarted while this job was running."
-        store.all().filter { it.status.isActive }.forEach { stale ->
+        val reason = RESTARTED_SENTENCE
+        val unreadable = store.unreadableCount()
+
+        if (unreadable > 0)
+            serverLog.warn("{} job files could not be read and were left as they are.", unreadable)
+
+        store.readable().filter { it.status.isActive }.forEach { stale ->
             val events = stale.events + JobEvent(
                 seq = stale.events.size + 1,
                 at = nowIso(),

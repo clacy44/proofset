@@ -50,7 +50,7 @@ export function Detail({ row, result, format, product, campaignId, next, arrived
     () =>
       doc.data === undefined
         ? undefined
-        : new Map((doc.data?.document.layers ?? []).map((l) => [l.id, layerLabel(l)] as const)),
+        : new Map((doc.data?.document.layers ?? []).map((l, _i, all) => [l.id, layerLabel(l, all)] as const)),
     [doc.data]
   )
   const state = stateKeyOf(row.state)

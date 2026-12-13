@@ -31,5 +31,7 @@ data class TextMetrics(
     val lineWidths: List<Double>,
     val overflow: Boolean, // more lines than allowed, or taller than the box
     val missingGlyphs: Boolean, // the font cannot draw some character (Font.canDisplayUpTo != -1)
-    val fontFallback: Boolean // the requested family was not registered; Inter was used
+    val fontFallback: Boolean, // the requested family was not registered; Inter was used
+    val plateLeftOut: Int = 0, // the plated pieces of an accent that the plate's clamp left without a plate (render/draw/AccentPlates.kt)
+    val accentFaceLast: Boolean = false // the last line holds a word set in a face of its own, whose ink may reach past the line's box
 )

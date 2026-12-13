@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.generate.gemini
 
 import com.google.genai.gaos.models.interactions.CreateModelInteraction
+import io.github.clacy44.creative.pipeline.generate.AnswerSchema
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.generate.LayoutCutOff
 import io.github.clacy44.creative.pipeline.generate.LayoutNone
@@ -75,17 +76,20 @@ private fun requireThinkingLevel(level: String) =
 /**
  * Writes layout plans with the Gemini Interactions API through the SDK [client] ([geminiLayoutWriter] builds the real
  * one; a test builds one on a server of its own). A request is sent and timed out as the locator's and the looker's are
- * ([GeminiClient.askText], [timeout]). A 400 that names the schema is asked again once without it, and this writer
- * never sends the schema again
- * (the studio makes one writer for a job, so a job's later calls are sent without it from the start); a call that fails
- * after that is a [SchemaDroppedFailure], so that the schema's fall-back is told even though no reply came. A 429 is a
- * [RateLimitedFailure]. A call may carry pictures: the input is then the text and one image block each. [thinking] is
- * one of [LAYOUT_THINKING_LEVELS].
+ * ([GeminiClient.askText], [timeout]). A call asks for a plan (the [schema]), for an art direction (the
+ * [directionSchema]) or for the cast of a request (the [castSchema]), as its [AnswerSchema] says. A 400 that names the
+ * schema is asked again once without it, and this writer never sends that schema again (the studio makes one writer for
+ * a job, so a job's later calls are sent without it from the start); a refused schema of one kind does not drop the
+ * schema of another kind. A call that fails after that is a [SchemaDroppedFailure], so that the schema's fall-back is
+ * told even though no reply came. A 429 is a [RateLimitedFailure]. A call may carry pictures: the input is then the
+ * text and one image block each. [thinking] is one of [LAYOUT_THINKING_LEVELS].
  */
 class GeminiLayoutWriter internal constructor(
     override val model: String = DEFAULT_GEMINI_LAYOUT_MODEL,
     private val timeout: Duration = LAYOUT_CALL_TIMEOUT,
     private val schema: JsonObject = geminiPlanSchema(),
+    private val directionSchema: JsonObject = geminiDirectionSchema(),
+    private val castSchema: JsonObject = geminiCastSchema(),
     private val thinking: String = DEFAULT_LAYOUT_THINKING,
     private val client: GeminiClient
 ) : LayoutWriter {
@@ -94,8 +98,8 @@ class GeminiLayoutWriter internal constructor(
 
     override val thinkingLevel: String get() = thinking
 
-    /** Set once the provider has refused the schema: no later call of this writer sends it. */
-    private val schemaRefused = AtomicBoolean(false)
+    /** Set once the provider has refused the schema of that kind of answer: no later call of this writer sends it. */
+    private val schemaRefused = AnswerSchema.entries.associateWith { AtomicBoolean(false) }
 
     init {
         requireThinkingLevel(thinking)
@@ -105,10 +109,11 @@ class GeminiLayoutWriter internal constructor(
         system: String,
         prompt: String,
         pictures: List<PromptPicture>,
-        thinking: String?
+        thinking: String?,
+        schema: AnswerSchema
     ): LayoutReply {
         thinking?.let(::requireThinkingLevel)
-        val call = Call(system, prompt, pictures, level = thinking ?: this.thinking)
+        val call = Call(system, prompt, pictures, level = thinking ?: this.thinking, answer = schema)
 
         try {
             return call.ask()
@@ -124,7 +129,8 @@ class GeminiLayoutWriter internal constructor(
         val system: String,
         val prompt: String,
         val pictures: List<PromptPicture>,
-        val level: String
+        val level: String,
+        val answer: AnswerSchema
     ) {
 
         var schemaDropped = false
@@ -134,10 +140,12 @@ class GeminiLayoutWriter internal constructor(
         private val started = TimeSource.Monotonic.markNow()
 
         suspend fun ask(): LayoutReply {
-            if (!schemaRefused.get()) {
+            val refusedFlag = schemaRefused.getValue(answer)
+
+            if (!refusedFlag.get()) {
                 val outcome = askOnce(withSchema = true)
                 val refused = outcome.schemaRefusalMessage ?: return layoutReply(outcome)
-                schemaRefused.set(true)
+                refusedFlag.set(true)
                 schemaRefusal = refused.asQuotedLine()
             }
 
@@ -146,9 +154,15 @@ class GeminiLayoutWriter internal constructor(
         }
 
         private suspend fun askOnce(withSchema: Boolean): GeminiOutcome = client.askText(
-            geminiLayoutRequest(model, system, prompt, schema.takeIf { withSchema }, pictures, level),
+            geminiLayoutRequest(model, system, prompt, schemaOf(answer).takeIf { withSchema }, pictures, level),
             timeout - started.elapsedNow()
         )
+
+        private fun schemaOf(answer: AnswerSchema): JsonObject = when (answer) {
+            AnswerSchema.PLAN -> schema
+            AnswerSchema.DIRECTION -> directionSchema
+            AnswerSchema.CAST -> castSchema
+        }
 
         /**
          * A completed answer without text is [LayoutNone]; the reply has no field in which a model refuses, so this

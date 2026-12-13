@@ -44,7 +44,28 @@ data class LayoutProvenance(
      * What the look at the finished design came to; absent when no look was due, and in every file written before the
      * look was made.
      */
-    val look: LayoutLookRecord? = null
+    val look: LayoutLookRecord? = null,
+    /** The style the design was asked for (minimal, editorial, geometric, organic, bold or photoLed); absent for any style. */
+    val style: String? = null,
+    /** The density the design was asked for (quiet, balanced or rich); absent for none. */
+    val density: String? = null,
+    /** "directed" for a design the studio expanded from an art direction; absent for a plan the model wrote. */
+    val path: String? = null,
+    /**
+     * Who chose the system of a design asked for as an art direction: "model" when the model's cast chose it, "studio" when
+     * the studio did; absent when no cast was asked.
+     */
+    val cast: String? = null,
+    /**
+     * The model's reason for the system of a design that its cast chose, as the layoutsCast event told it (cut short and
+     * with no key in it); absent when the studio chose the system, and when no cast was asked. It is shown, never asked.
+     */
+    val castReason: String? = null,
+    /**
+     * The one true sentence for the design's card when its arrangement is still the same as another design's at many sizes
+     * after the studio did what it may about it; absent for every other design, and in every file written before it.
+     */
+    val arrangementNote: String? = null
 )
 
 /**
@@ -131,7 +152,21 @@ data class MadeLayoutView(
     val createdAt: String,
     val attempts: Int,
     val proof: LayoutProofView,
-    val problem: String? = null
+    val problem: String? = null,
+    /** "directed" for a design the studio expanded from an art direction; omitted for a plan the model wrote. */
+    val path: String? = null,
+    /** The style the design was asked for; omitted for any style and for a design made before styles. */
+    val style: String? = null,
+    /** The density the design was asked for; omitted when none was. */
+    val density: String? = null,
+    /** "model" or "studio": who chose the system of a design asked for as an art direction; omitted when no cast was asked. */
+    val cast: String? = null,
+    /** The model's reason for the system, when its cast chose it; omitted otherwise. */
+    val castReason: String? = null,
+    /** The style and the cell of the design's own art direction; omitted for a plan that carries none. */
+    val system: LayoutSystemView? = null,
+    /** The sentence for the design's card when its arrangement is the same as another design's at many sizes; omitted otherwise. */
+    val arrangementNote: String? = null
 )
 
 @Serializable
@@ -158,14 +193,18 @@ data class ReusableLayoutPage(val items: List<ReusableLayoutView>)
 
 /**
  * POST /api/campaigns/{cid}/layouts/generate. A [count] that is not sent is 3, and 1 when [fromLayoutId] says which
- * layout to revise (the [direction] is then required and says what to change).
+ * layout to revise (the [direction] is then required and says what to change). The [style] (minimal, editorial,
+ * geometric, organic, bold or photoLed) and the [density] (quiet, balanced or rich) are left out for any style and for
+ * no band, and are never sent with a revision, which keeps the style of the design it changes.
  */
 @Serializable
 data class GenerateLayoutsRequest(
     val count: Int? = null,
     val direction: String? = null,
     val provider: String? = null,
-    val fromLayoutId: String? = null
+    val fromLayoutId: String? = null,
+    val style: String? = null,
+    val density: String? = null
 )
 
 /** POST /api/campaigns/{cid}/layouts: a layout plan as the model would have written it. */
@@ -184,7 +223,10 @@ data class LayoutAnswerFile(
     val problems: List<String> = emptyList(),
     val schemaMode: String = "schema",
     val schemaRefusal: String? = null,
-    /** compose, or repair when the call asked again with the reasons a first answer was refused for. */
+    /**
+     * compose, or repair when the call asked again with the reasons a first answer was refused for, or cast for the call that
+     * casts a request.
+     */
     val kind: String = "compose",
     /** The labels of the pictures sent with the call, in order; never the pictures themselves. */
     val pictures: List<String> = emptyList(),
@@ -194,5 +236,10 @@ data class LayoutAnswerFile(
      * The shapes (skyscraper, tall, portrait, square, landscape) whose zoom or focus the studio fitted before it judged
      * the answer; the answer's own text is as the model wrote it.
      */
-    val fitted: List<String> = emptyList()
+    val fitted: List<String> = emptyList(),
+    /**
+     * "direction" for a call that asked for an art direction, "cast" for one that asked for the cast of a request; absent
+     * for a call that asked for a plan.
+     */
+    val answerKind: String? = null
 )

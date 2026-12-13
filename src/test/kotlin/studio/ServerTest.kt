@@ -9,6 +9,7 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.io.TempDir
 
@@ -79,6 +80,15 @@ class ServerTest {
         listOf(arrayOf("--port", "abc"), arrayOf("--port", "70000"), arrayOf("--bogus"), arrayOf("--port")).forEach { args ->
             assertFailsWith<StudioUsageException> { parseStudioArgs(args) }
         }
+    }
+
+    @Test
+    fun `the local switch takes no value and is off without it`() {
+        assertTrue(parseStudioArgs(arrayOf("--local", "--port", "8081")).localOnly)
+        assertTrue(parseStudioArgs(arrayOf("--port=8081", "--local")).localOnly)
+        assertFalse(parseStudioArgs(arrayOf("--port", "8081")).localOnly)
+        assertFalse(parseStudioArgs(emptyArray()).localOnly)
+        assertFailsWith<StudioUsageException> { parseStudioArgs(arrayOf("--local=yes")) }
     }
 
     @Test

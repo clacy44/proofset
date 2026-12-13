@@ -14,7 +14,7 @@ data class PromptSuggestion(
 )
 
 /**
- * POST /api/campaigns/{cid}/generations (H.1). [shape] is "1:1", "9:16" or "16:9"; [count] is 1 to 4. [purpose] is
+ * POST /api/campaigns/{cid}/generations. [shape] is "1:1", "9:16" or "16:9"; [count] is 1 to 4. [purpose] is
  * "hero" or "background", and left out it means "hero" (so a request without it is recorded exactly as it always was):
  * a "background" is an empty backdrop, made from the description and, for a provider that can use a reference
  * photograph, from [referenceAssetId] too (a provider that cannot refuses a request that has one).

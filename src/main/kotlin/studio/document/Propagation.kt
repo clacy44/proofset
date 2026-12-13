@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 
 /**
- * B.4, case (a): what a saved change to a campaign or a brand kit does to the documents that already exist. Wired to
+ * Case (a): what a saved change to a campaign or a brand kit does to the documents that already exist. Wired to
  * the four hooks of [StudioApp.hooks], which the core routes call after the save and with the campaign lock released,
  * so this takes the lock itself.
  *

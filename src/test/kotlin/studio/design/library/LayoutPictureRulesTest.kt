@@ -56,9 +56,9 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * The picture rules as the designer runs them: the three answers the model gave in the owner's test run
- * (src/test/resources/layout-answers/owner-run-*.json, the answer texts of three answer files, unedited) each shown the
- * seeded pack shot of the golden campaign's first product. The layouts the owner saw were saved; each of these answers
+ * The picture rules as the designer runs them: the three answers the model gave in a recorded live run
+ * (src/test/resources/layout-answers/recorded-run-*.json, the answer texts of three answer files, unedited) each shown the
+ * seeded pack shot of the golden campaign's first product. The layouts shown then were saved; each of these answers
  * is now refused at the picture stage with a sentence that says what is wrong with the picture and where.
  */
 @Tag("slow")
@@ -88,16 +88,16 @@ class LayoutPictureRulesTest {
         })
     }.toString()
 
-    /** The sentences each owner-run answer is refused with on the seeded photograph, as the picture rules word them. */
+    /** The sentences each recorded-run answer is refused with on the seeded photograph, as the picture rules word them. */
     private val owners = listOf(
         Pair(
-            "owner-run-panel-over-half-the-product",
+            "recorded-run-panel-over-half-the-product",
             // The studio fits zoom and focus first (PlanFitTest), so the product it covers is the larger one: columns 3
             // to 8 where the answer's own values had it in 4 to 7.
-            listOf("square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 3 to 8 and rows 3 to 10 (counted from 0); move panel 1 off the product or move the window")
+            listOf("square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 3 to 8 and rows 3 to 10 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it")
         ),
         Pair(
-            "owner-run-product-cut-to-a-strip",
+            "recorded-run-product-cut-to-a-strip",
             // The studio fits first, so what is left of the cut is what no zoom or focus clears: the sentence offers
             // the window only, where it once offered the zoom and focus too.
             listOf("tall picture (Half-page 300x600): the product is cut at the bottom (20% of its height is out of view); make the window taller")
@@ -105,15 +105,15 @@ class LayoutPictureRulesTest {
     )
 
     /**
-     * The recorded answer of the owner's test run whose picture is only three rows tall in the tall shape
-     * (owner-run-picture-too-short-for-the-artboard) cut the product at the bottom of the story by 10 percent and was
+     * The recorded answer of the recorded run whose picture is only three rows tall in the tall shape
+     * (recorded-run-picture-too-short-for-the-artboard) cut the product at the bottom of the story by 10 percent and was
      * refused for it. The tall shape is the half-page alone since the story is laid out as a square size
      * (StoryFrame.kt): the half-page cuts it by 3 percent, and the fit, which now changes the tall shape too, mends
      * that, so the answer is saved at its first request.
      */
     @Test
-    fun `the owner's answer with the picture three rows tall is no longer refused, the half-page being the tall shape and the fit mending its 3 percent cut`() {
-        val file = "owner-run-picture-too-short-for-the-artboard"
+    fun `the recorded answer with the picture three rows tall is no longer refused, the half-page being the tall shape and the fit mending its 3 percent cut`() {
+        val file = "recorded-run-picture-too-short-for-the-artboard"
         testApplication {
             val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(answerText(file))) }
             val app = layoutApp(dir.resolve(file), scripted)
@@ -136,7 +136,7 @@ class LayoutPictureRulesTest {
     }
 
     @Test
-    fun `each answer of the owner's test run that shows the product badly is refused at the picture stage on the seeded photograph, and is asked for again once with the reasons`() {
+    fun `each answer of the recorded run that shows the product badly is refused at the picture stage on the seeded photograph, and is asked for again once with the reasons`() {
         for ((file, sentences) in owners) {
             testApplication {
                 val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(answerText(file))) }
@@ -192,7 +192,7 @@ class LayoutPictureRulesTest {
      * and also lies over the legal line, which is in row 7.
      */
     private fun answerWithPanelOverSkyscraperPicture(y: Int, h: Int): String = Json.parseToJsonElement(
-        answerText("owner-run-product-cut-to-a-strip")
+        answerText("recorded-run-product-cut-to-a-strip")
     ).jsonObject.let { plan ->
         val layouts = plan.getValue("layouts").jsonObject
         val skyscraper = layouts.getValue("skyscraper").jsonObject
@@ -276,7 +276,7 @@ class LayoutPictureRulesTest {
     fun `an answer of another family than the candidate's is refused at the concept stage together with the picture sentences, so that one repair mends both`() = testApplication {
         // The candidate of a new design is asked for the family of its concept (an arch design for a pack shot); the
         // recorded answer, with only its type changed, is another family.
-        val text = Json.parseToJsonElement(answerText("owner-run-product-cut-to-a-strip")).jsonObject.let { plan -> JsonObject(plan + ("type" to JsonPrimitive("diagonal"))).toString() }
+        val text = Json.parseToJsonElement(answerText("recorded-run-product-cut-to-a-strip")).jsonObject.let { plan -> JsonObject(plan + ("type" to JsonPrimitive("diagonal"))).toString() }
         val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(text)) }
         val app = layoutApp(dir, scripted)
         app.unsplit()
@@ -304,7 +304,7 @@ class LayoutPictureRulesTest {
 
     @Test
     fun `the picture rules apply when no picture is sent, and the facts are stated without one`() = testApplication {
-        val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(answerText("owner-run-product-cut-to-a-strip"))) }
+        val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(answerText("recorded-run-product-cut-to-a-strip"))) }
         val app = layoutApp(dir, scripted, extra = mapOf("GEMINI_LAYOUT_PICTURE" to " OFF "))
         // One photograph, as in the tests around it: a split product is judged where the engine draws it, which this
         // answer's cut no longer refuses (the next test).
@@ -336,7 +336,7 @@ class LayoutPictureRulesTest {
 
     @Test
     fun `a product shown as a product and a backdrop is judged where the engine draws it, so the answer that cut it in its one photograph is not refused`() = testApplication {
-        val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(answerText("owner-run-product-cut-to-a-strip"))) }
+        val scripted = ScriptedGemini { _, _, _ -> ok(replyWith(answerText("recorded-run-product-cut-to-a-strip"))) }
         val app = layoutApp(dir.resolve("split-judged"), scripted)
         application { studioModule(app) }
         val source = client.postJson(
@@ -409,56 +409,47 @@ class LayoutPictureRulesTest {
         .substringBefore("\n\nFORMATS, by shape")
 
     @Test
-    fun `the three answers of the first live batch are judged again with the fit, and two are saved while one is refused`() = testApplication {
+    fun `the three answers of the first live batch are all saved, the diagonal one mended by the studio`() = testApplication {
         val scripted = ScriptedGemini { _, input, _ -> ok(replyWith(liveBatchText(liveBatch.getValue(candidateOf(input))))) }
         val app = layoutApp(dir, scripted)
         app.unsplit()
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
-        // The arch answer was refused for its tall window (drawn at 18.3% of the story, under the floor of 20) and
-        // repaired; the tall shape is the half-page alone now that the story is laid out as a square (StoryFrame.kt),
-        // and once the fit has set zoom and focus the half-page draws the same window above the floor, so the arch
-        // answer is saved at its first request.
-        assertEquals(1 + 4 + 1, scripted.calls.get(), "one call for the arch and one for the orbit, which are saved; four for the diagonal, which is refused")
+        // Once the fit has set zoom and focus, the half-page draws the arch answer's tall window above the size floor, and
+        // the orbit answer needs no correction, so both are saved at their first request. The diagonal answer has five
+        // panels that lie over the product at the size floor, and a one-row panel that leaves a thin strip of the
+        // photograph in tall and in portrait. The studio mends them before it judges the plan: its device ladder (plan/mend/ladder)
+        // slides a panel, fades it or puts it behind the photograph, the first step that clears the fault without a new
+        // one coming in, and a layoutMended event tells each step. What is left after that passes the picture rules, so
+        // the answer is saved at its first request as well, and no answer is refused or repaired.
+        assertEquals(3, scripted.calls.get(), "one call for each answer: all three are saved at their first request")
         val savedEvents = job.events("layoutSaved")
-        assertEquals(setOf(1, 3), savedEvents.map { it.number("index") }.toSet())
+        assertEquals(setOf(1, 2, 3), savedEvents.map { it.number("index") }.toSet())
         assertTrue(savedEvents.all { it.number("attempts") == 1 })
         val saved = savedEvents.first { it.number("index") == 3 }
-        val refusals = job.events("layoutRefused").groupBy { it.number("index") }
-        assertEquals(setOf(2), refusals.keys)
+        assertEquals(emptyList(), job.events("layoutRefused"))
 
-        for (list in refusals.values)
-            assertEquals(
-                List(4) { "picture" },
-                list.map { it.data!!.getValue("stage").jsonPrimitive.content }
-            )
-
-        // The diagonal answer has five panels that lie over the product at every pair at the size floor (four of them
-        // in the four shapes the fit changes, and the landscape panel, which the fit clears). Since the studio corrects
-        // a panel over the picture before it judges the plan (PlanMend.kt), the four are put behind the photograph,
-        // shape by shape, and a layoutMended event tells it; what is refused is what the studio does not correct: the
-        // answer leaves a strip of the photograph between the background and a one-row panel in tall and in portrait,
-        // which the rule for a thin leftover (R6a) says once for each of the two. Before the corrections the answer was
-        // refused for six sentences: the two strips and the four panels over the product.
-        val diagonal = refusals.getValue(2).first().problems()
         val diagonalMends = job
             .events("layoutMended")
-            .first { it.number("index") == 2 }
+            .single { it.number("index") == 2 }
             .data!!
             .getValue("mends")
             .jsonArray
             .map { it.jsonObject }
         assertEquals(
-            listOf("skyscraper", "tall", "portrait", "square"),
-            diagonalMends.map { it.str("shape") },
-            "the studio puts the four panels that lie over the product behind the photograph"
+            listOf(
+                "skyscraper" to "panelFaded",
+                "tall" to "panelFaded",
+                "tall" to "decorOverPicture",
+                "portrait" to "panelFaded",
+                "portrait" to "decorOverPicture",
+                "portrait" to "decorOverPicture",
+                "square" to "panelSlid"
+            ),
+            diagonalMends.map { it.str("shape") to it.str("kind") },
+            "the studio fades the panels, puts two behind the photograph and slides the square's"
         )
-        assertEquals(setOf("decorOverPicture"), diagonalMends.map { it.str("kind") }.toSet())
-        assertEquals(2, diagonal.size, diagonal.toString())
-        assertEquals(0, diagonal.count { " it covers " in it }, diagonal.toString())
-        assertEquals(listOf("tall", "portrait"), diagonal.filter { " thin shows between " in it }.map { it.substringBefore(" ") }, diagonal.toString())
-        assertTrue(diagonal.filter { " thin shows between " in it }.all { it.endsWith("; a slantUp or slantDown slants only its top edge: for a block that lies above the photograph use cornerTopLeft or cornerTopRight instead, and for one below it lay the slant, or a cornerBottomLeft or cornerBottomRight, inside the photograph's last rows") }, diagonal.toString())
 
         // The answer file keeps the model's text as it was written, and says which shapes the studio fitted.
         val arch = answerFile(app, job, 1)
@@ -471,28 +462,14 @@ class LayoutPictureRulesTest {
         assertEquals("accepted", answerFile(app, job, 3).str("outcome"))
         assertEquals(5, answerFile(app, job, 3).getValue("fitted").jsonArray.size)
 
-        // The arch answer is saved at its first request, so it has no repair. The diagonal answer's repair names the
-        // two shapes with a thin strip (tall, portrait); its four panels over the product were put behind the picture
-        // by the studio, and the landscape panel is cleared by the fit.
+        // No answer is repaired: each is saved at its first request.
         val inputs = scripted.inputs
-        assertTrue(inputs.none { candidateOf(it) == 1 && isRepair(it) }, "the arch answer needed no repair")
+        assertTrue(inputs.none { isRepair(it) }, "no answer needed a repair")
         val fittedLine = "The studio set zoom and focus of the photograph in skyscraper, tall, portrait, square and landscape; change the windows, not zoom or focus."
         assertFalse(
             fittedLine in inputs.first { candidateOf(it) == 1 && !isRepair(it) },
             "the first request says nothing of a fit that has not happened"
         )
-        val diagonalRepair = inputs.first { candidateOf(it) == 2 && isRepair(it) }
-
-        // The repair of the diagonal answer names the two shapes with a strip, and no other: the four panels over the
-        // product were corrected and the landscape panel cleared by the fit. It tells the corrections.
-        for (shape in listOf("tall", "portrait"))
-            assertTrue("$shape: the smallest window that draws the product" in diagonalRepair.substringAfter("The smallest window of each shape named above"), shape)
-
-        for (shape in listOf("skyscraper", "square", "landscape"))
-            assertFalse("$shape: the smallest window" in diagonalRepair.substringAfter("The smallest window of each shape named above"), "$shape was not refused")
-
-        assertTrue("now lies behind the picture" in diagonalRepair, "the repair tells the corrections the studio made")
-        assertFalse(isRepair(inputs.first { candidateOf(it) == 3 }), "the orbit answer needed no repair")
 
         // What is stored is the fitted plan: the zoom and focus the studio chose, not the answer's own.
         val layoutId = saved.data!!.getValue("layoutId").jsonPrimitive.content

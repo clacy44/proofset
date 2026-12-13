@@ -23,7 +23,9 @@ import io.github.clacy44.creative.pipeline.template.plan.model.Panel
 import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
 import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.rules.DIAGONAL_DEGREES
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
+import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_OPACITY
 import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -43,8 +45,8 @@ private val arcScales = listOf(1.0, 0.72, 0.44)
  * The shapes of a panel whose word is a decoration word; [shape] is the artboard shape the panel is in, which sets the
  * angle's rise. [layout] and [type] are the shape's whole layout and the plan's family, which a texture mark reads to
  * keep off the words, the button, the badge, the logo and the product ([markShapes]); [line] is the width of a line in
- * the plan's type set. A texture mark gives its own shapes, and a lean gives one parallelogram with a level top and
- * bottom.
+ * the plan's type set; [angle] is the plan's angle in degrees. A texture mark gives its own shapes, and a lean gives one
+ * parallelogram with a level top and bottom.
  */
 internal fun decorShapes(
     number: Int,
@@ -52,23 +54,82 @@ internal fun decorShapes(
     shape: AspectClass,
     layout: ShapeLayout,
     type: PlanType,
-    line: String = RING_WIDTH
+    line: String = RING_WIDTH,
+    angle: Int = DIAGONAL_DEGREES
 ): List<ShapeSpec> {
     if (panel.shape.isMark)
-        return markShapes(number, panel, shape, layout, type, line)
+        return markShapes(number, panel, shape, layout, type, line, angle)
 
-    return plainDecorShapes(number, panel, shape, line)
+    val shapes = plainDecorShapes(number, panel, shape, line, angle)
+
+    if (!panel.shape.isFade || !(panel.solidEdgeOnWindow(layout.picture?.area) || panel.solidEndAbutsPlain(layout.panels)))
+        return shapes
+
+    return shapes.map { it.copy(box = outsetAtSolidEdge(it.box, panel.shape)) }
+}
+
+/**
+ * True when the solid end of this fade, which is over the picture, meets the edge of a plain panel of the same color over the picture in the same cell columns or rows, both panels at full opacity ([MAX_OPACITY]): the shortened scrim
+ * (ShortScrim.kt) is such a pair, the plain panel that holds the words and the fade that ends it. Where that edge falls between two pixels, each of the two shapes covers the row by half and the picture shows through it as
+ * a faint line, so the fade's solid end is outset by [FADE_OUTSET] over the plain panel, as it is on a window's edge ([solidEdgeOnWindow]). Only a pair at full opacity is outset: where a panel is see-through the row the outset overlaps
+ * is painted twice and draws a darker line, also at a joint that falls on whole pixels and showed none.
+ */
+private fun Panel.solidEndAbutsPlain(panels: List<Panel>): Boolean {
+    if (!overPicture || opacity != MAX_OPACITY)
+        return false
+
+    return panels.any { plain ->
+        plain.shape == PanelShape.RECT && plain.overPicture && plain.opacity == MAX_OPACITY && plain.color == color && when (shape) {
+            PanelShape.FADE_FROM_TOP -> plain.area.x == area.x && plain.area.w == area.w && plain.area.y + plain.area.h == area.y
+            PanelShape.FADE_FROM_BOTTOM -> plain.area.x == area.x && plain.area.w == area.w && plain.area.y == area.y + area.h
+            PanelShape.FADE_FROM_LEFT -> plain.area.y == area.y && plain.area.h == area.h && plain.area.x + plain.area.w == area.x
+            else -> plain.area.y == area.y && plain.area.h == area.h && plain.area.x == area.x + area.w
+        }
+    }
+}
+
+/** How far, in pixels, the solid end of a fade that stands on the edge of the picture's window reaches out over the ground beyond it. */
+private const val FADE_OUTSET = "1px"
+
+/**
+ * True when the solid end of this fade, which is over the picture, lies on an edge of the picture's [window] that is not an edge of
+ * the artboard, whoever wrote the fade: the soft edge of a photo-led design (SoftEdge.kt) or a fade of the model's own or of a worked
+ * plan. A window's edge that falls between two pixels leaves a row the picture covers by half, and the fade's own edge covers that row by
+ * half again, so the picture shows through it as a faint line. That is a fault of the drawing at a half pixel, not of the soft edge, so
+ * every fade that stands on a window's edge is outset by [FADE_OUTSET] there, so that the row is covered whole; a plan with such a fade
+ * therefore compiles to another template than it did before, and a stored design of that shape is proved again (LayoutStore.kt).
+ */
+private fun Panel.solidEdgeOnWindow(window: Area?): Boolean {
+    if (window == null || !overPicture)
+        return false
+
+    return when (shape) {
+        PanelShape.FADE_FROM_TOP -> area.y == window.y && window.y > 0
+        PanelShape.FADE_FROM_BOTTOM -> area.y + area.h == window.y + window.h && window.y + window.h < GRID
+        PanelShape.FADE_FROM_LEFT -> area.x == window.x && window.x > 0
+        else -> area.x + area.w == window.x + window.w && window.x + window.w < GRID
+    }
+}
+
+/** [box] with the solid end of the fade [shape] moved out by [FADE_OUTSET], the far end where it was. */
+private fun outsetAtSolidEdge(box: BoxSpec, shape: PanelShape): BoxSpec = when (shape) {
+    PanelShape.FADE_FROM_TOP -> box.copy(y = "${box.y} - $FADE_OUTSET", h = "${box.h} + $FADE_OUTSET")
+    PanelShape.FADE_FROM_BOTTOM -> box.copy(h = "${box.h} + $FADE_OUTSET")
+    PanelShape.FADE_FROM_LEFT -> box.copy(x = "${box.x} - $FADE_OUTSET", w = "${box.w} + $FADE_OUTSET")
+    else -> box.copy(w = "${box.w} + $FADE_OUTSET")
 }
 
 /**
  * The devices a plan adds to a banner of [shape] (PlanBanner.kt), compiled as the plan's own panels are but with the
  * slots "banner-[number]" (and "-arc2", "-arc3" of arcs): a plain word or a decoration word is one shape or the few it
- * is made of. A texture mark is compiled by [bannerMarkShapes], [marks] of its small shapes at most.
+ * is made of. A texture mark is compiled by [bannerMarkShapes], [marks] of its small shapes at most. [angle] is the
+ * plan's angle in degrees.
  */
 internal fun bannerDecorShapes(
     number: Int,
     panel: Panel,
     shape: AspectClass,
+    angle: Int,
     line: String = RING_WIDTH,
     marks: Int = MAX_LAYOUT_SHAPES
 ): List<ShapeSpec> {
@@ -78,11 +139,12 @@ internal fun bannerDecorShapes(
             panel = panel,
             shape = shape,
             line = line,
+            angle = angle,
             count = marks
         )
 
     val plain = if (panel.shape.isDecor) {
-        plainDecorShapes(number, panel, shape, line)
+        plainDecorShapes(number, panel, shape, line, angle)
     } else {
         listOf(panelShape(number, panel, line))
     }
@@ -96,7 +158,7 @@ internal fun bannerDecorShapes(
 }
 
 /** The shapes of a decoration word that is not a mark. */
-private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line: String): List<ShapeSpec> {
+private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line: String, angle: Int): List<ShapeSpec> {
     val spec = ShapeSpec(
         slot = "panel-$number",
         name = "Panel $number",
@@ -134,8 +196,8 @@ private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line
         panel.shape == PanelShape.RECT_OUTLINE -> {
             listOf(spec.copy(shape = ShapeKind.RECT, fill = null, stroke = stroke))
         }
-        panel.shape.isOutline -> listOf(spec.copy(points = decorPoints(panel, shape), fill = null, stroke = stroke))
-        else -> listOf(spec.copy(points = decorPoints(panel, shape)))
+        panel.shape.isOutline -> listOf(spec.copy(points = decorPoints(panel, shape, angle), fill = null, stroke = stroke))
+        else -> listOf(spec.copy(points = decorPoints(panel, shape, angle)))
     }
 }
 
@@ -207,8 +269,8 @@ internal fun Panel.holdsInSolidHalf(area: Area): Boolean = when (shape) {
     else -> true
 }
 
-private fun decorPoints(panel: Panel, shape: AspectClass): List<Point> {
-    val r = rise(panel.area, shape)
+private fun decorPoints(panel: Panel, shape: AspectClass, angle: Int): List<Point> {
+    val r = rise(panel.area, shape, angle)
 
     // The corner words' long edge: the side of the area it runs along is cut short when the area is too thin for the
     // angle.

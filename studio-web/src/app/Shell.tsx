@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { PRODUCT_NAME } from './brand'
 import { campaignLead, cx, GuideBand, sectionOfPath, TopBar, type GuideBandProps, type TopBarProps } from '../ui'
+import { ActivityButton } from '../activity/ActivityButton'
 import { SettingsButton } from './SettingsButton'
 import { StorageLine } from './StorageLine'
 import { CAMPAIGNS_PATH } from '../shared/paths'
@@ -42,7 +43,12 @@ export function AppShell({ topBar, guide, children, className }: AppShellProps) 
         section={sectionOfPath(pathname)}
         onNavigate={onNavigate}
         {...bar}
-        trailing={<SettingsButton />}
+        trailing={
+          <>
+            <ActivityButton />
+            <SettingsButton />
+          </>
+        }
       />
       {strip ? <GuideBand {...strip} /> : null}
       <main className="main">{children}</main>

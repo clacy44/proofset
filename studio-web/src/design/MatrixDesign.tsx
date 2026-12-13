@@ -14,10 +14,12 @@ import type { Production } from '../jobs/Production'
 import { byParts, canRevise, designNote, listedOf, nextReasonNote, nextWords, produceDesignOf, sourceOf } from './designModel'
 import { LayoutMaker, type UseAction } from './LayoutMaker'
 import { MakerDialog } from './MakerDialog'
+import { providerName } from '../pictures/generateModel'
 import { campaignSheet, LAYOUT_WORDS } from './layoutModel'
 import { campaignCandidates, forgetTemplates } from './templateCatalog'
 import { useMakerAvailability } from './useMakerAvailability'
-import { briefPath } from '../shared/paths'
+import { briefPath, campaignPath } from '../shared/paths'
+import { useMakerResume } from './useMakerResume'
 import './editor-layouts.css'
 import './matrix-design.css'
 
@@ -81,6 +83,8 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
     setOpen(true)
   }, [])
   const close = useCallback(() => setOpen(false), [])
+  // A notice or a row of the activity list brings the person back to the designs: the maker opens and shows that job.
+  const resumeJobId = useMakerResume('matrixDesign', openMaker)
 
   const actions = useMemo<UseAction[]>(
     () => [
@@ -114,7 +118,7 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
 
   const current = d ? listedOf(d.current) : undefined
   const by = current ? byParts(current) : undefined
-  const next = d ? nextWords(d) : undefined
+  const next = d ? nextWords(d, available.ready ? providerName(available.provider) || undefined : undefined) : undefined
   // Asked for only where it can be: with no key the buttons are not drawn at all (the row says why in the studio's own words); an open brief says so on them.
   const canUse = available.ready || (!available.ready && available.reason === LAYOUT_WORDS.finishBrief) || working
   const off = !available.ready && !working
@@ -197,6 +201,7 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
             productId={productId}
             locale={locale}
             model={available.ready ? available.model : undefined}
+            provider={available.ready ? available.provider : undefined}
             canAsk={available.ready}
             reason={reason}
             note={available.ready ? undefined : available.note}
@@ -205,6 +210,8 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
             onAccepted={() => forgetTemplates(campaignId)}
             onUsed={close}
             revise={revise}
+            origin={{ surface: 'matrixDesign', path: campaignPath(campaignId) }}
+            resumeJobId={resumeJobId}
             onClose={close}
             onWorking={setWorking}
           />

@@ -1,0 +1,43 @@
+{
+  "name": "Dark Tinted Trail",
+  "idea": "A dark-tinted full photograph with corner paint swaths, bold poster caps, and a lime last word.",
+  "direction": {
+    "arrangement": "full",
+    "photo": {
+      "end": "end",
+      "upright": "bottom",
+      "tone": "tinted"
+    },
+    "riders": [
+      {
+        "kind": "swath",
+        "side": "corner",
+        "color": "primary",
+        "at": 25,
+        "length": 40
+      }
+    ],
+    "ground": "primary",
+    "type": {
+      "set": "poster",
+      "align": "start",
+      "accent": "lastWord",
+      "accentFace": "same",
+      "size": "large",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "large"
+    },
+    "badge": {
+      "shape": "pill",
+      "color": "primary"
+    }
+  }
+}

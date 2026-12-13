@@ -1,0 +1,53 @@
+{
+  "name": "Full Bleed Ascent",
+  "idea": "A corner brushstroke kicks uphill; tight caps sit on a dark scrim that leaves the shoe clear.",
+  "direction": {
+    "arrangement": "full",
+    "photo": {
+      "end": "start",
+      "square": "top",
+      "strip": null,
+      "upright": "top",
+      "share": "generous",
+      "tone": "none",
+      "mask": "none"
+    },
+    "seam": null,
+    "riders": [
+      {
+        "kind": "swath",
+        "side": "corner",
+        "color": "secondary",
+        "weight": "thin",
+        "at": 50,
+        "length": 24,
+        "opacity": 45
+      }
+    ],
+    "ground": "primary",
+    "type": {
+      "set": "poster",
+      "align": "start",
+      "accent": "lastWord",
+      "accentFace": "same",
+      "size": "large",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "large"
+    },
+    "badge": {
+      "shape": "ribbon",
+      "color": "primary"
+    },
+    "system": null,
+    "style": null,
+    "density": null
+  }
+}

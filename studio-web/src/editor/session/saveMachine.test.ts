@@ -106,7 +106,7 @@ describe('Saver', () => {
     expect(calls.length).toBe(1)
   })
 
-  it('a 409 shows the failure and tells the owner to reload', async () => {
+  it('a 409 shows the failure and tells the person to reload', async () => {
     const { saver, conflicts } = make([{ type: 'conflict', message: 'updated elsewhere' }])
     saver.markDirty()
     await vi.advanceTimersByTimeAsync(800)

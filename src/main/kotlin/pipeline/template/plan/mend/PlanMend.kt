@@ -1,18 +1,9 @@
 package io.github.clacy44.creative.pipeline.template.plan.mend
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.render.color.BrandTokens
-import io.github.clacy44.creative.pipeline.render.text.FontRegistry
-import io.github.clacy44.creative.pipeline.template.CreativeContent
-import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.fit.PictureJob
-import io.github.clacy44.creative.pipeline.template.plan.fit.enlargeToSizeFloor
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.model.PlanLayouts
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
-import io.github.clacy44.creative.pipeline.template.plan.proof.picture.LabeledFacts
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_IDEA_LENGTH
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_NAME_LENGTH
 
@@ -21,37 +12,6 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_NAME_LENGTH
 // cuts a name at a word or grows a picture window by up to twelve cells, adds no panel and removes none, and the
 // corrected plan is judged by every check again. A panel that holds words is never touched, and a fault that needs more
 // than a small move (a crossing three cells deep, a panel that cannot keep off the words) is left to the model.
-
-/** What kind of fault a correction mended. */
-enum class MendKind {
-    NAME,
-    BUTTON_COLOR,
-    DECOR_CROSSES_WORDS,
-    DECOR_OVER_PICTURE,
-    WINDOW_SIZE,
-    WINDOW_CUT,
-    WINDOW_MARGIN,
-    FILL
-}
-
-/**
- * One correction: the [shape] it was made in (null for the name), what [kind] of fault it mended and a [sentence] that
- * says what was changed.
- */
-data class Mend(
-    val shape: AspectClass?,
-    val kind: MendKind,
-    val sentence: String
-)
-
-/**
- * A plan the studio corrected: [accepted] is the corrected plan, which passed the written rules and compiled, and
- * [mends] says what was changed.
- */
-class MendedPlan(
-    val accepted: AcceptedPlan,
-    val mends: List<Mend>
-)
 
 /**
  * The most cells a decoration is trimmed or moved by to keep off the words; a crossing deeper than this is left to the
@@ -78,52 +38,6 @@ fun mendPlan(plan: LayoutPlan): CorrectedPlan {
     val layouts = shapes.fold(named.layouts) { layouts, (shape, made) -> layouts.with(shape, made.layout) }
 
     return CorrectedPlan(named.copy(layouts = layouts), mends)
-}
-
-/**
- * The plan [accepted] with the faults of its pictures that are near misses corrected, or null when there is none or the
- * corrected plan does not pass the written rules and compile. Takes what [enlargeToSizeFloor] takes, so that the loop
- * may call one in place of the other. Two kinds of fault are mended, shape by shape: a panel over the picture that
- * covers the product or whose line crosses it is put behind the picture, one panel at a time (a panel that holds words,
- * or shares a cell with them, is never moved), and the shape is kept only when the fault is gone; a window that draws
- * the product under the size floor, cuts it or leaves it too near an edge grows into the room the plan leaves free, on
- * the sides the fault names (every free side for the size floor), and the shape is kept only when the fault is gone and
- * no other kind has come in. A button whose color is the color under it is drawn in the other color, and the shape
- * is kept only when the fault is gone. A shape that cannot be mended is left as it was. The caller runs every check
- * again on the plan returned.
- */
-fun mendPictures(
-    accepted: AcceptedPlan,
-    formats: List<Format>,
-    content: CreativeContent,
-    tokens: BrandTokens,
-    fonts: FontRegistry,
-    pictures: List<LabeledFacts>
-): MendedPlan? {
-    val job = PictureJob(formats, content, tokens, fonts, pictures)
-    val findings = job.findings(accepted.template)
-
-    var current = accepted
-    val mends = mutableListOf<Mend>()
-
-    for (shape in findings.map { it.shape }.distinct()) {
-        val mine = findings.filter { it.shape == shape }
-
-        mendLayering(job = job, current = current, shape = shape, findings = mine)?.let { made ->
-            current = made.accepted
-            mends += made.mends
-        }
-        mendPictureButton(job = job, current = current, shape = shape, findings = mine)?.let { made ->
-            current = made.accepted
-            mends += made.mends
-        }
-        mendWindow(job, current, shape)?.let { made ->
-            current = made.accepted
-            mends += made.mends
-        }
-    }
-
-    return if (mends.isEmpty()) null else MendedPlan(job.fitted(current), mends)
 }
 
 // The names.
@@ -182,24 +96,9 @@ private class ShapeMend(
 private fun mendShape(plan: LayoutPlan, shape: AspectClass): ShapeMend {
     val mends = mutableListOf<Mend>()
     val start = checkNotNull(plan.layouts[shape])
-    val crossed = mendCrossings(shape, start, mends)
+    val crossed = mendCrossings(shape, start, plan.angle, mends)
     val covered = mendCover(plan = plan, shape = shape, layout = crossed, mends = mends)
     val colored = mendButton(shape, covered, mends)
 
     return ShapeMend(colored, mends)
 }
-
-/**
- * These layouts with [layout] as the layout of [shape]; the wide and strip shapes are not the plan's to write, so they
- * change nothing.
- */
-internal fun PlanLayouts.with(shape: AspectClass, layout: ShapeLayout): PlanLayouts = when (shape) {
-    AspectClass.SKYSCRAPER -> copy(skyscraper = layout)
-    AspectClass.TALL -> copy(tall = layout)
-    AspectClass.PORTRAIT -> copy(portrait = layout)
-    AspectClass.SQUARE -> copy(square = layout)
-    AspectClass.LANDSCAPE -> copy(landscape = layout)
-    AspectClass.WIDE, AspectClass.STRIP -> this
-}
-
-internal fun LayoutPlan.with(shape: AspectClass, layout: ShapeLayout): LayoutPlan = copy(layouts = layouts.with(shape, layout))

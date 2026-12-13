@@ -161,7 +161,7 @@ export function computeSteps(f: CampaignFacts, active?: StepKey): StepSummary[] 
     brief: {
       done: b.problems === 0,
       locked: false,
-      // A brief with no creative yet is a draft, not a fault: "N left" (ruling G6). Once creatives exist the same problems are "to fix".
+      // A brief with no creative yet is a draft, not a fault: "N left". Once creatives exist the same problems are "to fix".
       text: b.problems === 0 ? 'Complete' : b.problems + (created ? ' to fix' : ' left'),
       detail:
         b.problems === 0

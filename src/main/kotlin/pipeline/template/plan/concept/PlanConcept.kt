@@ -1,6 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.plan.concept
 
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.Density
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.Style
 import io.github.clacy44.creative.pipeline.template.plan.model.FillRole
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
@@ -22,7 +24,10 @@ import java.awt.Color
  * on which the three differ (PlanMotif.kt, PlanGround.kt); null asks for neither. The [typeSet] is the look of the type
  * that the candidate is asked for (PlanTypeSet.kt). A candidate that carries a studio design system has its id in
  * [system] (PlanSystem.kt): its [wordsOn], [motif], [ground] and [typeSet] are the system's, and its worked example is
- * the system's plan.
+ * the system's plan. The [stance] is what the studio fixes about the candidate before it asks (PlanStance.kt): the place of
+ * the picture, the alignment of the words, the logo, the button form and the picture's tone; null leaves all of it to the
+ * model. The [style] and the [density] are the ones the request asked for (null: any); the concept's other axes lie
+ * inside the style's sets ([styleSets]), and the [density] is told to the model ([appendConcept]).
  */
 data class PlanConcept(
     val id: String,
@@ -33,7 +38,10 @@ data class PlanConcept(
     val motif: PlanMotif? = null,
     val ground: PlanGround? = null,
     val typeSet: TypeSet = TypeSet.CLASSIC,
-    val system: String? = null
+    val system: String? = null,
+    val stance: PlanStance? = null,
+    val style: Style? = null,
+    val density: Density? = null
 )
 
 /**
@@ -109,7 +117,13 @@ fun PlanConcept.startedSentence(index: Int): String {
  * in the round before ([typeSetsOfRound]), classic last; with one set offered, every candidate has it. The [systems]
  * that are offered for the campaign ([systemsOffered]) are laid over the candidates of their families ([withSystems];
  * [cutOut], whether the product is shown as a cut-out over a backdrop, decides which of them are offered); with none,
- * the concepts are those above. There is no randomness: the same arguments give the same concepts.
+ * the concepts are those above; for a pack shot [cleared] names the systems that the studio's trial of them on the
+ * campaign's own photograph has cleared (null: no trial was made). Each concept carries a [PlanStance] from its position
+ * ([stanceFor]), so that the three of a request are far apart on the axes that the answer does not decide. A request
+ * of a [style] has each preference list (families, motifs, grounds, type sets, and the systems offered) kept to the style's
+ * set before the choice is made, and a list that would be left empty is not kept; a request of no style gets three
+ * candidates of three different styles ([motifsOfRound]); a [density] moves the heads of the motif preference
+ * ([forDensity]). There is no randomness: the same arguments give the same concepts.
  */
 fun conceptsFor(
     count: Int,
@@ -118,25 +132,31 @@ fun conceptsFor(
     round: Int = 0,
     typeSets: List<TypeSet> = TypeSet.entries,
     systems: List<SystemSpec> = emptyList(),
-    cutOut: Boolean = kind == PictureKind.PRODUCT
+    cutOut: Boolean = kind == PictureKind.PRODUCT,
+    cleared: Set<String>? = null,
+    style: Style? = null,
+    density: Density? = null,
+    located: Boolean = false
 ): List<PlanConcept> {
     require(round >= 0) { "the round is not negative, but is $round" }
 
-    val order = familyOrderOf(kind)
+    val order = familyOrderOf(kind).within(style?.let { styleSets.getValue(it).families })
     val taken = mutableListOf<Color>()
-    val motifs = motifsOfRound(order, count, round)
+    val motifs = motifsOfRound(order, count, round, style, density)
     val sets = typeSetsOfRounds(
         order = order,
         count = count,
         round = round,
-        offered = typeSets
+        offered = typeSets.within(style?.let { styleSets.getValue(it).typeSets }),
+        style = style,
+        density = density
     )
     val stride = roundStride(count, order.size)
     val grounds = kind?.let { found ->
         val lists = (1..count).map { number ->
             val running = round * stride + number - 1
 
-            groundsOf(order[running % order.size], running / order.size, found)
+            groundsOf(order[running % order.size], running / order.size, found, style)
         }
         groundsOfRound(lists)
     }
@@ -163,14 +183,19 @@ fun conceptsFor(
             brief = familySentence.getValue(family) + " " + positionSentence[position],
             motif = motifs[number - 1],
             ground = ground,
-            typeSet = sets[number - 1]
+            typeSet = sets[number - 1],
+            stance = stanceFor(position + 1, round, kind, family, ground, located),
+            style = style,
+            density = density
         )
     }
     val offered = systemsOffered(
         kind = kind,
         typeSets = typeSets,
-        specs = systems,
-        cutOut = cutOut
+        specs = if (style == null) systems else systems.filter { it.fitsStyle(style) },
+        cutOut = cutOut,
+        cleared = cleared,
+        located = located
     )
 
     return withSystems(
@@ -178,6 +203,7 @@ fun conceptsFor(
         order = order,
         count = count,
         round = round,
+        kind = kind,
         offered = offered
     )
 }
@@ -189,13 +215,15 @@ fun conceptsFor(
  * repeated requests of a campaign alternate between the systems of a family. A system is carried by one candidate of a
  * request: where it is taken already, the next of the family's systems is tried, and a candidate with none left is as
  * the plain concept has it. The candidate keeps its family and its position; what the system sets is its own: the
- * color under the words and the button that goes with it, the motif, the ground, the type set and the id.
+ * color under the words and the button that goes with it, the motif, the ground, the type set and the id; and its stance
+ * takes the system plan's own places, button and tone ([ofSystem]), for a campaign whose photograph is [kind].
  */
 private fun withSystems(
     concepts: List<PlanConcept>,
     order: List<PlanType>,
     count: Int,
     round: Int,
+    kind: PictureKind?,
     offered: List<SystemSpec>
 ): List<PlanConcept> {
     if (offered.none { system -> order.any { it == system.family } })
@@ -223,7 +251,8 @@ private fun withSystems(
             motif = system.motif,
             ground = system.ground,
             typeSet = system.typeSet,
-            system = system.id
+            system = system.id,
+            stance = concept.stance?.ofSystem(system, kind)
         )
     }
 }

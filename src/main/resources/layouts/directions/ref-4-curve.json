@@ -1,0 +1,8 @@
+{"name": "Soft Arc", "idea": "A photograph cut by a wide arc of white; the button rides the arc; pale arcs echo it behind the words.",
+ "direction": {"system": "calm-round", "arrangement": "split",
+  "photo": {"end": "start", "square": "top", "strip": "middle", "upright": "top", "share": "regular"},
+  "seam": {"shape": "arc", "bulge": "in", "depth": "regular"},
+  "riders": [{"kind": "echo", "side": "ground", "color": "secondary"}],
+  "ground": "surface",
+  "type": {"set": "caps", "align": "end", "accent": "middleLine", "size": "large"},
+  "button": {"place": "seam", "shape": "circle", "icon": "none", "color": "primary"}}}

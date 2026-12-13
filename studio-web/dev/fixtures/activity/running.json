@@ -1,0 +1,124 @@
+{
+  "note": "Two jobs that are running, as GET /api/activity lists them: a production that counts its creatives (4 of 12) and a picture job that has no count. Written by hand in the shape the studio sends; the times are set by the script that serves them.",
+  "items": [
+    {
+      "job": {
+        "id": "job-run-produce",
+        "kind": "produce",
+        "campaignId": "summer-refresh",
+        "status": "running",
+        "request": {
+          "provider": "placeholder"
+        },
+        "createdAt": "2026-12-09T10:00:00.000Z",
+        "startedAt": "2026-12-09T10:00:01.000Z",
+        "events": [
+          {
+            "seq": 1,
+            "at": "2026-12-09T10:00:01.000Z",
+            "type": "started",
+            "message": "Production started."
+          },
+          {
+            "seq": 2,
+            "at": "2026-12-09T10:00:02.000Z",
+            "type": "stageStarted",
+            "message": "Creating and checking the creatives.",
+            "stage": "composeAndCheck"
+          },
+          {
+            "seq": 3,
+            "at": "2026-12-09T10:00:03.000Z",
+            "type": "creativeDone",
+            "message": "Creative 1 of 12 is done.",
+            "stage": "composeAndCheck",
+            "data": {
+              "index": 1,
+              "total": 12
+            }
+          },
+          {
+            "seq": 4,
+            "at": "2026-12-09T10:00:04.000Z",
+            "type": "creativeDone",
+            "message": "Creative 2 of 12 is done.",
+            "stage": "composeAndCheck",
+            "data": {
+              "index": 2,
+              "total": 12
+            }
+          },
+          {
+            "seq": 5,
+            "at": "2026-12-09T10:00:05.000Z",
+            "type": "creativeDone",
+            "message": "Creative 3 of 12 is done.",
+            "stage": "composeAndCheck",
+            "data": {
+              "index": 3,
+              "total": 12
+            }
+          },
+          {
+            "seq": 6,
+            "at": "2026-12-09T10:00:06.000Z",
+            "type": "creativeDone",
+            "message": "Creative 4 of 12 is done.",
+            "stage": "composeAndCheck",
+            "data": {
+              "index": 4,
+              "total": 12
+            }
+          }
+        ]
+      },
+      "campaignName": "Summer Refresh",
+      "origin": {
+        "surface": "campaignCreatives",
+        "path": "/campaigns/summer-refresh"
+      },
+      "seen": false
+    },
+    {
+      "job": {
+        "id": "job-run-backdrops",
+        "kind": "generateHero",
+        "campaignId": "summer-refresh",
+        "status": "running",
+        "request": {
+          "productId": "citrus-sparkling-water",
+          "shape": "1:1",
+          "count": 4,
+          "provider": "placeholder",
+          "purpose": "background"
+        },
+        "createdAt": "2026-12-09T10:00:00.000Z",
+        "startedAt": "2026-12-09T10:00:01.000Z",
+        "events": [
+          {
+            "seq": 1,
+            "at": "2026-12-09T10:00:01.000Z",
+            "type": "started",
+            "message": "Generation started."
+          },
+          {
+            "seq": 2,
+            "at": "2026-12-09T10:00:02.000Z",
+            "type": "stageStarted",
+            "message": "Making 4 backdrops.",
+            "stage": "generate"
+          }
+        ]
+      },
+      "campaignName": "Summer Refresh",
+      "subject": "Citrus Sparkling Water",
+      "origin": {
+        "surface": "picturesSheet",
+        "path": "/campaigns/summer-refresh/generate?product=citrus-sparkling-water&well=backdrop",
+        "purpose": "background",
+        "well": "backdrop"
+      },
+      "seen": false
+    }
+  ]
+}

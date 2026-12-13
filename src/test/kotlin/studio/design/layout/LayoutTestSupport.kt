@@ -7,6 +7,8 @@ import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
 import io.github.clacy44.creative.pipeline.generate.gemini.GeminiSubjectLocator
 import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
+import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
+import io.github.clacy44.creative.pipeline.template.plan.concept.PlanStance
 import io.github.clacy44.creative.pipeline.template.plan.fill.FilledPlan
 import io.github.clacy44.creative.pipeline.template.plan.fill.WordsMeter
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
@@ -318,10 +320,27 @@ internal val noAiry: (LayoutPlan) -> List<String> = { emptyList() }
 internal val noSmallHeadline: (AcceptedPlan, WordsMeter?) -> List<String> = { _, _ -> emptyList() }
 
 /** These corrections with the fill, the airy check and the small-headline check switched off. */
-internal fun Corrections.withoutFill() = Corrections(plan, pictures, noFill, noAiry, noSmallHeadline)
+internal fun Corrections.withoutFill() = Corrections(plan, pictures, noFill, noAiry, noSmallHeadline, stance)
 
 /** These corrections with only the small-headline check switched off. */
-internal fun Corrections.withoutSmallHeadline() = Corrections(plan, pictures, fill, airy, noSmallHeadline)
+internal fun Corrections.withoutSmallHeadline() = Corrections(plan, pictures, fill, airy, noSmallHeadline, stance)
+
+/**
+ * No stance for any candidate: the recorded answers were made before the stances, so
+ * they put the picture where the family's own design does whatever position the candidate has, and are judged as for a
+ * candidate that has none.
+ */
+internal val noStance: (PlanConcept) -> PlanStance? = { null }
+
+/** These corrections with no candidate held to a stance. */
+internal fun Corrections.withoutStances() = Corrections(plan, pictures, fill, airy, smallHeadline, noStance)
+
+/**
+ * The settings that keep a studio on the path the recorded answers were made for: a plan from every candidate, with no
+ * cast. The default of a job is the directed path with the model's cast, so a test that is about the plain path says so
+ * here, and a test that is about another one names it in its own settings, which come after these.
+ */
+val plainPath: Map<String, String> = mapOf(LAYOUT_PATH_SETTING to "plain", LAYOUT_CAST_SETTING to "studio")
 
 fun layoutApp(
     dir: Path,
@@ -335,16 +354,25 @@ fun layoutApp(
     designSystems: List<String> = emptyList(),
     // The designer's tests judge one photograph for each product unless one asks for the repository's examples, which
     // show a product and a backdrop where they have a cut-out.
-    examples: Path = photographExamples
+    examples: Path = photographExamples,
+    // The recorded answers were made before the stances: they put the picture where the
+    // family's own design does, whatever position the candidate has, so a studio does not gate by the stances unless a
+    // test says so (VarietyGateTest).
+    stances: Boolean = false,
+    // A studio is on the plain path unless a test says it is not (see [plainPath]); only a test of what a job does with
+    // no setting at all asks for the studio's own defaults.
+    pinned: Boolean = true
 ): StudioApp {
-    val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
+    // The scripted answers were written for a request that names no density, so a pinned studio does not stamp the richest one on each
+    // candidate ([LAYOUT_DEFAULT_DENSITY_SETTING]) or give one a toned backdrop ([LAYOUT_TONED_BACKDROP_SETTING]); a test that asks for the studio's own defaults has it.
+    val settings = (if (pinned) plainPath + (LAYOUT_DEFAULT_DENSITY_SETTING to "off") + (LAYOUT_TONED_BACKDROP_SETTING to "off") else emptyMap()) + (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, examples), settings,
         // recorded before systems (prompt 12 and earlier)
         designSystems = designSystems,
         layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, timeout = timeout, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient()) }
     )
-    app.layoutDesign.corrections = Corrections().withoutFill()
+    app.layoutDesign.corrections = Corrections().withoutFill().let { if (stances) it else it.withoutStances() }
     runBlocking { seedIfNeeded(app) }
     return app
 }
@@ -437,7 +465,7 @@ fun locateApp(
     folder: String = "workspace",
     built: AtomicInteger = AtomicInteger()
 ): StudioApp {
-    val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
+    val settings = plainPath + (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
         // recorded before systems (prompt 12 and earlier)
@@ -448,7 +476,7 @@ fun locateApp(
             GeminiSubjectLocator(model, holdsKey, client = FakeProvider.of { body -> locate.send(body) }.textClient())
         }
     )
-    app.layoutDesign.corrections = Corrections().withoutFill()
+    app.layoutDesign.corrections = Corrections().withoutFill().withoutStances()
     runBlocking { seedIfNeeded(app) }
     return app
 }

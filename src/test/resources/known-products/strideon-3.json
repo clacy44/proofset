@@ -1,0 +1,43 @@
+{
+  "name": "Ridgeline Print",
+  "idea": "A framed trail shot carries the diagonal; heavy caps switch faces for the final word.",
+  "direction": {
+    "arrangement": "inset",
+    "photo": {
+      "end": "end",
+      "square": "top",
+      "strip": "end",
+      "upright": "top",
+      "share": "generous",
+      "tone": "none",
+      "mask": "framed"
+    },
+    "seam": null,
+    "riders": [],
+    "ground": "surface",
+    "type": {
+      "set": "caps",
+      "align": "start",
+      "accent": "lastWord",
+      "accentFace": "text",
+      "size": "large",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "small"
+    },
+    "badge": {
+      "shape": "pill",
+      "color": "primary"
+    },
+    "system": null,
+    "style": null,
+    "density": null
+  }
+}

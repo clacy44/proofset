@@ -1,5 +1,5 @@
 /*
- * Snapping (contract D.4): while a layer is moved or resized its edges and center pull to artboard edges and
+ * Snapping: while a layer is moved or resized its edges and center pull to artboard edges and
  * center lines, the safe-area edges, and the edges and centers of the other layers, within a threshold given in
  * screen pixels (so the caller divides it by the zoom). Pure geometry: no DOM.
  */

@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler.marks
 
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.point
-import io.github.clacy44.creative.pipeline.template.plan.rules.DIAGONAL_DEGREES
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -62,7 +61,7 @@ private fun wobble(seed: Int, i: Int): Double {
  * changes between runs.
  */
 internal fun brush(frame: MarkFrame): List<MarkPart> {
-    val angle = Math.toRadians(DIAGONAL_DEGREES.toDouble())
+    val angle = Math.toRadians(frame.angle.toDouble())
     val run = cos(angle)
     val rise = sin(angle)
     val bundle = frame.short * BRUSH_BUNDLE

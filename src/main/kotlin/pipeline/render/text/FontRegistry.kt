@@ -6,43 +6,60 @@ import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import java.awt.Font
 
 /** The registered fonts: bundled families plus, in the studio, a brand's own file as family "brand". */
-class FontRegistry {
-    private class Entry(
+class FontRegistry private constructor(
+    private val entries: LinkedHashMap<String, MutableList<Entry>>,
+    private val sources: HashMap<String, String>,
+    private val lock: Any,
+    /**
+     * The face given when nothing is registered, made once for this registry and the ones handed down from it,
+     * so that a key made of it is the same every time.
+     */
+    private val lastResort: Font,
+    /** What the job that holds this registry remembers of its text; null remembers nothing (every caller that makes no memo). */
+    val textMemo: TextMemo?
+) {
+
+    internal class Entry(
         val weight: Int,
         val italic: Boolean,
         val font: Font
     )
 
-    private val entries = LinkedHashMap<String, MutableList<Entry>>()
-    private val sources = HashMap<String, String>()
+    constructor() : this(LinkedHashMap(), HashMap(), Any(), Font(Font.SANS_SERIF, Font.PLAIN, 1), null)
+
+    /** This registry, with the same families (those registered later too), handed down to a job that remembers its text in [memo]. */
+    fun withTextMemo(memo: TextMemo): FontRegistry = FontRegistry(entries, sources, lock, lastResort, memo)
 
     /** [font] is a plain size-1 face; the renderer derives the size. [source] is "bundled" or "brand". */
-    @Synchronized
     fun register(family: String, weight: Int, italic: Boolean, font: Font, source: String = defaultSource(family)) {
-        val list = entries.getOrPut(family) { mutableListOf() }
-        list.removeAll { it.weight == weight && it.italic == italic }
-        list += Entry(weight, italic, font)
-        sources[family] = source
+        synchronized(lock) {
+            val list = entries.getOrPut(family) { mutableListOf() }
+            list.removeAll { it.weight == weight && it.italic == italic }
+            list += Entry(weight, italic, font)
+            sources[family] = source
+        }
     }
 
     /**
      * brand:display and brand:text go through [tokens] for the family and keep the weight the reference asks for;
      * the nearest weight in the family is used (ties: the heavier); an unknown family gives Inter and fallback = true.
+     * A registry with no Inter gives its one last-resort face, the same object every time, so a text set in it is remembered.
      */
-    @Synchronized
     fun resolve(ref: FontRef, tokens: BrandTokens): ResolvedFont {
-        val named = when (ref.family) {
-            "brand:display" -> tokens.display
-            "brand:text" -> tokens.text
-            else -> ref
+        synchronized(lock) {
+            val named = when (ref.family) {
+                "brand:display" -> tokens.display
+                "brand:text" -> tokens.text
+                else -> ref
+            }
+
+            val italic = ref.italic || named.italic
+
+            pick(named.family, ref.weight, italic)?.let { return ResolvedFont(font = it, fallback = false) }
+            pick(FALLBACK_FAMILY, ref.weight, italic)?.let { return ResolvedFont(font = it, fallback = true) }
+
+            return ResolvedFont(font = lastResort, fallback = true)
         }
-
-        val italic = ref.italic || named.italic
-
-        pick(named.family, ref.weight, italic)?.let { return ResolvedFont(font = it, fallback = false) }
-        pick(FALLBACK_FAMILY, ref.weight, italic)?.let { return ResolvedFont(font = it, fallback = true) }
-
-        return ResolvedFont(font = Font(Font.SANS_SERIF, Font.PLAIN, 1), fallback = true)
     }
 
     /**
@@ -50,17 +67,17 @@ class FontRegistry {
      * heavier one (the rule [resolve] applies). An unknown family is drawn in Inter, so the answer is Inter's; a
      * registry without Inter returns [weight].
      */
-    @Synchronized
     fun snapWeight(family: String, weight: Int, italic: Boolean = false): Int {
-        val list = findFamily(family) ?: findFamily(FALLBACK_FAMILY) ?: return weight
-        val styled = list.filter { it.italic == italic }.ifEmpty { list }
+        synchronized(lock) {
+            val list = findFamily(family) ?: findFamily(FALLBACK_FAMILY) ?: return weight
+            val styled = list.filter { it.italic == italic }.ifEmpty { list }
 
-        return nearestWeight(styled.map { it.weight }, weight) ?: weight
+            return nearestWeight(styled.map { it.weight }, weight) ?: weight
+        }
     }
 
     /** For GET /api/fonts. */
-    @Synchronized
-    fun families(): List<FontFamilyInfo> =
+    fun families(): List<FontFamilyInfo> = synchronized(lock) {
         entries.map { (family, list) ->
             val weights = list
                 .map { it.weight }
@@ -68,9 +85,10 @@ class FontRegistry {
                 .sorted()
             FontFamilyInfo(family, weights, sources[family] ?: "bundled")
         }
+    }
 
     /**
-     * Registers the kit's own font file as family "brand" (weight 600) when its brand.json names no typography (D.3).
+     * Registers the kit's own font file as family "brand" (weight 600) when its brand.json names no typography.
      */
     fun registerBrandFont(kit: BrandKit) {
         if (kit.brand.typography == null)

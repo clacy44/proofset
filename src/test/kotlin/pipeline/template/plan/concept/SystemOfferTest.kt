@@ -27,9 +27,9 @@ class SystemOfferTest {
         assertEquals(listOf(red, flash, tinted, calm), offered(PictureKind.PRODUCT))
         assertEquals(listOf(red, flash, tinted, calm), offered(PictureKind.SCENE, cutOut = true))
         assertEquals(
-            listOf(flash, calm),
+            listOf(red, flash, calm),
             offered(PictureKind.PACK_SHOT, cutOut = true),
-            "the tinted and the red systems tone the photograph, and a pack shot's own photograph is never toned"
+            "the tinted system tones the photograph and a pack shot's own photograph is never toned, but the red system is offered with its tone dropped"
         )
         assertEquals(listOf(flash, calm), offered(null), "with no photograph there is nothing to tone or to cover, and the full-bleed family is not among the four")
     }
@@ -58,9 +58,9 @@ class SystemOfferTest {
             "a product on its own backdrop"
         )
         assertEquals(
-            listOf(flash, calm),
+            listOf(red, flash, calm),
             offered(PictureKind.PACK_SHOT, cutOut = true),
-            "a pack shot shown as a cut-out: toned systems are still not offered for a pack shot"
+            "a pack shot shown as a cut-out: the tinted system is still not offered for a pack shot, the red one is offered with its tone dropped"
         )
         assertEquals(listOf(flash, calm), offered(null, cutOut = false), "no photograph, no product to keep free")
     }
@@ -81,13 +81,13 @@ class SystemOfferTest {
 
         assertEquals(listOf(red, calm), offered(PictureKind.SCENE, listOf(TypeSet.CLASSIC, TypeSet.CAPS)))
         assertEquals(
-            listOf(flash, calm),
+            listOf(red, flash, calm),
             offered(PictureKind.PACK_SHOT, listOf(TypeSet.CLASSIC, TypeSet.CAPS, TypeSet.SCRIPT))
         )
         assertEquals(
-            listOf(calm),
+            listOf(red, calm),
             offered(PictureKind.PACK_SHOT, listOf(TypeSet.CLASSIC, TypeSet.CAPS)),
-            "red geometric is toned, and a pack shot is never toned; calm round has no tone"
+            "a pack shot is never toned: red geometric is offered with its tone dropped, calm round has no tone"
         )
         assertEquals(listOf(tinted), offered(PictureKind.SCENE, listOf(TypeSet.CLASSIC, TypeSet.KICKER)))
         assertEquals(
@@ -95,6 +95,34 @@ class SystemOfferTest {
             offered(PictureKind.PACK_SHOT, listOf(TypeSet.KICKER)),
             "tinted field tones the photograph"
         )
+    }
+
+    @Test
+    fun `a pack shot is offered the systems that its trial cleared, with the tone of red geometric dropped, and no trial leaves it the systems that do not need the product free`() {
+        val everySystem = setOf(red, flash, tinted, calm)
+
+        assertEquals(listOf(flash), systemsOffered(PictureKind.PACK_SHOT, TypeSet.entries, systemSpecs, cutOut = false).map { it.id })
+        assertEquals(
+            listOf(red, flash, calm),
+            systemsOffered(PictureKind.PACK_SHOT, TypeSet.entries, systemSpecs, cutOut = false, cleared = everySystem).map { it.id },
+            "the tinted system is the tint, and a pack shot is never toned, so a trial cannot clear it"
+        )
+        assertEquals(
+            listOf(red),
+            systemsOffered(PictureKind.PACK_SHOT, TypeSet.entries, systemSpecs, cutOut = false, cleared = setOf(red, tinted)).map { it.id }
+        )
+        assertEquals(
+            emptyList(),
+            systemsOffered(PictureKind.PACK_SHOT, TypeSet.entries, systemSpecs, cutOut = false, cleared = emptySet()).map { it.id },
+            "a trial that clears none offers none, also not the system that keeps off the product by its cells"
+        )
+
+        for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT, null))
+            assertEquals(
+                systemsOffered(kind, TypeSet.entries, systemSpecs, cutOut = false).map { it.id },
+                systemsOffered(kind, TypeSet.entries, systemSpecs, cutOut = false, cleared = emptySet()).map { it.id },
+                "$kind: the trial is made for a pack shot only"
+            )
     }
 
     @Test

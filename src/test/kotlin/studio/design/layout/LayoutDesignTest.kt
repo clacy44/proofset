@@ -1191,7 +1191,7 @@ class LayoutDesignTest {
         )
         assertEquals("The \"direction\" must be one line of plain text.", assertError(generate("{\"direction\":\"a\\nb\"}"), HttpStatusCode.BadRequest, "bad_request").str("message"))
         assertEquals(
-            "Layouts are written by gemini only; \"openai\" cannot write them yet.",
+            "Layouts are written by gemini here; \"openai\" cannot write them. Set LAYOUT_PROVIDER to change the provider.",
             assertError(generate("{\"provider\":\"openai\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
         )
         assertEquals(
@@ -1468,8 +1468,7 @@ class LayoutDesignTest {
         assertTrue("THE LAYOUT TO REVISE" in input && "\n\"a bigger headline\"\n" in input, input)
         assertTrue(input.indexOf(storedPlanText(app, sourceId)) < input.indexOf("\"a bigger headline\""), "the plan comes first, then the direction")
         assertTrue(input.trimEnd().endsWith("Answer with ONE complete new layout plan as one JSON object: change what the direction asks and keep everything else of the layout above."), input)
-        assertEquals(18, job.events("stageStarted").first().number("promptVersion"), "the job's first event says which version of the instructions asked")
-        assertEquals(18, PROMPT_VERSION)
+        assertEquals(PROMPT_VERSION, job.events("stageStarted").first().number("promptVersion"), "the job's first event says which version of the instructions asked")
 
         // The revision is a new layout beside the source, which is as it was; the file says where it came from and with
         // which instructions.
@@ -1746,7 +1745,8 @@ class LayoutDesignTest {
         pictures = { _, _, _, _, _, _ -> null },
         fill = noFill,
         airy = noAiry,
-        smallHeadline = noSmallHeadline
+        smallHeadline = noSmallHeadline,
+        stance = noStance
     )
 
     private fun reply(plan: LayoutPlan) = modelReply(encodePlan(plan))
@@ -1773,7 +1773,7 @@ class LayoutDesignTest {
         )
         app.layoutDesign.corrections = Corrections(
             plan = { plan -> CorrectedPlan(plan = plan.copy(layouts = plan.layouts.copy(tall = goodArch.layouts.tall, portrait = goodArch.layouts.portrait)), mends = listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentences[0]), Mend(AspectClass.PORTRAIT, MendKind.DECOR_CROSSES_WORDS, sentences[1]))) },
-            fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline
+            fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline, stance = noStance
         )
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
@@ -1822,7 +1822,7 @@ class LayoutDesignTest {
         val repair = scripted.inputs[1]
         assertTrue("Your previous answer, as the studio corrected it:\n" in repair, repair)
         assertTrue("These shapes passed every check and are kept exactly as they are; a change you make to them is ignored: skyscraper, square and landscape." in repair, repair)
-        val told = repair.substringAfter("Rewrite only these shapes:\n").substringBefore("Faults beyond").substringBefore("\nThe studio set zoom").substringBefore("\nReturn the whole")
+        val told = repair.substringAfter("Rewrite only these shapes:\n").substringBefore("\nMend each fault by keeping").substringBefore("Faults beyond").substringBefore("\nThe studio set zoom").substringBefore("\nReturn the whole")
         val headings = told.lines().filter { it.isNotEmpty() && !it[0].isDigit() }
         assertEquals(listOf("tall", "portrait"), headings, told)
         assertTrue(
@@ -1878,7 +1878,7 @@ class LayoutDesignTest {
         val app = layoutApp(dir, scripted)
         // A correction that is made but leaves the answer refused: the studio tells it, shows the model the plan as
         // corrected, and asks only for what is left.
-        app.layoutDesign.corrections = Corrections(plan = { plan -> CorrectedPlan(plan = plan, mends = if (plan == goodArch) emptyList() else listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentence))) }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
+        app.layoutDesign.corrections = Corrections(plan = { plan -> CorrectedPlan(plan = plan, mends = if (plan == goodArch) emptyList() else listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentence))) }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline, stance = noStance)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -1953,7 +1953,8 @@ class LayoutDesignTest {
             pictures = noCorrections.pictures,
             fill = noFill,
             airy = noAiry,
-            smallHeadline = noSmallHeadline
+            smallHeadline = noSmallHeadline,
+            stance = noStance
         )
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))

@@ -38,9 +38,10 @@ private fun sentenceEnding(sentence: String): String = sentence.trimEnd().let {
 internal fun fallbackMessage(
     reason: FallbackReason,
     providerSentence: String?,
-    phrase: String
+    phrase: String,
+    provider: String = "Gemini"
 ): String = when (reason) {
-    FallbackReason.UNAVAILABLE -> "The model did not design these creatives because Gemini is not set up for designs. The creatives use $phrase."
+    FallbackReason.UNAVAILABLE -> "The model did not design these creatives because $provider is not set up for designs. The creatives use $phrase."
     FallbackReason.LEGAL_REQUIRED -> "The model cannot design creatives while the legal line is marked required. The creatives use $phrase."
     FallbackReason.LIMIT -> "No design was made because $MAX_MADE_LAYOUTS made designs are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. The creatives use $phrase."
     FallbackReason.KEY_IN_BRIEF -> "Nothing was sent to the model because the brief holds the provider key. Remove it from the brief. The creatives use $phrase."

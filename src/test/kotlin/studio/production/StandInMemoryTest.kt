@@ -35,7 +35,7 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * R5-2: a stand-in is known by its bytes for the life of the workspace, and an older workspace is brought to that rule
+ * A stand-in is known by its bytes for the life of the workspace, and an older workspace is brought to that rule
  * when it is opened.
  */
 class StandInMemoryTest {

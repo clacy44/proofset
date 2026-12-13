@@ -1,0 +1,474 @@
+{
+  "name": "Angled Contrast",
+  "idea": "A deep-toned diagonal split on cream with bands, paint corners, and a crisp orange word accent.",
+  "type": "fullbleed",
+  "layouts": {
+    "skyscraper": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 7
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100,
+        "tone": "deep"
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 7,
+          "w": 12,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "square",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 11,
+          "w": 12,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "diagonal",
+        "lean": 24
+      },
+      "riders": [
+        {
+          "kind": "band",
+          "side": "photo",
+          "color": "primary"
+        },
+        {
+          "kind": "ghost",
+          "side": "photo",
+          "color": "secondary",
+          "weight": "thin",
+          "at": 62,
+          "length": 65,
+          "opacity": 60
+        },
+        {
+          "kind": "swath",
+          "side": "corner",
+          "color": "accent"
+        }
+      ]
+    },
+    "tall": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 7
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100,
+        "tone": "deep"
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 7,
+          "w": 10,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "square",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 11,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "diagonal",
+        "lean": 24
+      },
+      "riders": [
+        {
+          "kind": "band",
+          "side": "photo",
+          "color": "primary"
+        },
+        {
+          "kind": "ghost",
+          "side": "photo",
+          "color": "secondary",
+          "weight": "thin",
+          "at": 62,
+          "length": 65,
+          "opacity": 60
+        },
+        {
+          "kind": "swath",
+          "side": "corner",
+          "color": "accent"
+        }
+      ]
+    },
+    "portrait": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100,
+        "tone": "deep"
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 6,
+          "w": 10,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "square",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 11,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "diagonal",
+        "lean": 24
+      },
+      "riders": [
+        {
+          "kind": "band",
+          "side": "photo",
+          "color": "primary"
+        },
+        {
+          "kind": "ghost",
+          "side": "photo",
+          "color": "secondary",
+          "weight": "thin",
+          "at": 62,
+          "length": 65,
+          "opacity": 60
+        },
+        {
+          "kind": "swath",
+          "side": "corner",
+          "color": "accent"
+        }
+      ]
+    },
+    "square": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100,
+        "tone": "deep"
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 1,
+          "w": 6,
+          "h": 9
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "square",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 11,
+          "w": 6,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "diagonal",
+        "lean": 24
+      },
+      "riders": [
+        {
+          "kind": "band",
+          "side": "photo",
+          "color": "primary"
+        },
+        {
+          "kind": "ghost",
+          "side": "photo",
+          "color": "secondary",
+          "weight": "thin",
+          "at": 62,
+          "length": 65,
+          "opacity": 60
+        },
+        {
+          "kind": "swath",
+          "side": "corner",
+          "color": "accent"
+        }
+      ]
+    },
+    "landscape": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 5,
+          "y": 0,
+          "w": 7,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100,
+        "tone": "deep"
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 1,
+          "w": 5,
+          "h": 9
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "square",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 11,
+          "w": 5,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "diagonal",
+        "lean": 24
+      },
+      "riders": [
+        {
+          "kind": "band",
+          "side": "photo",
+          "color": "primary"
+        },
+        {
+          "kind": "ghost",
+          "side": "photo",
+          "color": "secondary",
+          "weight": "thin",
+          "at": 62,
+          "length": 65,
+          "opacity": 60
+        },
+        {
+          "kind": "swath",
+          "side": "corner",
+          "color": "accent"
+        }
+      ]
+    },
+    "wide": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100,
+        "tone": "deep"
+      },
+      "text": {
+        "area": {
+          "x": 3,
+          "y": 0,
+          "w": 5,
+          "h": 10
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "square",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 3,
+          "y": 10,
+          "w": 5,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": null,
+      "seam": {
+        "shape": "diagonal",
+        "lean": 24
+      },
+      "riders": [
+        {
+          "kind": "band",
+          "side": "photo",
+          "color": "primary"
+        },
+        {
+          "kind": "ghost",
+          "side": "photo",
+          "color": "secondary",
+          "weight": "thin",
+          "at": 62,
+          "length": 65,
+          "opacity": 60
+        }
+      ]
+    }
+  },
+  "headlineAccent": "firstWord",
+  "typeSet": "poster",
+  "direction": {
+    "photo": {
+      "tone": "deep"
+    },
+    "seam": {
+      "shape": "diagonal"
+    },
+    "riders": [
+      {
+        "kind": "band",
+        "side": "photo",
+        "color": "primary"
+      },
+      {
+        "kind": "ghost",
+        "side": "photo",
+        "color": "secondary",
+        "weight": "thin"
+      },
+      {
+        "kind": "swath",
+        "side": "corner",
+        "color": "accent"
+      }
+    ],
+    "type": {
+      "set": "poster",
+      "accent": "firstWord",
+      "size": "large"
+    },
+    "button": {
+      "shape": "square"
+    },
+    "style": "geometric",
+    "density": "rich"
+  },
+  "storyRows": 6,
+  "storyAtFoot": true
+}

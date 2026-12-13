@@ -32,7 +32,7 @@ export function recentColors(): RecentStore {
 export interface ColorFieldProps {
   /** What the color is for ("Color", "Fill", "Text color"): shown above the field and read out by assistive technology. */
   label: string
-  /** "#RRGGBB", "#RRGGBBAA" or "brand:<token>" (contract B.2). */
+  /** "#RRGGBB", "#RRGGBBAA" or "brand:<token>". */
   value: ColorRef
   /**
    * Called with the new color. coalesce is true for the many small changes of dragging in the native picker (the

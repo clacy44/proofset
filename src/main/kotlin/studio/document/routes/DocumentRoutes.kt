@@ -32,7 +32,7 @@ import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 
 /**
- * The creative a document route names: product, format and locale from the path, each checked by G.3, with the locale
+ * The creative a document route names: product, format and locale from the path, each checked for shape, with the locale
  * spelled as the campaign spells it (any letter case is accepted; a locale the campaign does not have is a 404).
  */
 fun ApplicationCall.docKey(app: StudioApp): DocKey = app.docKeys.canonicalKey(
@@ -52,7 +52,7 @@ private fun ApplicationCall.pictureHeaders(etag: String) {
     response.header(HttpHeaders.CacheControl, "no-cache")
 }
 
-/** G.2: the matrix, building documents, and one document (D) with its pictures. */
+/** The matrix, building documents, and one document with its pictures. */
 fun Route.documentRoutes(app: StudioApp) {
     val documents = app.documentService
     val renders = app.renderService

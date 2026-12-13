@@ -35,8 +35,8 @@ private const val CAPTION = "#5C4B3F"
 /**
  * One sheet that shows every drawing capability of the renderer, each item with a caption: text (fit, uppercase,
  * spacing, shadow, outline, alignment, bundled families), the CTA presets, the badge shapes, shapes with fills and
- * strokes, images with each mask and a crop, rotation, opacity and a group. The chair looks at the picture this
- * document renders to.
+ * strokes, images with each mask and a crop, rotation, opacity and a group. The picture this
+ * document renders to is looked at by a reviewer.
  */
 internal fun galleryDocument(): CreativeDocument {
     val layers = mutableListOf<Layer>()

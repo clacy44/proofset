@@ -127,7 +127,7 @@ class RenderRoutesTest {
     }
 
     @Test
-    fun `download is the creative at export size under the contract's file name`() = testApplication {
+    fun `download is the creative at export size under the export file name`() = testApplication {
         application { studioModule(realApp(dir)) }
         client.builtSquare()
         val png = client.get("$SQUARE_ES_PATH/download")

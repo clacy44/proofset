@@ -9,6 +9,8 @@ export interface InfoTipProps {
   /** The text in the popover. Keep it to a sentence or two. */
   children: ReactNode
   className?: string
+  /** Words that open the popover in place of the round "i" (a count that has more behind it, such as "17 sizes checked"). */
+  text?: ReactNode
 }
 
 /**
@@ -20,7 +22,7 @@ export interface InfoTipProps {
  * data-keeps-focus (see shortcuts.ts), and it takes Escape before the editor does, so the same press does not also
  * deselect the layer.
  */
-export function InfoTip({ label, children, className }: InfoTipProps) {
+export function InfoTip({ label, children, className, text }: InfoTipProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [place, setPlace] = useState<TipPlace | null>(null)
@@ -91,13 +93,13 @@ export function InfoTip({ label, children, className }: InfoTipProps) {
       <button
         ref={button}
         type="button"
-        className="infotip-btn"
+        className={text === undefined ? 'infotip-btn' : 'infotip-btn infotip-txt'}
         aria-label={tipName(label)}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => (open ? close(false) : setOpen(true))}
       >
-        <span aria-hidden="true">i</span>
+        {text === undefined ? <span aria-hidden="true">i</span> : text}
       </button>
       <span
         ref={pop}

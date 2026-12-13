@@ -10,6 +10,8 @@ import type { Purpose } from '../pictures/generateModel'
 import type { Asset } from '../api/types'
 import { addImage, addPreset } from './session/commands'
 import { requestDesign } from './panel/revealDesign'
+import { useEditorResume } from './resume/useEditorResume'
+import { useProductionRefresh } from './resume/useProductionRefresh'
 import { enterCrop } from './canvas/crop/crop'
 import type { PlaceRequest, Tool } from './canvas/gestures'
 import { ShortcutsSheet } from './keys/ShortcutsSheet'
@@ -155,12 +157,22 @@ function Workspace() {
   const [picking, setPicking] = useState(false)
   const [keys, setKeys] = useState(false)
   /** The picture generator in add mode: what it opens on, the control that opened it, and a count so each opening starts fresh. */
-  const [gen, setGen] = useState<{ purpose: Purpose; opener: HTMLElement | null; opened: number; open: boolean }>()
+  const [gen, setGen] = useState<{
+    purpose: Purpose
+    opener: HTMLElement | null
+    opened: number
+    open: boolean
+    jobId?: string
+  }>()
   const generate = useCallback(
-    (purpose: Purpose, opener: HTMLElement | null) =>
-      setGen((g) => ({ purpose, opener, opened: (g?.opened ?? 0) + 1, open: true })),
+    (purpose: Purpose, opener: HTMLElement | null, jobId?: string) =>
+      setGen((g) => ({ purpose, opener, opened: (g?.opened ?? 0) + 1, open: true, jobId })),
     []
   )
+  // A notice or a row of the activity list brings the person back to a job started here: the sheet or the maker opens on it.
+  useEditorResume({ generate })
+  // A production of this campaign may have rebuilt this creative while the person worked: the editor takes the studio's copy when nothing is pending.
+  useProductionRefresh(session, ref.campaignId)
   const scale = useSettledScale(vpc.vp.zoom, vpc.size.width > 0)
   useSpriteSync(scale)
   const openImage = useCallback(() => setPicking(true), [])
@@ -269,6 +281,7 @@ function Workspace() {
           mode={{ kind: 'add', purpose: gen.purpose }}
           open={gen.open}
           opener={gen.opener}
+          resumeJobId={gen.jobId}
           onClose={() => setGen((g) => (g ? { ...g, open: false } : g))}
         />
       ) : null}

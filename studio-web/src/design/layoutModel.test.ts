@@ -8,10 +8,12 @@ import {
   countFromEvents,
   countOf,
   creativeFirst,
+  designerWords,
   generateBody,
   LAYOUT_WORDS,
   layoutIdsOf,
   layoutPreviewUrl,
+  layoutWriterName,
   makerAvailability,
   outcomeOf,
   previewFormats,
@@ -552,11 +554,40 @@ describe('makerAvailability', () => {
   it('is ready with the model the studio names, or with none when it names none', () => {
     expect(makerAvailability({ hasCampaign: true, providers: [gemini()], briefOpen: false })).toEqual({
       ready: true,
-      model: 'gemini-3.8-flash'
+      model: 'gemini-3.8-flash',
+      provider: 'gemini'
     })
     expect(
       makerAvailability({ hasCampaign: true, providers: [gemini({ layoutModel: undefined })], briefOpen: false })
-    ).toEqual({ ready: true, model: undefined })
+    ).toEqual({ ready: true, model: undefined, provider: 'gemini' })
+  })
+  it("names the provider the studio says writes layouts, and its model, and asks for that provider's key", () => {
+    const openai = (rest: Partial<ProviderInfo> = {}): ProviderInfo => ({
+      id: 'openai',
+      available: true,
+      usesReference: false,
+      model: 'gpt-image-2.5-sunburst',
+      isPlaceholder: false,
+      note: 'Ready',
+      layoutModel: 'gpt-6.2-sol',
+      writesLayouts: true,
+      ...rest
+    })
+    const quiet = gemini({ layoutModel: undefined, writesLayouts: false })
+    expect(makerAvailability({ hasCampaign: true, providers: [quiet, openai()], briefOpen: false })).toEqual({
+      ready: true,
+      model: 'gpt-6.2-sol',
+      provider: 'openai'
+    })
+    const NO_OPENAI_KEY = 'Not available: set OPENAI_API_KEY in the .env file and restart the studio.'
+    expect(
+      makerAvailability({
+        hasCampaign: true,
+        providers: [quiet, openai({ available: false, layoutModel: undefined, note: NO_OPENAI_KEY })],
+        briefOpen: false
+      })
+    ).toEqual({ ready: false, reason: 'Needs an OpenAI key', note: NO_OPENAI_KEY })
+    expect(writerLine('openai', 'gpt-6.2-sol')).toBe('OpenAI \u00b7 gpt-6.2-sol')
   })
   it('waits quietly for the provider list, and leaves it to the studio when the list cannot be read', () => {
     expect(makerAvailability({ hasCampaign: true, providers: undefined, briefOpen: false })).toEqual({
@@ -566,6 +597,39 @@ describe('makerAvailability', () => {
     expect(
       makerAvailability({ hasCampaign: true, providers: undefined, providersFailed: true, briefOpen: false })
     ).toMatchObject({ ready: true })
+  })
+})
+
+describe('the words that name who designs', () => {
+  const entry = (id: string, writesLayouts?: boolean): ProviderInfo => ({
+    id,
+    available: true,
+    usesReference: false,
+    isPlaceholder: false,
+    note: 'Ready',
+    ...(writesLayouts === undefined ? {} : { writesLayouts })
+  })
+  it("names Gemini when the list is not loaded or says nothing, today's words", () => {
+    expect(layoutWriterName(undefined)).toBe('Gemini')
+    expect(layoutWriterName([])).toBe('Gemini')
+    expect(layoutWriterName([entry('gemini'), entry('openai')])).toBe('Gemini')
+    expect(designerWords()).toEqual({
+      willDesign: 'Gemini will design',
+      letModel: 'Let Gemini design',
+      nextDesign: 'Gemini designs next'
+    })
+  })
+  it('names Gemini when the studio marks Gemini as the one that writes layouts', () => {
+    expect(designerWords(layoutWriterName([entry('gemini', true), entry('openai', false)]))).toEqual(designerWords())
+  })
+  it('names OpenAI, by its display name, when the studio marks it as the one that writes layouts', () => {
+    const name = layoutWriterName([entry('gemini', false), entry('openai', true)])
+    expect(name).toBe('OpenAI')
+    expect(designerWords(name)).toEqual({
+      willDesign: 'OpenAI will design',
+      letModel: 'Let OpenAI design',
+      nextDesign: 'OpenAI designs next'
+    })
   })
 })
 

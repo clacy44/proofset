@@ -17,8 +17,8 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
 /**
- * G.2 generation and production: the prompt a provider would be sent, a hero generation job (H.1) and a production run
- * (E.2). Both posts answer 202 with the id of the job to watch at GET /api/jobs/{jobId}/events; every mistake a request
+ * Generation and production: the prompt a provider would be sent, a hero generation job and a production run.
+ * Both posts answer 202 with the id of the job to watch at GET /api/jobs/{jobId}/events; every mistake a request
  * can contain is answered before the job is queued, so a job that starts is a job that can run.
  */
 fun Route.generationRoutes(app: StudioApp) {

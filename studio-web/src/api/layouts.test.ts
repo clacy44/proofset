@@ -3,6 +3,7 @@ import {
   acceptLayout,
   deleteLayout,
   designLayouts,
+  layoutChoices,
   listLayouts,
   listReusableLayouts,
   rejectLayout,
@@ -31,6 +32,25 @@ describe('layouts written by a model', () => {
     expect(call.init.method).toBe('POST')
     expect(call.init.body).toBe('{"count":3,"direction":"bright and loud"}')
     expect((call.init.headers as Record<string, string>)['X-Studio-Request']).toBe('1')
+  })
+
+  it('sends a style and a density in the body, only the words that were chosen', async () => {
+    const calls = stubFetch(() => json(202, { jobId: 'job_abcdefghijkl' }))
+    await designLayouts('c', { count: 3, style: 'photoLed', density: 'quiet' })
+    expect(calls[0]!.init.body).toBe('{"count":3,"style":"photoLed","density":"quiet"}')
+  })
+
+  it('reads which style goes with which density, and passes a 404 of an older studio on', async () => {
+    const answer = {
+      styles: [{ word: 'minimal', densities: ['quiet'], unavailable: [{ density: 'rich', why: 'No.' }] }],
+      densities: ['quiet', 'rich']
+    }
+    const calls = stubFetch(() => json(200, answer))
+    expect(await layoutChoices()).toEqual(answer)
+    expect(calls[0]!.url).toBe('/api/layouts/choices')
+    expect(calls[0]!.init.method).toBe('GET')
+    stubFetch(() => json(404, { error: { code: 'not_found', message: 'Not found.' } }))
+    await expect(layoutChoices()).rejects.toBeInstanceOf(ApiError)
   })
 
   it('lists candidates newest first, accepts, rejects and deletes', async () => {

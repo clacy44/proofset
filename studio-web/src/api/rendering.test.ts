@@ -6,7 +6,7 @@ import { json, stubFetch } from './testing'
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('layer sprites (D.4)', () => {
+describe('layer sprites', () => {
   const metrics: LayerMetrics = {
     id: 'headline',
     bounds: { x: 10, y: 20, width: 300, height: 90 },

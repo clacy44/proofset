@@ -31,12 +31,25 @@ private val plainKeyPattern = Regex("[A-Za-z_][A-Za-z0-9_]*")
  * number or true or false written as a string, so this pass refuses what it would let through: a key given twice in one
  * object, nesting deeper than [MAX_NESTING], and then, walking the parsed text against the plan's own type, an unknown
  * or missing key, a word outside its list, a value of the wrong kind (a string where a number or true or false goes, a
- * non-string where text or a word goes) and a whole number not written as `-?(0|[1-9][0-9]*)` or too large for an Int.
+ * non-string where text or a word goes), a whole number not written as `-?(0|[1-9][0-9]*)` or too large for an Int, and a decimal
+ * that is text, true or false, or not a finite number (the plan's decimals are the story's logo scale, its crop's two anchors and the picture anchors' x and y).
  * Every sentence names the JSON path and no type. The scan is iterative, so no answer can exhaust the stack. A key
- * whose property has a default in the plan's types may be left out; today that is headlineAccent, typeSet and banners
- * (and, inside banners, the look of a shape's devices), and a test holds it so.
+ * whose property has a default in the plan's types may be left out; today that is headlineAccent, typeSet, banners, angle,
+ * direction, storyRows, storyAtFoot, storyAtTop, storyCrop with its anchorX and anchorY, storyLogoScale and pictureAnchors (each class's anchor with its x and y), the wide and the strip of layouts,
+ * each shape's seam and riders (and, inside banners, the look of a shape's devices), and a test holds it so. A plan of the [form] ANSWER
+ * does not know the keys the form withholds (the direction, the story rows, the story's foot, crop and logo scale of the plan, its picture anchors, the wide
+ * and strip of its layouts, the seam and riders of a shape): each is refused as an unknown key where it stands, and the sentence does
+ * not list it.
  */
-internal fun strictProblem(text: String): String? {
+internal fun strictProblem(text: String, form: PlanForm = PlanForm.ANSWER): String? =
+    strictProblem(text, LayoutPlan.serializer().descriptor, form.withheld)
+
+/**
+ * [strictProblem] for a text that is read as the type [descriptor] describes, not as a plan: the same pass, and the same
+ * sentences, with the keys, words and kinds of [descriptor] in place of the plan's. The keys in [withheld], by the simple name
+ * of the class that holds them, are refused as unknown at any depth, and the sentences leave them out of the list of keys.
+ */
+internal fun strictProblem(text: String, descriptor: SerialDescriptor, withheld: Map<String, Set<String>> = emptyMap()): String? {
     scanProblem(text)?.let { return it }
 
     val tree = try {
@@ -47,7 +60,7 @@ internal fun strictProblem(text: String): String? {
         return notLayoutData("the text is not JSON that can be read" + goesWrong)
     }
 
-    return misfit(tree, LayoutPlan.serializer().descriptor, "$")?.let { notLayoutData(it) }
+    return misfit(tree, descriptor, "$", withheld)?.let { notLayoutData(it) }
 }
 
 internal fun notLayoutData(detail: String): String = "Not valid layout data: $detail."
@@ -228,23 +241,43 @@ private fun SerialDescriptor.called(): String = when (kind) {
     SerialKind.ENUM -> "one of the words " + words()
     PrimitiveKind.STRING -> "text"
     PrimitiveKind.INT -> "a whole number"
+    PrimitiveKind.DOUBLE -> "a number"
     PrimitiveKind.BOOLEAN -> "true or false"
     else -> "a value of another kind"
 }
 
 private fun SerialDescriptor.words(): String = (0 until elementsCount).joinToString(", ") { getElementName(it) }
 
-/** The first way [element] does not fit [descriptor], as a clause that names [path]; null when it fits. */
-private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: String): String? {
+/** The keys of a class that [withheld] holds back from it, by the simple name of the class. */
+private fun SerialDescriptor.withheldFrom(withheld: Map<String, Set<String>>): Set<String> =
+    withheld[serialName.removeSuffix("?").substringAfterLast('.')].orEmpty()
+
+/** The keys of a class as a sentence names them: its keys without those [withheld] from it. */
+private fun SerialDescriptor.keyWords(withheld: Map<String, Set<String>>): String {
+    val held = withheldFrom(withheld)
+
+    return (0 until elementsCount).map { getElementName(it) }.filter { it !in held }.joinToString(", ")
+}
+
+/**
+ * The first way [element] does not fit [descriptor], as a clause that names [path]; null when it fits. [withheld] names
+ * the keys, by class, that are refused as unknown wherever an object of that class stands.
+ */
+private fun misfit(
+    element: JsonElement,
+    descriptor: SerialDescriptor,
+    path: String,
+    withheld: Map<String, Set<String>> = emptyMap()
+): String? {
     val wrong = "${where(path)} must be ${descriptor.called()}, not ${element.described()}"
 
     if (element is JsonNull) return if (descriptor.isNullable) null else wrong
 
     return when (descriptor.kind) {
-        StructureKind.CLASS -> if (element is JsonObject) objectMisfit(element, descriptor, path) else wrong
+        StructureKind.CLASS -> if (element is JsonObject) objectMisfit(element, descriptor, path, withheld) else wrong
         StructureKind.LIST -> if (element is JsonArray) {
             element.indices.firstNotNullOfOrNull {
-                misfit(element[it], descriptor.getElementDescriptor(0), "$path[$it]")
+                misfit(element[it], descriptor.getElementDescriptor(0), "$path[$it]", withheld)
             }
         } else wrong
         SerialKind.ENUM -> when {
@@ -261,6 +294,11 @@ private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: Str
             element.content.toIntOrNull() == null -> "${where(path)} is outside the range of a whole number"
             else -> null
         }
+        PrimitiveKind.DOUBLE -> when {
+            element !is JsonPrimitive || element.isString || element.content in listOf("true", "false") -> wrong
+            element.content.toDoubleOrNull()?.isFinite() != true -> "${where(path)} is ${shown(element.content)}; write a finite number"
+            else -> null
+        }
         PrimitiveKind.BOOLEAN -> {
             val isBoolean = element is JsonPrimitive && !element.isString && element.content in listOf("true", "false")
 
@@ -273,12 +311,19 @@ private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: Str
     }
 }
 
-private fun objectMisfit(element: JsonObject, descriptor: SerialDescriptor, path: String): String? {
+private fun objectMisfit(
+    element: JsonObject,
+    descriptor: SerialDescriptor,
+    path: String,
+    withheld: Map<String, Set<String>>
+): String? {
     val names = (0 until descriptor.elementsCount).map { descriptor.getElementName(it) }
-    val unknown = element.keys.firstOrNull { it !in names }
+    val held = descriptor.withheldFrom(withheld)
+    val known = names.filter { it !in held }
+    val unknown = element.keys.firstOrNull { it !in known }
 
     if (unknown != null)
-        return "${where(path)} has the key ${shown(unknown)}, which is not one of: ${descriptor.words()}"
+        return "${where(path)} has the key ${shown(unknown)}, which is not one of: ${descriptor.keyWords(withheld)}"
 
     for (i in names.indices) {
         if (names[i] in element || descriptor.isElementOptional(i))
@@ -289,6 +334,6 @@ private fun objectMisfit(element: JsonObject, descriptor: SerialDescriptor, path
     }
 
     return names.indices.firstNotNullOfOrNull { i ->
-        element[names[i]]?.let { misfit(it, descriptor.getElementDescriptor(i), path + segment(names[i])) }
+        element[names[i]]?.let { misfit(it, descriptor.getElementDescriptor(i), path + segment(names[i]), withheld) }
     }
 }

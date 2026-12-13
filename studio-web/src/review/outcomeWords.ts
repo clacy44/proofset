@@ -29,11 +29,13 @@ export const CHECK_NAMES: Record<string, string> = {
   text_contrast: 'Text contrast',
   logo_min_size: 'Logo size',
   logo_readable: 'Logo readable',
+  product_safe_area: "Product clear of the app's bands",
   brand_color_used: 'Brand color',
   font_fallback: 'Brand fonts',
   image_resolution: 'Picture sharpness',
   layout_dropped: 'Design left something out',
   text_squeezed: 'Text size',
+  layout_finished: 'Layout adjustments',
   machine_translated: 'Machine translation',
   product_fidelity: 'Product accuracy',
   generated_lettering: 'Lettering in generated pictures'

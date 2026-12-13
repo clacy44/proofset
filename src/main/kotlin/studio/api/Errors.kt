@@ -50,7 +50,7 @@ fun notFound(message: String) = ApiException(HttpStatusCode.NotFound, "not_found
 fun cannotCutOut(sentence: String) = ApiException(HttpStatusCode.UnprocessableEntity, "cannot_cut_out", sentence)
 
 /**
- * 409 with one of the codes of G.1: conflict, revision_conflict, asset_in_use, brand_in_use, blocking_issues,
+ * 409 with one of the codes: conflict, revision_conflict, asset_in_use, brand_in_use, blocking_issues,
  * not_reviewed, ...
  */
 fun conflict(code: String, message: String, details: JsonObject? = null) = ApiException(
@@ -100,7 +100,7 @@ private fun issuesJson(issues: List<InputProblem>) = studioJson.encodeToJsonElem
     issues
 )
 
-/** 422 for a creative the template could not lay out: details.failure is the LayoutFailure (G.1). */
+/** 422 for a creative the template could not lay out: details.failure is the LayoutFailure. */
 fun layoutFailure(failure: LayoutFailure) =
     ApiException(
         status = HttpStatusCode.UnprocessableEntity,
@@ -168,7 +168,7 @@ fun clientWentAway(e: Throwable): Boolean {
 }
 
 /**
- * Maps exceptions to the envelope of G.1. An unexpected one is answered generically and logged with its stack trace
+ * Maps exceptions to the error envelope. An unexpected one is answered generically and logged with its stack trace
  * here only.
  */
 fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {

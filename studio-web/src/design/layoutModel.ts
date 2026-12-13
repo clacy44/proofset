@@ -21,6 +21,8 @@ import type {
   RenderScale
 } from '../api/types'
 import { providerName } from '../pictures/generateModel'
+import type { DesignChoices } from './choicesModel'
+import { castFromEvents, castPending, type CastInfo } from './castModel'
 
 /** The words the page says itself (the studio's own sentences are never in here). */
 export const LAYOUT_WORDS = {
@@ -48,10 +50,15 @@ export const LAYOUT_WORDS = {
   added: 'Design added.',
   rejected: 'Design rejected.',
   needsKey: 'Needs a Gemini key',
+  needsOpenAiKey: 'Needs an OpenAI key',
   saveFirst: 'Create the campaign first',
   finishBrief: 'Finish the brief first',
   imported: 'Imported',
   direction: 'Direction',
+  style: 'Style',
+  density: 'Density',
+  /** The first choice of a group of design choices: nothing is asked. */
+  any: 'Any',
   directionHint: 'Big headline, picture on the right',
   revise: 'Revise',
   /** The line that asks for a revision: the one thing the studio needs, which is what to change. */
@@ -80,7 +87,6 @@ export const LAYOUT_WORDS = {
   thisCreativeOnly: 'This creative only',
   /** The brief's lead: who designs. "Designed by" is said only of a design a model made. */
   designedBy: 'Designed by',
-  willDesign: 'Gemini will design',
   importedDesign: 'Imported design',
   fromBrief: 'From the brief and the brand kit',
   /** The wide and strip sizes follow a standard design, never the made one itself. */
@@ -89,10 +95,8 @@ export const LAYOUT_WORDS = {
   sizeFollows: 'This size follows',
   /** The switch under the cards. */
   useStandard: 'Use a standard design',
-  letModel: 'Let Gemini design',
   /** The matrix's Design row. */
   otherDesigns: 'Other designs',
-  nextDesign: 'Gemini designs next',
   nextStandard: 'Standard design next'
 } as const
 
@@ -110,12 +114,23 @@ export interface Revision {
 
 /**
  * What one press of the maker's button asks of the studio. A revision always carries its line, blank or not: when it is blank the
- * studio says so in its own words and nothing is made (no rule the studio owns is repeated here).
+ * studio says so in its own words and nothing is made (no rule the studio owns is repeated here). A style and a density go only
+ * when chosen, and never with a revision.
  */
-export function generateBody(direction: string, revising?: Revision): GenerateLayoutsRequest {
+export function generateBody(
+  direction: string,
+  revising?: Revision,
+  choices: DesignChoices = {}
+): GenerateLayoutsRequest {
   const wish = direction.trim()
+  // A revision keeps the style of the design it changes: the studio refuses either word with one.
   if (revising) return { count: REVISION_COUNT, fromLayoutId: revising.layoutId, direction: wish }
-  return { count: LAYOUT_COUNT, ...(wish ? { direction: wish } : {}) }
+  return {
+    count: LAYOUT_COUNT,
+    ...(wish ? { direction: wish } : {}),
+    ...(choices.style ? { style: choices.style } : {}),
+    ...(choices.density ? { density: choices.density } : {})
+  }
 }
 
 /** How many layouts a running job was asked for: its own request says (a job started elsewhere is followed by what it was asked). */
@@ -209,7 +224,11 @@ export function previewLayout(
 // ---------------------------------------------------------------- what is asked of the maker
 
 export type MakerAvailability =
-  | { ready: true; /** The model that would write layouts, when the studio says. */ model?: string }
+  | {
+      ready: true
+      /** The model that would write layouts, when the studio says. */ model?: string
+      /** The provider that writes them ("gemini" or "openai"). */ provider?: string
+    }
   | {
       ready: false
       /** What the tile says under its name; '' while that is not known yet. */ reason: string
@@ -232,14 +251,33 @@ export interface MakerInput {
  * else a person does helps, so a campaign that does not exist yet says that, not "Create the campaign first".
  */
 export function makerAvailability(i: MakerInput): MakerAvailability {
-  const gemini = i.providers?.find((p) => p.id === 'gemini')
-  if (i.providers !== undefined && !gemini?.available)
-    return { ready: false, reason: LAYOUT_WORDS.needsKey, note: gemini?.note }
+  const writer = layoutProvider(i.providers)
+  if (i.providers !== undefined && !writer?.available)
+    return {
+      ready: false,
+      reason: writer?.id === 'openai' ? LAYOUT_WORDS.needsOpenAiKey : LAYOUT_WORDS.needsKey,
+      note: writer?.note
+    }
   if (!i.hasCampaign) return { ready: false, reason: LAYOUT_WORDS.saveFirst }
   if (i.providers === undefined && !i.providersFailed) return { ready: false, reason: '' }
   if (i.briefOpen) return { ready: false, reason: LAYOUT_WORDS.finishBrief }
-  return { ready: true, model: gemini?.layoutModel }
+  return { ready: true, model: writer?.layoutModel, provider: writer?.id }
 }
+
+/** The provider that writes layouts, as the studio lists it: the entry that says so, else gemini (a studio that says nothing writes with Gemini). */
+export const layoutProvider = (providers: readonly ProviderInfo[] | undefined): ProviderInfo | undefined =>
+  providers?.find((p) => p.writesLayouts) ?? providers?.find((p) => p.id === 'gemini')
+
+/** The name of the provider that writes layouts as a person says it ("Gemini", "OpenAI"); Gemini while the list is not loaded. */
+export const layoutWriterName = (providers: readonly ProviderInfo[] | undefined): string =>
+  providerName(layoutProvider(providers)) || 'Gemini'
+
+/** The words that name who designs: the brief's lead, the closed row, the switch under the cards and the matrix's next line. */
+export const designerWords = (writerName: string = 'Gemini') => ({
+  willDesign: writerName + ' will design',
+  letModel: 'Let ' + writerName + ' design',
+  nextDesign: writerName + ' designs next'
+})
 
 /** "Gemini · gemini-3.8-flash": who writes the layouts, quietly. */
 export const writerLine = (provider: string, model: string | undefined): string =>
@@ -327,6 +365,10 @@ export interface Slot {
   mended?: string[]
   /** The server's lead of its first layoutMended event of this candidate, without 'Layout N: '. */
   mendedLead?: string
+  /** Who chose this design's system and why, when the job was cast; absent otherwise. */
+  cast?: CastInfo
+  /** The cast call is out, so this design waits for its system: shown in place of "Asking". */
+  casting?: boolean
 }
 
 /** The words a slot shows while it is not finished. */
@@ -437,6 +479,13 @@ export function slotsFromEvents(events: readonly JobEvent[], requested: number =
       s.name = str(d?.name)
       s.reasons = []
     }
+  }
+  const cast = castFromEvents(ordered)
+  const choosing = castPending(ordered)
+  for (const s of slots) {
+    const info = cast.get(s.index)
+    if (info) s.cast = info
+    if (choosing && s.state === 'asking') s.casting = true
   }
   return slots
 }

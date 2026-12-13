@@ -157,7 +157,7 @@ class PipelineTest {
     fun `the report lists twelve creatives and the placeholder warning`() {
         val report = run()
         assertEquals(12, report.creatives.size)
-        assertContains(report.warnings, "2 placeholder image(s) used: the placeholder generator ran (chosen with --generator, or because no image API key is set)")
+        assertContains(report.warnings, "2 placeholder image(s) used: the placeholder generator ran (chosen for the run, or because no image API key is set)")
         assertTrue(report.warnings.none { "smaller than the output" in it })
     }
 
@@ -526,10 +526,11 @@ class PipelineTest {
             report.creatives.none { c -> c.outcomes.any { it.status == Status.BLOCKING } },
             report.creatives.flatMap { it.outcomes }.filter { it.status == Status.BLOCKING }.toString()
         )
-        assertTrue(
-            report.creatives.all { it.worst <= Status.INFO },
-            report.creatives.flatMap { it.outcomes }.filter { it.status > Status.INFO }.toString()
-        )
+        // A check that cannot be made on a photograph is told as not checked, which is not a finding: these two are the only ones the example brand's creatives carry.
+        val notMade = setOf("product_safe_area", "logo_readable")
+        val told = report.creatives.flatMap { it.outcomes }.filter { it.status > Status.INFO }
+        assertTrue(report.creatives.all { it.worst <= Status.NOT_CHECKED }, told.toString())
+        assertTrue(told.all { it.status == Status.NOT_CHECKED && it.check in notMade }, told.toString())
     }
 
     @Test

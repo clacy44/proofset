@@ -5,7 +5,7 @@ import io.github.clacy44.creative.pipeline.model.Product
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** One campaign (F.2). The brief's campaignId is [id]; everything else about it lives beside it in campaign.json. */
+/** One campaign. The brief's campaignId is [id]; everything else about it lives beside it in campaign.json. */
 @Serializable
 data class Campaign(
     val id: String, // = the brief's campaignId: [a-z0-9]+(-[a-z0-9]+)*, at most 64

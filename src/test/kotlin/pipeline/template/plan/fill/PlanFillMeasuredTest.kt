@@ -16,7 +16,9 @@ import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
 import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Frac
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.LabeledFacts
@@ -24,6 +26,7 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.picture.PictureFa
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.locatedAt
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measurePicture
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import io.github.clacy44.creative.pipeline.template.splitExamples
 import java.nio.file.Path
@@ -117,6 +120,8 @@ class PlanFillMeasuredTest {
         val real = meterOf(examplesOfBrands.first())
         val meter = WordsMeter { template, shape -> real.read(template, shape).map { WordsReading(it.key, 50.0, 3.0, emptySet(), it.subject) } }
         var trimmed = 0
+        var met = 0
+        var kept = 0
         val seen = mutableListOf<String>()
 
         for ((name, plan) in measuredPlans)
@@ -130,17 +135,7 @@ class PlanFillMeasuredTest {
 
                 // The picture some rows shorter on the side of the words and the words as many rows taller on that side:
                 // rows the words do not need and the picture lacks.
-                val extra = (3 downTo 1).firstNotNullOfOrNull { rows ->
-                    if (picture.h - rows < 3 || text.y - rows < picture.y + picture.h - rows)
-                        return@firstNotNullOfOrNull null
-
-                    plan.withShape(shape) {
-                        it.copy(
-                            picture = it.picture!!.copy(area = picture.copy(h = picture.h - rows)),
-                            text = it.text.copy(area = text.copy(y = text.y - rows, h = text.h + rows))
-                        )
-                    }.takeIf { checkPlan(it).isEmpty() }
-                } ?: continue
+                val extra = (3 downTo 1).firstNotNullOfOrNull { rows -> planWithRowsGiven(plan, shape, rows) } ?: continue
                 val before = checkNotNull(extra.layouts[shape])
                 val filled = fillPlan(acceptedOf(extra), meter)
                 val after = checkNotNull(filled.accepted.plan.layouts[shape])
@@ -148,19 +143,77 @@ class PlanFillMeasuredTest {
 
                 if (after.text.area.h < before.text.area.h) {
                     trimmed++
-                    assertTrue(
-                        after.picture.area.visibleCells() > before.picture.area.visibleCells(),
-                        "$name ${shape.word}: the rows the words gave back went to the picture"
-                    )
-                    assertTrue(
-                        after.text.area.y - (after.picture.area.y + after.picture.area.h) <= 1,
-                        "$name ${shape.word}: the picture and the words meet"
-                    )
+
+                    if (deviceNextToPicture(after))
+                        kept++
+                    else {
+                        met++
+                        assertTrue(
+                            after.picture.area.visibleCells() > before.picture.area.visibleCells(),
+                            "$name ${shape.word}: the rows the words gave back went to the picture"
+                        )
+                        assertTrue(
+                            after.text.area.y - (after.picture.area.y + after.picture.area.h) <= 1,
+                            "$name ${shape.word}: the picture and the words meet"
+                        )
+                    }
+
                     assertEquals(emptyList(), checkPlan(filled.accepted.plan), name)
                 }
             }
 
         assertTrue(trimmed > 0, "at least one of the plans gave rows back: ${seen.joinToString("\n")}")
+        assertTrue(met > 0, "at least one of the plans proved the meeting: kept apart by a device $kept, trimmed $trimmed")
+    }
+
+    @Test
+    fun `a device on the rows between the words and the picture keeps the two apart, and the fill does not grow the picture over it`() {
+        val real = meterOf(examplesOfBrands.first())
+        val meter = WordsMeter { template, shape -> real.read(template, shape).map { WordsReading(it.key, 50.0, 3.0, emptySet(), it.subject) } }
+        val plan = readPlan(MEASURED_DIR + "live1-1-arch.json")
+        val shape = AspectClass.PORTRAIT
+        val given = checkNotNull(planWithRowsGiven(plan, shape, 2))
+        val before = checkNotNull(given.layouts[shape])
+        val filled = fillPlan(acceptedOf(given), meter)
+        val after = checkNotNull(filled.accepted.plan.layouts[shape])
+        val picture = checkNotNull(after.picture).area
+
+        assertTrue(after.text.area.h < before.text.area.h, "the words gave rows back: ${before.text.area} -> ${after.text.area}")
+        assertTrue(after.text.area.y - picture.bottom > 1, "the words and the picture are kept apart: picture $picture, words ${after.text.area}")
+        assertTrue(deviceNextToPicture(after), "a device lies on the row next to the picture: ${after.panels}")
+        assertEquals(emptyList(), checkPlan(filled.accepted.plan))
+    }
+
+    /**
+     * [plan] with the picture of [shape] [rows] shorter on the side of the words and the words as many rows taller on
+     * that side, when that leaves the picture three rows and the written rules accept it; null otherwise.
+     */
+    private fun planWithRowsGiven(plan: LayoutPlan, shape: AspectClass, rows: Int): LayoutPlan? {
+        val layout = plan.layouts[shape] ?: return null
+        val picture = layout.picture?.area ?: return null
+        val text = layout.text.area
+
+        if (picture.h - rows < 3 || text.y - rows < picture.y + picture.h - rows)
+            return null
+
+        return plan.withShape(shape) {
+            it.copy(
+                picture = it.picture!!.copy(area = picture.copy(h = picture.h - rows)),
+                text = it.text.copy(area = text.copy(y = text.y - rows, h = text.h + rows))
+            )
+        }.takeIf { checkPlan(it).isEmpty() }
+    }
+
+    /**
+     * True when a device ([isDevice], the fill's own test) lies on the row of cells next to the picture on the side of
+     * the words, across the picture's columns: the fill grows the picture over no device (FillObstacles.kt), so the
+     * picture stops there and the device sits between the two.
+     */
+    private fun deviceNextToPicture(layout: ShapeLayout): Boolean {
+        val picture = checkNotNull(layout.picture).area
+        val next = Area(x = picture.x, y = picture.bottom, w = picture.w, h = 1)
+
+        return layout.panels.any { isDevice(it, layout) && it.area.shares(next) }
     }
 
     @Test
@@ -212,9 +265,20 @@ class PlanFillMeasuredTest {
         ?.picture
         ?.area
 
+    /**
+     * The system plan flash-script with the band behind the picture of its portrait taken out. The fill does not grow a
+     * picture over a device (FillObstacles.kt), and that band is one, so the picture of the plan as written keeps its
+     * width; without the band the fill can widen it, which is what the two tests below measure the cut of.
+     */
+    private fun flashScriptWithoutPortraitBand(): AcceptedPlan = acceptedOf(
+        systemSpecs.first { it.id == "flash-script" }.plan.withShape(AspectClass.PORTRAIT) { layout ->
+            layout.copy(panels = layout.panels.filter { it.shape != PanelShape.BAND_UP })
+        }
+    )
+
     @Test
-    fun `the fill never cuts the subject more, so flash-script is left as it is for each uncut pack shot that a wider window would cut, and no size cuts more after the fill than before`() {
-        val plan = acceptedOf(systemSpecs.first { it.id == "flash-script" }.plan)
+    fun `the fill never cuts the subject more, so flash-script, without the band the picture would grow over, is left as it is for each uncut pack shot that a wider window would cut, and no size cuts more after the fill than before`() {
+        val plan = flashScriptWithoutPortraitBand()
         val written = checkNotNull(plan.plan.layouts[AspectClass.PORTRAIT]?.picture?.area)
         var widenedWithoutFacts = 0
         var checked = 0
@@ -263,7 +327,7 @@ class PlanFillMeasuredTest {
 
     @Test
     fun `a picture that can grow without cutting its subject still grows when the meter knows the photograph`() {
-        val plan = acceptedOf(systemSpecs.first { it.id == "flash-script" }.plan)
+        val plan = flashScriptWithoutPortraitBand()
         val written = checkNotNull(plan.plan.layouts[AspectClass.PORTRAIT]?.picture?.area)
         val brand = exampleBrands.first()
         val product = brand.products.first()

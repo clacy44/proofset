@@ -16,7 +16,7 @@ import java.nio.file.Path
 import java.util.Locale
 import javax.imageio.ImageIO
 
-/** The MigaSol kit as the addendum describes it: Outfit for display and text, the espresso and cream palette. */
+/** The MigaSol kit as its brand kit describes it: Outfit for display and text, the espresso and cream palette. */
 internal val migasolKit: BrandKit by lazy {
     val kit = loadBrandKit(Path.of("examples/migasol/brand.json"))
     val brand = kit.brand.copy(
@@ -57,7 +57,7 @@ internal val seedImages: ImageSource by lazy {
 internal fun migasolContext(images: ImageSource = seedImages, locale: Locale = Locale.forLanguageTag("es-MX")) =
     RenderContext(migasolTokens, testFonts, images, locale)
 
-/** The B.5 example of the contract, as the lane's test resource has it. */
+/** The text-metrics example, as the test resource has it. */
 internal fun b5Document(): CreativeDocument =
     decodeDocument(
         object {}

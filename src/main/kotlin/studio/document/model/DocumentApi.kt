@@ -76,7 +76,7 @@ data class RebuildDocumentRequest(
     val keep: KeepOverrides? = null
 )
 
-/** D.4: one layer as the client has it, saved or not, to be drawn alone. [scale] is one of 0.25, 0.5, 1 and 2. */
+/** One layer as the client has it, saved or not, to be drawn alone. [scale] is one of 0.25, 0.5, 1 and 2. */
 @Serializable
 data class RenderLayerRequest(
     val locale: String,

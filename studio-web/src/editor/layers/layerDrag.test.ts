@@ -347,7 +347,7 @@ describe('edgeVelocity', () => {
     expect(edgeVelocity(110, 100, 500)).toBeLessThan(0)
     expect(edgeVelocity(490, 100, 500)).toBeGreaterThan(0)
   })
-  it('is fastest on the edge and past it, and grows towards it', () => {
+  it('is fastest on the edge and past it, and grows toward it', () => {
     expect(edgeVelocity(100, 100, 500)).toBeCloseTo(-720)
     expect(edgeVelocity(40, 100, 500)).toBe(edgeVelocity(100, 100, 500))
     expect(Math.abs(edgeVelocity(105, 100, 500))).toBeGreaterThan(Math.abs(edgeVelocity(120, 100, 500)))

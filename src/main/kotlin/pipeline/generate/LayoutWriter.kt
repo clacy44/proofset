@@ -107,12 +107,14 @@ interface LayoutWriter {
     /**
      * Asks for one layout plan: [system] holds the standing instructions, [prompt] this request, and [pictures] go with
      * it, after the text, in order. [thinking] asks this one call at another level than [thinkingLevel] (the designer
-     * asks again one level lower after an answer that thinking cut off); null keeps the writer's own.
+     * asks again one level lower after an answer that thinking cut off); null keeps the writer's own. [schema] names the
+     * kind of answer asked for, so the provider is sent the schema of that kind.
      */
     suspend fun write(
         system: String,
         prompt: String,
         pictures: List<PromptPicture> = emptyList(),
-        thinking: String? = null
+        thinking: String? = null,
+        schema: AnswerSchema = AnswerSchema.PLAN
     ): LayoutReply
 }

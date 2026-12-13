@@ -27,7 +27,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-/** G.3: JSON request bodies are at most 2 MB. */
+/** JSON request bodies are at most 2 MB. */
 const val MAX_JSON_BODY_BYTES = 2L * 1024 * 1024
 
 /**
@@ -38,8 +38,8 @@ const val MULTIPART_OVERHEAD_BYTES = 1L * 1024 * 1024
 fun tooLarge(message: String) = ApiException(HttpStatusCode.PayloadTooLarge, "too_large", message)
 
 /**
- * G.3: a JSON body of more than 2 MB, or a multipart upload of more than 25 MB plus 1 MB for the form around the file,
- * is refused from its declared length before any route reads it (every lane's routes under /api get this). A body that
+ * A JSON body of more than 2 MB, or a multipart upload of more than 25 MB plus 1 MB for the form around the file,
+ * is refused from its declared length before any route reads it (every route under /api gets this). A body that
  * declares no length is limited while it is read ([receiveLimitedText], and readLimited for the upload's file part).
  */
 val BodyLimit = createRouteScopedPlugin("BodyLimit") {

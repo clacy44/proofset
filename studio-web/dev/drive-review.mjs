@@ -195,11 +195,11 @@ try {
     (await text('.pagehdr')).includes('Creative review') &&
       (await page.getByRole('button', { name: 'Review all creatives' }).count()) === 1
   )
-  // W3.4: one review button. Every review is current here, so it is the plain "Review all creatives", secondary: the page's filled button is not the one that re-runs the checks
+  // one review button. Every review is current here, so it is the plain "Review all creatives", secondary: the page's filled button is not the one that re-runs the checks
   const headBtns = page.locator('.pagehdr .btn')
   const headClass = (await headBtns.first().getAttribute('class')) ?? ''
   check(
-    'W3.4 every review current: one review button, "Review all creatives", and it is secondary (no "Review again")',
+    'every review current: one review button, "Review all creatives", and it is secondary (no "Review again")',
     (await headBtns.count()) === 1 &&
       (await headBtns.first().innerText()).trim() === 'Review all creatives' &&
       /\bsecondary\b/.test(headClass) &&
@@ -522,7 +522,7 @@ try {
   {
     const cls = (await page.locator('.pagehdr .btn').first().getAttribute('class')) ?? ''
     check(
-      'W3.4 some, not all, need a review: the one button is "Review again (1)", filled, and "Review all creatives" is gone',
+      'some, not all, need a review: the one button is "Review again (1)", filled, and "Review all creatives" is gone',
       (await page.locator('.pagehdr .btn').count()) === 1 &&
         /\bprimary\b/.test(cls) &&
         (await page.locator('.pagehdr').getByRole('button', { name: 'Review all creatives' }).count()) === 0,
@@ -587,7 +587,7 @@ try {
   // ---- 6. a creative that cannot be approved is not offered Approve: the footer gives the reason and the one action that helps
   approvalPosts.length = 0
   const footBlocked = await text('.rv-appr')
-  // The foot no longer repeats the studio's sentence (the polish lane dropped it: the To fix list a few lines above says it); the foot says it cannot be approved yet and offers the fix.
+  // The foot no longer repeats the studio's sentence (it was dropped: the To fix list a few lines above says it); the foot says it cannot be approved yet and offers the fix.
   check(
     "the footer says it cannot be approved yet, and the studio's reason stands in the To fix list of the same detail",
     footBlocked.includes("Can't be approved yet") &&
@@ -1232,7 +1232,7 @@ try {
         const cls = (await page.locator('.pagehdr .btn').first().getAttribute('class')) ?? ''
         const needs = await needReview()
         check(
-          'W3.4 all of them need a review: the one button is "Review all creatives", filled, and there is no "Review again (N)" beside it',
+          'all of them need a review: the one button is "Review all creatives", filled, and there is no "Review again (N)" beside it',
           (await page.locator('.pagehdr .btn').count()) === 1 &&
             (await page.locator('.pagehdr .btn').first().innerText()).trim() === 'Review all creatives' &&
             /\bprimary\b/.test(cls) &&
@@ -1265,7 +1265,7 @@ try {
           ' vs ' +
           after.length
       )
-      // the top bar's tally says the same as the band: these creatives were reviewed, their reviews are out of date, so they "need review"; "Not reviewed" is for creatives nobody reviewed (W3.3)
+      // the top bar's tally says the same as the band: these creatives were reviewed, their reviews are out of date, so they "need review"; "Not reviewed" is for creatives nobody reviewed
       const tallyNow = (await page.locator('.top .tally').innerText()).replace(/\s+/g, ' ').trim()
       check(
         'the top bar\'s tally says "' +

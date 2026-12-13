@@ -33,6 +33,12 @@ private class FileLine(
 
 private val lineBreak = Regex("\r\n|\n|\r")
 
+/** The names of settings the file may be asked to change: upper-case letters, digits and underscores. */
+private val settingName = Regex("[A-Z0-9_]+")
+
+/** True for a control character (0x00 to 0x1F, 0x7F): none may be in a value, since it could end a line or the file. */
+private fun isControl(char: Char): Boolean = char.code <= 0x1F || char.code == 0x7F
+
 /** [text] as its lines with their endings, split where `String.lines()` (the reader's) splits. */
 private fun linesOf(text: String): List<FileLine> {
     val lines = ArrayList<FileLine>()
@@ -115,15 +121,28 @@ class KeyFile(
      * Sets [name] to [value], or removes it when [value] is null; true when the file changed. Throws [KeyFileException]
      * when the file is not plain UTF-8 text (and is left as it was) or cannot be written.
      */
+    fun write(name: String, value: String?): Boolean = writeAll(mapOf(name to value))
+
+    /**
+     * Sets every name of [changes] to its value, or removes it when the value is null, in one change: one temporary
+     * file, one read-back of every name and one move, so that all of them change together or none does. True when the
+     * file changed. Throws [KeyFileException] when the file is not plain UTF-8 text (and is left as it was) or cannot be
+     * written, and, before anything is written, with the reason "BadChange" when a name is not upper-case letters, digits
+     * and underscores or a value holds a control character: the file that holds the provider keys does not depend on
+     * its callers having refused these.
+     */
     @Synchronized
-    fun write(name: String, value: String?): Boolean {
+    fun writeAll(changes: Map<String, String?>): Boolean {
+        if (changes.any { (name, value) -> !settingName.matches(name) || value?.any(::isControl) == true })
+            throw KeyFileException(notText = false, reason = "BadChange")
+
         val text = currentText()
-        val updated = settingChanged(linesOf(text), name, value)
+        val updated = changes.entries.fold(text) { changed, (name, value) -> settingChanged(linesOf(changed), name, value) }
 
         if (updated == text)
             return false
 
-        replaceWith(name, value, updated.toByteArray(Charsets.UTF_8))
+        replaceWith(changes, updated.toByteArray(Charsets.UTF_8))
 
         return true
     }
@@ -179,10 +198,10 @@ class KeyFile(
     }
 
     /**
-     * Writes [bytes] to a temporary file, reads it back and compares it with the file as it should be, moves it over
-     * the file and always removes the temporary file.
+     * Writes [bytes] to a temporary file, reads it back and compares it with the file as it should be after every one of
+     * [changes], moves it over the file and always removes the temporary file.
      */
-    private fun replaceWith(name: String, value: String?, bytes: ByteArray) {
+    private fun replaceWith(changes: Map<String, String?>, bytes: ByteArray) {
         val suffix = Random.nextInt().toUInt().toString(16).padStart(8, '0')
         val temp = path.resolveSibling(path.fileName.toString() + "." + suffix + ".tmp")
 
@@ -192,7 +211,7 @@ class KeyFile(
             Files.write(temp, bytes)
 
             val onDisk = readEnvFile(path)
-            val expected = if (value == null) onDisk - name else onDisk + (name to value)
+            val expected = changes.entries.fold(onDisk) { map, (name, value) -> if (value == null) map - name else map + (name to value) }
 
             if (readEnvFile(temp) != expected)
                 throw KeyFileException(notText = false, reason = "ReadBackDiffers")

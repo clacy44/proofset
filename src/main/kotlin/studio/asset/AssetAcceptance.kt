@@ -24,14 +24,8 @@ import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.render.encodePng
 import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.github.clacy44.creative.studio.workspace.nowIso
-import java.awt.Color
-import java.awt.image.BufferedImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-private val backdropKinds = setOf(AssetKind.BACKGROUND, AssetKind.HERO, AssetKind.LIFESTYLE, AssetKind.PACKSHOT)
-
-private const val PLAIN_BACKDROP_SIDE = 64
 
 /** A picture's new role and the product it is for, as an accept request names them. */
 private class AcceptChoice(
@@ -95,22 +89,6 @@ class AssetAcceptance(
         return AcceptChoice(role, productId)
     }
 
-    /**
-     * 400 unless [asset] can be what [role] says: a cut-out for the product, a picture of a place for the backdrop; any
-     * picture can be the hero.
-     */
-    private fun requireFitsRole(role: AcceptRole, asset: Asset) {
-        when (role) {
-            AcceptRole.HERO -> {}
-            AcceptRole.PRODUCT -> if (asset.kind != AssetKind.CUTOUT || asset.cutout == null) {
-                throw badRequest("Only a picture the studio cut out can be the product. Choose Remove background on it first.")
-            }
-            AcceptRole.BACKDROP -> if (asset.kind !in backdropKinds) {
-                throw badRequest("Only a background, hero, lifestyle or packshot picture can be the backdrop.")
-            }
-        }
-    }
-
     /** [campaign] saved with [asset] in the role [choice] gives it; a backdrop made for it goes if the save fails. */
     private suspend fun withPicture(campaign: Campaign, asset: Asset, choice: AcceptChoice): Campaign {
         if (campaign.brandId != asset.brandId)
@@ -141,7 +119,7 @@ class AssetAcceptance(
             }
             AcceptRole.BACKDROP -> {
                 if (current.productAssetId == null)
-                    throw conflict("not_separate", "This product is one photograph. Separate it into a product and a backdrop first.")
+                    throw conflict("not_separate", NOT_SEPARATE_MESSAGE)
 
                 current.copy(backdropAssetId = asset.id)
             }
@@ -165,12 +143,7 @@ class AssetAcceptance(
      */
     private suspend fun plainBackdrop(campaign: Campaign, product: Product, cutout: Asset): Asset {
         val color = resolveColor("brand:surface", renderContexts.forBrand(campaign.brandId).tokens)
-        val image = BufferedImage(PLAIN_BACKDROP_SIDE, PLAIN_BACKDROP_SIDE, BufferedImage.TYPE_INT_RGB)
-        val graphics = image.createGraphics()
-        graphics.color = Color(color.red, color.green, color.blue)
-        graphics.fillRect(0, 0, PLAIN_BACKDROP_SIDE, PLAIN_BACKDROP_SIDE)
-        graphics.dispose()
-
+        val image = plainBackdropImage(color)
         val hex = "#%02X%02X%02X".format(color.red, color.green, color.blue)
         val draft = AssetDraft(
             name = "${product.name} plain backdrop".take(MAX_ASSET_NAME),

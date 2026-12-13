@@ -88,7 +88,7 @@ internal fun brandedWeight(family: String, templateWeight: Int, tokens: BrandTok
 /** PRIMARY -> "logo/primary", and "logo/<variant>" for the others (used when brand.json names the file). */
 val defaultLogoRefs: Map<LogoVariant, String> = LogoVariant.entries.associateWith { "logo/${it.name.lowercase()}" }
 
-/** Builds the tokens from a loaded brand kit, deriving the colors brand.json does not give (D.2). */
+/** Builds the tokens from a loaded brand kit, deriving the colors brand.json does not give. */
 fun brandTokens(kit: BrandKit, logoRefs: Map<LogoVariant, String> = defaultLogoRefs, revision: Long = 0): BrandTokens {
     val accent = kit.accentColor
     val onPrimary = kit.textColor

@@ -8,7 +8,7 @@ The studio made these corrections; keep them:
 These shapes passed every check and are kept exactly as they are; a change you make to them is ignored: skyscraper, square and landscape. The type, the type set and the headline accent are kept as they are too.
 Rewrite only these shapes:
 tall
-1. tall text area: panel 3 crosses it; the panel must cover all of the area or none of it
+1. tall text area: panel 3 crosses it; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort
 2. tall picture (Vertical story 1080x1920): the product is drawn at 9 percent of the height; keep it at 12 or more
 3. Vertical story 1080×1920 (tall, en and es-MX, campaign and limit copy): copy too close: cta and legal are 6.4 px apart
 4. tall legal area: it is 3 wide and 1 high; use at least 4 wide and 1 high
@@ -16,6 +16,7 @@ portrait
 1. portrait picture: opaque panels over it cover 60 percent of it; keep that to 50 or less
 2. Portrait social 1080×1350 (portrait, en, campaign copy): headline: the text does not fit its box
 Faults beyond these are left out of the list; the studio judges every check again on your answer.
+Mend each fault by keeping what you drew: slide a device along its edge, shrink it or lower its opacity before you move it elsewhere, and leave a device out only when nothing else mends the fault.
 The studio set zoom and focus of the photograph in tall and portrait; change the windows, not zoom or focus.
 
 The smallest window of each shape named above, which the studio fits the photograph to:

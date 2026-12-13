@@ -25,6 +25,7 @@ import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.redactConfigured
+import kotlin.math.roundToLong
 
 /**
  * What a production's "design" field asks for: [AUTO] designs when the campaign has no made design, [NEW] designs
@@ -63,13 +64,30 @@ internal sealed interface DesignStep {
     ) : DesignStep
 }
 
-/** The design the model made and the proof's own counts of what it left out and squeezed, as the stage saved it. */
+/**
+ * The design the model made and the proof's own counts of what it left out and squeezed, as the stage saved it, with
+ * the same counts for the campaign's own words alone ([campaignDropped], [campaignSqueezed]: what the person will see)
+ * and the richness of the design: [richness], the [standard] of its plan type and the [gain] over it, which is what
+ * [chooseDesign] reads. [measured] is false when the richness could not be measured (or was not to be, in a job that
+ * was cancelled): the numbers are then nothing, and [chooseDesign] puts the design after the measured ones. [alikeEarlier]
+ * is true for a design that looks like one already made for the campaign although it was asked once not to: [chooseDesign] puts it after the designs that do not.
+ * [arrangementNote] is the one true sentence for the design's card when the stage found its arrangement the same as another
+ * design's at many sizes and did what it may about it (see [arrangementNoteOf]), and null when it found no such likeness.
+ */
 internal class SavedDesign(
     val layoutId: String,
     val index: Int,
     val name: String,
     val dropped: Int,
-    val squeezed: Int
+    val squeezed: Int,
+    val campaignDropped: Int,
+    val campaignSqueezed: Int,
+    val richness: Double,
+    val standard: Double,
+    val gain: Double,
+    val measured: Boolean,
+    val alikeEarlier: Boolean,
+    val arrangementNote: String? = null
 )
 
 /**
@@ -83,13 +101,67 @@ internal class DesignAsk(
     val stopped: Int = 0
 )
 
+/** How many items of the campaign's own words a design may leave out beyond the design that leaves out the fewest. */
+internal const val MAX_DROPPED_SLACK = 2
+
+/** The difference of two gains that is more than the noise of the richness measure. */
+internal const val RICHNESS_STEP = 0.05
+
+private const val MILLIS = 1000.0
+
 /**
- * The order the saved designs are tried in: the fewest left out, then the fewest squeezed, then the lowest candidate
- * number.
+ * The order the saved designs are tried in. The designs that leave out at most [MAX_DROPPED_SLACK] items of the
+ * campaign's own words more than the one that leaves out the fewest come first, the designs that do not look like one
+ * made earlier for the campaign ([SavedDesign.alikeEarlier]) before the ones that do, the measured ones before the ones
+ * whose richness was not measured, richest first by the gain over the standard design of their plan type (gains in the
+ * same step of [RICHNESS_STEP], counted in thousandths, are a tie), then the fewest left out, then the fewest squeezed,
+ * then the lowest candidate number. A design that leaves out more is never preferred for being richer: the others
+ * follow, the fewest left out first, then the fewest squeezed, then the richest, then the lowest number. With a
+ * density [band] (a range of gains) the closest gain to the band comes first among the first group, and a gain inside
+ * the band is closest.
  */
-internal fun chooseDesign(saved: List<SavedDesign>): List<SavedDesign> = saved.sortedWith(
-    compareBy({ it.dropped }, { it.squeezed }, { it.index })
-)
+internal fun chooseDesign(
+    saved: List<SavedDesign>,
+    band: ClosedFloatingPointRange<Double>? = null
+): List<SavedDesign> {
+    val least = saved.minOfOrNull { it.campaignDropped } ?: return emptyList()
+    val (close, rest) = saved.partition { it.campaignDropped <= least + MAX_DROPPED_SLACK }
+    val byGain = compareBy<SavedDesign>(
+        { it.alikeEarlier },
+        { !it.measured },
+        { gainRank(it.gain, band) },
+        { it.campaignDropped },
+        { it.campaignSqueezed },
+        { it.index }
+    )
+    val byCompleteness = compareBy<SavedDesign>({ it.campaignDropped }, { it.campaignSqueezed })
+        .thenByDescending { it.gain }
+        .thenBy { it.index }
+
+    return buildList {
+        addAll(close.sortedWith(byGain))
+        addAll(rest.sortedWith(byCompleteness))
+    }
+}
+
+/** True when [difference] between two gains is more than one [RICHNESS_STEP], counted in thousandths like [stepsOf]. */
+internal fun exceedsStep(difference: Double): Boolean = (difference * MILLIS).roundToLong() > (RICHNESS_STEP * MILLIS).roundToLong()
+
+/** How far down the order a design with [gain] stands: richer is lower, or nearer the [band] is lower. */
+private fun gainRank(gain: Double, band: ClosedFloatingPointRange<Double>?): Long = when (band) {
+    null -> -stepsOf(gain)
+    else -> stepsOf(distanceToBand(gain, band))
+}
+
+/** The distance of [value] from [band]: nothing inside it, else the distance to the nearer end. */
+internal fun distanceToBand(value: Double, band: ClosedFloatingPointRange<Double>): Double = when {
+    value < band.start -> band.start - value
+    value > band.endInclusive -> value - band.endInclusive
+    else -> 0.0
+}
+
+/** How many whole [RICHNESS_STEP]s [value] holds, counted in thousandths so that a gain on a step is on it. */
+private fun stepsOf(value: Double): Long = (value * MILLIS).roundToLong().floorDiv((RICHNESS_STEP * MILLIS).roundToLong())
 
 /**
  * The design the production is checked and built with before the stage has run: the fallback's for a stage that is

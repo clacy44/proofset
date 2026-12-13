@@ -83,7 +83,7 @@ data class Provenance(
     val provider: String? = null, // "gemini" | "openai" | "placeholder"
     val model: String? = null,
     val prompt: String? = null, // the full prompt sent
-    val creativePrompt: String? = null, // the editable part of it (H.1), so "Regenerate" can start from it
+    val creativePrompt: String? = null, // the editable part of it, so "Regenerate" can start from it
     val shape: String? = null, // "1:1" | "9:16" | "16:9"
     val jobId: String? = null,
     val pipelineKey: String? = null, // "<productId>/generated-1x1-ab12cd34.jpg": the name the pipeline reuses it by

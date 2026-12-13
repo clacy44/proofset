@@ -35,7 +35,7 @@ private const val WORKED_DIAGONAL = "src/main/resources/layouts/worked/diagonal.
 private const val LIVE_ARCH = "src/test/resources/layout-live-batch/live-batch-arch-product-too-small-in-tall-and-portrait.json"
 private const val LIVE_DIAGONAL = "src/test/resources/layout-live-batch/live-batch-diagonal-panels-over-the-product-in-five-shapes.json"
 private const val LIVE_ORBIT = "src/test/resources/layout-live-batch/live-batch-orbit-product-too-small-in-tall-portrait-and-square.json"
-private const val STRIP = "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json"
+private const val STRIP = "src/test/resources/layout-plans/recorded-run-product-cut-to-a-strip.json"
 
 private fun Area.holds(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
 

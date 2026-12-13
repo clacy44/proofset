@@ -22,6 +22,11 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.decorShapes
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.isDecor
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
+import io.github.clacy44.creative.pipeline.template.plan.direct.law.headlineTiltsIn
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.AccentFace
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.Arrangement
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.HeadlineTilt
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.loudStyles
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.Panel
@@ -76,8 +81,9 @@ internal class Refusal(val sentence: String) : Exception(sentence)
 
 /**
  * Check 9: turns a plan that passed [checkPlan] into a template of the format the four built-in families use, or says
- * why it cannot. A pure function: the same [plan] and [id] give the same template, bit for bit. Nothing here takes a
- * number from the plan that is not a whole number of twelfths or a fixed word, so every length written is one this file
+ * why it cannot. A pure function: the same [plan] and [id] give the same template, bit for bit. The numbers taken from the plan
+ * are whole numbers of twelfths and fixed words, and, for the story of a plan the studio stored, three decimals that the rules hold to
+ * their ranges (the crop's two anchor fractions and the logo scale: PlanStory.kt), so every other length written is one this file
  * chose. [id] must be a template id (lowercase letters and digits joined by single hyphens). A plan that was not
  * checked may be refused here with the sentence the check would have given, and a plan that was never going to compile
  * is refused with a sentence rather than an exception.
@@ -98,24 +104,26 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
                     landscape = plan.layouts.landscape,
                     devices = plan.banners.devicesOf(shape),
                     shape = shape,
-                    line = lineWidth(plan.typeSet)
+                    line = lineWidth(plan.typeSet),
+                    angle = plan.angle
                 )
-                val toned = drawn.inToneOf(plan.layouts.landscape)
+                // A directed design's button has its own corners at every size: the family's banner, which the strip and the wide sizes fall back to, takes them too.
+                val cornered = if (plan.direction != null) drawn.withButtonCorners(plan.layouts.landscape.button) else drawn
+                val toned = cornered.inToneOf(plan.layouts.landscape)
 
                 toned.copy(bannerPicture = BannerPicture(share))
             } else {
                 compileShape(
                     shape = shape,
                     layout = layout,
-                    base = baseLayout,
+                    base = baseLayout.withStylesFrom(base.layouts.getValue(AspectClass.WIDE)),
                     type = plan.type,
-                    typeSet = plan.typeSet
+                    typeSet = plan.typeSet,
+                    angle = plan.angle
                 )
             }
 
-            val typed = withTypeSet(designed, plan.typeSet, shape)
-
-            withHeadlineAccent(typed, plan.headlineAccent)
+            plan.anchored(plan.styled(designed, shape), shape)
         }
 
         Template(
@@ -124,7 +132,10 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
             description = plan.idea.ifBlank { "A layout made from a plan on the ${base.name} family." },
             categories = base.categories,
             layouts = layouts,
-            virtualFrame = true
+            virtualFrame = true,
+            story = compiledStory(plan, base),
+            directed = plan.direction != null,
+            productBreaksOut = plan.direction?.let { it.arrangement == Arrangement.SPLIT && it.style in loudStyles } == true
         )
     } catch (e: Refusal) {
         return PlanResult.Refused(listOf(e.sentence))
@@ -141,12 +152,23 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
     return if (problems.isEmpty()) PlanResult.Ok(template) else PlanResult.Refused(problems.map { "compile: $it" })
 }
 
-private fun compileShape(
+/** [layout], compiled for [shape], in the plan's type set and with its headline accent. */
+internal fun LayoutPlan.styled(layout: ClassLayout, shape: AspectClass): ClassLayout {
+    val accented = withHeadlineAccent(withTypeSet(layout, typeSet, shape), headlineAccent, direction?.type?.accentFace ?: AccentFace.SAME)
+
+    // Only a loud style tilts: the direction of a quiet style that wrote "tilted" is compiled level, and the laws say so in the notes (typeNotes).
+    val tilt = direction?.takeIf { it.style in loudStyles }?.type?.tilt ?: HeadlineTilt.LEVEL
+
+    return withHeadlineTilt(accented, headlineTiltsIn(shape, tilt))
+}
+
+internal fun compileShape(
     shape: AspectClass,
     layout: ShapeLayout,
     base: ClassLayout,
     type: PlanType,
-    typeSet: TypeSet
+    typeSet: TypeSet,
+    angle: Int
 ): ClassLayout {
     val where = shape.word
     val textOn = underColor(
@@ -249,7 +271,8 @@ private fun compileShape(
                     shape = shape,
                     layout = layout,
                     type = type,
-                    line = lineWidth(typeSet)
+                    line = lineWidth(typeSet),
+                    angle = angle
                 )
             else
                 listOf(panelShape(i + 1, panel, lineWidth(typeSet)))
@@ -258,7 +281,8 @@ private fun compileShape(
         logo = logoBox(base, layout.logo),
         stacks = stacks,
         badge = layout.badge?.let { badgeSpec(it, base) },
-        dropOrder = listOf("badge", "subheadline", "eyebrow", "legal")
+        dropOrder = listOf("badge", "subheadline", "eyebrow", "legal"),
+        seam = seamSpec(shape, layout)
     )
 }
 

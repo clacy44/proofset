@@ -2,6 +2,8 @@ package io.github.clacy44.creative.pipeline.render.draw
 
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.AccentTarget
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.render.RenderedDocument
@@ -10,10 +12,16 @@ import io.github.clacy44.creative.pipeline.render.doc
 import io.github.clacy44.creative.pipeline.render.migasolContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.render.rgbAt
+import io.github.clacy44.creative.pipeline.render.text.SCRIPT_FAMILY
 import io.github.clacy44.creative.pipeline.render.textLayer
 import java.awt.Color
+import java.awt.image.BufferedImage
+import java.nio.file.Files
+import java.nio.file.Path
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -114,6 +122,169 @@ class RendererAccentTest {
         assertEquals(1, accentLineIndex(listOf(10.0, 20.0), AccentLine.LAST))
         assertEquals(1, accentLineIndex(listOf(0.0, 10.0, 20.0, 0.0), AccentLine.FIRST))
         assertEquals(2, accentLineIndex(listOf(0.0, 10.0, 20.0, 0.0), AccentLine.LAST))
+    }
+
+    @Test
+    fun `the middle line is the one at half the count of the lines that have words, and a text on fewer than three lines has none`() {
+        assertNull(accentLineIndex(emptyList(), AccentLine.MIDDLE))
+        assertNull(accentLineIndex(listOf(10.0), AccentLine.MIDDLE))
+        assertNull(accentLineIndex(listOf(10.0, 20.0), AccentLine.MIDDLE))
+        assertNull(accentLineIndex(listOf(10.0, 20.0, 0.0), AccentLine.MIDDLE))
+        assertEquals(1, accentLineIndex(listOf(10.0, 20.0, 30.0), AccentLine.MIDDLE))
+        assertEquals(2, accentLineIndex(listOf(10.0, 20.0, 30.0, 40.0), AccentLine.MIDDLE))
+        assertEquals(2, accentLineIndex(listOf(0.0, 10.0, 20.0, 30.0, 0.0), AccentLine.MIDDLE))
+    }
+
+    @Test
+    fun `the middle line of a headline on three lines is drawn in the accent color and the first and the last in the text color`() {
+        val layer = layer(300.0, TextAccent(AccentLine.MIDDLE, "#FF0000"))
+        val rendered = render(layer)
+        val lines = linesOf(rendered, layer)
+        assertTrue(lines >= 3, "lines: " + lines)
+
+        for (i in 0 until lines) {
+            if (i == lines / 2) {
+                assertTrue(inBand(rendered, layer, i, ::isRed) > 50, "red pixels in the middle line")
+                assertEquals(0, inBand(rendered, layer, i, ::isBlack), "black pixels in the middle line")
+            } else {
+                assertTrue(inBand(rendered, layer, i, ::isBlack) > 50, "black pixels in line " + i)
+                assertEquals(0, inBand(rendered, layer, i, ::isRed), "red pixels in line " + i)
+            }
+        }
+    }
+
+    @Test
+    fun `a headline on two lines is drawn in one color when the accent says middle, the same pixels as without an accent`() {
+        val withAccent = layer(520.0, TextAccent(AccentLine.MIDDLE, "#FF0000"))
+        val drawn = render(withAccent)
+        assertEquals(2, linesOf(drawn, withAccent))
+        val reference = render(layer(520.0, null)).image
+        for (y in 0 until reference.height) for (x in 0 until reference.width) assertEquals(
+            reference.argb(x, y),
+            drawn.image.argb(x, y),
+            "pixel " + x + "," + y
+        )
+    }
+
+    @Test
+    fun `one headline of three lines is drawn with the accent on the first, the middle and the last line, and the sheet is written for the eye`() {
+        val accents = listOf(AccentLine.FIRST, AccentLine.MIDDLE, AccentLine.LAST)
+        val drawn = accents.map { render(layer(300.0, TextAccent(it, "#FF0000"))).image }
+
+        for ((i, line) in accents.withIndex()) {
+            val layer = layer(300.0, TextAccent(line, "#FF0000"))
+            val rendered = render(layer)
+            assertEquals(3, linesOf(rendered, layer), line.name)
+
+            for (band in 0 until 3)
+                assertEquals(band == i, inBand(rendered, layer, band, ::isRed) > 50, line.name + " line " + band)
+        }
+
+        val sheet = BufferedImage(drawn.sumOf { it.width }, drawn.maxOf { it.height }, BufferedImage.TYPE_INT_RGB)
+        val g = sheet.createGraphics()
+        var left = 0
+
+        for (image in drawn) {
+            g.drawImage(image, left, 0, null)
+            left += image.width
+        }
+
+        g.dispose()
+        val file = Path.of("build/ab/after/accent-lines.png")
+        Files.createDirectories(file.parent)
+        ImageIO.write(sheet, "png", file.toFile())
+    }
+
+    private fun wordAccent(target: AccentTarget, font: FontRef? = null) = TextAccent(AccentLine.LAST, "#FF0000", target, font)
+
+    /** The columns [test] holds in the band of line [index], or null when none does. */
+    private fun columnsOf(rendered: RenderedDocument, layer: Layer.Text, index: Int, test: (Color) -> Boolean): IntRange? {
+        val text = rendered.metrics.getValue(layer.id).text!!
+        val baseline = text.baselines[index]
+        val top = (baseline - 0.7 * text.fontSize).toInt()
+        val columns = (layer.x.toInt() until (layer.x + layer.width).toInt()).filter { x ->
+            (top..baseline.toInt()).any { y -> test(rendered.image.rgbAt(x, y)) }
+        }
+
+        return if (columns.isEmpty()) null else columns.first()..columns.last()
+    }
+
+    @Test
+    fun `the last word of a headline on one line is drawn in the accent color and the words before it in the text color`() {
+        val layer = layer(2000.0, wordAccent(AccentTarget.LAST_WORD))
+        val rendered = render(layer)
+        assertEquals(1, linesOf(rendered, layer))
+        val red = columnsOf(rendered, layer, 0, ::isRed)!!
+        val black = columnsOf(rendered, layer, 0, ::isBlack)!!
+        assertTrue(inBand(rendered, layer, 0, ::isRed) > 50, "red pixels in the last word")
+        assertTrue(black.last < red.first, "the black words end before the red one begins: $black $red")
+    }
+
+    @Test
+    fun `the first word is the accent word when the accent says first word, and the words after it keep the text color`() {
+        val layer = layer(2000.0, wordAccent(AccentTarget.FIRST_WORD))
+        val rendered = render(layer)
+        val red = columnsOf(rendered, layer, 0, ::isRed)!!
+        val black = columnsOf(rendered, layer, 0, ::isBlack)!!
+        assertTrue(red.last < black.first, "the red word ends before the black ones begin: $red $black")
+    }
+
+    @Test
+    fun `a word accent colors the word wherever the lines break, and no other line has any of its color`() {
+        for ((target, accented) in listOf(AccentTarget.FIRST_WORD to 0, AccentTarget.LAST_WORD to 2)) {
+            val layer = layer(300.0, wordAccent(target))
+            val rendered = render(layer)
+            assertEquals(3, linesOf(rendered, layer), target.name)
+
+            for (band in 0 until 3) {
+                assertEquals(band == accented, inBand(rendered, layer, band, ::isRed) > 50, target.name + " red in line " + band)
+                assertEquals(band != accented, inBand(rendered, layer, band, ::isBlack) > 50, target.name + " black in line " + band)
+            }
+        }
+    }
+
+    @Test
+    fun `a headline of one word is drawn in one color when the accent names a word, the same pixels as without an accent`() {
+        val one = textLayer("headline", "Golden", 20.0, 20.0, 600.0, 420.0, 64.0, weight = 800)
+        val plain = render(one).image
+        for (target in listOf(AccentTarget.FIRST_WORD, AccentTarget.LAST_WORD)) {
+            val drawn = render(one.copy(accent = wordAccent(target, FontRef(SCRIPT_FAMILY, 400)))).image
+
+            for (y in 0 until plain.height)
+                for (x in 0 until plain.width)
+                    assertEquals(plain.argb(x, y), drawn.argb(x, y), "pixel $x,$y")
+        }
+    }
+
+    @Test
+    fun `a word in the script face is drawn in the accent color on the line of the others, the others unchanged, and the sheet is written for the eye`() {
+        val plain = layer(2000.0, wordAccent(AccentTarget.LAST_WORD))
+        val script = layer(2000.0, wordAccent(AccentTarget.LAST_WORD, FontRef(SCRIPT_FAMILY, 400)))
+        val a = render(plain)
+        val b = render(script)
+        assertEquals(1, linesOf(b, script))
+        val blackA = columnsOf(a, plain, 0, ::isBlack)!!
+        val blackB = columnsOf(b, script, 0, ::isBlack)!!
+        assertEquals(blackA, blackB, "the words before the accent word are where they were")
+        assertTrue(inBand(b, script, 0, ::isRed) > 50, "red pixels in the script word")
+        assertTrue(columnsOf(b, script, 0, ::isRed)!!.first > blackB.last)
+        val sheet = BufferedImage(a.image.width + b.image.width, maxOf(a.image.height, b.image.height), BufferedImage.TYPE_INT_RGB)
+        val g = sheet.createGraphics()
+        g.drawImage(a.image, 0, 0, null)
+        g.drawImage(b.image, a.image.width, 0, null)
+        g.dispose()
+        val file = Path.of("build/ab/after/accent-words.png")
+        Files.createDirectories(file.parent)
+        ImageIO.write(sheet, "png", file.toFile())
+    }
+
+    @Test
+    fun `an accent shows a line by the lines that have words and a word by the words of the text`() {
+        val widths = listOf(10.0, 20.0)
+        assertTrue(accentShown(TextAccent(AccentLine.LAST, "#FF0000"), "a b", widths))
+        assertFalse(accentShown(TextAccent(AccentLine.LAST, "#FF0000"), "a b", listOf(10.0)))
+        assertTrue(accentShown(wordAccent(AccentTarget.LAST_WORD), "a b", listOf(10.0)), "a word accent needs no second line")
+        assertFalse(accentShown(wordAccent(AccentTarget.LAST_WORD), "a", widths), "a text of one word has no word to set apart")
     }
 
     @Test

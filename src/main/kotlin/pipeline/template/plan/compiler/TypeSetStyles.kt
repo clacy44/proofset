@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan.compiler
 import io.github.clacy44.creative.pipeline.document.style.TextTransform
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.render.text.SCRIPT_FAMILY
+import io.github.clacy44.creative.pipeline.render.text.SCRIPT_HEADLINE_SCALE
 import io.github.clacy44.creative.pipeline.template.LengthUnit
 import io.github.clacy44.creative.pipeline.template.parseLength
 import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
@@ -125,23 +126,24 @@ internal val typeSetStyles: Map<TypeSet, TypeSetStyle> = mapOf(
 )
 
 /**
- * How much larger than the family's headline a script headline is set, at most: it still shrinks to the family's own
- * minimum when the column is tight.
- */
-private const val SCRIPT_HEADLINE_SCALE = 1.2
-
-/**
  * How much larger than the family's eyebrow a kicker sets it, at most: it still shrinks to the family's own minimum
  * when the column is tight.
  */
 private const val KICKER_EYEBROW_SCALE = 1.6
 
 /**
- * A slot type with this one's weight and face alone, which leaves the family's case, spacing, line height and space
- * before the slot as they are: the strip is one or two lines high, where capitals and tracking would not keep 40
- * characters on the page, so its headline takes only the weight of the set. (The skyscraper's eyebrow is not cut down
- * this far: it keeps the set's weight and case but no tracking, because tracked capitals of a 15-letter eyebrow do not
- * fit the 106 px column at the 9 px floor; see [withType].)
+ * A slot type with this one's face, weight, case, line height and space before the slot, and the family's own tracking and scale: a size
+ * set reads as one design, so the headline of the strip is in the set's case like every other size's (poster, editorial, kicker and caps
+ * set capitals in all of them). Tracking stays the family's because tracked capitals would not keep 40 characters on the page of a strip,
+ * and the scale stays 1.0 because the script set's larger headline does not fit the strip's height. (The skyscraper's eyebrow keeps the
+ * set's weight and case but no tracking, because tracked capitals of a 15-letter eyebrow do not fit the 106 px column at the 9 px floor;
+ * see [withType].)
+ */
+internal fun SlotType.inStrip() = copy(tracking = null, scale = 1.0)
+
+/**
+ * A slot type with this one's weight and face alone, which leaves the family's case, spacing, line height and space before the slot as they
+ * are: the type a strip falls back to when the set's case does not fit its words (the strip's last try, LayoutStacks.kt).
  */
 internal fun SlotType.weightOnly() = SlotType(weight = weight, font = font)
 

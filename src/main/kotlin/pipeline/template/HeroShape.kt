@@ -8,7 +8,7 @@ import kotlin.math.ln
 private const val TIE = 1e-9
 
 /**
- * The generated hero shape a format uses (C.9): of the shapes in [available], the one whose width over height is
+ * The generated hero shape a format uses: of the shapes in [available], the one whose width over height is
  * nearest to [windowAspect], the hero window's own width over height, compared on a logarithmic scale so that 2:1 and
  * 1:2 are equally far from 1:1. A tie goes to the square. With one shape available (`--hero single`) it is that shape.
  */

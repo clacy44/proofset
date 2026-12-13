@@ -3,7 +3,7 @@ import type { BadgeStatus } from '../../ui'
 import { jobTitle } from '../../pictures/generateModel'
 
 /**
- * One name for a job, for every kind (ruling G3): "N creatives created" with the studio's own count of them ("No creatives
+ * One name for a job, for every kind: "N creatives created" with the studio's own count of them ("No creatives
  * created" when it counted none, "Creatives created" for an old job that carries no count; by status first: "Creating
  * creatives" while it runs, "Create creatives" when it failed or was cancelled with no count), "Hero pictures" with the
  * product's name when the caller can give one (never its identifier, and none when the name is unknown), and "Export".

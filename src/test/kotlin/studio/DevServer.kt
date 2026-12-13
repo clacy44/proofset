@@ -15,12 +15,13 @@ private const val EXAMPLES_PROPERTY = "dev.examples"
 private const val WEB_PROPERTY = "dev.web"
 
 private val usage = """
-    Usage: dev-server [--workspace <folder>] [--port <number>] [--web <folder>] [--examples <folder>]
+    Usage: dev-server [--workspace <folder>] [--port <number>] [--web <folder>] [--examples <folder>] [--local]
 
       --workspace  where campaigns, brands and assets are kept (default: workspace)
       --port       the port to listen on, on 127.0.0.1 only (default: $DEFAULT_PORT)
       --web        the built front end to serve (default: none, the API only)
       --examples   the folder the first start is seeded from (default: examples)
+      --local      keep the workspace in the folder even when the settings name an S3_BUCKET (no AWS is used)
 
     The installed script (build/dev/bin/dev-server) defaults --examples and --web to the repository's examples and studio-web/dist
     folders, so it starts from any working directory. The workspace and the .env file stay relative to the working directory.
@@ -30,7 +31,7 @@ private val usage = """
 class StudioUsageException(message: String) : Exception(message)
 
 /**
- * Reads `--flag value` and `--flag=value`. A flag that is absent falls back to [defaultExamples] and [defaultWeb].
+ * Reads `--flag value`, `--flag=value` and the switch `--local`. A flag that is absent falls back to [defaultExamples] and [defaultWeb].
  * Throws [StudioUsageException] for an unknown flag, a missing value or a bad port.
  */
 fun parseStudioArgs(
@@ -39,9 +40,16 @@ fun parseStudioArgs(
     defaultWeb: Path? = null
 ): StudioConfig {
     val values = mutableMapOf<String, String>()
+    var localOnly = false
     var i = 0
 
     while (i < args.size) {
+        if (args[i] == "--local") {
+            localOnly = true
+            i++
+            continue
+        }
+
         val flag = args[i].substringBefore("=")
 
         if (flag !in setOf("--workspace", "--port", "--web", "--examples"))
@@ -58,7 +66,8 @@ fun parseStudioArgs(
         workspace = Path.of(values["--workspace"] ?: "workspace"),
         port = port ?: DEFAULT_PORT,
         web = values["--web"]?.let { Path.of(it) } ?: defaultWeb,
-        examples = values["--examples"]?.let { Path.of(it) } ?: defaultExamples
+        examples = values["--examples"]?.let { Path.of(it) } ?: defaultExamples,
+        localOnly = localOnly
     )
 }
 
@@ -92,7 +101,7 @@ fun main(args: Array<String>) {
     }
 
     val app = try {
-        openStudio(config, Path.of(".env"))
+        openStudio(config, Path.of(".env"), config.localOnly)
     } catch (e: SeedException) {
         System.err.println("dev-server: ${e.message}")
         exitProcess(1)

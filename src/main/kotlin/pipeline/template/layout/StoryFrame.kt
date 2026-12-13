@@ -39,35 +39,17 @@ internal fun layoutFormatOf(format: Format): Format = virtualFormatOf(format) ?:
 fun layoutClassOf(format: Format): AspectClass = aspectClassOf(layoutFormatOf(format))
 
 /**
- * The class whose layout [template] draws at [format]: [layoutClassOf] for a template that takes the virtual frame,
- * [aspectClassOf] of the size for any other (a built-in family lays the story out as a tall size).
+ * The class whose layout [template] draws at [format] ([layoutSetupOf]): the class of the virtual frame for a template
+ * that takes one and has no story (the story is square), else [aspectClassOf] of the size (a built-in family lays the
+ * story out as a tall size, and so does a story of a plan's own).
  */
-fun layoutClassOf(template: Template, format: Format): AspectClass =
-    if (template.virtualFrame) layoutClassOf(format) else aspectClassOf(format)
+fun layoutClassOf(template: Template, format: Format): AspectClass = aspectClassOf(layoutSetupOf(template, format).format)
 
 /**
- * The part of [format]'s artboard that [template]'s layout is built for: the virtual frame, set below the covered top
- * band, where the template takes one; else the whole artboard.
+ * The part of [format]'s artboard that [template]'s layout is built for ([layoutSetupOf]): the virtual frame, set below
+ * the covered top band, where the template takes one; else the whole artboard.
  */
-internal fun layoutArtboardOf(template: Template, format: Format): Box {
-    val virtual = if (template.virtualFrame) virtualFormatOf(format) else null
-
-    return if (virtual == null) {
-        Box(
-            x = 0.0,
-            y = 0.0,
-            width = format.width.toDouble(),
-            height = format.height.toDouble()
-        )
-    } else {
-        Box(
-            x = 0.0,
-            y = checkNotNull(format.safeArea).top,
-            width = virtual.width.toDouble(),
-            height = virtual.height.toDouble()
-        )
-    }
-}
+internal fun layoutArtboardOf(template: Template, format: Format): Box = layoutSetupOf(template, format).artboard
 
 private const val MIN_VIRTUAL_HEIGHT = 16
 
@@ -87,18 +69,17 @@ internal fun buildInVirtualFrame(
     format: Format,
     content: CreativeContent,
     tokens: BrandTokens,
-    fonts: FontRegistry
+    fonts: FontRegistry,
+    options: BuildOptions = BuildOptions(),
+    tilted: Boolean = false
 ): BuildResult {
     val virtual = checkNotNull(virtualFormatOf(format)) {
         "a format with no safe area of its own has no virtual frame"
     }
-    val built = buildDocument(
-        template = template,
-        format = virtual,
-        content = content,
-        tokens = tokens,
-        fonts = fonts
-    )
+    // The frame's own build is decided as buildDocument decides it, with the options of the build it stands in for, except the angle, which the caller decides for
+    // the whole size (tiltDecided).
+    // The virtual frame is the story's: its photograph is only moved down, and is never drawn closer ([closerAdmits]).
+    val built = floorDecided(template, virtual, content, tokens, fonts, options.withoutCloser(), tilted).second
 
     return when (built) {
         is BuildResult.Failed -> built

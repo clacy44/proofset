@@ -40,8 +40,13 @@ family: "arch": write "type": "arch"
 typeSet: write "typeSet": "caps"
 the words sit on: surface (#FDF2E2, light) in every shape
 button: accent
+the words: aligned left in all five shapes
+the logo: topLeft in every shape
+the button: "shape": "pill", "icon": "arrow" in every shape
+the photograph: tone "none" in every shape
+The studio writes the alignment, the logo place, the button form, the type set and the tone of this candidate itself; spend your answer on where the picture goes, where the words go and what the decoration is.
 A light page; the photograph stands whole in a tall arch window, the decoration of your motif rises behind it, and a badge, where the campaign has badge words, sits on the arch's shoulder. Picture on the right in square and landscape, above the words in tall, portrait and skyscraper.
-The other candidates of this request are a "diagonal" layout with the words on primary in the "poster" type set and an "orbit" layout with the words on accent in the "kicker" type set; yours must not look like them.
+The other candidates of this request are a "diagonal" layout with the words on primary in the "poster" type set and an "orbit" layout with the words on accent in the "editorial" type set; yours must not look like them: theirs put the picture on the left and on top in square, with the words aligned right and centered.
 motif: rounds: use at least two of ellipse, arch, circle, ring, arcs in each of square, portrait and landscape and at least one in tall and skyscraper, and none of the words of another motif but texture marks. Repeat circles at three sizes: a ring or arcs running off a corner of the artboard, and small dots that echo the picture's window.
 ground: windowed: the photograph is in a window with a mask of arch, archOutlined, circle, circleOutlined, ellipse, framed, and the words sit on the background, in square, portrait and landscape.
 The studio refuses an answer that does not have this ground in square, portrait and landscape.

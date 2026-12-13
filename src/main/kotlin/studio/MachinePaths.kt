@@ -15,7 +15,7 @@ private val unixPath = Regex("(?<![\\w.:/\\\\-])/(?:home|Users|tmp|var|srv|etc|o
 /**
  * THE one scrub for the folders of this machine. A message that is written for a person (an answer's error, a job's
  * event or failure, a reason kept in an export's record) may carry a path from a loader, the pipeline or an exception;
- * on the owner's machine that path holds a user name, and it would show on the studio's page. [hide] replaces the
+ * on a user's machine that path holds a user name, and it would show on the studio's page. [hide] replaces the
  * folders the studio was started with (workspace, examples, web) and those of the machine it runs on (home, temporary
  * files) by a label, and then any other absolute path (a drive letter, or one of the usual top folders of a Unix
  * machine) by `"[path]"`. When the studio keeps its record in S3 ([awsErrors]), what AWS puts in its error texts (ARNs,

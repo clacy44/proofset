@@ -163,7 +163,7 @@ class GalleryLayoutTest {
                         brand.kit,
                         CreativeFacts()
                     )
-                        .filter { it.check == "logo_readable" }
+                        .filter { it.check == "logo_readable" && it.status != Status.NOT_CHECKED }
 
                     if (outcomes.isNotEmpty())
                         checked++

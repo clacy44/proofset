@@ -18,7 +18,9 @@ import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.candidateOf
 import io.github.clacy44.creative.studio.design.layout.events
 import io.github.clacy44.creative.studio.design.layout.modelReply
+import io.github.clacy44.creative.studio.design.layout.plainPath
 import io.github.clacy44.creative.studio.design.layout.withoutFill
+import io.github.clacy44.creative.studio.design.layout.withoutStances
 import io.github.clacy44.creative.studio.design.startedProduction
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobEvent
@@ -83,7 +85,7 @@ internal fun picturesApp(
     asked: MutableList<GeneratorName?> = CopyOnWriteArrayList(),
     extra: Map<String, String> = emptyMap()
 ): StudioApp {
-    val settings = (if (keys) mapOf("GEMINI_API_KEY" to FAKE_KEY) else emptyMap()) + extra
+    val settings = plainPath + (if (keys) mapOf("GEMINI_API_KEY" to FAKE_KEY) else emptyMap()) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
         // recorded before systems (prompt 12 and earlier)
@@ -99,7 +101,7 @@ internal fun picturesApp(
         },
         subjectLocatorFactory = locate?.let { located -> { _, model, holdsKey -> GeminiSubjectLocator(model, holdsKey, client = FakeProvider.of { body -> located.send(body) }.textClient()) } }
     )
-    app.layoutDesign.corrections = Corrections().withoutFill()
+    app.layoutDesign.corrections = Corrections().withoutFill().withoutStances()
     runBlocking { seedIfNeeded(app) }
     return app
 }

@@ -1,0 +1,7 @@
+{"name": "Navy Field", "idea": "One navy field over the photograph; a light kicker over heavy capitals; the action at the end.",
+ "direction": {"system": "tinted-field", "arrangement": "full",
+  "photo": {"end": "end", "upright": "top", "tone": "tinted"},
+  "ground": "primary",
+  "type": {"set": "kicker", "align": "start", "size": "large"},
+  "button": {"place": "own", "shape": "rounded", "icon": "none", "color": "accent"},
+  "logo": {"size": "large"}}}

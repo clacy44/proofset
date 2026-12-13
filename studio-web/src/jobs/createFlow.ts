@@ -1,5 +1,5 @@
 /*
- * "Create creatives" is one flow (ruling G1): a product with no picture is asked about first, then the hero pictures, the
+ * "Create creatives" is one flow: a product with no picture is asked about first, then the hero pictures, the
  * creatives and their review, all as the studio's one production, which the creatives pane of the campaign page runs and shows
  * (useProduction, in Production.tsx). Wherever else the words are offered for a campaign with no creative yet, the button goes to the
  * campaign page and asks the pane to start that flow. The request travels in the router's state, never in the address, and the pane
@@ -68,7 +68,7 @@ export function createDoes(f: CreateFacts): CreateDoes {
 }
 
 /**
- * What the creatives pane says while the brief has problems and nothing is created yet (ruling G6): a draft is not told it has
+ * What the creatives pane says while the brief has problems and nothing is created yet: a draft is not told it has
  * things "to fix", and nothing here says that problems are shown beside the fields while nothing is shown.
  */
 export function finishBriefFirst(problems: number): string {

@@ -271,3 +271,70 @@
   font-size: var(--fs-caption);
   color: var(--ink-3);
 }
+
+/* The delivery of one export: a well on the sheet, as the Settings dialog's key wells are. One sentence of where it stands, then what needs a look, then the one button. */
+.ex-delivery {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.ex-hrow .ex-delivery,
+.ex-hrow .ex-delivery-job {
+  margin-top: var(--sp-3);
+}
+.ex-delivery-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 500 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.ex-delivery-line .i {
+  flex: none;
+  margin-top: 1px;
+}
+.ex-delivery-ok {
+  color: var(--ok);
+}
+.ex-delivery-warn {
+  color: var(--warn);
+}
+.ex-delivery-note {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  color: var(--ink-3);
+}
+.ex-delivery-problems {
+  margin-top: 0;
+}
+.ex-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.ex-delivery-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.ex-delivery-receipts ul {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.ex-delivery-receipts .mono {
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}

@@ -94,7 +94,7 @@ private fun idTaken(app: StudioApp, id: String): ApiException =
 /** The longest id the studio accepts (see slugProblem). */
 private const val MAX_ID_LENGTH = 64
 
-/** G.2 campaign endpoints. */
+/** Campaign endpoints. */
 fun Route.campaignRoutes(app: StudioApp) {
     route("/campaigns") {
         get {

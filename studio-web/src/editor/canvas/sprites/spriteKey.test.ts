@@ -109,7 +109,7 @@ describe('spriteKey', () => {
 })
 
 describe('Lru', () => {
-  it('drops the least recently used entry and tells the owner', () => {
+  it('drops the least recently used entry and tells the person', () => {
     const gone: string[] = []
     const lru = new Lru<string, number>(2, (k) => gone.push(k))
     lru.set('a', 1)

@@ -1,5 +1,5 @@
 /*
- * Undo and redo (contract I.4): one entry per committed gesture, at most 100 entries, a new commit clears redo,
+ * Undo and redo: one entry per committed gesture, at most 100 entries, a new commit clears redo,
  * memory only. A gesture (a drag, a run of typing) previews changes into the present state and becomes one entry
  * when it ends. States are immutable values compared by reference, so an operation that changes nothing must
  * return the state it was given.

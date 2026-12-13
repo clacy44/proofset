@@ -57,6 +57,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -249,10 +250,10 @@ class LayoutRoutesTest {
         val app = app()
         application { studioModule(app) }
         val expected = mapOf(
-            "unexpected-key" to "Not valid layout data: the top level has the key \"mood\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners.",
+            "unexpected-key" to "Not valid layout data: the top level has the key \"mood\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners, angle.",
             "out-of-range" to "tall panel 1 opacity: 5 is too small; use a whole number from 20 to 100",
             "unsafe-name" to "name: has a character that is not allowed; use 3 to 32 letters, digits, spaces, apostrophes, ampersands and hyphens, beginning with a letter or a digit",
-            "wrong-shape" to "Not valid layout data: the top level has the key \"layout\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners.",
+            "wrong-shape" to "Not valid layout data: the top level has the key \"layout\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners, angle.",
             "oversized" to "The answer has 32712 characters; at most 24000 are read."
         )
 
@@ -419,6 +420,46 @@ class LayoutRoutesTest {
         assertEquals("the file is too large to be a layout file", client.listedLayouts().single().str("problem"))
         val named = assertError(client.get("$preview&templateId=$id"), HttpStatusCode.UnprocessableEntity, "invalid")
         assertTrue(named.str("message").length < 300, named.str("message"))
+    }
+
+    @Test
+    fun `the list gives a design's path, style and density when its provenance has them and a plain design's view has none of the three`() = testApplication {
+        val app = app()
+        application { studioModule(app) }
+        val id = client.importGood().str("id")
+        val before = client.getText("/api/layouts")
+        listOf("path", "style", "density").forEach { assertFalse(before.contains("\"$it\""), "a plain design has no $it") }
+
+        val file = app.workspace.root.resolve("layouts/$id.json")
+        val written = withContext(Dispatchers.IO) { Files.readString(file) }.obj()
+        val provenance = JsonObject(written.getValue("provenance").jsonObject + mapOf(
+            "path" to JsonPrimitive("directed"),
+            "style" to JsonPrimitive("geometric"),
+            "density" to JsonPrimitive("rich")
+        ))
+        withContext(Dispatchers.IO) { Files.writeString(file, studioJson.encodeToString(JsonObject(written + ("provenance" to provenance)))) }
+
+        val listed = client.listedLayouts().single()
+        assertEquals("directed", listed.str("path"))
+        assertEquals("geometric", listed.str("style"))
+        assertEquals("rich", listed.str("density"))
+    }
+
+    @Test
+    fun `the list gives the sentence for a design's card when its provenance has one and a design made without one has no key for it`() = testApplication {
+        val app = app()
+        application { studioModule(app) }
+        val id = client.importGood().str("id")
+
+        assertFalse(client.getText("/api/layouts").contains("arrangementNote"), "a design with no sentence is listed without the key")
+
+        val sentence = "Split Window has the same arrangement as Other Window at 14 of the 17 sizes: the photograph and the words stand in the same places there."
+        val file = app.workspace.root.resolve("layouts/$id.json")
+        val written = withContext(Dispatchers.IO) { Files.readString(file) }.obj()
+        val provenance = JsonObject(written.getValue("provenance").jsonObject + ("arrangementNote" to JsonPrimitive(sentence)))
+        withContext(Dispatchers.IO) { Files.writeString(file, studioJson.encodeToString(JsonObject(written + ("provenance" to provenance)))) }
+
+        assertEquals(sentence, client.listedLayouts().single().str("arrangementNote"))
     }
 
     @Test

@@ -170,7 +170,7 @@ class SeedTest {
     }
 
     @Test
-    fun `Golden Mornings has the addendum's template and copy, and the pack photo as hero and reference`() {
+    fun `Golden Mornings has its own template and copy, and the pack photo as hero and reference`() {
         val app = seededApp(dir)
         val c = app.campaigns.require("migasol-golden-mornings")
         assertEquals("migasol", c.brandId)

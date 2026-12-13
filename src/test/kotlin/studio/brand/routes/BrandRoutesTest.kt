@@ -245,7 +245,7 @@ class BrandRoutesTest {
     }
 
     @Test
-    fun `an update bumps the revision, rewrites brand json, tells the run lane, and refuses a stale revision`() = testApplication {
+    fun `an update bumps the revision, rewrites brand json, tells the production code, and refuses a stale revision`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
         val saved = mutableListOf<Pair<BrandKitMeta?, BrandKitMeta>>()
@@ -793,7 +793,7 @@ class BrandRoutesTest {
     }
 
     @Test
-    fun `a save that changes the brand's default button text or legal line tells the run lane, and one that changes anything else does not`() = testApplication {
+    fun `a save that changes the brand's default button text or legal line tells the production code, and one that changes anything else does not`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
         val calls = mutableListOf<String>()
@@ -815,7 +815,7 @@ class BrandRoutesTest {
     }
 
     @Test
-    fun `a save that changes the brand's colors or typography tells the run lane, and one that changes only words, a picture or the prompt does not`() = testApplication {
+    fun `a save that changes the brand's colors or typography tells the production code, and one that changes only words, a picture or the prompt does not`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
         val calls = mutableListOf<String>()

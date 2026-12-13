@@ -1,6 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.plan.concept
 
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.Density
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.Style
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
 import io.github.clacy44.creative.pipeline.template.plan.model.Role
@@ -82,9 +84,17 @@ private fun typeSetsOfRound(
 
 /**
  * The type sets of the candidates of [round] of a request of [count], for the families of [order]: [typeSetsOfRound]
- * after the round before, back to round 0.
+ * after the round before, back to round 0. The motifs are those a request of [style] and [density] gets
+ * ([motifsOfRound]).
  */
-internal fun typeSetsOfRounds(order: List<PlanType>, count: Int, round: Int, offered: List<TypeSet>): List<TypeSet> {
+internal fun typeSetsOfRounds(
+    order: List<PlanType>,
+    count: Int,
+    round: Int,
+    offered: List<TypeSet>,
+    style: Style? = null,
+    density: Density? = null
+): List<TypeSet> {
     val before = if (round == 0) {
         emptyList()
     } else {
@@ -92,12 +102,14 @@ internal fun typeSetsOfRounds(order: List<PlanType>, count: Int, round: Int, off
             order = order,
             count = count,
             round = round - 1,
-            offered = offered
+            offered = offered,
+            style = style,
+            density = density
         )
     }
 
     return typeSetsOfRound(
-        motifs = motifsOfRound(order, count, round),
+        motifs = motifsOfRound(order, count, round, style, density),
         round = round,
         offered = offered,
         before = before
@@ -113,26 +125,68 @@ private const val TEXTURE_ROUND = 3
 /**
  * The motif of each candidate of [round], in candidate order, for the families of [order]: each takes the first of its
  * family's list, turned left by the number of times the cycle of families has come back to it, that no earlier
- * candidate has taken. A round of [TEXTURE_ROUND] or more that has none of the [textureMotifs] gives its last candidate
- * the first of its own list that is one and is not taken, so that every round offers one.
+ * candidate has taken. A request of a [style] takes its lists kept to the style's motifs, and one of a [density] has
+ * their heads moved ([forDensity]) after the lists are turned, so that the density holds in every round; a request of
+ * no style takes from three different styles ([styleOfMotif]): a motif whose style an earlier candidate's motif
+ * already has is skipped where the candidate's list has one that is free. A motif is taken twice only where a
+ * candidate's list has none left (the set of a style holds fewer motifs than the round has candidates, organic with
+ * rich), and then only from a candidate that differs from the first in its family and in its place of the picture
+ * ([mayShare]). A round of [TEXTURE_ROUND] or more that has none of the [textureMotifs] gives its last candidate the
+ * first of its own list that is one and is not taken, so that every round offers one, the style of an earlier
+ * candidate's motif avoided where the request has no style; a quiet round leaves texture to the lists' own heads.
  */
-internal fun motifsOfRound(order: List<PlanType>, count: Int, round: Int): List<PlanMotif> {
+internal fun motifsOfRound(
+    order: List<PlanType>,
+    count: Int,
+    round: Int,
+    style: Style? = null,
+    density: Density? = null
+): List<PlanMotif> {
     val stride = roundStride(count, order.size)
+    val allowed = style?.let { styleSets.getValue(it).motifs }
+    val families = (0 until count).map { order[(round * stride + it) % order.size] }
+    val places = (0 until count).map { (round * stride + it + positionTurn(round, order.size)) % positionSentence.size }
     val lists = (0 until count).map { i ->
         val running = round * stride + i
+        val own = motifPreference.getValue(order[running % order.size]).within(allowed)
 
-        motifPreference.getValue(order[running % order.size]).rotatedLeft(running / order.size)
+        own.rotatedLeft(running / order.size).forDensity(density)
     }
     val taken = mutableListOf<PlanMotif>()
-    val motifs = lists.map { firstFree(it, taken).also { motif -> taken += motif } }
+    val motifs = lists.mapIndexed { i, list ->
+        val unlike = if (style == null) list.firstOrNull { it !in taken && styleOfMotif(it) !in taken.map(::styleOfMotif) } else null
+        val chosen = unlike
+            ?: list.firstOrNull { it !in taken }
+            ?: list.firstOrNull { mayShare(it, i, taken, families, places) }
+            ?: list.first()
 
-    if (count < TEXTURE_ROUND || motifs.any { it in textureMotifs })
+        taken += chosen
+        chosen
+    }
+
+    if (count < TEXTURE_ROUND || density == Density.QUIET || motifs.any { it in textureMotifs })
         return motifs
 
-    val texture = lists.last().firstOrNull { it in textureMotifs && it !in taken } ?: return motifs
+    val free = lists.last().filter { it in textureMotifs && it !in taken }
+    val styles = motifs.dropLast(1).map(::styleOfMotif)
+    val apart = if (style == null) free.firstOrNull { styleOfMotif(it) !in styles } else null
+    val texture = apart ?: free.firstOrNull() ?: return motifs
 
     return motifs.dropLast(1) + texture
 }
+
+/**
+ * Whether candidate [index] may take [motif], which candidates before it [taken] have: only where each of those that has
+ * it differs from the candidate in its family ([families]) and in its place of the picture ([places]).
+ */
+private fun mayShare(
+    motif: PlanMotif,
+    index: Int,
+    taken: List<PlanMotif>,
+    families: List<PlanType>,
+    places: List<Int>
+): Boolean =
+    taken.indices.all { earlier -> taken[earlier] != motif || (families[earlier] != families[index] && places[earlier] != places[index]) }
 
 /** [this] with its first [places] items moved to the end (a list that has gone round once is as it was). */
 internal fun <T> List<T>.rotatedLeft(places: Int): List<T> {
@@ -173,8 +227,20 @@ private fun canColorAll(later: List<List<Role>>, tokens: BrandTokens, taken: Lis
  * panel), which leaves the product's own cut-out in its colors. A family takes only the grounds that do not contradict
  * it ([groundsOfFamily]).
  */
-internal fun groundsOf(family: PlanType, turns: Int, kind: PictureKind): List<PlanGround> =
+internal fun groundsOf(family: PlanType, turns: Int, kind: PictureKind, style: Style? = null): List<PlanGround> {
+    val unstyled = groundsAllowed(family, turns, kind, null)
+    val allowed = style?.let { styleSets.getValue(it).grounds } ?: return unstyled
+
+    return groundsAllowed(family, turns, kind, allowed).ifEmpty { unstyled }
+}
+
+/**
+ * The grounds of [groundsOf] with the family's preference list kept to [styled] first, where there is one (a style's
+ * grounds): the result may be empty, which [groundsOf] answers by leaving the style out.
+ */
+private fun groundsAllowed(family: PlanType, turns: Int, kind: PictureKind, styled: Set<PlanGround>?): List<PlanGround> =
     groundPreference.getValue(family)
+        .filter { styled == null || it in styled }
         .rotatedLeft(turns)
         .filter { it in groundsOfFamily.getValue(family) }
         .filter { ground ->

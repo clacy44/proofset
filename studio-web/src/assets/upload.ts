@@ -12,7 +12,7 @@ export interface UploadOptions {
   signal?: AbortSignal
 }
 
-/** The most the server accepts in one upload (contract G: 25 MB). */
+/** The most the server accepts in one upload (25 MB). */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
 /** The message for a file over the limit; the same wording the server's 413 carries. */

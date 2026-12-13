@@ -1,0 +1,410 @@
+{
+  "name": "Coastal Frame",
+  "idea": "Full-bleed photo with a deep teal block, secondary seam band, and crisp left-aligned type.",
+  "type": "fullbleed",
+  "layouts": {
+    "skyscraper": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 1
+          },
+          "color": "secondary",
+          "opacity": 45,
+          "overPicture": true
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 5,
+            "w": 12,
+            "h": 7
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": -2,
+          "y": 0,
+          "w": 16,
+          "h": 5
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 110
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "top",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "chevron"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 10,
+          "w": 12,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": null
+    },
+    "tall": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 3,
+            "w": 12,
+            "h": 1
+          },
+          "color": "secondary",
+          "opacity": 45,
+          "overPicture": true
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 8
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": false
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 1,
+            "y": 10,
+            "w": 10,
+            "h": 1
+          },
+          "color": "secondary",
+          "opacity": 35,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 105
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 4,
+          "w": 10,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "chevron"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 9,
+          "w": 6,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "portrait": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 5,
+            "w": 12,
+            "h": 1
+          },
+          "color": "secondary",
+          "opacity": 45,
+          "overPicture": true
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 6,
+            "w": 12,
+            "h": 1
+          },
+          "color": "secondary",
+          "opacity": 25,
+          "overPicture": false
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 7,
+            "w": 12,
+            "h": 5
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 7,
+          "w": 10,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "chevron"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 11,
+          "w": 6,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "square": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "rect",
+          "area": {
+            "x": 6,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 45,
+          "overPicture": true
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 12
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": false
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 5,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 25,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 3,
+          "w": 5,
+          "h": 7
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "chevron"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 10,
+          "w": 5,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "landscape": {
+      "background": "primary",
+      "panels": [
+        {
+          "shape": "rect",
+          "area": {
+            "x": 6,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 45,
+          "overPicture": true
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 12
+          },
+          "color": "primary",
+          "opacity": 100,
+          "overPicture": false
+        },
+        {
+          "shape": "rect",
+          "area": {
+            "x": 5,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 25,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 12
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 3,
+          "w": 5,
+          "h": 7
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "accent",
+        "shape": "pill",
+        "icon": "chevron"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 10,
+          "w": 5,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    }
+  }
+}

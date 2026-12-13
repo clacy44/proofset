@@ -3,8 +3,12 @@ package io.github.clacy44.creative.pipeline.template
 import io.github.clacy44.creative.pipeline.check.document.turnedBounds
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.MAX_POLYGON_POINTS
+import io.github.clacy44.creative.pipeline.document.Point
 import io.github.clacy44.creative.pipeline.document.decodeDocument
 import io.github.clacy44.creative.pipeline.document.encodeDocument
+import io.github.clacy44.creative.pipeline.document.style.Mask
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -334,6 +338,28 @@ class TemplatesTest {
         return base.copy(
             layouts = base.layouts + (AspectClass.SQUARE to change(base.layouts.getValue(AspectClass.SQUARE)))
         )
+    }
+
+    @Test
+    fun `the template check takes a polygon shape or a hero mask of 256 points and refuses one of 257`() {
+        fun polygon(count: Int) = List(count) { Point(0.5, 0.5) }
+
+        fun shapeProblems(count: Int) = templateProblems(archWith {
+            val box = BoxSpec("0w", "0h", "0.5w", "0.5h")
+            it.copy(shapes = it.shapes + ShapeSpec("poly", "Poly", ShapeKind.POLYGON, box, polygon(count)))
+        })
+
+        fun maskProblems(count: Int) = templateProblems(archWith {
+            it.copy(hero = checkNotNull(it.hero).copy(mask = Mask(ShapeKind.POLYGON, points = polygon(count))))
+        })
+
+        assertEquals(256, MAX_POLYGON_POINTS)
+
+        for (problems in listOf(::shapeProblems, ::maskProblems)) {
+            assertTrue(problems(MAX_POLYGON_POINTS).isEmpty(), "256 points: ${problems(MAX_POLYGON_POINTS)}")
+            assertTrue(problems(MAX_POLYGON_POINTS + 1).single().contains("a polygon needs 3 to 256 points"))
+            assertTrue(problems(2).single().contains("a polygon needs 3 to 256 points"))
+        }
     }
 
     @Test

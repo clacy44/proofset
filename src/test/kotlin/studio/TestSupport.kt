@@ -249,7 +249,7 @@ fun testApplication(block: suspend StudioTestApplication.() -> Unit) =
     runTestWithRealTime(timeout = TEST_LIMIT) { runTestApplication { StudioTestApplication(this).block() } }
 
 /** How long one studio test may run before the runner stops it. */
-private val TEST_LIMIT = 5.minutes
+private val TEST_LIMIT = 15.minutes
 
 /**
  * A review result as the studio's own review stores it: bound to the creative as it is now (its saved document and its

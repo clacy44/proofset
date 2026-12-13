@@ -1,0 +1,11 @@
+{"name": "Flash Paint", "idea": "A plain photograph at the end; paint swaths cross its edge at two corners; a script word in the headline.",
+ "direction": {"system": "flash-script", "arrangement": "split",
+  "photo": {"end": "end", "square": "end", "strip": "end", "upright": "top", "share": "regular"},
+  "seam": {"shape": "straight"},
+  "riders": [{"kind": "swath", "color": "primary", "weight": "wide"},
+             {"kind": "swath", "color": "surface", "weight": "regular", "at": 80},
+             {"kind": "dots", "side": "ground", "color": "primary", "at": 15}],
+  "ground": "surface",
+  "type": {"set": "poster", "align": "start", "accent": "lastWord", "accentFace": "script", "size": "large"},
+  "button": {"place": "column", "shape": "rounded", "icon": "none", "color": "primary"},
+  "badge": {"shape": "pill", "color": "accent"}}}

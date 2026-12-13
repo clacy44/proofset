@@ -295,7 +295,7 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       settle('commit', plan)
       session.apply((cur) => dropLayers(cur, L.ids, slot))
       announce(
-        (own ? layerLabel(own) : '') +
+        (own ? layerLabel(own, d.layers) : '') +
           (more > 0 ? ' and ' + more + ' more' : '') +
           ', ' +
           (pos + 1) +

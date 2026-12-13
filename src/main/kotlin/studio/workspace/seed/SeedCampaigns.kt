@@ -8,7 +8,7 @@ import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.CampaignCopy
 import java.nio.file.Path
 
-/** The two demonstration campaigns (F.5 steps 3 and 4), as data: the code below is the same for any brand folder. */
+/** The two demonstration campaigns, as data: the code below is the same for any brand folder. */
 internal class CampaignSeed(
     val campaign: (now: String, formatIds: List<String>) -> Campaign,
     val productNames: Map<String, String>

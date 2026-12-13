@@ -71,7 +71,7 @@ describe('createDoes: what "Create creatives" does for a campaign on a page', ()
   })
 })
 
-describe("finishBriefFirst: the pane's line for a quiet draft (ruling G6)", () => {
+describe("finishBriefFirst: the pane's line for a quiet draft", () => {
   it('counts what is left, and never says "to fix" or that problems are shown beside the fields', () => {
     expect(finishBriefFirst(1)).toBe('Finish the brief first: 1 thing left.')
     expect(finishBriefFirst(3)).toBe('Finish the brief first: 3 things left.')

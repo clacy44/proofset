@@ -92,7 +92,7 @@ describe('stamps', () => {
 })
 
 describe('identifiers', () => {
-  it("slugifies to the contract's pattern", () => {
+  it('slugifies to the id pattern', () => {
     expect(slugify('Golden Mornings!')).toBe('golden-mornings')
     expect(slugify('  Ma\u00f1anas de verano \u2014 2026  ')).toBe('mananas-de-verano-2026')
     expect(slugify('***')).toBe('')

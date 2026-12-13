@@ -1,0 +1,46 @@
+{
+  "name": "Diagonal Charge",
+  "idea": "A steep diagonal split on dark ground with a charcoal seam band, tight capitals, and lime action.",
+  "direction": {
+    "arrangement": "split",
+    "photo": {
+      "end": "end",
+      "square": "end",
+      "upright": "top",
+      "share": "generous",
+      "tone": "none"
+    },
+    "seam": {
+      "shape": "diagonal",
+      "lean": 30,
+      "rise": "start"
+    },
+    "riders": [
+      {
+        "kind": "band",
+        "side": "photo",
+        "color": "secondary",
+        "weight": "thin"
+      }
+    ],
+    "ground": "primary",
+    "type": {
+      "set": "poster",
+      "align": "start",
+      "accent": "lastWord",
+      "accentFace": "same",
+      "size": "large",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "regular"
+    },
+    "badge": null
+  }
+}

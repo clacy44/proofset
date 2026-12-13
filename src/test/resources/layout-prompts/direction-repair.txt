@@ -1,0 +1,34 @@
+FIRST REQUEST
+
+Your previous direction:
+{"name":"Red Cut","idea":"x","direction":{}}
+The studio expanded it into a layout for every size by its laws. It changed or left out these, and it will do so again for the same words:
+- wide: the wide banner is the family's: a headline does not fit at 728x90
+- tall: the band was left out because it covered the product
+The first 2 pictures sent with this request are your previous direction as the studio expanded, corrected and drew it: picture 1 is the tall shape at Half-page 300x600, picture 2 the square shape at Square social 1080x1080. Gray boxes stand in for the logo and for words this request does not send; they are not faults. The pictures after them are the campaign's photographs, as in the first request. Look at the drawings before you mend: they show the faults named below.
+The layouts made from it were refused for these faults, by class of size. Where a sentence names cells, columns, rows, panels or windows, those are the studio's to set: change the words of your direction named after each class instead.
+
+1. tall text area: 4 by 3 cells; the smallest is 10 by 4
+2. tall button: the band covers it
+In the tall class, your direction decides this through: photo.upright, photo.share, arrangement, seam, riders, type.size, button.place and logo.size.
+
+1. square words: the photograph lies under them
+In the square class, your direction decides this through: photo.square, photo.share, arrangement, seam, riders, type.size, button.place and logo.size.
+
+1. strip photograph: it is cut by 15 percent at 320x50
+In the strip class, your direction decides this through: photo.strip, photo.share, arrangement, seam, riders, type.size, button.place and logo.size.
+
+1. name: has 40 characters; use 3 to 32
+In the whole design, your direction decides this through: name, idea, type.set, type.accent, type.accentFace, ground, photo.tone and photo.mask.
+
+Return the whole corrected direction as one JSON object: name, idea and direction. Keep this candidate's style, density and cell.
+=====
+FIRST REQUEST
+
+Your previous answer:
+not json
+
+The answer could not be read as an art direction for these reasons:
+1. The answer has 9000 characters; at most 8000 are read.
+
+Return the whole corrected direction as one JSON object: name, idea and direction. Keep this candidate's style, density and cell.

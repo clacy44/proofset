@@ -16,7 +16,7 @@ import javax.imageio.ImageWriteParam
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** G.3: the largest upload accepted, and the largest picture it may decode to. */
+/** The largest upload accepted, and the largest picture it may decode to. */
 const val MAX_UPLOAD_BYTES = 25L * 1024 * 1024
 const val MAX_IMAGE_SIDE = 8192
 const val MAX_IMAGE_PIXELS = 40_000_000L
@@ -81,7 +81,7 @@ private fun ByteArray.startsWith(prefix: ByteArray): Boolean {
 }
 
 /**
- * Applies the upload rules of G.3 to [bytes]: size at most 25 MB (413 happens while streaming, but is checked here
+ * Applies the upload rules to [bytes]: size at most 25 MB (413 happens while streaming, but is checked here
  * too), type by magic bytes (415), dimensions read with an ImageReader before any decoding and limited to 8192 px a
  * side and 40 megapixels (422), then decoded once to prove the picture is readable (422).
  */

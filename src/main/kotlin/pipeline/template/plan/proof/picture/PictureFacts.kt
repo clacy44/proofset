@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan.proof.picture
 
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.draw.reduceTo
+import io.github.clacy44.creative.pipeline.template.HeroSubject
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import java.awt.Color
 import java.awt.image.BufferedImage
@@ -91,6 +92,28 @@ val PictureFacts.located: Boolean get() = kind == PictureKind.SCENE && subject !
 /** True for a pack shot or a product on its own backdrop, with its exact subject. */
 internal val PictureFacts.measured: Boolean
     get() = (kind == PictureKind.PACK_SHOT || kind == PictureKind.PRODUCT) && subject != null
+
+/**
+ * Where the product of this single photograph is, as the layout builder takes it ([HeroSubject]): the measured subject
+ * of a pack shot, or the located one of a scene, in the photograph's own size. Null for a cut-out pair
+ * ([PictureKind.PRODUCT], whose product the layout places itself) and where nothing was located.
+ */
+fun PictureFacts.heroSubject(): HeroSubject? {
+    val box = subject ?: return null
+
+    if (kind == PictureKind.PRODUCT)
+        return null
+
+    return HeroSubject(
+        width = width,
+        height = height,
+        x = box.x,
+        y = box.y,
+        w = box.w,
+        h = box.h,
+        scene = kind == PictureKind.SCENE
+    )
+}
 
 /**
  * The scene of [this] photograph with [box] as the product's place in it; the facts of a pack shot are never changed.

@@ -8,18 +8,24 @@ import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
+import io.github.clacy44.creative.pipeline.template.plan.model.writtenShapes
 
 private val namePattern = Regex("[A-Za-z0-9][A-Za-z0-9 '&-]*")
 
 /** The word a shape goes by in sentences and in the plan's own keys. */
 internal val AspectClass.word: String get() = name.lowercase()
 
+/** The class as the subject of a sentence: a class word that is an adjective takes its noun ("the tall format"), the others stand as they are. */
+internal val AspectClass.subject: String get() = if (this == AspectClass.TALL || this == AspectClass.WIDE) "$word format" else word
+
 /**
  * Checks 3 to 8 of a decoded plan, in this order, each giving sentences of the form "<shape> <field>: <problem>; <what
- * is allowed>": 3 the name and idea, 4 the bounds of every area and number, 5 the minimum text, legal and button areas,
- * 6 that the text, legal, button and badge areas keep apart, that the text and a button's own area keep off the logo's
+ * is allowed>": 3 the name, the idea, the angle, the story rows, the story's side, the story's logo scale and the story crop's anchors, 4 the bounds of every area and number, 5 the
+ * minimum text, legal and button areas
+ * (a wide and a strip a plan writes are held to 4 and 5 only), 6 that the text, legal, button and badge areas keep apart, that the text and a button's own area keep off the logo's
  * corner and that the legal and a button's own area are not wholly in rows a preset size covers (the vertical story's
- * top and bottom), 7 what sits under the text, the legal line and a separate button, 8 that the picture stays visible.
+ * top and bottom), 7 what sits under the text, the legal line and a separate button, 8 that the picture stays visible,
+ * and then, last, the seam and the riders of every shape written (SeamRules.kt).
  * Checks 1 and 2 are [decodePlan]; 9 and 10 are [compilePlan] and the proof. Checks 5 to 8 need areas on the grid, so
  * they run only once check 4 finds nothing. An empty list means the plan passed.
  */
@@ -31,9 +37,15 @@ const val MAX_PLAN_PROBLEMS = 30
 private fun findProblems(plan: LayoutPlan): List<String> {
     val problems = mutableListOf<String>()
     problems += nameProblems(plan)
+    problems += angleProblems(plan)
+    problems += storyRowsProblems(plan)
+    problems += storyLogoScaleProblems(plan)
+    problems += storySideProblems(plan)
+    problems += storyAnchorProblems(plan)
+    problems += pictureAnchorProblems(plan)
 
-    for (shape in planShapes)
-        problems += boundsProblems(shape.word, shape, checkNotNull(plan.layouts[shape]))
+    for (shape in writtenShapes(plan))
+        problems += boundsProblems(shape.word, shape, checkNotNull(plan.layouts[shape]), plan.angle)
 
     problems += bannerProblems(plan)
 
@@ -45,6 +57,12 @@ private fun findProblems(plan: LayoutPlan): List<String> {
     for (rule in shapeRules(plan))
         for ((shape, layout) in layouts)
             problems += rule(shape, layout)
+
+    // The wide and strip a plan writes keep to the minimum areas of their own; the other checks run over the five shapes.
+    for (shape in writtenShapes(plan) - planShapes.toSet())
+        problems += minimumProblems(shape.word, shape, checkNotNull(plan.layouts[shape]))
+
+    problems += seamProblems(plan)
 
     return problems
 }
@@ -67,6 +85,53 @@ private fun shapeRules(plan: LayoutPlan): List<(AspectClass, ShapeLayout) -> Lis
     { shape, layout -> underProblems(shape.word, layout) },
     { shape, layout -> pictureProblems(shape.word, shape, layout) }
 )
+
+private fun angleProblems(plan: LayoutPlan): List<String> = buildList {
+    if (plan.angle !in ANGLE_CHOICES)
+        add("angle: ${plan.angle} is not allowed; use one of ${ANGLE_CHOICES.joinToString(", ")}")
+}
+
+private fun storyRowsProblems(plan: LayoutPlan): List<String> = buildList {
+    val rows = plan.storyRows ?: return@buildList
+
+    if (rows !in 0..MAX_STORY_ROWS)
+        add("storyRows: $rows is not allowed; use 0 to $MAX_STORY_ROWS")
+}
+
+private fun storySideProblems(plan: LayoutPlan): List<String> = buildList {
+    if (plan.storyAtFoot && plan.storyAtTop)
+        add("storyAtFoot and storyAtTop: the story's photograph is at the foot or at the top, not both")
+}
+
+private fun storyLogoScaleProblems(plan: LayoutPlan): List<String> = buildList {
+    val scale = plan.storyLogoScale ?: return@buildList
+
+    if (scale !in MIN_STORY_LOGO_SCALE..MAX_STORY_LOGO_SCALE)
+        add("storyLogoScale: $scale is not allowed; use $MIN_STORY_LOGO_SCALE to $MAX_STORY_LOGO_SCALE")
+}
+
+private fun storyAnchorProblems(plan: LayoutPlan): List<String> = buildList {
+    val crop = plan.storyCrop ?: return@buildList
+
+    for ((name, anchor) in listOf("anchorX" to crop.anchorX, "anchorY" to crop.anchorY))
+        if (anchor != null && anchor !in MIN_STORY_ANCHOR..MAX_STORY_ANCHOR)
+            add("storyCrop $name: $anchor is not allowed; use $MIN_STORY_ANCHOR to $MAX_STORY_ANCHOR")
+
+    if ((crop.anchorX == null) != (crop.anchorY == null))
+        add("storyCrop: give anchorX and anchorY together, or neither")
+}
+
+private fun pictureAnchorProblems(plan: LayoutPlan): List<String> = buildList {
+    val anchors = plan.pictureAnchors ?: return@buildList
+
+    for (shape in AspectClass.entries) {
+        val anchor = anchors[shape] ?: continue
+
+        for ((name, value) in listOf("x" to anchor.x, "y" to anchor.y))
+            if (value !in MIN_PICTURE_ANCHOR..MAX_PICTURE_ANCHOR)
+                add("pictureAnchors ${shape.word} $name: $value is not allowed; use $MIN_PICTURE_ANCHOR to $MAX_PICTURE_ANCHOR")
+    }
+}
 
 private fun nameProblems(plan: LayoutPlan): List<String> = buildList {
     val allowed = "use $MIN_NAME_LENGTH to $MAX_NAME_LENGTH letters, digits, spaces, apostrophes, ampersands and hyphens, beginning with a letter or a digit"
@@ -167,7 +232,7 @@ private fun MutableList<String>.areaBounds(where: String, what: String, area: Ar
 /** How many of the cells from [start] for [length] lie on the grid. */
 private fun visibleLength(start: Int, length: Int) = (minOf(start + length, GRID) - maxOf(start, 0)).coerceAtLeast(0)
 
-private fun boundsProblems(where: String, shape: AspectClass, layout: ShapeLayout): List<String> = buildList {
+private fun boundsProblems(where: String, shape: AspectClass, layout: ShapeLayout, angle: Int): List<String> = buildList {
     if (layout.panels.size > MAX_PANELS)
         add("$where panels: has ${layout.panels.size}; use at most $MAX_PANELS")
 
@@ -185,7 +250,7 @@ private fun boundsProblems(where: String, shape: AspectClass, layout: ShapeLayou
             value = panel.opacity,
             limits = Limits(MIN_OPACITY, MAX_OPACITY)
         )
-        bandProblem(shape, i + 1, panel)?.let { add("$where $it") }
+        bandProblem(shape, i + 1, panel, angle)?.let { add("$where $it") }
     }
 
     layout.picture?.let {
@@ -193,7 +258,7 @@ private fun boundsProblems(where: String, shape: AspectClass, layout: ShapeLayou
             where = where,
             what = "picture",
             area = it.area,
-            limits = pictureAreaLimits
+            limits = pictureAreaLimitsOf(shape)
         )
         number(
             where = "$where picture",

@@ -67,7 +67,7 @@ export function nextStep(f: CampaignFacts): NextStep | undefined {
       page: page('assets')
     }
   }
-  // A stand-in the person chose is a picture: with no creative yet the next step is to create them (ruling G1); replacing it
+  // A stand-in the person chose is a picture: with no creative yet the next step is to create them; replacing it
   // is offered once creatives exist, because those are what a stand-in holds back.
   if (standIns.length > 0 && b.documents > 0) {
     const [first] = standIns

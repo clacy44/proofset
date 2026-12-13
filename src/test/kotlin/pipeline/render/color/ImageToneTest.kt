@@ -81,7 +81,7 @@ class ImageToneTest {
             "a lighter gray is never made darker than a darker one"
         )
         assertTrue(levels[128].red < 80, "a mid gray is made much darker: ${levels[128].red}")
-        assertTrue(levels[64].red < 20, "a dark gray is nearly black: ${levels[64].red}")
+        assertTrue(levels[64].red in 1..40, "a dark gray is dark but not black: ${levels[64].red}")
         assertTrue(levels[230].red > 200, "a light gray stays light: ${levels[230].red}")
         assertTrue((0 until 256).count { levels[it].red != it } > 200, "the picture is changed almost everywhere")
         // The contrast is stretched: the gray 200 and the gray 100 are further apart than they were.
@@ -91,7 +91,7 @@ class ImageToneTest {
     }
 
     @Test
-    fun `a tinted picture is its grays moved towards the tint by the amount, and the default amount is 70 in 100`() {
+    fun `a tinted picture is its grays moved toward the tint by the amount, and the default amount is 70 in 100`() {
         assertEquals(70, ImageTone().amount)
         val gray = BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).also { it.setRGB(0, 0, 0xC8808080.toInt()) }
         val tinted = toned(gray, resolved(ImageTone(ToneMode.TINTED, "#FF0000")))

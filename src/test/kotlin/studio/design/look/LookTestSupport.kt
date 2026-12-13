@@ -17,7 +17,9 @@ import io.github.clacy44.creative.studio.design.layout.LAYOUT_LOOK_SETTING
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
 import io.github.clacy44.creative.studio.design.layout.modelReply
+import io.github.clacy44.creative.studio.design.layout.plainPath
 import io.github.clacy44.creative.studio.design.layout.withoutFill
+import io.github.clacy44.creative.studio.design.layout.withoutStances
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.production.FAKE_KEY
 import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
@@ -78,7 +80,7 @@ fun lookApp(
     writers: AtomicInteger = AtomicInteger(),
     lookTimeout: Duration = LOOK_CALL_TIMEOUT
 ): StudioApp {
-    val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + (if (mode == null) emptyMap() else mapOf(LAYOUT_LOOK_SETTING to mode)) + extra
+    val settings = plainPath + (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + (if (mode == null) emptyMap() else mapOf(LAYOUT_LOOK_SETTING to mode)) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
         // recorded before systems (prompt 12 and earlier)
@@ -93,7 +95,7 @@ fun lookApp(
             GeminiDesignLooker(model, timeout = lookTimeout, client = FakeProvider.of { body -> gemini.send(body) }.textClient())
         }
     )
-    app.layoutDesign.corrections = Corrections().withoutFill()
+    app.layoutDesign.corrections = Corrections().withoutFill().withoutStances()
     runBlocking { seedIfNeeded(app) }
     return app
 }

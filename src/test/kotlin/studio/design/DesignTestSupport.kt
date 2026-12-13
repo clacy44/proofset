@@ -12,7 +12,9 @@ import io.github.clacy44.creative.studio.campaign.model.DesignMode
 import io.github.clacy44.creative.studio.design.layout.Corrections
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
+import io.github.clacy44.creative.studio.design.layout.plainPath
 import io.github.clacy44.creative.studio.design.layout.withoutFill
+import io.github.clacy44.creative.studio.design.layout.withoutStances
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.photographExamples
@@ -50,9 +52,11 @@ fun designApp(
     key: String? = FAKE_KEY,
     folder: String = "workspace",
     built: AtomicInteger = AtomicInteger(),
-    extra: Map<String, String> = emptyMap()
+    extra: Map<String, String> = emptyMap(),
+    // On the plain path unless a test says it asks for the studio's own defaults (see [plainPath]).
+    pinned: Boolean = true
 ): StudioApp {
-    val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
+    val settings = (if (pinned) plainPath else emptyMap()) + (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
         // recorded before systems (prompt 12 and earlier)
@@ -63,7 +67,7 @@ fun designApp(
             GeminiLayoutWriter(model, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient())
         }
     )
-    app.layoutDesign.corrections = Corrections().withoutFill()
+    app.layoutDesign.corrections = Corrections().withoutFill().withoutStances()
     runBlocking { seedIfNeeded(app) }
     return app
 }

@@ -13,6 +13,9 @@ import io.github.clacy44.creative.pipeline.render.draw.strokeOf
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
+import io.github.clacy44.creative.pipeline.template.layout.HeroCropper
+import io.github.clacy44.creative.pipeline.template.layout.heroCropperAt
+import io.github.clacy44.creative.pipeline.template.layout.isFadePanel
 import io.github.clacy44.creative.pipeline.template.layout.layoutArtboardOf
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
@@ -51,15 +54,20 @@ internal class HeroMeasure(
     val marginSide: String?,
     val size: Double,
     /**
-     * True for the product of a scene, which has a located box: it is judged for the cut, the mask and the cover only
-     * (see [heroFindings]).
+     * True for the product of a scene, which has a located box: it is judged for the cut, the mask, the cover and a
+     * line that crosses it only (see [heroFindings]).
      */
     val scene: Boolean = false,
     /**
      * What the name of the first line drawn after the picture whose stroke crosses the product's visible box is, or
      * null when none does (see [PICTURE_LINE_INSET]).
      */
-    val crossedBy: String? = null
+    val crossedBy: String? = null,
+    /**
+     * True for a cut-out product over the whole frame of a story ([HeroWindow.fullStory]): the studio sets the rows of that window, so the sentence about the
+     * product's size names what the direction can change instead of a larger window.
+     */
+    val rowsSet: Boolean = false
 ) {
 
     val cutWide: Double = min(1.0, cutLeft + cutRight)
@@ -92,24 +100,91 @@ internal class HeroWindow(
      * places the product in the clear part of its window (ProductClear.kt), so that is where the rules judge it,
      * whatever the crop. Null for one photograph, whose product is where the photograph and the crop put it.
      */
-    val product: Box? = null
+    val product: Box? = null,
+    /**
+     * The label of the only picture this window is for: a campaign that has several located subjects is built once per
+     * picture, with that picture as the hero and its subject known to the builder ([ownDocuments]). Null when one
+     * document serves every picture.
+     */
+    val picture: String? = null,
+    /**
+     * The crop the builder draws this window with when the template's own pair is the one given: the one [HeroCropper.drawn] gives
+     * for the document's size and content, which moves the single photograph clear of a seam when its subject is known and then draws the located product of a scene closer ([closerCrop]). The
+     * identity when the window was not read from a build.
+     */
+    val drawnCrop: (Crop) -> Crop = { it },
+    /**
+     * The box the builder let the product stand in when it crosses the seam's edge onto the ground (the document's recorded reach, kept to what
+     * [honoredReach] allows); null in every other window.
+     */
+    val reach: Box? = null,
+    /**
+     * The crop the plan has for the pair given: what [heroCropperAt] gives with the template's own crop and no closer ([HeroCropper.planned]), which is [drawnCrop] where the window was not read from a build. A plan
+     * value that is chosen by the product's size (the size ranking of a full photograph's pairs, the words' meter) reads this one: the closer only draws the product larger, so a judgment made on this crop is the cautious one.
+     */
+    val plannedCrop: (Crop) -> Crop = drawnCrop,
+    /**
+     * True when the window is the whole frame of a story ([isFullStory]): where the product is a cut-out over it, the window's rows are the studio's to set, and a
+     * sentence about the product's size cannot ask the model to make the window larger.
+     */
+    val fullStory: Boolean = false
 ) {
 
     /** The part of the window that lies on the artboard; null when none does. */
     val view: Box? = intersection(window, artboard)
+
+    /**
+     * The part of the artboard where the product is shown and not cut: the reach on the artboard when the product crosses the seam, else the
+     * [view]. A part of the product past it is out of view, and the points sampled over it are counted for the cover.
+     */
+    val shownBox: Box? = reach?.let { intersection(it, artboard) } ?: view
+
+    /**
+     * What lies over the picture and hides what is under it, as outlines: the layers of [over] and the strokes of the [lines], laid as the renderer lays them (the geometry the picture rules measure with). [closerCrop] keeps a product clear of every
+     * one of them.
+     */
+    val obstacles: List<Shape> by lazy { over.map { outlineOf(it) } + lines.map { lineOutline(it) } }
 }
 
 internal fun heroWindowOf(
     document: CreativeDocument,
     shape: AspectClass,
     where: String,
-    artboard: Box = artboardOf(document)
+    artboard: Box = artboardOf(document),
+    picture: String? = null,
+    drawnCrop: (Crop) -> Crop = { it },
+    plannedCrop: (Crop) -> Crop = drawnCrop,
+    fullStory: Boolean = false
+): HeroWindow? = heroWindowOfLayers(document.layers, shape, where, artboard, document.origin?.productReach, picture, drawnCrop, plannedCrop, fullStory)
+
+/** [heroWindowOf] for [layers] as they stand (a build that is not finished too), with [productReach] as the document's origin would record it. */
+internal fun heroWindowOfLayers(
+    layers: List<Layer>,
+    shape: AspectClass,
+    where: String,
+    artboard: Box,
+    productReach: Box? = null,
+    picture: String? = null,
+    drawnCrop: (Crop) -> Crop = { it },
+    plannedCrop: (Crop) -> Crop = drawnCrop,
+    fullStory: Boolean = false
 ): HeroWindow? {
-    val images = document.layers.filterIsInstance<Layer.Image>()
+    val images = layers.filterIsInstance<Layer.Image>()
     val hero = images.firstOrNull { it.slot in PICTURE_WINDOW_SLOTS && it.visible } ?: return null
     val window = boxOf(hero)
     val mask: Shape? = maskOutline(hero)
-    val after = document.layers.drop(document.layers.indexOf(hero) + 1).filter { it.visible }
+    val everyAfter = layers.drop(layers.indexOf(hero) + 1).filter { it.visible }
+    // Where the picture is a Backdrop and a Product (a cut-out) the seam's layers lie between them and the product stands over them:
+    // only the layers above the Product cover it, draw a line across it or lie over it. A single photograph has no Product layer, and
+    // every layer after it counts.
+    val above = everyAfter.indexOfFirst { it is Layer.Image && it.slot == "product" }
+    // A fade the build draws beneath the Product (a full photograph's scrim, which never tints the product) is judged as if it lay over it, as it did when it was drawn there: the
+    // draw order decides how the picture looks, never which classes keep their photograph.
+    val faded = if (above >= 0) everyAfter.take(above).filterIsInstance<Layer.Shape>().filter { it.isFadePanel() } else emptyList()
+    val after = if (above >= 0) faded + everyAfter.drop(above + 1) else everyAfter
+
+    // Only a window of a cut-out that is not masked has a reach (the seam of a masked window is its mask's edge).
+    val reach = if (above >= 0 && mask == null) honoredReach(productReach, window, artboard) else null
 
     return HeroWindow(
         shape = shape,
@@ -121,16 +196,51 @@ internal fun heroWindowOf(
         crop = hero.crop,
         over = after.filter { covers(it) },
         lines = after.filterIsInstance<Layer.Shape>().filter { isLine(it) },
-        product = after
+        product = everyAfter
             .filterIsInstance<Layer.Image>()
             .firstOrNull { it.slot == "product" }
-            ?.let { boxOf(it) }
+            ?.let { boxOf(it) },
+        picture = picture,
+        drawnCrop = drawnCrop,
+        reach = reach,
+        plannedCrop = plannedCrop,
+        fullStory = fullStory
     )
 }
 
 /**
+ * [this] content as the picture rules build it with the first of [pictures] as the hero: its asset, and where its
+ * product is in it ([heroSubject]), which the builder fits the single photograph to. With no picture the content's own
+ * subject stays.
+ */
+internal fun CreativeContent.heroedBy(pictures: List<LabeledFacts>): CreativeContent {
+    val first = pictures.firstOrNull() ?: return copy(hero = heroAssetOf(this, pictures))
+
+    return copy(hero = heroAssetOf(this, pictures), heroSubject = first.facts.heroSubject())
+}
+
+/** [this] content as the picture rules build it for [picture] alone: its asset as the hero, and its subject. */
+internal fun CreativeContent.heroedBy(picture: LabeledFacts): CreativeContent =
+    copy(hero = picture.asset, heroSubject = picture.facts.heroSubject())
+
+/**
+ * The pictures that each have a document of their own: those of [pictures] whose product is judged, when there are
+ * several and one of them has a located subject for the builder (the builder fits the crop to the subject, so a window
+ * is only right for the picture it was built with). Empty otherwise: one document, built with the first picture, serves
+ * every picture, as it always did.
+ */
+internal fun ownDocuments(pictures: List<LabeledFacts>): List<LabeledFacts> {
+    val judged = pictures.filter { it.facts.subject != null }
+
+    return if (judged.size > 1 && judged.any { it.facts.heroSubject() != null }) judged else emptyList()
+}
+
+/**
  * The hero windows of [shape] in every size of [formats] that has that shape, of [template] built with [content] and
- * the hero set to the first of [pictures].
+ * the hero set to the first of [pictures] (with its subject, for the builder), or, for a campaign with several located
+ * subjects, once per picture ([ownDocuments]), each window naming its picture. Every window carries the crop the
+ * builder draws it with ([HeroWindow.drawnCrop]); where [ownCrop] gives a size a crop of its own (a story drawn with the crop the story's
+ * law chose), that size is drawn with it whatever the pair asked about.
  */
 internal fun heroWindowsOf(
     template: Template,
@@ -139,28 +249,85 @@ internal fun heroWindowsOf(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabeledFacts>
+    pictures: List<LabeledFacts>,
+    ownCrop: (Format) -> Crop? = { null }
+): List<HeroWindow> = heroWindowsRead(template.planReading(), shape, formats, content, tokens, fonts, pictures, ownCrop)
+
+/**
+ * [heroWindowsOf] with [template] read as it is given, with its crossing of the seam if it has one: the plan's stages never read it so (they
+ * call [heroWindowsOf], which reads [Template.planReading]); a test gives it the crossing template to show what that protects.
+ */
+internal fun heroWindowsRead(
+    template: Template,
+    shape: AspectClass,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabeledFacts>,
+    ownCrop: (Format) -> Crop? = { null }
 ): List<HeroWindow> {
-    val hero = heroAssetOf(content, pictures)
+    val own = ownDocuments(pictures)
 
-    return formats.filter { layoutClassOf(template, it) == shape }.mapNotNull { format ->
-        val where = "${format.name} ${format.width}x${format.height}"
-        val built = builtFor(
-            template = template,
-            format = format,
-            content = content.copy(hero = hero),
-            tokens = tokens,
-            fonts = fonts
-        )
+    val drawings = if (own.isEmpty()) {
+        listOf(content.heroedBy(pictures) to null)
+    } else {
+        own.map { content.heroedBy(it) to it.label }
+    }
 
-        built?.let {
-            heroWindowOf(
-                document = it,
-                shape = shape,
-                where = where,
-                artboard = layoutArtboardOf(template, format)
+    return drawings.flatMap { (shown, picture) ->
+        formats.filter { layoutClassOf(template, it) == shape }.mapNotNull { format ->
+            val where = "${format.name} ${format.width}x${format.height}"
+            val built = builtFor(
+                template = template,
+                format = format,
+                content = shown,
+                tokens = tokens,
+                fonts = fonts
             )
+
+            built?.let {
+                val cropper by lazy { heroCropperAt(template, format, shown, tokens, fonts) }
+                val artboard = layoutArtboardOf(template, format)
+                // The window as the document has it: what lies over the picture is what the drawn crop is decided against ([HeroCropper.drawn]).
+                val bare = heroWindowOf(document = it, shape = shape, where = where, artboard = artboard, picture = picture)
+                // A size that has a crop of its own is drawn with it as it stands, except the story's real frame, where the closer starts from that crop ([closerAdmits]).
+                val planned = { crop: Crop -> ownCrop(format)?.let { own -> cropper.planned(own) ?: own } ?: cropper.planned(crop) ?: crop }
+
+                heroWindowOf(
+                    document = it,
+                    shape = shape,
+                    where = where,
+                    artboard = artboard,
+                    picture = picture,
+                    drawnCrop = { crop -> drawnBy(template, format, ownCrop(format), bare, cropper, crop, planned) },
+                    plannedCrop = planned
+                )
+            }
         }
+    }
+}
+
+/**
+ * The crop the builder draws a window with for the pair [crop] at [format]: [planned] where the window was not read from a build ([bare] null) and where a size has a crop of its own ([own]) but is not the story's real frame; the
+ * closer's own function from the story's crop at the story's real frame; else the closer's from the template's pair.
+ */
+private fun drawnBy(
+    template: Template,
+    format: Format,
+    own: Crop?,
+    bare: HeroWindow?,
+    cropper: HeroCropper,
+    crop: Crop,
+    planned: (Crop) -> Crop
+): Crop {
+    val story = own != null && format.safeArea != null && template.story != null
+
+    return when {
+        bare == null -> planned(crop)
+        own == null -> cropper.drawn(crop, bare) ?: crop
+        story -> cropper.drawn(own, bare) ?: planned(crop)
+        else -> planned(crop)
     }
 }
 
@@ -180,7 +347,11 @@ internal fun isLine(layer: Layer.Shape): Boolean = layer.fill == null && (layer.
 internal fun heroAssetOf(content: CreativeContent, pictures: List<LabeledFacts>): String =
     pictures.firstOrNull()?.asset ?: content.hero ?: PROOF_HERO
 
-internal fun heroMeasures(window: HeroWindow?, packShots: List<LabeledFacts>): List<HeroMeasure> {
+internal fun heroMeasures(
+    window: HeroWindow?,
+    packShots: List<LabeledFacts>,
+    alone: Boolean = packShots.size == 1
+): List<HeroMeasure> {
     if (window == null)
         return emptyList()
 
@@ -189,7 +360,7 @@ internal fun heroMeasures(window: HeroWindow?, packShots: List<LabeledFacts>): L
             heroWindow = window,
             picture = it,
             crop = window.crop,
-            alone = packShots.size == 1,
+            alone = alone,
             lines = true
         )
     }
@@ -213,13 +384,13 @@ internal fun measureHero(
 ): HeroMeasure {
     val subject = checkNotNull(picture.facts.subject)
     val window = heroWindow.window
-    val view = heroWindow.view
+    val shownBox = heroWindow.shownBox
     val artboard = heroWindow.artboard
-    val edges = edgesOf(picture.facts, subject, window, view, crop, heroWindow.product)
+    val edges = edgesOf(picture.facts, subject, window, shownBox, crop, heroWindow.product)
     val drawn = edges.drawn
     val (left, right, top, bottom) = edges.cuts
     val points = if (sampled) samplePoints(drawn) else emptyList()
-    val inView = if (view == null) emptyList() else points.filter { view.contains(it) }
+    val inView = if (shownBox == null) emptyList() else points.filter { shownBox.contains(it) }
     val shown = if (heroWindow.mask == null) inView else inView.filter { heroWindow.mask.contains(it) }
     val hiddenBy = heroWindow.over
         .associateWith { layer -> shown.filter { hides(layer, it) } }
@@ -229,7 +400,7 @@ internal fun measureHero(
 
     // A product with a cut to report is reported as cut; the margin is judged only when it is not, so a product that
     // runs a little past an edge is not let through.
-    val worst = if (edges.reportedCut) null else gapsOf(drawn, window, artboard).minByOrNull { (_, gap, _) -> gap }
+    val worst = if (edges.reportedCut) null else gapsOf(drawn, window, artboard, heroWindow.reach).minByOrNull { (_, gap, _) -> gap }
     val share = { count: Int -> if (points.isEmpty()) 0.0 else count.toDouble() / points.size }
     val label = if (alone) null else picture.label
     val name = if (alone) "the product" else picture.label
@@ -254,7 +425,8 @@ internal fun measureHero(
         marginSide = worst?.let { (side, _, _) -> side },
         size = max(drawn.width / artboard.width, drawn.height / artboard.height),
         scene = picture.facts.kind == PictureKind.SCENE,
-        crossedBy = if (sampled && lines) lineCrossing(heroWindow, drawn) else null
+        crossedBy = if (sampled && lines) lineCrossing(heroWindow, drawn) else null,
+        rowsSet = heroWindow.fullStory && heroWindow.product != null
     )
 }
 
@@ -263,7 +435,7 @@ internal fun measureHero(
  * drawn in [drawn] inside [PICTURE_LINE_INSET]; null when none does.
  */
 private fun lineCrossing(window: HeroWindow, drawn: Box): String? {
-    val seen = window.view?.let { intersection(drawn, it) } ?: return null
+    val seen = window.shownBox?.let { intersection(drawn, it) } ?: return null
     val core = ShapeArea(
         Rectangle2D.Double(
             seen.x + PICTURE_LINE_INSET * seen.width,
@@ -290,10 +462,10 @@ internal fun lineOutline(layer: Layer.Shape): Shape {
 }
 
 /**
- * The findings of one measured window. A pack shot's product is judged for all five: the cut, the mask, the cover, the
- * margin and the size. A scene's product, whose box was located by the model and is approximate, is judged for the
- * first three only, with the same limits and the same sentences: a scene is worth its surroundings, so no size floor
- * and no margin apply.
+ * The findings of one measured window. A pack shot's product is judged for all six: the cut, the mask, the cover, a
+ * line that crosses it, the margin and the size. A scene's product, whose box was located by the model and is
+ * approximate, is judged for the first four only, with the same limits and the same sentences: a scene is worth its
+ * surroundings, so no size floor and no margin apply.
  */
 internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
     val shape = measure.shape
@@ -317,8 +489,8 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
         val extent = if (vertical) "height" else "width"
         val growth = if (vertical) "taller" else "wider"
 
-        // The studio sets zoom and focus of a pack shot's window (PlanFit.kt), and every measure here is of a pack
-        // shot: what the model can change is the window.
+        // The studio sets zoom and focus of a pack shot's window (PlanFit.kt), and for a pack shot or a scene alike
+        // what the model can change is the window.
         add(
             Finding(
                 kind = Kind.CUT,
@@ -346,9 +518,9 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
         val alone = measure.coveredByShare > PICTURE_MAX_COVERED || measure.coveredByShare >= measure.covered * 0.9
 
         val sentence = if (alone) {
-            "${shape.word} $by (${measure.where}): it covers ${percent(measure.coveredByShare)}% of $name, $lies; move $named off the product or move the window"
+            "${shape.word} $by (${measure.where}): it covers ${percent(measure.coveredByShare)}% of $name, $lies; slide $named along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"
         } else {
-            "${shape.word} $by (${measure.where}): it and other layers over the picture cover ${percent(measure.covered)}% of $name, $lies; move $named and the others off the product or move the window"
+            "${shape.word} $by (${measure.where}): it and other layers over the picture cover ${percent(measure.covered)}% of $name, $lies; slide $named and the others along their edges or shrink them until they clear the product, or move the window; lay them behind the picture only when neither clears them"
         }
 
         add(
@@ -367,7 +539,7 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
                 kind = Kind.LINE,
                 shape = shape,
                 label = measure.label,
-                sentence = "${shape.word} $by (${measure.where}): its line crosses $name, ${liesIn(measure)}; move ${objectOf(by)} off the product or move the window"
+                sentence = "${shape.word} $by (${measure.where}): its line crosses $name, ${liesIn(measure)}; slide ${objectOf(by)} along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"
             )
         )
     }
@@ -409,7 +581,7 @@ internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
                 kind = Kind.SIZE,
                 shape = shape,
                 label = measure.label,
-                sentence = "${shape.word} picture (${measure.where}): $name is drawn at $drawnPercent% of the artboard; it needs at least ${percent(least)}%; make the window larger"
+                sentence = "${shape.word} picture (${measure.where}): $name is drawn at $drawnPercent% of the artboard; it needs at least ${percent(least)}%; ${if (measure.rowsSet) STORY_SIZE_ADVICE else "make the window larger"}"
             )
         )
     }

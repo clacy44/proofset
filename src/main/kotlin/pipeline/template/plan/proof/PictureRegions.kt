@@ -529,7 +529,7 @@ internal fun cutFindings(measures: List<CutMeasure>): List<Finding> =
             kind = Kind.STUB,
             shape = shape,
             label = null,
-            sentence = "${shape.word} ${least.name} (${least.where}): only ${least.percentOn}% of it is on the artboard; keep an angular shape inside the artboard or remove it"
+            sentence = "${shape.word} ${least.name} (${least.where}): only ${least.percentOn}% of it is on the artboard; keep an angular shape inside the artboard: slide it in or shrink it until three quarters of it is on the artboard; leave it out only as a last resort"
         )
     }
 

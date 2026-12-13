@@ -100,7 +100,7 @@ class PlanBannersCodecTest {
     @Test
     fun `the schema lists banners as a property of the plan that is not required, with its two shapes, their words and at most four panels for each`() {
         val properties = planSchema.getValue("properties").jsonObject
-        assertEquals(listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"), properties.keys.toList())
+        assertEquals(listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners", "angle"), properties.keys.toList())
         assertFalse(planSchema.getValue("required").jsonArray.any { it.jsonPrimitive.content == "banners" })
         val banners = properties.getValue("banners").jsonObject
         assertEquals(listOf("wide", "strip"), banners.getValue("properties").jsonObject.keys.toList())

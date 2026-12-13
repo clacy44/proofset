@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { listProviders } from '../../api/catalogs'
 import type { CampaignView, ProviderInfo } from '../../api/types'
+import { useResumeIntent } from '../../activity/useResumeIntent'
 import { saveOutcome, type SaveResult } from '../../app/leaveGuard'
 import { onArrival, startRequested } from '../../jobs/createFlow'
 import { productsWith } from '../../pictures/heroModel'
@@ -122,6 +123,14 @@ export function useCreateProduction({ view, reload, ready, beforeStart }: Create
   }, [arrival])
   // The request is over once what it started (the card, or the refusal) is put away, so that a later "Create missing", which leaves its
   // button where it is, keeps the focus on the button.
+  // A notice or a row of the activity list took the person back to a production: its card shows, running or ended, and takes the focus.
+  const resume = useResumeIntent(['campaignCreatives'])
+  useEffect(() => {
+    if (!resume) return
+    production.attach(resume.jobId)
+    setArrivedToStart(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resume])
   const startShown = useRef(false)
   useEffect(() => {
     if (production.jobId || production.refusal) startShown.current = true

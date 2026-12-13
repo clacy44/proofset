@@ -37,7 +37,7 @@ const STRIPE: Point[] = [
   { x: 0, y: 1 }
 ]
 
-/** The owner's design: a full background, a picture, the product, a slanted panel and a stripe above the product, the headline. */
+/** The design: a full background, a picture, the product, a slanted panel and a stripe above the product, the headline. */
 function stack(): CreativeDocument {
   return doc(
     [

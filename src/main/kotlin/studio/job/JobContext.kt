@@ -23,6 +23,9 @@ open class JobFailure(
 internal const val SERVER_PROBLEM_SENTENCE =
     "The job could not finish because of a problem on the server. The details are in the server log."
 
+/** What a job that a restart of the studio cut short is told to have failed with. */
+internal const val RESTARTED_SENTENCE = "The studio was restarted while this job was running."
+
 /** What a client may be told of an exception that ended a job. */
 internal fun clientMessage(e: Throwable): String = when (e) {
     is ApiException, is JobFailure, is ImageGenerationException, is ObjectStoreException ->
@@ -45,7 +48,7 @@ class JobContext internal constructor(private val live: LiveJob) {
     val jobId: String get() = live.id
 
     /**
-     * Records one event (G.2: queued, started, stageStarted, creativeDone, ...) and sends it to everyone watching.
+     * Records one event (queued, started, stageStarted, creativeDone, ...) and sends it to everyone watching.
      * [message] is one plain sentence.
      */
     fun emit(type: String, message: String, stage: String? = null, data: JsonObject? = null) = live.emit(type, message, stage, data)

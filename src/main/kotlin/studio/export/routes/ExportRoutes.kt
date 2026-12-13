@@ -20,7 +20,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * G.2 exports: start one (a job; 202 with its id), list a campaign's exports newest first, read one record, download
+ * Exports: start one (a job; 202 with its id), list a campaign's exports newest first, read one record, download
  * its ZIP. The ZIP is found from the record's own file name, which must be a plain name inside the export's folder.
  */
 fun Route.exportRoutes(app: StudioApp) {

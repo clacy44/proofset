@@ -1,5 +1,5 @@
 /*
- * Colors, fills and strokes as the document model has them (contract B.1, B.2), without any screen: what a color
+ * Colors, fills and strokes as the document model has them, without any screen: what a color
  * reference is, how a brand token resolves, how a gradient is drawn in CSS, and the small edits the color, fill and
  * stroke controls make. The controls (ColorField, FillField, StrokeField) are thin shells around this file.
  */
@@ -216,7 +216,7 @@ export function patchStop(stops: readonly GradientStop[], index: number, patch: 
   return stops.map((s, i) => (i === index ? { ...s, ...patch } : s))
 }
 
-/** A gradient as CSS: the contract's angle 0 runs left to right and 90 top to bottom; CSS 90deg is left to right. */
+/** A gradient as CSS: the document's angle 0 runs left to right and 90 top to bottom; CSS 90deg is left to right. */
 export function gradientCss(fill: LinearFill, tokens: Readonly<Record<string, string>> | undefined): string {
   const stops = fill.stops.map((s) => {
     const hex = resolveColor(s.color, tokens)

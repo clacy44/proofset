@@ -276,7 +276,7 @@ try {
   await page.getByRole('group', { name: 'File type' }).getByRole('button', { name: 'JPEG' }).click()
   await shot('export-start')
   const exportsBefore = (await apiAt('GET', camp + '/exports')).json.length
-  // the large main button: under the pointer it stays ink (never the gray of a disabled button), pressed and focused it still reads, and while it starts it keeps its height with its label inside it (W2.8, W2.5)
+  // the large main button: under the pointer it stays ink (never the gray of a disabled button), pressed and focused it still reads, and while it starts it keeps its height with its label inside it
   const mainButton = page.getByRole('button', { name: new RegExp('^Export ' + made + ' creatives$') })
   const look = () =>
     mainButton.evaluate((b) => {
@@ -350,7 +350,7 @@ try {
     focused.shadow + ' | ' + focusedHover.shadow
   )
   await page.mouse.move(5, 5)
-  // a key held down on the focused button is a press: the ring stays while it is held (W2.8). Shift+Tab moves the focus away before the key is released, so nothing is exported.
+  // a key held down on the focused button is a press: the ring stays while it is held. Shift+Tab moves the focus away before the key is released, so nothing is exported.
   await mainButton.focus()
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Tab')
@@ -721,7 +721,7 @@ try {
   await page.goto(BASE + '/campaigns/' + PANE)
   const paneButton = page.getByRole('main').getByRole('button', { name: 'Create creatives', exact: true })
   await paneButton.waitFor({ timeout: 15000 })
-  // the pane's button is "Create creatives" (one verb, section V of the UX rulings); the count is said by the "Now" band above
+  // the pane's button is "Create creatives" (one verb); the count is said by the "Now" band above
   const paneN = Number(/Create the (\d+) creatives/.exec(await page.locator('.guide').first().innerText())?.[1])
   check(
     'the pane offers "Create creatives" and the band says the expected count',
@@ -729,14 +729,14 @@ try {
     paneN + ' of ' + paneMatrix.cells.length
   )
   check(
-    'where the pane offers it the band has no second "Create creatives" button (ruling G1)',
+    'where the pane offers it the band has no second "Create creatives" button',
     (await page.locator('.guide .g-next button').count()) === 0 &&
       (await page.getByRole('button', { name: 'Create creatives' }).count()) === 1
   )
   await shot('pane-empty-other')
   produceRequests.length = 0
   await paneButton.click()
-  // "Create creatives" is one flow (ruling G1): the studio's production runs in the pane
+  // "Create creatives" is one flow: the studio's production runs in the pane
   await page.waitForSelector('.mx-production .jp[data-phase="succeeded"]', { timeout: 120000 })
   check(
     "the pane's button starts the studio's production in the pane (one produce request, nothing narrower), not a plain build",

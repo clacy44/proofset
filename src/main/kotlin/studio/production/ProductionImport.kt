@@ -33,15 +33,15 @@ class ProductionImport(
 ) {
 
     /**
-     * After a run (E.2 stage 7 for the studio): the documents the pipeline made are stored under the campaign lock, so
+     * After a run (the last stage of a production run): the documents the pipeline made are stored under the campaign lock, so
      * no save of the editor can fall between reading a creative and writing it.
      *
      * - A creative that does not exist yet is stored as the run made it (normalized as every stored document is,
      *   DocumentNormalize.kt).
-     * - One built from a template is merged with the stored one by mergeRebuild (B.4): what the person changed by hand
+     * - One built from a template is merged with the stored one by mergeRebuild: what the person changed by hand
      *   stays.
      * - One built by hand, or whose template was chosen for it alone, is left exactly as it is.
-     * - A product that had no real hero image gets the picture the run found or made as its chosen hero (F.4); a
+     * - A product that had no real hero image gets the picture the run found or made as its chosen hero; a
      *   stand-in picture is replaced the first time a real one exists. Chosen heroes are never replaced, and a product
      *   shown as a product and a backdrop gets none.
      * - Creatives the layout could not place are recorded as failures; ones that now fit clear theirs.

@@ -12,10 +12,21 @@ internal const val MAX_FAULTS_PER_SHAPE = 4
 internal const val MAX_FAULTS_IN_BRIEF = 12
 
 /** The most characters of one reason in a repair request. */
-internal const val MAX_REASON_LENGTH = 300
+internal const val MAX_REASON_LENGTH = 400
 
 /** The word that heads the faults of the plan as a whole (its name, its idea, its family) in a repair request. */
-private const val PLAN_HEADING = "plan"
+private const val PLAN_HEADING =
+    "plan"
+
+/**
+ * The standing line of a repair request that asks for the device to be kept: the moves that keep it come first and
+ * leaving it out is the last resort.
+ */
+private const val KEEP_THE_DEVICE =
+    "Mend each fault by keeping what you drew: " +
+        "slide a device along its edge, " +
+        "shrink it or lower its opacity before you move it elsewhere, " +
+        "and leave a device out only when nothing else mends the fault."
 
 /** [words] as a list in a sentence: "tall", "tall and square", "skyscraper, tall and square". */
 internal fun wordsOf(words: List<String>): String =
@@ -26,7 +37,9 @@ internal fun wordsOf(words: List<String>): String =
  * compact text), the corrections it made ([mends]), the shapes that passed every check and are kept as they are
  * ([kept]), what is wrong with the others ([faults]), and the pieces the picture rules add: the shapes whose zoom and
  * focus the studio set ([fitted]), the smallest windows ([windows]) and the ranges of a window's width over its height
- * ([ranges]). [first] is the first request, which it repeats.
+ * ([ranges]). [first] is the first request, which it repeats. [rendered] holds one line for each drawing of the
+ * answer that goes with the request ("the tall shape at Half-page 300x600"); the request says what those pictures
+ * are only when there are some.
  */
 internal class RepairBrief(
     val first: String,
@@ -36,7 +49,8 @@ internal class RepairBrief(
     val faults: List<Fault>,
     val fitted: List<String> = emptyList(),
     val windows: List<String> = emptyList(),
-    val ranges: List<String> = emptyList()
+    val ranges: List<String> = emptyList(),
+    val rendered: List<String> = emptyList()
 ) {
 
     /**
@@ -61,6 +75,9 @@ internal class RepairBrief(
             mends.forEach { appendLine("- ${mendLine(it)}") }
         }
 
+        if (rendered.isNotEmpty())
+            appendLine(refusalRenderedNote(rendered))
+
         val keptWords = planShapes.filter { it in kept }.map { it.word }
 
         if (keptWords.isNotEmpty())
@@ -75,6 +92,8 @@ internal class RepairBrief(
 
         if (shown.size < faults.distinctBy { it.shape to it.sentence.take(MAX_REASON_LENGTH) }.size)
             appendLine("Faults beyond these are left out of the list; the studio judges every check again on your answer.")
+
+        appendLine(KEEP_THE_DEVICE)
 
         // The faults measure the plan the studio fitted, not the answer as it was written: say which shapes were
         // fitted, so that zoom and focus are not the model's to change.
@@ -177,15 +196,17 @@ internal fun answerRepairText(first: String, answer: String, reasons: List<Strin
 private const val MAX_REPAIR_REASONS = 16
 
 /**
- * The first request again, then the answer that passed, the faults the look saw in the studio's own words, and what is
- * asked of the mended answer.
+ * The first request again, then the answer that passed, the faults the look saw in the studio's own words, what the
+ * first pictures are when the look's drawings ([rendered]) go with the request, and what is asked of the mended
+ * answer.
  */
 internal fun lookRepairText(
     first: String,
     answer: String,
     sentences: List<String>,
     fitted: List<String>,
-    shapes: List<String>
+    shapes: List<String>,
+    rendered: List<String> = emptyList()
 ): String = buildString {
     append(first)
     appendLine()
@@ -198,9 +219,13 @@ internal fun lookRepairText(
         appendLine("${i + 1}. ${sentence.take(MAX_REASON_LENGTH)}")
     }
 
+    if (rendered.isNotEmpty())
+        appendLine(lookRenderedNote(rendered))
+
     if (fitted.isNotEmpty())
         appendLine("The studio set zoom and focus of the photograph in ${wordsOf(fitted)}; change the windows, not zoom or focus.")
 
+    appendLine(KEEP_THE_DEVICE)
     appendLine("Mend only these faults, in the ${wordsOf(shapes)} ${if (shapes.size == 1) "shape" else "shapes"}; write every other shape exactly as it is in your previous answer.")
     append("Return the whole corrected plan as JSON only.")
 }

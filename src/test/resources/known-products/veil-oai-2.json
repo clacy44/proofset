@@ -1,0 +1,43 @@
+{
+  "name": "Specimen Print",
+  "idea": "A framed bottle in natural color, with pale space, hairline rules and a quiet headline.",
+  "direction": {
+    "arrangement": "inset",
+    "photo": {
+      "end": "start",
+      "square": "start",
+      "strip": "start",
+      "upright": "top",
+      "share": "regular",
+      "tone": "none",
+      "mask": "framed"
+    },
+    "seam": null,
+    "riders": [],
+    "ground": "surface",
+    "type": {
+      "set": "editorial",
+      "align": "start",
+      "accent": "none",
+      "accentFace": "same",
+      "size": "small",
+      "eyebrow": "asWritten"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "none",
+      "color": "primary"
+    },
+    "logo": {
+      "size": "small"
+    },
+    "badge": {
+      "shape": "pill",
+      "color": "accent"
+    },
+    "system": null,
+    "style": null,
+    "density": null
+  }
+}

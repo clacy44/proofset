@@ -9,8 +9,18 @@ import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanForm
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
+import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
+import io.github.clacy44.creative.pipeline.template.plan.direct.law.DirectionCampaign
+import io.github.clacy44.creative.pipeline.template.plan.direct.law.expandDirection
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.ArtDirection
+import io.github.clacy44.creative.pipeline.template.plan.direct.rules.directionWord
+import io.github.clacy44.creative.pipeline.template.plan.mend.mendPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
+import io.github.clacy44.creative.studio.design.model.MadeLayout
+import io.github.clacy44.creative.studio.studioJson
 import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.nio.file.Path
@@ -78,7 +88,7 @@ class SystemSheetTest {
             val locale = exampleLocales.first()
             val photo = tilesOf(template, brand.content(brand.products.first(), locale), brand.context(locale))
             val splits = splitExamples.filter { it.brand === brand }.map { SheetSection("${brand.kit.brand.name}, ${it.product.name}", tilesOf(template, it.content(locale), it.context(locale))) }
-            // The sheet the owner is shown is the seeded campaign's: each product over its backdrop. The
+            // The sheet is the seeded campaign's: each product over its backdrop. The
             // single-photograph sheet is kept beside it.
             writeFlat(
                 out.resolve("$name-${brand.id}.png"),
@@ -105,6 +115,76 @@ class SystemSheetTest {
                 id
             ).value.template
             writeSheets(id, template, exampleBrands)
+        }
+    }
+
+    /**
+     * The sheet of one saved directed layout: its plan built at every preset size for the example brand it was made for
+     * (the first example brand when it was made for another), with the note under each size holding what the layout left
+     * out, then the sentences of the laws and the mends of the direction's expansion for that size, which the file does
+     * not keep. Each note is written whole to the test output, since the sheet cuts it at the width of its tile.
+     */
+    private fun writeDirectedSheet(layout: MadeLayout, plan: LayoutPlan, direction: ArtDirection) {
+        val accepted = acceptPlan(layout.plan.toString(), layout.id, PlanForm.STORED)
+
+        if (accepted !is PlanResult.Ok<AcceptedPlan>) {
+            println("proofset.layouts: ${layout.id} is skipped, the studio does not accept its plan")
+            return
+        }
+
+        val brand = exampleBrands.firstOrNull { it.id.equals(layout.provenance.brandId, ignoreCase = true) } ?: exampleBrands.first()
+        val locale = exampleLocales.first()
+        val expansion = expandDirection(direction, DirectionCampaign(plan.name, plan.idea, plan.type))
+        val mends = mendPlan(expansion.plan).mends
+        val tiles = tilesOf(accepted.value.template, brand.content(brand.products.first(), locale), brand.context(locale)).map { tile ->
+            val shape = aspectClassOf(tile.format)
+            val lines = listOf(tile.note).filter { it.isNotEmpty() } +
+                expansion.notes.filter { it.shape == shape }.map { it.sentence } +
+                mends.filter { it.shape == shape }.map { it.sentence }
+            val note = lines.joinToString(" | ")
+            println("proofset.layouts: ${layout.id} ${tile.format.id}: ${note.ifEmpty { "nothing left out, changed or mended" }}")
+            SheetTile(tile.format, tile.image, note)
+        }
+        val style = direction.style?.directionWord()
+        val density = direction.density?.directionWord() ?: "no density"
+        val title = "${layout.name}, ${style ?: "no style"}, $density: ${layout.proof.notes.joinToString(" | ")}"
+        val provider = layout.provenance.provider ?: "unknown"
+        writeFlat(
+            out.resolve("directed-${layout.id}-$provider.png"),
+            withReference(contactSheet(listOf(SheetSection(title, tiles))), referenceFor(style ?: "direction"))
+        )
+    }
+
+    @Test
+    fun `a sheet of every saved directed layout of the folder named by the layouts property is written beside its style's reference`() {
+        assumeTrue(System.getProperty("proofset.sheets") != null, "set -Dproofset.sheets=1 to write the directed sheets")
+        val folder = System.getProperty("proofset.layouts")
+        assumeTrue(folder != null, "set -Dproofset.layouts=<folder> to write a sheet of every directed layout in it")
+        Files.createDirectories(out)
+        val files = Files.list(Path.of(folder)).use { list -> list.filter { it.fileName.toString().endsWith(".json") }.sorted().toList() }
+        println("proofset.layouts: ${files.size} file(s) in $folder")
+
+        for (file in files) {
+            val layout = try {
+                studioJson.decodeFromString(MadeLayout.serializer(), Files.readString(file))
+            } catch (e: Exception) {
+                println("proofset.layouts: ${file.fileName} is skipped, it is not a layout file: ${e::class.simpleName}")
+                continue
+            }
+
+            val plan = (decodePlan(layout.plan.toString(), PlanForm.STORED) as? PlanResult.Ok<LayoutPlan>)?.value
+            val direction = plan?.direction
+
+            if (plan == null || direction == null) {
+                println("proofset.layouts: ${layout.id} is skipped, it holds no direction")
+                continue
+            }
+
+            try {
+                writeDirectedSheet(layout, plan, direction)
+            } catch (e: Exception) {
+                println("proofset.layouts: ${layout.id} is skipped, it could not be drawn: ${e::class.simpleName} ${e.message}")
+            }
         }
     }
 

@@ -165,7 +165,7 @@ export function InspectorPanel() {
         <span className="ed-insp-type">
           <EditorIcon name={iconFor(layer)} size={14} /> {TYPE_WORDS[layer.type]}
         </span>
-        <h2 title={layerLabel(layer)}>{layerLabel(layer)}</h2>
+        <h2 title={layerLabel(layer, doc.layers)}>{layerLabel(layer, doc.layers)}</h2>
       </header>
       <div className="ed-insp-actions">
         <ArrangeBar canGroup={false} canUngroup={layer.type === 'group'} />

@@ -1,5 +1,5 @@
 /*
- * Keyboard shortcuts (contract I.4). One listener on the window. It stands aside while a text field, or a control that
+ * Keyboard shortcuts. One listener on the window. It stands aside while a text field, or a control that
  * uses the key itself (a menu's arrows, a slider's arrows), has the focus; every other key reaches the editor wherever
  * the focus is.
  *

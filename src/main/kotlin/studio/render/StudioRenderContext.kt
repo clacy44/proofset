@@ -72,7 +72,7 @@ class BrandRender(
 }
 
 /**
- * The render context per brand (A.3). A brand's context is built once and reused until its kit changes revision;
+ * The render context per brand. A brand's context is built once and reused until its kit changes revision;
  * decoded pictures are shared by every brand through one [DecodedImageCache], keyed by asset id (an asset's file never
  * changes). [tokensFor] is the studio's seam for the brand tokens; [fonts] makes a fresh registry of the bundled
  * families.

@@ -1,0 +1,36 @@
+{
+  "name": "Trail Peak Poster",
+  "idea": "Full-bleed trail photography over a dark scrim with tight uppercase type and a lime word.",
+  "direction": {
+    "arrangement": "full",
+    "photo": {
+      "end": "start",
+      "square": "top",
+      "strip": "start",
+      "upright": "bottom",
+      "tone": "none"
+    },
+    "ground": "primary",
+    "type": {
+      "set": "poster",
+      "align": "start",
+      "accent": "lastWord",
+      "accentFace": "same",
+      "size": "large",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "accent"
+    },
+    "logo": {
+      "size": "large"
+    },
+    "badge": {
+      "shape": "pill",
+      "color": "primary"
+    }
+  }
+}

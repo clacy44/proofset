@@ -117,7 +117,7 @@ export async function setHeadline(url, text) {
   return api('PUT', url, { baseRevision: cur.revision, document: doc })
 }
 
-/** A known start: every override from earlier runs is reset (a rebuild keeps them: B.4), then the layout is rebuilt. */
+/** A known start: every override from earlier runs is reset (a rebuild keeps them), then the layout is rebuilt. */
 export async function cleanStart(restore = [], url = docUrl) {
   const current = (await api('GET', url)).json
   const reset = await resetOverrides(url)
@@ -142,6 +142,17 @@ export const SEEDED = ['migasol-golden-mornings', 'summer-refresh']
  */
 export async function reviewAll(campaigns = SEEDED) {
   for (const c of campaigns) await api('POST', BASE + '/api/campaigns/' + c + '/review', {})
+}
+
+/**
+ * Clears everything that has ended from the studio's activity list (a job that ended with nobody looking is shown as a notice at the top right
+ * of the next page, over the screen's own controls). A script that makes jobs calls this before the page that must be free of notices opens.
+ */
+export async function clearActivity() {
+  const items = (await api('GET', BASE + '/api/activity')).json?.items ?? []
+  const ids = items.filter((i) => !['queued', 'running'].includes(i.job.status)).map((i) => i.job.id)
+  for (let i = 0; i < ids.length; i += 20)
+    await api('POST', BASE + '/api/activity/dismiss', { jobIds: ids.slice(i, i + 20) })
 }
 
 /** Removes every approval of the campaigns, current or out of date (an approval whose creative was edited stays on record). */
@@ -320,7 +331,7 @@ export async function stubProviders(page) {
  * - the same reads in flight when the script, or a person, moves to another address: the browser cancels everything the old document
  *   asked for and has not yet received (a script that moves on straight away does this to the reads the page began, more often the
  *   slower the machine; quiet() above exists to wait them out);
- * - a layer's sprite, POST /render/layer, that the editor drops because a newer one replaced it (contract D.4).
+ * - a layer's sprite, POST /render/layer, that the editor drops because a newer one replaced it.
  * Not expected, and so reported: a cancelled write (POST, PUT, PATCH or DELETE other than the sprite), a cancelled read of anything outside
  * /api/ (the app's own files), and every failure with another name.
  */

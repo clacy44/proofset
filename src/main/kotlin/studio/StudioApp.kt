@@ -7,6 +7,7 @@ import io.github.clacy44.creative.pipeline.generate.LayoutWriter
 import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.generate.chooseGenerator
 import io.github.clacy44.creative.pipeline.generate.gemini.geminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.openai.openAiLayoutWriter
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.brandTokens
@@ -14,6 +15,9 @@ import io.github.clacy44.creative.pipeline.template.plan.concept.SystemSpec
 import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.pipeline.translate.Translator
+import io.github.clacy44.creative.studio.activity.Activity
+import io.github.clacy44.creative.studio.activity.JobFeed
+import io.github.clacy44.creative.studio.activity.store.ActivityMarkStore
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.asset.store.AssetUsage
 import io.github.clacy44.creative.studio.brand.BrandKits
@@ -24,6 +28,9 @@ import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.routes.CatalogSources
 import io.github.clacy44.creative.studio.catalog.routes.defaultCatalogSources
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
+import io.github.clacy44.creative.studio.delivery.Delivery
+import io.github.clacy44.creative.studio.delivery.WebhookCall
+import io.github.clacy44.creative.studio.delivery.WebhookSettings
 import io.github.clacy44.creative.studio.design.DesignDescriptions
 import io.github.clacy44.creative.studio.design.DesignRegistry
 import io.github.clacy44.creative.studio.design.DesignStage
@@ -34,6 +41,7 @@ import io.github.clacy44.creative.studio.design.layout.LayoutRoom
 import io.github.clacy44.creative.studio.design.library.LayoutChoice
 import io.github.clacy44.creative.studio.design.library.LayoutLibrary
 import io.github.clacy44.creative.studio.design.picture.DesignPictures
+import io.github.clacy44.creative.studio.design.picture.HeroSubjects
 import io.github.clacy44.creative.studio.design.picture.SubjectStore
 import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.document.DocKeys
@@ -54,6 +62,7 @@ import io.github.clacy44.creative.studio.production.ProductionImport
 import io.github.clacy44.creative.studio.render.ComputeGate
 import io.github.clacy44.creative.studio.render.RenderService
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
+import io.github.clacy44.creative.studio.render.preview.PicturePreviewService
 import io.github.clacy44.creative.studio.review.ReviewService
 import io.github.clacy44.creative.studio.review.store.ReviewStore
 import io.github.clacy44.creative.studio.workspace.StorageStartException
@@ -63,7 +72,7 @@ import io.github.clacy44.creative.studio.workspace.fillFromBucket
 import io.github.clacy44.creative.studio.workspace.openWorkspace
 
 /**
- * The wiring of the running studio: the workspace and its stores and, as later lanes add them, the job runner and
+ * The wiring of the running studio: the workspace and its stores and, as later parts add them, the job runner and
  * generator factory. [settings] holds the provider keys read at start; it is private so nothing can serialize or log it
  * by accident. [catalog] and [tokensFor] are the two points where the core reads the pipeline's renderer-side code
  * (templates, fonts and brand tokens); tests replace them.
@@ -100,6 +109,17 @@ class StudioApp(
      */
     translatorFactory: ((apiKey: String, model: String) -> Translator)? = null,
     /**
+     * Makes the writer of layout plans from the OpenAI key, the model's name and the reasoning effort, when the setting
+     * LAYOUT_PROVIDER says openai; tests replace it with one over scripted replies.
+     */
+    openAiLayoutWriterFactory: (apiKey: String, model: String, thinking: String) -> LayoutWriter = ::openAiLayoutWriter,
+    /**
+     * Makes the looker at the finished pictures of a design from the OpenAI key and the model's name (the layout
+     * writer's), when the setting LAYOUT_PROVIDER says openai; tests replace it with one over scripted replies. None by
+     * default, as [designLookerFactory] is.
+     */
+    openAiDesignLookerFactory: ((apiKey: String, model: String) -> DesignLooker)? = null,
+    /**
      * Where the provider keys can be saved and removed while the studio runs, and the one place that remembers every
      * key it has held; none for a studio whose keys are fixed ([settings] are then all there is, as in the tests).
      * [settings] is what the store read at start when there is one.
@@ -110,7 +130,12 @@ class StudioApp(
      * running studio. A campaign whose pictures or type rule a system out is offered none whatever this holds, and a
      * studio given an empty list asks for the plain concepts only: the tests that replay recorded answers do so.
      */
-    val designSystems: List<String> = systemPlanIds
+    val designSystems: List<String> = systemPlanIds,
+    /**
+     * The one place the delivery webhook is called from; tests replace it with one whose limits are short and whose waits
+     * between tries are recorded.
+     */
+    val webhookCall: WebhookCall = WebhookCall()
 ) {
 
     /** The studio's version: the jar manifest's, or "dev" when run from classes. */
@@ -134,8 +159,17 @@ class StudioApp(
         layoutWriterFactory,
         subjectLocatorFactory,
         designLookerFactory,
-        translatorFactory
+        translatorFactory,
+        openAiLayoutWriterFactory,
+        openAiDesignLookerFactory
     )
+
+    /**
+     * The delivery webhook, read from the settings file of [keyStore] now and changed only by the settings routes; its
+     * key and the secret path of its address are held in [keyStore], so that every answer, event and error is cleaned of
+     * them.
+     */
+    val webhookSettings = WebhookSettings(keyStore)
 
     /**
      * The one scrub for the folders of this machine (see [MachinePaths]): every answer, job event and kept reason
@@ -156,7 +190,10 @@ class StudioApp(
     val campaigns = CampaignStore(workspace)
     val documents = DocumentStore(workspace)
     val reviews = ReviewStore(workspace)
-    val jobs = JobStore(workspace)
+
+    /** The jobs of the studio as short summaries, kept up to date by every save of the job store. */
+    val jobFeed = JobFeed()
+    val jobs = JobStore(workspace, onSaved = jobFeed::saved, onRemoved = jobFeed::removed)
     val exports = ExportStore(workspace)
     val formats = FormatStore(workspace)
     val layouts = LayoutStore(workspace)
@@ -164,7 +201,7 @@ class StudioApp(
     val assetUsage = AssetUsage(campaigns, brands, documents, formats)
     val campaignViews = CampaignViews(brands, documents, reviews, assets)
 
-    // The run lane: what draws a brand's creatives, and what builds, saves and pictures them (B.4, D.4). They read the
+    // The production part: what draws a brand's creatives, and what builds, saves and pictures them. They read the
     // stores above when called, never while the app is being constructed.
     val renderContexts = StudioRenderContexts(brands, assets, tokensFor)
 
@@ -174,8 +211,11 @@ class StudioApp(
     /** The template for a layout id, with the refusals a person is owed. */
     val layoutChoice = LayoutChoice(layouts, campaignViews)
 
+    /** Where the product is in a creative's single photograph, for the builds that draw it and the proof that judges them. */
+    val heroSubjects = HeroSubjects(assets, subjects)
+
     /** The context a layout is made for and proved against, of a campaign. */
-    val layoutContexts = LayoutContexts(campaigns, formats, campaignViews, renderContexts, assets)
+    val layoutContexts = LayoutContexts(campaigns, formats, campaignViews, renderContexts, assets, heroSubjects)
 
     /** The photographs the designer is shown, and the pictures a look is shown. */
     val designPictures = DesignPictures(renderContexts, assets, subjects)
@@ -184,7 +224,7 @@ class StudioApp(
     val docKeys = DocKeys(campaigns, campaignViews)
 
     /** What the template makes of a creative, built again from the campaign's words. */
-    val documentBuilder = DocumentBuilder(formats, renderContexts, assets, layoutChoice)
+    val documentBuilder = DocumentBuilder(formats, renderContexts, assets, layoutChoice, heroSubjects)
 
     val documentService = DocumentService(
         documents = documents,
@@ -208,6 +248,18 @@ class StudioApp(
         documentBuilder,
         documentService,
         computeGate
+    )
+
+    /** Pictures seen in the real layout before they are used; nothing they do saves anything. */
+    val picturePreviews = PicturePreviewService(
+        campaigns = campaigns,
+        assets = assets,
+        documentService = documentService,
+        documentBuilder = documentBuilder,
+        formats = formats,
+        layoutChoice = layoutChoice,
+        renderContexts = renderContexts,
+        computeGate = computeGate
     )
 
     /** The documents a production run made, saved under the campaign lock. */
@@ -242,7 +294,19 @@ class StudioApp(
         JobRunner(jobs, scrub = { scrubPaths(redactConfigured(it, providerService.secretValues())) })
     }
 
-    /** G.4 exports: images, manifest and ZIP, as a job on [jobRunner]. */
+    /** Where jobs were started from, and which ended jobs the person has seen or cleared: one file, activity/marks.json. */
+    val activityMarks = ActivityMarkStore(workspace)
+
+    /** The activity feed: what the studio is working on and what ended lately, for every campaign. */
+    val activity = Activity(
+        feed = jobFeed,
+        jobs = jobs,
+        runner = jobRunner,
+        campaigns = campaigns,
+        marks = activityMarks
+    )
+
+    /** Exports: images, manifest and ZIP, as a job on [jobRunner]. */
     val exporter = Exporter(
         campaigns,
         documents,
@@ -257,8 +321,16 @@ class StudioApp(
         computeGate,
         docKeys,
         documentService,
-        renderService
+        renderService,
+        hooks
     )
+
+    /** The delivery of exports to the webhook: the rule for what may be sent, the ledger beside each export, and its view. */
+    val delivery = Delivery(exports, reviews, workspace, jobRunner, webhookSettings, webhookCall, providerService)
+
+    init {
+        hooks.exportFinished = delivery::afterExport
+    }
 
     init {
         // Opening the workspace brings an older one to today's rules, once; nothing a request does changes a file for
@@ -335,7 +407,7 @@ class StudioApp(
         systemSpecs = { designSystemSpecs }
     )
 
-    /** D.5: reviews of the saved revision of a creative, and approvals. */
+    /** Reviews of the saved revision of a creative, and approvals. */
     val reviewService = ReviewService(
         computeGate = computeGate,
         campaigns = campaigns,
@@ -364,7 +436,7 @@ class StudioApp(
     )
 
     /**
-     * E.2 and F.4: a production run of a campaign through the pipeline's own prepareRun and finishRun (Pipeline.kt), as
+     * A production run of a campaign through the pipeline's own prepareRun and finishRun (Pipeline.kt), as
      * a job.
      */
     val pipelineRunner = PipelineRunner(
@@ -379,10 +451,11 @@ class StudioApp(
         designStage = designStage,
         designRegistry = designRegistry,
         productionImport = productionImport,
-        reviewService = reviewService
+        reviewService = reviewService,
+        heroSubjects = heroSubjects
     )
 
-    /** H.1: N hero image candidates from a provider, as a job. */
+    /** N hero image candidates from a provider, as a job. */
     val heroGeneration = HeroGeneration(campaigns, brands, assets, jobRunner, providerService)
 
     /** The checks and writes of a brand kit save. */

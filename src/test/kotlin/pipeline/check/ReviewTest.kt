@@ -2,7 +2,10 @@ package io.github.clacy44.creative.pipeline.check
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.mergeRebuild
+import io.github.clacy44.creative.pipeline.document.trackOverrides
 import io.github.clacy44.creative.pipeline.template.larkwell
+import io.github.clacy44.creative.pipeline.template.layout.PLATE_ROOM_NOTE
 import io.github.clacy44.creative.pipeline.template.migasol
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,6 +34,14 @@ private val everyCheck = listOf(
 
 private fun withHeadline(document: CreativeDocument, text: String) =
     document.copy(layers = document.layers.map { if (it.id == "headline") (it as Layer.Text).copy(text = text) else it })
+
+private const val POLISH_LEGAL_SENTENCE = "The legal line is set lower, so that it stands further under the button."
+
+private fun withNotes(document: CreativeDocument, plateNote: String?, polishNote: String?): CreativeDocument {
+    val origin = assertNotNull(document.origin)
+
+    return document.copy(origin = origin.copy(plateNote = plateNote, polishNote = polishNote))
+}
 
 class ReviewTest {
     @Test
@@ -171,6 +182,96 @@ class ReviewTest {
             .single()
         assertEquals(Status.INFO, outcome.status)
         assertEquals("headline", outcome.layerId)
+    }
+
+    @Test
+    fun `a finished layout is told in one information outcome that joins the plate's sentence and the polish's, and a creative with neither has none`() {
+        val built = builtCreative()
+        val cases = listOf(
+            Triple(PLATE_ROOM_NOTE, null, PLATE_ROOM_NOTE),
+            Triple(null, POLISH_LEGAL_SENTENCE, POLISH_LEGAL_SENTENCE),
+            Triple(PLATE_ROOM_NOTE, POLISH_LEGAL_SENTENCE, "$PLATE_ROOM_NOTE $POLISH_LEGAL_SENTENCE")
+        )
+
+        for ((plate, polish, message) in cases) {
+            val found = review(withNotes(built.document, plate, polish), built.renderContext, migasol.kit).of("layout_finished").single()
+            assertEquals(Status.INFO, found.status, found.toString())
+            assertEquals(message, found.message)
+            assertEquals(null, found.layerId)
+        }
+
+        assertTrue(review(withNotes(built.document, null, null), built.renderContext, migasol.kit).of("layout_finished").isEmpty())
+    }
+
+    @Test
+    fun `layout_finished never passes, reports nothing for a creative that kept its first build, and is information when it speaks`() {
+        val built = builtCreative()
+        val plain = review(withNotes(built.document, null, null), built.renderContext, migasol.kit)
+        val told = review(withNotes(built.document, PLATE_ROOM_NOTE, null), built.renderContext, migasol.kit)
+
+        assertTrue(plain.none { it.check == "layout_finished" }, "without a sentence the outcome is absent: $plain")
+        assertEquals(plain.size + 1, told.size)
+        assertTrue(told.none { it.check == "layout_finished" && it.status == Status.PASS })
+    }
+
+    private fun moved(document: CreativeDocument, id: String): CreativeDocument =
+        trackOverrides(document, document.copy(layers = document.layers.map { if (it.id == id) it.movedBy(12.0) else it }))
+
+    private fun Layer.movedBy(dx: Double): Layer = when (this) {
+        is Layer.Logo -> copy(x = x + dx)
+        is Layer.Cta -> copy(x = x + dx)
+        is Layer.Shape -> copy(x = x + dx)
+        else -> this
+    }
+
+    private fun told(document: CreativeDocument, built: BuiltCreative): List<CheckOutcome> =
+        review(document, built.renderContext, migasol.kit).of("layout_finished")
+
+    @Test
+    fun `the plate's sentence is withheld once a person moved the logo or the plate, or deleted either, and the polish's once the button was moved`() {
+        val built = builtCreative()
+        val noted = withNotes(built.document, PLATE_ROOM_NOTE, POLISH_LEGAL_SENTENCE)
+        val plate = noted.layers.filterIsInstance<Layer.Shape>().first().copy(id = "logo-plate", slot = "logo-plate")
+        val plated = noted.copy(layers = noted.layers + plate)
+
+        assertEquals(1, told(plated, built).size, "precondition: an untouched document tells its sentences")
+        assertEquals("$PLATE_ROOM_NOTE $POLISH_LEGAL_SENTENCE", told(plated, built).single().message)
+
+        val logoMoved = moved(plated, "logo")
+        assertTrue("x" in logoMoved.layers.first { it.id == "logo" }.overrides, "precondition: the save recorded the move")
+        assertEquals(POLISH_LEGAL_SENTENCE, told(logoMoved, built).single().message, "a moved logo keeps the polish's sentence and loses the plate's")
+
+        val plateMoved = moved(plated, "logo-plate")
+        assertEquals(POLISH_LEGAL_SENTENCE, told(plateMoved, built).single().message)
+
+        val plateDeleted = trackOverrides(plated, plated.copy(layers = plated.layers.filter { it.id != "logo-plate" }))
+        assertTrue("logo-plate" in plateDeleted.removedSlots, "precondition: the save recorded the deletion")
+        assertEquals(POLISH_LEGAL_SENTENCE, told(plateDeleted, built).single().message)
+
+        val logoDeleted = trackOverrides(plated, plated.copy(layers = plated.layers.filter { it.id != "logo" }))
+        assertEquals(POLISH_LEGAL_SENTENCE, told(logoDeleted, built).single().message)
+
+        val buttonMoved = moved(plated, plated.layers.first { it is Layer.Cta }.id)
+        assertEquals(PLATE_ROOM_NOTE, told(buttonMoved, built).single().message, "a moved button keeps the plate's sentence and loses the polish's")
+
+        val both = moved(logoMoved, plated.layers.first { it is Layer.Cta }.id)
+        assertTrue(told(both, built).isEmpty(), "where both are withheld nothing is told in their place")
+
+        val headlineMoved = trackOverrides(plated, plated.copy(layers = plated.layers.map { if (it.id == "headline") (it as Layer.Text).copy(x = it.x + 5) else it }))
+        assertEquals(1, told(headlineMoved, built).size, "control: a layer the sentences do not speak of changes nothing")
+    }
+
+    @Test
+    fun `a rebuild that carries a person's logo over tells no plate sentence of the fresh build`() {
+        val built = builtCreative()
+        val fresh = withNotes(built.document, PLATE_ROOM_NOTE, null)
+        val saved = moved(built.document, "logo")
+        val merged = mergeRebuild(fresh, saved)
+
+        assertEquals(PLATE_ROOM_NOTE, merged.origin?.plateNote, "precondition: the origin of a rebuild is the fresh build's")
+        assertEquals(saved.layers.first { it.id == "logo" }.x, merged.layers.first { it.id == "logo" }.x, "precondition: the person's position is carried over")
+        assertEquals(1, told(fresh, built).size, "control: the fresh build tells it")
+        assertTrue(told(merged, built).isEmpty())
     }
 
     @Test

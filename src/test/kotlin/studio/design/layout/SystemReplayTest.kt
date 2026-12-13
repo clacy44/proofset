@@ -23,6 +23,7 @@ import io.github.clacy44.creative.studio.testApplication
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -79,7 +80,7 @@ class SystemReplayTest {
     @Test
     fun `a diagonal candidate that leaves out the devices of its system is refused with the signature sentence, and the adapted system plan is accepted and saved`() = testApplication {
         val scripted = scripted(devicesMissing, adapted)
-        val app = layoutApp(dir, scripted, designSystems = systemPlanIds)
+        val app = layoutApp(dir, scripted, designSystems = listOf("flash-script"))
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":2}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -131,7 +132,7 @@ class SystemReplayTest {
     @Test
     fun `a verbatim copy of the system plan is refused as the same design, whatever its name, and the adapted plan is then saved`() = testApplication {
         val scripted = scripted(flash.copy(name = "Flash Script Again", idea = "Another idea of the same plan."), adapted)
-        val app = layoutApp(dir, scripted, designSystems = systemPlanIds)
+        val app = layoutApp(dir, scripted, designSystems = listOf("flash-script"))
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":2}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -140,6 +141,27 @@ class SystemReplayTest {
         assertEquals("rules", refusal.data!!.getValue("stage").jsonPrimitive.content)
         assertEquals(listOf("The model returned the studio's own design."), refusal.problems())
         assertEquals(2, job.events("layoutSaved").size)
+    }
+
+    @Test
+    fun `a pack shot's job carries the systems its trial cleared on the photograph, with the tone of the red system dropped`() = testApplication {
+        val scripted = ScriptedGemini { _, _, _ -> okRecorded("not-json") }
+        val app = layoutApp(dir, scripted, designSystems = systemPlanIds)
+        application { studioModule(app) }
+        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}"))
+        val started = job.events("candidateStarted").sortedBy { it.number("index") }
+
+        assertEquals(
+            listOf(null, "red-geometric", "calm-round"),
+            started.map { it.data!!["system"]?.jsonPrimitive?.content },
+            "the arch has no system; the diagonal takes the red system, whose tone a pack shot drops, and the orbit the round one"
+        )
+
+        val red = scripted.inputs.first { candidateOf(it) == 2 }
+
+        assertTrue("system: \"red-geometric\" (" in red, red)
+        assertTrue("the photograph: tone \"none\" in every shape" in red, "the red system is asked for no tone")
+        assertFalse("the photograph tone \"deep\"" in red, "and is not told to keep the tone of its plan")
     }
 
     @Test
@@ -158,7 +180,8 @@ class SystemReplayTest {
         val app = layoutApp(dir, ScriptedGemini { _, input, _ -> goodAnswerFor(input) }, designSystems = systemPlanIds)
         assertEquals(systemPlanIds, app.designSystems)
         assertEquals(systemPlanIds, app.designSystemSpecs.map { it.id })
-        // The look of the seeded campaign is a pack shot: the script system is the one its second candidate carries.
+        // The look of the seeded campaign is a pack shot: without the trial of the systems on its photograph (SystemTrial.kt,
+        // which a job makes) the script system is the one its second candidate carries.
         val context = runBlocking { app.layoutContexts.layoutContext(GOLDEN) }
         val look = runBlocking { app.designPictures.designLook(context, send = false) }
         assertEquals(PictureKind.PACK_SHOT, look.kind)

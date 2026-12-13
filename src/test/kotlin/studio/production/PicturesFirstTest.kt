@@ -42,6 +42,7 @@ import org.junit.jupiter.api.io.TempDir
 private class Look(
     val refusals: List<Triple<Int, String, List<String>>>,
     val callsOfCandidate: Map<Int, Int>,
+    val mends: List<Triple<Int, String, String>>,
     val outcome: String,
     val index: Int?,
     val portrait: Pair<PictureFocus, Int>,
@@ -57,6 +58,9 @@ private fun Produced.look(): Look {
     return Look(
         job.events("layoutRefused").map { Triple(it.number("index"), it.data!!.str("stage"), it.problems()) }.sortedBy { it.first },
         scripted.inputs.groupingBy { candidateOf(it) }.eachCount().toSortedMap(),
+        job.events("layoutMended").flatMap { event ->
+            event.data!!.getValue("mends").jsonArray.map { mend -> Triple(event.number("index"), mend.jsonObject.str("kind"), mend.jsonObject.str("sentence")) }
+        },
         block.str("outcome"),
         block["index"]?.jsonPrimitive?.content?.toInt(),
         picture.focus to picture.zoom,
@@ -120,6 +124,7 @@ class PicturesFirstTest {
         val actual = test.look()
         assertEquals(expected.refusals, actual.refusals)
         assertEquals(expected.callsOfCandidate, actual.callsOfCandidate)
+        assertEquals(expected.mends, actual.mends)
         assertEquals(expected.outcome to expected.index, actual.outcome to actual.index)
         assertEquals(expected.portrait, actual.portrait)
         assertEquals(expected.crops, actual.crops)
@@ -127,15 +132,24 @@ class PicturesFirstTest {
         // where they differ. The arch answer (candidate 1) was refused for its tall window under the size floor at the
         // story; the story is laid out as a square now (StoryFrame.kt) and the half-page draws that window above the
         // floor once the fit has set zoom and focus, so it is saved at its first request (LayoutPictureRulesTest). The
-        // diagonal answer (candidate 2) is still refused at the picture stage, which is what the order of the stages
-        // needs.
-        assertEquals(listOf(2 to "picture"), expected.refusals.map { it.first to it.second }.distinct())
-        assertEquals(mapOf(1 to 1, 2 to 4, 3 to 1), expected.callsOfCandidate)
-        assertEquals("made" to 1, expected.outcome to expected.index)
-        assertEquals(PictureFocus.BOTTOM to 135, expected.portrait)
+        // diagonal answer (candidate 2) was refused at the picture stage, which is what the order of the stages needed; the
+        // studio lays the windows anew for every product whose box it knows, and its device ladder then fades and slides the
+        // panels over the product, so that no answer is refused any more. What the stages need is proven by the mends instead,
+        // equal in both productions above: panels that cover the product are told for the diagonal answer, and a panel can
+        // only be judged to cover the product once the photograph is there.
+        assertEquals(emptyList(), expected.refusals.map { it.first to it.second }.distinct())
+        assertTrue(
+            expected.mends.any { (index, _, sentence) -> index == 2 && "no longer covers the product" in sentence },
+            "the diagonal answer's panels are mended for covering the product: " + expected.mends
+        )
+        assertEquals(mapOf(1 to 1, 2 to 1, 3 to 1), expected.callsOfCandidate)
+        // The diagonal answer is saved now and is the richest of the three, so it is the design the production adopts, and the
+        // portrait values below are those the fit sets for its window.
+        assertEquals("made" to 2, expected.outcome to expected.index)
+        assertEquals(PictureFocus.CENTER to 105, expected.portrait)
         val crop = expected.crops.values.first()
         assertEquals(
-            listOf(0.5, 0.7, 1.35),
+            listOf(0.5, 0.5, 1.05),
             listOf(crop.focusX, crop.focusY, crop.zoom).map { (it * 1000).roundToLong() / 1000.0 }
         )
         assertEquals(

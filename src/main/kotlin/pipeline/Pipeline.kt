@@ -33,6 +33,7 @@ import io.github.clacy44.creative.pipeline.report.CreativeReport
 import io.github.clacy44.creative.pipeline.report.RunReport
 import io.github.clacy44.creative.pipeline.report.writeReport
 import io.github.clacy44.creative.pipeline.template.CreativeContent
+import io.github.clacy44.creative.pipeline.template.HeroSubject
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplateIds
@@ -40,7 +41,7 @@ import io.github.clacy44.creative.pipeline.template.heroShapeForFormat
 import io.github.clacy44.creative.pipeline.template.heroShapesNeeded
 import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
-import io.github.clacy44.creative.pipeline.template.layout.buildDocument
+import io.github.clacy44.creative.pipeline.template.layout.buildDocumentFinished
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.time.Instant
@@ -137,7 +138,7 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
     val placeholders = heroes.values.count { it.source == HeroSource.PLACEHOLDER }
 
     if (placeholders > 0)
-        warnings += "$placeholders placeholder image(s) used: the placeholder generator ran (chosen with --generator, or because no image API key is set)"
+        warnings += "$placeholders placeholder image(s) used: the placeholder generator ran (chosen for the run, or because no image API key is set)"
 
     return PreparedRun(
         brief = brief,
@@ -273,6 +274,7 @@ private fun composeCreatives(
     layoutFailures: MutableList<LayoutFailure>
 ): List<CreativeReport> = buildList {
     val images = runImages(config, heroes)
+    val subjects = mutableMapOf<Hero, HeroSubject?>()
 
     for (product in brief.products) {
         // A product whose hero failed has no entry here; that failure is already recorded.
@@ -290,7 +292,13 @@ private fun composeCreatives(
 
             for ((locale, message) in messages) {
                 val localized = contents.getValue(product.id).single { it.locale == locale }
-                val content = localized.copy(hero = config.heroRef(product.id, shape, hero))
+                val subject = subjects.getOrPut(hero) {
+                    if (hero.source == HeroSource.PLACEHOLDER)
+                        null
+                    else
+                        config.heroSubjects.subjectOf(hero)
+                }
+                val content = localized.copy(hero = config.heroRef(product.id, shape, hero), heroSubject = subject)
                 val job = CreativeJob(
                     campaignId = brief.campaignId,
                     product = product,
@@ -358,7 +366,7 @@ private fun makeCreative(job: CreativeJob): MadeCreative {
         return MadeCreative(failure = "$where: $reason", layoutFailure = layoutFailure)
     }
 
-    val built = buildDocument(
+    val built = buildDocumentFinished(
         template = config.template,
         format = format,
         content = content,

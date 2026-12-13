@@ -1,0 +1,36 @@
+{
+  "name": "Specimen Frame",
+  "idea": "A framed photograph on pale ground with quiet spaced capitals and a highlighted last line.",
+  "direction": {
+    "arrangement": "inset",
+    "photo": {
+      "end": "start",
+      "square": "start",
+      "upright": "bottom",
+      "share": "regular",
+      "tone": "none",
+      "mask": "framed"
+    },
+    "ground": "surface",
+    "type": {
+      "set": "editorial",
+      "align": "start",
+      "accent": "lastLine",
+      "size": "small",
+      "eyebrow": "upper"
+    },
+    "button": {
+      "place": "column",
+      "shape": "square",
+      "icon": "arrow",
+      "color": "primary"
+    },
+    "logo": {
+      "size": "small"
+    },
+    "badge": {
+      "shape": "pill",
+      "color": "accent"
+    }
+  }
+}

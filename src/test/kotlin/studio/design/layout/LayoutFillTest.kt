@@ -7,7 +7,6 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.fill.FilledPlan
 import io.github.clacy44.creative.pipeline.template.plan.fill.WordsMeter
-import io.github.clacy44.creative.pipeline.template.plan.fill.visibleCells
 import io.github.clacy44.creative.pipeline.template.plan.fit.acceptedOrNull
 import io.github.clacy44.creative.pipeline.template.plan.mend.Mend
 import io.github.clacy44.creative.pipeline.template.plan.mend.MendKind
@@ -53,7 +52,7 @@ class LayoutFillTest {
     fun `an answer with free room is filled, saved with no second request, and the job tells each shape the studio filled`() = testApplication {
         val scripted = ScriptedGemini { _, _, _ -> modelReply(encodePlan(goodArch)) }
         val app = layoutApp(dir, scripted)
-        app.layoutDesign.corrections = Corrections().withoutSmallHeadline()
+        app.layoutDesign.corrections = Corrections().withoutSmallHeadline().withoutStances()
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -76,9 +75,10 @@ class LayoutFillTest {
         assertEquals(emptyList(), checkPlan(stored))
         val before = goodArch.layouts.tall
         val after = stored.layouts.tall
-        assertTrue(
-            checkNotNull(after.picture).area.visibleCells() > checkNotNull(before.picture).area.visibleCells(),
-            "the tall window grew"
+        assertEquals(
+            checkNotNull(before.picture).area,
+            checkNotNull(after.picture).area,
+            "the tall window stands in front of a sun and its halo, which are devices, and is not grown over them"
         )
     }
 
@@ -87,7 +87,7 @@ class LayoutFillTest {
         val scripted = ScriptedGemini { _, _, _ -> modelReply(encodePlan(goodArch)) }
         val app = layoutApp(dir, scripted)
         // The fill switched off, so that the recorded answer reaches the airy check as it was written.
-        app.layoutDesign.corrections = Corrections(fill = noFill)
+        app.layoutDesign.corrections = Corrections(fill = noFill, stance = noStance)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)
@@ -107,7 +107,8 @@ class LayoutFillTest {
         app.layoutDesign.corrections = Corrections(
             fill = noFill,
             airy = noAiry,
-            smallHeadline = { _, _ -> listOf(smallSentence) }
+            smallHeadline = { _, _ -> listOf(smallSentence) },
+            stance = noStance
         )
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
@@ -125,7 +126,7 @@ class LayoutFillTest {
     fun `with the small-headline check switched off the same answer is not refused for it`() = testApplication {
         val scripted = ScriptedGemini { _, _, _ -> modelReply(encodePlan(goodArch)) }
         val app = layoutApp(dir, scripted)
-        app.layoutDesign.corrections = Corrections(fill = noFill, airy = noAiry).withoutSmallHeadline()
+        app.layoutDesign.corrections = Corrections(fill = noFill, airy = noAiry, stance = noStance).withoutSmallHeadline()
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -136,7 +137,7 @@ class LayoutFillTest {
     fun `the real check measures the recorded answer, and what it says is a sentence of the check`() = testApplication {
         val scripted = ScriptedGemini { _, _, _ -> modelReply(encodePlan(goodArch)) }
         val app = layoutApp(dir, scripted)
-        app.layoutDesign.corrections = Corrections(fill = noFill, airy = noAiry)
+        app.layoutDesign.corrections = Corrections(fill = noFill, airy = noAiry, stance = noStance)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         val said = job.events("layoutRefused").flatMap { it.problems() }.filter { "the headline is set at" in it }
@@ -162,7 +163,7 @@ class LayoutFillTest {
                 emptyList()
             )
         }
-        app.layoutDesign.corrections = Corrections(fill = shrinking, airy = noAiry, smallHeadline = noSmallHeadline)
+        app.layoutDesign.corrections = Corrections(fill = shrinking, airy = noAiry, smallHeadline = noSmallHeadline, stance = noStance)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)

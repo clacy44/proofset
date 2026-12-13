@@ -22,7 +22,7 @@ describe('the top bar tally', () => {
     })
   })
 
-  it('reads "N need review" of creatives whose review is out of date, never "Not reviewed" (W3.3)', () => {
+  it('reads "N need review" of creatives whose review is out of date, never "Not reviewed"', () => {
     // a brand kit save made all 60 reviews stale: none counts, all are on record
     const t = tallyOf(counts({ documents: 60, reviewed: 0 }), { ...states({ needsReview: 60 }), total: 60 }, 60)
     expect(t).toEqual({ creatives: 60, review: 'states', states: [], needReview: 60 })

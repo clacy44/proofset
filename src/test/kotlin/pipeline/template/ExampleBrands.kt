@@ -33,7 +33,7 @@ internal class ExampleProduct(
 
 /**
  * An example brand as the templates are tested with it: the kit read from examples/<brand>/brand.json, which carries
- * the brand-kit fields of the contract's E.3 and the addendum's section 4 (one source of truth with the command line),
+ * the brand-kit fields (one source of truth with the command line),
  * its tokens, its products and its copy per locale. The call to action and the legal line come from the kit's adCopy;
  * the rest of the copy is the tests' own.
  */
@@ -69,7 +69,7 @@ internal val exampleFonts: FontRegistry by lazy { bundledFonts() }
 /** The kit as the example's brand.json describes it, with the copy that brand.json holds for a locale. */
 private fun adCopyOf(kit: BrandKit, locale: String): AdCopy = checkNotNull(kit.brand.adCopy[locale]) { "brand.json has no adCopy for $locale" }
 
-/** MigaSol: espresso and cream (addendum section 4), template arch, the copy of section 4. */
+/** MigaSol: espresso and cream, template arch, and its own copy. */
 internal val migasol: ExampleBrand by lazy {
     val kit = loadBrandKit(Path.of("examples/migasol/brand.json"))
     ExampleBrand(
@@ -100,7 +100,7 @@ internal val migasol: ExampleBrand by lazy {
 }
 
 /**
- * Larkwell: the colors, template and ad copy of brand.json (the contract's E.3, Outfit as in the addendum). brand.json
+ * Larkwell: the colors, template and ad copy of brand.json (Outfit). brand.json
  * has no badge, so the tests add one ("New", "Nuevo") to have it laid out on this brand too.
  */
 internal val larkwell: ExampleBrand by lazy {

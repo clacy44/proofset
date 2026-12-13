@@ -19,7 +19,7 @@ private const val SAVE_EVERY_EVENTS = 20
 
 /**
  * The state of a job that is queued or running, in memory; the file under jobs/ is rewritten at every status change and
- * every 20 events (F.1).
+ * every 20 events.
  */
 class LiveJob internal constructor(
     val id: String,

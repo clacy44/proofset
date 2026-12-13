@@ -50,7 +50,7 @@ import kotlinx.serialization.json.buildJsonObject
 private val REVIEW_PARALLELISM = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
 
 /**
- * Review and approval (D.5, G.2). A review draws the saved revision of a creative, runs the pipeline's own
+ * Review and approval. A review draws the saved revision of a creative, runs the pipeline's own
  * [reviewCreative] on it and stores the result next to the campaign's other reviews, tagged with the revision, the
  * document hash, the brand kit instance and the kit seal it was made on (CreativeSeal.kt). A result for any other
  * revision, document or brand kit is stale: it is still shown, it says so, and nothing counts it. An approval needs a

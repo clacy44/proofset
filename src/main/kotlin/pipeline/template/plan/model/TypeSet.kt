@@ -20,12 +20,17 @@ enum class TypeSet {
 }
 
 /**
- * One line of the headline in a second brand color: the first or the last of the lines the studio sets it in, in every
- * size and language.
+ * One line or one word of the headline in a second brand color: the first, the middle or the last of the lines the
+ * studio sets it in, or its first or its last word, in every size and language. The middle line is the one at half the
+ * count and needs three lines; on fewer the headline is drawn in one color. A word accent needs a headline of two words
+ * or more.
  */
 @Serializable
 enum class HeadlineAccent {
     @SerialName("none") NONE,
     @SerialName("firstLine") FIRST_LINE,
-    @SerialName("lastLine") LAST_LINE
+    @SerialName("middleLine") MIDDLE_LINE,
+    @SerialName("lastLine") LAST_LINE,
+    @SerialName("firstWord") FIRST_WORD,
+    @SerialName("lastWord") LAST_WORD
 }

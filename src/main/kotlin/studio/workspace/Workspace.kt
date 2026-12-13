@@ -31,7 +31,7 @@ private val segmentPattern = Regex("[A-Za-z0-9_][A-Za-z0-9._-]{0,99}")
 private val pretty = Json(studioJson) { prettyPrint = true }
 
 /**
- * The studio's folder on disk (F.1). Every path in the application is built by [resolve], which allows only plain
+ * The studio's folder on disk. Every path in the application is built by [resolve], which allows only plain
  * names and keeps the result inside the root, so a request can never name a file elsewhere.
  * [move] is how a finished temporary file replaces its target; tests replace it to simulate a locked file.
  *
@@ -82,7 +82,7 @@ class Workspace private constructor(
             throw UnsafePathException("not a plain name: \"${s.take(40)}\"")
     }
 
-    // The layout of F.1, so that no caller spells a folder name twice.
+    // The folder layout, so that no caller spells a folder name twice.
     val workspaceFile: Path get() = resolve("workspace.json")
     val formatsFile: Path get() = resolve("formats.json")
     fun brandDir(brandId: String): Path = resolve("brands", brandId)

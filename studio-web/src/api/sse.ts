@@ -1,5 +1,5 @@
 /*
- * The server-sent events reader for job progress (contract G.2: GET /api/jobs/{jid}/events).
+ * The server-sent events reader for job progress (GET /api/jobs/{jid}/events).
  *
  * The browser's EventSource cannot send Last-Event-ID on a connection the page opens itself, and does
  * not retry after an HTTP error, so this reader streams the response with fetch. That gives it the

@@ -2,10 +2,12 @@ package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.Point
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.AccentTarget
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.ColorRef
 import io.github.clacy44.creative.pipeline.document.style.CtaIcon
 import io.github.clacy44.creative.pipeline.document.style.Fill
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.ImageTone
 import io.github.clacy44.creative.pipeline.document.style.Mask
@@ -13,6 +15,7 @@ import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.style.TextTransform
 import io.github.clacy44.creative.pipeline.document.style.VAlign
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.template.seam.SeamSpec
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -22,7 +25,7 @@ data class Template(
     val id: String, // [a-z0-9]+(-[a-z0-9]+)*
     val name: String,
     val description: String,
-    val categories: List<String>, // the owner's template categories it covers
+    val categories: List<String>, // the template categories it covers
     val layouts: Map<AspectClass, ClassLayout>, // all seven classes required
     /**
      * True for a plan's template: a format with a safe area of its own (the story) is laid out as the square-class
@@ -30,8 +33,43 @@ data class Template(
      * (StoryFrame.kt). NEVER keeps the bytes of every template without it.
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val virtualFrame: Boolean = false
-)
+    val virtualFrame: Boolean = false,
+    /**
+     * The layout of the story (a format with a safe area of its own, among the presets 1080 by 1920) of a plan expanded
+     * from an art direction, derived from its tall layout (PlanStory.kt). Where it is set the story is built at its real
+     * frame, with this layout in the tall class's place, instead of at the virtual frame (LayoutSetup.kt). NEVER keeps
+     * the bytes of every template without it.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val story: ClassLayout? = null,
+    /**
+     * True for the template of a plan that carries an art direction: the build then balances the headline's box, and draws a
+     * button that is too small for a disc as a pill (layout/HeadlineBalance.kt, LayoutStacks.kt). NEVER keeps the bytes of
+     * every template without it, so the built-in families and the plans with no direction build as they always did.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val directed: Boolean = false,
+    /**
+     * True for the template of a plan whose art direction is in a loud style (bold or geometric; the studio stamps the style on the direction) and
+     * is a split: the product of a cut-out may then stand across the seam's edge onto the ground, over the wedge, by the share of the short side
+     * product/ProductBreakout.kt names, as the reference designs stand their product over the bands. NEVER keeps the bytes of every template without it.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val productBreaksOut: Boolean = false
+) {
+
+    /**
+     * This template as the plan's stages read it: without the product's crossing of the seam and with the headline level. The plan of a loud cut-out
+     * is then exactly the plain plan (the same windows, mends and words), and the crossing and the angle are decided last, for each build, where they
+     * can only make the product larger and keep the words' room (layout/LayoutTilt.kt).
+     */
+    fun planReading(): Template {
+        if (!productBreaksOut && !asksTilt())
+            return this
+
+        return copy(productBreaksOut = false, layouts = layouts.mapValues { it.value.levelHeadline() }, story = story?.levelHeadline())
+    }
+}
 
 @Serializable
 data class ClassLayout(
@@ -45,7 +83,11 @@ data class ClassLayout(
     // A wide or strip layout of a made design that asks the engine for a larger picture on the right (BannerShare.kt);
     // NEVER keeps the bytes of every family template, which never set it.
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val bannerPicture: BannerPicture? = null
+    val bannerPicture: BannerPicture? = null,
+    // The seam where the photograph meets the color field, with the devices that ride it, drawn when the layout is built
+    // (layout/seam/SeamLayers.kt); NEVER keeps the bytes of every template without one.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val seam: SeamSpec? = null
 )
 
 /**
@@ -93,7 +135,7 @@ data class ShapeSpec(
     val fill: FillSpec? = null,
     val stroke: StrokeSpec? = null,
     val aboveHero: Boolean = false, // false: drawn before the hero; true: after it
-    // Not in the contract's C.2: the Arch halo is "brand:accent at opacity 0.30" and a brand token cannot carry alpha.
+    // The Arch halo is "brand:accent at opacity 0.30" and a brand token cannot carry alpha.
     val opacity: Double = 1.0 // becomes the layer's opacity
 )
 
@@ -117,13 +159,17 @@ data class HeroSpec(
     val focusX: Double = 0.5,
     val focusY: Double = 0.5,
     val zoom: Double = 1.0,
-    // Not in the contract's C.2: the Arch window carries a primary outline (addendum section 2), and the image layer
+    // Beyond the plain image layer: the Arch window carries a primary outline, and the image layer
     // has a stroke.
     val stroke: StrokeSpec? = null,
     // The tone of the photograph (the backdrop, when the content has one); the cut-out product keeps its colors. NEVER
     // keeps the bytes of every template without one (PlanDigestGoldenTest).
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val tone: ImageTone = ImageTone()
+    val tone: ImageTone = ImageTone(),
+    // True for a picture whose focus the story's law measured (LayoutPlan.storyCrop's exact anchor): the builder draws it as given and does not move it clear of the seam
+    // (SubjectClear.kt). NEVER keeps the bytes of every template without one.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val exact: Boolean = false
 )
 
 @Serializable
@@ -143,19 +189,37 @@ data class ItemSpec(
     val cta: CtaStyleSpec? = null, // required when slot == "cta"
     // true: kept only while it costs the other items of its stack little (StackFit.kt, YIELD_TOLERANCE); else left out
     // for room
-    val yields: Boolean = false
+    val yields: Boolean = false,
+    // The type the headline of a strip is set in when the type set's own does not fit the words (LayoutStacks.kt, the strip's last try);
+    // written only by a plan's type set. Never written when null, so every template without one keeps its bytes.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val familyType: FamilyType? = null
+)
+
+/** The type of a headline in the family's own case, line height and gap: its [gapBefore] and its [style]. */
+@Serializable
+data class FamilyType(
+    val gapBefore: String,
+    val style: TextStyleSpec
 )
 
 /**
  * One line of a headline in another color, as the plan compiler writes it: [line], drawn in the first of [colors] that
  * stands out against [on], the color the words sit on, and that is not the color of the words themselves
- * (HeadlineAccent.kt). The compiler lists the brand's accent, then its secondary color.
+ * (HeadlineAccent.kt). The compiler lists the brand's accent, then its secondary color. [target] says whether it is the
+ * line or the first or the last word of the headline (then [line] is not read), and [font] is the face of that word,
+ * written as "brand:text" or a registered family; both go to the document's accent as they are. Neither is written
+ * when it is the default, so a template without them keeps its bytes.
  */
 @Serializable
 data class AccentSpec(
     val line: AccentLine,
     val colors: List<ColorRef>,
-    val on: ColorRef
+    val on: ColorRef,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val target: AccentTarget = AccentTarget.LINE,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val font: FontRef? = null
 )
 
 @Serializable
@@ -177,7 +241,13 @@ data class TextStyleSpec(
      * the headline the step its size word adds (StackFit.kt, FitItem.headroom).
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val headroom: Double = 1.0
+    val headroom: Double = 1.0,
+    /**
+     * Whether the headline may be set at an angle, rising toward the reading end; the engine decides the sizes that keep it
+     * level. Headline only; NEVER keeps the bytes of every template that is level (PlanDigestGoldenTest).
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val tilt: Boolean = false
 )
 
 @Serializable

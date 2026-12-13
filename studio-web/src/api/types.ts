@@ -1,10 +1,8 @@
 /*
  * TypeScript mirror of the studio's JSON shapes.
  *
- * Source of truth: BUILD-CONTRACT.md sections B (document model), C.4 and C.8 (layout failure,
- * formats), D.1 and D.5 (render metrics, checks), E.6 (pipeline events), F.2 (application model),
- * G.1 (error envelope and views), G.2 (request and response bodies), with BUILD-CONTRACT-ADDENDUM
- * section 2 (the ARCH shape kind).
+ * Source of truth: the studio's Kotlin API: the document model, layout failure and formats, render metrics and checks, pipeline events,
+ * the application model, the error envelope and views, the request and response bodies, and the ARCH shape kind.
  *
  * Field names and discriminators are the Kotlin ones. Every Kotlin enum constant is written in lower
  * camel case (CENTER is "center", IN_PRODUCTION is "inProduction"). The Kotlin side encodes defaults and
@@ -17,9 +15,9 @@
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
 export type JsonObject = { [key: string]: JsonValue }
 
-// ---------------------------------------------------------------- B.1 style
+// ---------------------------------------------------------------- style
 
-/** "#RRGGBB", "#RRGGBBAA", or "brand:<token>" (B.2). */
+/** "#RRGGBB", "#RRGGBBAA", or "brand:<token>". */
 export type ColorRef = string
 
 export type BrandColorToken = 'primary' | 'secondary' | 'accent' | 'surface' | 'ink' | 'onPrimary' | 'onAccent'
@@ -114,7 +112,7 @@ export interface Insets {
   left: number
 }
 
-// ---------------------------------------------------------------- B.1 document
+// ---------------------------------------------------------------- document
 
 export interface Artboard {
   width: number
@@ -143,6 +141,44 @@ export interface Origin {
   templateOverridden: boolean
   /** Text the layout had to set below the template's minimum size (the review's "text_squeezed" check). */
   squeezed?: SqueezedSlot[]
+  /** True when the brief marks the legal line required, so that the layout keeps it and the review blocks a creative that no longer shows it; absent in a document stored before the field. */
+  legalRequired?: boolean
+  /** True when the headline's accent word asked for a second face that cannot set it, so it kept the headline's face; absent otherwise. */
+  accentFaceDropped?: boolean
+  /** Says why a directed design's wash was left out of this size, where the contrast of the copy on it decided so; absent otherwise. */
+  washNote?: string
+  /** The px that an upright size's words had their gaps spread by; absent when none were. */
+  wordsSpread?: number
+  /** Says a strip set its headline in the family's case or in plain capitals; absent otherwise. */
+  stripNote?: string
+  /** The box a cut-out's product was let stand in when it crosses the seam's edge; absent in every other creative. */
+  productReach?: Box
+  /** Says a corner stroke slid along an edge of its corner at this size; absent otherwise. */
+  slideNote?: string
+  /** Says a seam's outline is not drawn at this size because the product stands over most of it; absent otherwise. */
+  outlineNote?: string
+  /** Says the words began further from the seam so that the product could stand across it; absent otherwise. */
+  roomNote?: string
+  /** Says a seam's ghost is not drawn at this size because the product stands over most of it; absent otherwise. */
+  ghostNote?: string
+  /** Says a story left out the lines of a seam's echo that would lie over its copy, its logo, the plate or the badge; absent otherwise. */
+  ringNote?: string
+  /** Says why a device of a seam's rider (an outline, an echo, a fan of dots or a frame inside the photograph) was left out whole at this size; absent otherwise. */
+  deviceNote?: string
+  /** Says why the headline stays level at this size though the design asked for an angle; absent otherwise. */
+  tiltNote?: string
+  /** Says the build seated the logo inward or drew it smaller, kept the words off its plate or held the plate away from the frame's edges; absent otherwise. */
+  plateNote?: string
+  /** Says the finishing build moved the legal line or the button, or narrowed the subheadline; absent otherwise. */
+  polishNote?: string
+  /** The zoom a single photograph is drawn at where its window was drawn closer on a small located product; absent otherwise. */
+  closerZoom?: number
+  /** Says a strip's words stand beside the logo because the column under it was too low for them; absent otherwise. */
+  besideNote?: string
+  /** Says the logo is drawn without the plate the design asked for, because it can be read on the flat color it stands on; absent otherwise. */
+  logoNote?: string
+  /** Says a headline that fell on one line has its accent on its first or last word and not on the line it asked for; absent otherwise. */
+  accentNote?: string
 }
 
 export interface SqueezedSlot {
@@ -168,16 +204,27 @@ export interface LayerCommon {
   visible: boolean
   locked: boolean
   link?: LinkField
-  /** Property names changed by hand in this document (B.4). */
+  /** Property names changed by hand in this document. */
   overrides: string[]
 }
 
-/** Which line of a text is drawn in another color: the first or the last of the lines that have words. */
-export type AccentLine = 'first' | 'last'
+/** Which line of a text is drawn in another color: the first, the middle or the last of the lines that have words. */
+export type AccentLine = 'first' | 'middle' | 'last'
+
+/** A solid plate behind what an accent colors, in the brand color the letters could not be read in; the accent's own color is then the one that reads on it. */
+export interface AccentPlate {
+  color: ColorRef
+}
 
 export interface TextAccent {
   line: AccentLine
   color: ColorRef
+  /** What the accent colors: the line (the default; absent when it is), or the first or the last word of the text. */
+  target?: 'line' | 'firstWord' | 'lastWord'
+  /** The face the first or last word is set in; absent when it is the line's own face. */
+  font?: FontRef
+  /** A plate behind the line or the word, drawn by the server; absent when there is none. */
+  plate?: AccentPlate
 }
 
 export interface TextLayer extends LayerCommon {
@@ -195,7 +242,7 @@ export interface TextLayer extends LayerCommon {
   maxLines?: number
   shadow?: Shadow
   outline?: Stroke
-  /** One line in another color, drawn by the server on the first or last line with words; none on one line. */
+  /** One line, or the first or last word, in another color, drawn by the server; a line accent is none on one line. */
   accent?: TextAccent
 }
 
@@ -277,7 +324,7 @@ export interface CreativeDocument {
   removedSlots: string[]
 }
 
-// ---------------------------------------------------------------- C.4 layout failure, C.8 formats
+// ---------------------------------------------------------------- layout failure, formats
 
 export interface LayoutFailure {
   templateId: string
@@ -303,7 +350,7 @@ export interface Format {
   inDefaultSet: boolean
 }
 
-// ---------------------------------------------------------------- D.1 render metrics and requests
+// ---------------------------------------------------------------- render metrics and requests
 
 export interface Box {
   x: number
@@ -332,7 +379,7 @@ export interface LayerMetrics {
   text?: TextMetrics
 }
 
-/** Body of POST /api/campaigns/{cid}/render/layer (D.4). */
+/** Body of POST /api/campaigns/{cid}/render/layer. */
 export interface RenderLayerRequest {
   locale: string
   artboard: Artboard
@@ -343,7 +390,7 @@ export interface RenderLayerRequest {
 
 export type RenderScale = 0.25 | 0.5 | 1 | 2
 
-// ---------------------------------------------------------------- D.5 checks
+// ---------------------------------------------------------------- checks
 
 export type Status = 'pass' | 'info' | 'notChecked' | 'warning' | 'blocking'
 
@@ -360,7 +407,7 @@ export interface CheckOutcome {
   limit?: string
 }
 
-// ---------------------------------------------------------------- E.6 pipeline events
+// ---------------------------------------------------------------- pipeline events
 
 export type Stage = 'localize' | 'legalCheck' | 'resolveHeroes' | 'composeAndCheck' | 'report'
 export type HeroSource = 'supplied' | 'generatedEarlier' | 'generatedNow' | 'placeholder'
@@ -438,7 +485,7 @@ export type PipelineEvent =
   | RunWarning
   | LegalFlagged
 
-// ---------------------------------------------------------------- pipeline brief and brand (E.3, F.2)
+// ---------------------------------------------------------------- pipeline brief and brand
 
 export interface Market {
   region: string
@@ -482,7 +529,7 @@ export interface AdCopy {
   legal?: string
 }
 
-// ---------------------------------------------------------------- F.2 application model
+// ---------------------------------------------------------------- application model
 
 export interface BriefFields {
   market: Market
@@ -586,7 +633,7 @@ export interface Provenance {
   model?: string
   /** The full prompt sent. */
   prompt?: string
-  /** The editable part of it (H.1). */
+  /** The editable part of it. */
   creativePrompt?: string
   /** "1:1" | "9:16" | "16:9" */
   shape?: string
@@ -628,13 +675,13 @@ export interface Asset {
   updatedAt: string
 }
 
-export type JobKind = 'generateHero' | 'produce' | 'export' | 'designLayout'
+export type JobKind = 'generateHero' | 'produce' | 'export' | 'designLayout' | 'deliver'
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
 
 export interface JobEvent {
   seq: number
   at: string
-  /** One of JOB_EVENT_TYPES (G.2). */
+  /** One of JOB_EVENT_TYPES. */
   type: string
   stage?: string
   message: string
@@ -642,7 +689,7 @@ export interface JobEvent {
   data?: JsonObject
 }
 
-/** The job event types named in G.2. */
+/** The job event types named by the API. */
 export const JOB_EVENT_TYPES = [
   'queued',
   'started',
@@ -652,6 +699,9 @@ export const JOB_EVENT_TYPES = [
   'heroResolved',
   'heroFailed',
   'providerCall',
+  'layoutsCast',
+  'candidateStarted',
+  'candidateStopped',
   'layoutRefused',
   'layoutMended',
   'layoutSaved',
@@ -677,7 +727,7 @@ export interface Job {
   startedAt?: string
   finishedAt?: string
   events: JobEvent[]
-  /** GENERATE_HERO {"assetIds"}; PRODUCE {"runId","built","failed","blocked"}; EXPORT {"exportId"}; DESIGN_LAYOUT {"layoutIds","refused"}. */
+  /** GENERATE_HERO {"assetIds"}; PRODUCE {"runId","built","failed","blocked"}; EXPORT {"exportId"}; DESIGN_LAYOUT {"layoutIds","refused"}; DELIVER {"delivered","held"}. */
   result?: JsonObject
   error?: string
 }
@@ -761,7 +811,7 @@ export interface ExportRecord {
   skipped: ExportSkip[]
 }
 
-// ---------------------------------------------------------------- G.1 envelope and views
+// ---------------------------------------------------------------- envelope and views
 
 export type ApiErrorCode =
   | 'bad_request'
@@ -800,6 +850,13 @@ export type ApiErrorCode =
   | 'key_from_environment'
   | 'no_key'
   | 'key_unusable'
+  /** The delivery webhook's routes (studio/delivery/routes/DeliveryRoutes.kt): see api/delivery.ts. */
+  | 'delivery_off'
+  | 'nothing_to_deliver'
+  | 'delivered_already'
+  | 'delivery_running'
+  | 'confirm_needed'
+  | 'delivery_record_unreadable'
 
 export type ProblemKind = 'blank' | 'tooFew' | 'tooMany' | 'tooLong' | 'invalid' | 'reserved' | 'duplicate' | 'unknown'
 
@@ -815,13 +872,16 @@ export interface InputProblem {
   actual?: number
 }
 
-/** Detail payloads the contract names; any error may carry others. */
+/** Detail payloads the API names; any error may carry others. */
 export interface ApiErrorDetails {
   currentRevision?: number
   /** 409 conflict of an import whose campaign id is taken: the id, the name of the campaign that holds it, and an id that is free. */
   existingId?: string
   existingName?: string
   suggestedId?: string
+  /** 409 confirm_needed on a delivery start: how many creatives, and whether the summary, may already be in the scenario. */
+  creatives?: number
+  summary?: boolean
   /** 422 invalid: the pipeline's own validator messages. */
   problems?: string[]
   /** 422 invalid and 400 bad_request from the brief, campaign and brand checks: the problems with field and kind, in the order of problems. */
@@ -906,7 +966,7 @@ export interface BrandView {
   id: string
   brand: BrandInput
   meta: BrandKitMeta
-  /** Token -> "#RRGGBB", after derivation (D.2). */
+  /** Token -> "#RRGGBB", after derivation. */
   tokens: Record<string, string>
   display: FontRef
   text: FontRef
@@ -988,8 +1048,10 @@ export interface ProviderInfo {
   available: boolean
   usesReference: boolean
   model?: string
-  /** On the gemini entry only, and only when it is available: the model that would write layouts. Absent otherwise. */
+  /** On the entry of the provider that writes layouts only, and only when it is available: the model that would write layouts. Absent otherwise. */
   layoutModel?: string
+  /** True on the entry of the provider that writes layouts (the studio's setting LAYOUT_PROVIDER), whether or not it is available. A studio that does not say writes layouts with gemini. */
+  writesLayouts?: boolean
   isPlaceholder: boolean
   note: string
 }
@@ -1065,7 +1127,7 @@ export interface FontFamilyInfo {
   source: string
 }
 
-// ---------------------------------------------------------------- G.2 request and response bodies
+// ---------------------------------------------------------------- request and response bodies
 
 export interface CreateCampaignRequest {
   id: string
@@ -1232,6 +1294,23 @@ export interface PreviewQuery {
   scale?: RenderScale
 }
 
+/** Query of GET /api/campaigns/{cid}/preview/picture.png: a candidate picture drawn as "use for every format" would show it, nothing saved. */
+export interface PicturePreviewQuery {
+  productId: string
+  formatId: string
+  locale: string
+  assetId: string
+  role: 'hero' | 'product' | 'backdrop'
+  scale: RenderScale
+}
+
+/** Body of POST /api/campaigns/{cid}/render/document: a document drawn as sent, saved or not, and never stored. */
+export interface RenderDocumentRequest {
+  locale: string
+  scale: RenderScale
+  document: CreativeDocument
+}
+
 /** What a generated picture is for: a product's hero picture, an empty backdrop that sits behind the product, or the product alone on a plain ground (cut out by the studio). */
 export type GeneratePurpose = 'hero' | 'background' | 'product'
 
@@ -1312,6 +1391,20 @@ export interface MadeLayoutView {
   proof: LayoutProof
   /** Only for a file that can no longer be read. */
   problem?: string
+  /** "directed" for a design the studio expanded from an art direction; omitted for a plan the model wrote. */
+  path?: string
+  /** The style the design was asked for; omitted for any style. */
+  style?: string
+  /** The density the design was asked for (quiet, balanced or rich); omitted when none was. */
+  density?: string
+  /** Who chose the system of a design that was cast: "model" or "studio"; omitted when no cast was asked. */
+  cast?: string
+  /** The model's reason for this design's place in the cast; omitted when the studio chose or no cast was asked. */
+  castReason?: string
+  /** One sentence on what this design shares with another of the campaign's designs (the same arrangement at some sizes); omitted when it shares nothing, never empty. */
+  arrangementNote?: string
+  /** The system the design was made in, from the saved plan's own direction (the keys and phrases of a cast cell); omitted for a plan with no direction. */
+  system?: { style?: string; cell?: Record<string, string> }
 }
 
 export interface LayoutList {
@@ -1343,6 +1436,29 @@ export interface GenerateLayoutsRequest {
   direction?: string
   provider?: string
   fromLayoutId?: string
+  /** minimal, editorial, geometric, organic, bold or photoLed; absent is any. Never sent with fromLayoutId. */
+  style?: string
+  /** quiet, balanced or rich; absent is no band. Never sent with fromLayoutId. */
+  density?: string
+}
+
+/** A density a style does not allow, and the studio's sentence about it. */
+export interface DesignUnavailable {
+  density: string
+  why: string
+}
+
+/** One style with the densities it allows (the studio's own rule, the one that answers the 400). */
+export interface DesignStyleEntry {
+  word: string
+  densities: string[]
+  unavailable: DesignUnavailable[]
+}
+
+/** The answer of GET /api/layouts/choices: one entry per style, in the order the dialog lists them. */
+export interface LayoutChoicesAnswer {
+  styles: DesignStyleEntry[]
+  densities: string[]
 }
 
 export interface LayoutQuery {

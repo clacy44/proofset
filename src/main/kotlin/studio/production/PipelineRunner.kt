@@ -37,6 +37,7 @@ import io.github.clacy44.creative.studio.design.DesignSteps
 import io.github.clacy44.creative.studio.design.designChoiceOf
 import io.github.clacy44.creative.studio.design.library.LayoutChoice
 import io.github.clacy44.creative.studio.design.model.ProductionDesign
+import io.github.clacy44.creative.studio.design.picture.HeroSubjects
 import io.github.clacy44.creative.studio.design.templateIdFor
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.job.JobContext
@@ -87,7 +88,7 @@ private class ProductionPlan(
 )
 
 /**
- * Production (E.2, F.4): [start] checks a request and queues a PRODUCE job whose body calls the pipeline's own
+ * Production: [start] checks a request and queues a PRODUCE job whose body calls the pipeline's own
  * prepareRun and finishRun over the campaign's brief (BriefMapping.kt), with the campaign's template, formats, copy
  * (ContentMapping.kt) and the asset library as its Storage (studio/asset/AssetLibraryStorage.kt). A production that
  * asks the model for its design makes it between the two calls, once its pictures exist, so that the designer looks at
@@ -108,7 +109,8 @@ class PipelineRunner internal constructor(
     private val designStage: DesignStage,
     private val designRegistry: DesignRegistry,
     private val productionImport: ProductionImport,
-    private val reviewService: ReviewService
+    private val reviewService: ReviewService,
+    private val heroSubjects: HeroSubjects
 ) {
 
     private val lock = Any()
@@ -284,7 +286,8 @@ class PipelineRunner internal constructor(
             heroRef = { productId, shape, _ ->
                 heroIds.getValue(productId to shape).also { heroAssets.putIfAbsent(productId, it) }
             },
-            events = { e -> onEvent(jobContext, campaign, e, prompts, documents) }
+            events = { e -> onEvent(jobContext, campaign, e, prompts, documents) },
+            heroSubjects = { hero -> heroSubjects.of(hero.image) }
         )
 
         val early = if (plan.step is DesignStep.Ask) {

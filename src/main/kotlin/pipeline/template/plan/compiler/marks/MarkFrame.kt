@@ -49,12 +49,14 @@ internal class MarkPart(
 /**
  * The area of a mark panel as the geometry sees it: sizes are in cell heights, so that a square is a square, in the
  * nominal artboard of the shape. [aspect] is the width of a cell over its height there. A part is placed in the frame
- * by [place], so it lies in the panel's area in cells whatever the size of the artboard; [line] is a hairline's width.
+ * by [place], so it lies in the panel's area in cells whatever the size of the artboard; [line] is a hairline's width
+ * and [angle] the plan's angle in degrees, which a brush leans at.
  */
 internal class MarkFrame(
     val area: Area,
     val aspect: Double,
-    val line: String
+    val line: String,
+    val angle: Int
 ) {
 
     val width = area.w * aspect

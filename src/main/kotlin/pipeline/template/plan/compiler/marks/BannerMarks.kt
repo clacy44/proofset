@@ -25,12 +25,12 @@ import kotlin.math.min
 
 /**
  * How many small shapes the mark [panel] of a banner of [shape] is made of before the engine leaves out those that meet
- * the copy; [line] is the width of a line.
+ * the copy; [line] is the width of a line and [angle] the plan's angle in degrees.
  */
-internal fun bannerMarkCount(panel: Panel, shape: AspectClass, line: String): Int = bannerParts(panel, shape, line).size
+internal fun bannerMarkCount(panel: Panel, shape: AspectClass, line: String, angle: Int): Int = bannerParts(panel, shape, line, angle).size
 
-private fun bannerParts(panel: Panel, shape: AspectClass, line: String): List<MarkPart> =
-    partsOf(panel.shape, MarkFrame(panel.area, nominalAspect(shape), line)).filter { it.reach.onArtboard() }
+private fun bannerParts(panel: Panel, shape: AspectClass, line: String, angle: Int): List<MarkPart> =
+    partsOf(panel.shape, MarkFrame(panel.area, nominalAspect(shape), line, angle)).filter { it.reach.onArtboard() }
 
 /**
  * The small shapes of the mark panel [number] of a banner of [shape]: what [markShapes] starts from, with nothing kept
@@ -44,9 +44,10 @@ internal fun bannerMarkShapes(
     panel: Panel,
     shape: AspectClass,
     line: String,
+    angle: Int,
     count: Int = MAX_LAYOUT_SHAPES
 ): List<ShapeSpec> =
-    thinned(bannerParts(panel, shape, line), count).mapIndexed { i, part ->
+    thinned(bannerParts(panel, shape, line, angle), count).mapIndexed { i, part ->
         ShapeSpec(
             slot = "banner-$number-m${i + 1}",
             name = "Banner panel $number mark ${i + 1}",

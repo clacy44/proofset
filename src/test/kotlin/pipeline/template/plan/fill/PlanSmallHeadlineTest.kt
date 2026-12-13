@@ -43,7 +43,7 @@ private val modelFixtures = listOf(
     "live2-3-diagonal-flash-script.json"
 ).map { SMALL_DIR + it }
 
-/** The six plans the model wrote, then the four system plans of this lane. */
+/** The six plans the model wrote, then the four system plans. */
 private val smallPlans: List<Pair<String, LayoutPlan>> by lazy {
     buildList {
         modelFixtures.mapTo(this) { it.substringAfterLast('/') to readPlan(it) }
@@ -259,7 +259,7 @@ class PlanSmallHeadlineTest {
     }
 
     /**
-     * Not an assertion of what the check should say: the numbers the chair needs, written to
+     * Not an assertion of what the check should say: the numbers a reviewer needs, written to
      * build/small-headline-table.txt (have, can, target, ratio at the size where the shortfall is largest).
      */
     @Test

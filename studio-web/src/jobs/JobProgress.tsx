@@ -1,4 +1,5 @@
 import { useMemo, useRef, useEffect, useState, type ReactNode } from 'react'
+import { useActivityWatch } from '../activity/activityContext'
 import type { Job, JobEvent } from '../api/types'
 import { Button, cx, Disclosure, Icon, ProgressLine, Spinner } from '../ui'
 import { heroLine, foldFacts, workLines } from './jobFacts'
@@ -133,6 +134,8 @@ export function JobProgress({
 }: JobProgressProps) {
   const follower = useJobFollower(jobId, onFinished)
   const { job, events, error } = follower
+  // A card in front of the person is how they see this job end: the activity layer raises no notice for it.
+  useActivityWatch(jobId, variant === 'card')
   const eventsRef = useRef(onEvents)
   eventsRef.current = onEvents
   useEffect(() => {

@@ -79,7 +79,7 @@ private class ServedFont(
     val etag: String
 )
 
-/** GET /api/templates (with an optional campaignId), /formats, /fonts and /providers, and the custom formats (G.2). */
+/** GET /api/templates (with an optional campaignId), /formats, /fonts and /providers, and the custom formats. */
 fun Route.catalogRoutes(app: StudioApp) {
     // Only faces that exist are kept, and the weights are the ones /api/fonts lists, so this stays as small as the
     // bundled set.

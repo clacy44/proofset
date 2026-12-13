@@ -9,7 +9,7 @@ import { json, stubFetch } from './testing'
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('error mapping (G.1)', () => {
+describe('error mapping', () => {
   it("keeps the studio's own sentence for a brand kit that is gone, a changed brand kit, and a body it cannot read", async () => {
     const answers: [number, string, string][] = [
       [
@@ -158,7 +158,7 @@ describe('error mapping (G.1)', () => {
     expect(calls[0]?.init.method).toBe('GET')
   })
 
-  it('names every status the contract lists', () => {
+  it('names every status the API lists', () => {
     expect([400, 403, 404, 409, 411, 413, 415, 422, 429, 500].map(codeForStatus)).toEqual([
       'bad_request',
       'forbidden',

@@ -101,8 +101,8 @@ private fun MutableList<String>.checkPoints(where: String, shape: ShapeKind, poi
     if (shape != ShapeKind.POLYGON)
         return
 
-    if (points.size !in 3..16)
-        add("$where: a polygon needs 3 to 16 points, but has ${points.size}")
+    if (points.size !in 3..MAX_POLYGON_POINTS)
+        add("$where: a polygon needs 3 to $MAX_POLYGON_POINTS points, but has ${points.size}")
 
     if (points.any { !it.x.isFinite() || !it.y.isFinite() || it.x !in 0.0..1.0 || it.y !in 0.0..1.0 })
         add("$where: polygon points are relative to the box and must be 0 to 1")
@@ -185,6 +185,7 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkShadow(w, layer.shadow)
             checkStroke("$w outline", layer.outline)
             layer.accent?.let { checkColor("$w accent", it.color) }
+            layer.accent?.plate?.let { checkColor("$w accent plate", it.color) }
         }
         is Layer.Shape -> {
             nonNegative(w, "cornerRadius", layer.cornerRadius)

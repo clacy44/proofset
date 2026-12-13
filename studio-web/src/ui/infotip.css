@@ -41,6 +41,35 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
+/* Words in place of the "i": the line's own type, with a dotted rule that says there is more behind it. */
+.infotip-btn.infotip-txt {
+  display: inline;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--rule-2);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.infotip-btn.infotip-txt::after {
+  inset: -4px -2px;
+}
+.infotip-btn.infotip-txt:hover {
+  background: none;
+  color: var(--ink);
+  text-decoration-color: var(--ink-3);
+}
+.infotip-btn.infotip-txt[aria-expanded='true'] {
+  background: none;
+  color: var(--ink);
+  text-decoration-style: solid;
+  text-decoration-color: var(--ink);
+}
 .infotip-pop {
   position: fixed;
   display: block;

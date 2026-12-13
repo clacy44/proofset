@@ -55,7 +55,7 @@ private fun HeroSource.sentence(origin: AssetOrigin?): String = when (this) {
 }
 
 /**
- * One pipeline event as a job event (G.2): its type, its stage, one plain sentence, and the event's own fields as data.
+ * One pipeline event as a job event: its type, its stage, one plain sentence, and the event's own fields as data.
  */
 class ForwardedEvent(
     val type: String,
@@ -177,7 +177,7 @@ fun forwardPipelineEvent(
     }
 }
 
-private val placeholderWarning = Regex("(\\d+) placeholder image\\(s\\) used: the placeholder generator ran \\(chosen with --generator, or because no image API key is set\\)")
+private val placeholderWarning = Regex("(\\d+) placeholder image\\(s\\) used: the placeholder generator ran \\(chosen for the run, or because no image API key is set\\)")
 private val referenceWarning = Regex("product (.+): the reference photo was not used, as the (.+) generator cannot take one")
 private val adCopyWarning = Regex("no call to action or legal line for (\\S+): add adCopy\\[\"(.+)\"] to brand\\.json")
 

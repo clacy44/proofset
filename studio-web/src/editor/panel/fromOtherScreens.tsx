@@ -1,9 +1,9 @@
 /*
  * Places in the editor that belong to other parts of the studio. Each renders nothing until that part supplies it.
  *
- *  - GenerateSlot: the image inspector's "Generate" action (contract H.1), supplied by the pictures screen. It is given
+ *  - GenerateSlot: the image inspector's "Generate" action, supplied by the pictures screen. It is given
  *    the selected image layer and a commit function, and shows the generation controls for that layer.
- *  - ReviewSlot: the creative's review outcomes (contract I.4, "Review in the editor"), supplied by the review screen.
+ *  - ReviewSlot: the creative's review outcomes ("Review in the editor"), supplied by the review screen.
  *    Clicking an outcome that names a layer should call selectLayer(layerId), which selects the layer and brings it
  *    into view. A review screen can also open the editor with ?layer=<id> to land on a layer.
  */

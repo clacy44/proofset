@@ -1,11 +1,14 @@
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router'
 import { routes } from './routes'
 import { ToastProvider } from '../ui'
+import { ActivityProvider } from '../activity/ActivityProvider'
 
 function Root() {
   return (
     <ToastProvider>
-      <Outlet />
+      <ActivityProvider>
+        <Outlet />
+      </ActivityProvider>
     </ToastProvider>
   )
 }

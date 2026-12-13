@@ -86,15 +86,17 @@ class PlanAxesTest {
     fun `the first candidate of each family takes the motif and the ground the family prefers, in the order of preference`() {
         val pack = conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens)
         assertEquals(listOf("arch", "diagonal", "orbit"), pack.map { planTypeWord(it.family) })
-        // The orbit family prefers ROUNDS, then RAYS (motifPreference); the arch candidate has taken ROUNDS, so the
-        // orbit candidate takes RAYS.
-        assertEquals(listOf(PlanMotif.ROUNDS, PlanMotif.BANDS, PlanMotif.RAYS), pack.map { it.motif })
+        // The orbit family prefers ROUNDS, then RAYS (motifPreference); the arch candidate has taken ROUNDS, and RAYS is
+        // of the same style as ROUNDS, so with no style asked (three candidates, three styles) the orbit candidate takes
+        // its next motif of another style: TICKET.
+        assertEquals(listOf(PlanMotif.ROUNDS, PlanMotif.BANDS, PlanMotif.TICKET), pack.map { it.motif })
         assertEquals(listOf(PlanGround.WINDOWED, PlanGround.SPLIT, PlanGround.FLAT), pack.map { it.ground })
         val scene = conceptsFor(3, PictureKind.SCENE, migasol.tokens)
         assertEquals(listOf("fullbleed", "diagonal", "arch"), scene.map { planTypeWord(it.family) })
-        // The arch asks for rounds, but a round of three with no texture motif gives its last candidate the first one
-        // of the arch family that is left: print.
-        assertEquals(listOf(PlanMotif.TRIANGLES, PlanMotif.BANDS, PlanMotif.PRINT), scene.map { it.motif })
+        // The diagonal asks for bands, which is of the same style as the full-bleed's triangles, so with no style asked
+        // it takes its next motif of another style: rays. The arch asks for rounds, but a round of three with no texture
+        // motif gives its last candidate the first one of the arch family that is left: print.
+        assertEquals(listOf(PlanMotif.TRIANGLES, PlanMotif.RAYS, PlanMotif.PRINT), scene.map { it.motif })
         assertEquals(listOf(PlanGround.FADED, PlanGround.SPLIT, PlanGround.WINDOWED), scene.map { it.ground })
     }
 

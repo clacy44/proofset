@@ -1,5 +1,5 @@
 /*
- * The save indicator's state machine (contract I.4): "Saved", "Saving", "Unsaved changes" and "Not saved: <reason>".
+ * The save indicator's state machine: "Saved", "Saving", "Unsaved changes" and "Not saved: <reason>".
  * A pure reducer; the Saver below drives it from timers and requests.
  */
 
@@ -78,7 +78,7 @@ export type SaveOutcome =
   | { type: 'other'; message: string }
 
 export interface SaverOptions {
-  /** Quiet time after the last commit before the request, in ms (contract: 800). */
+  /** Quiet time after the last commit before the request, in ms (800). */
   delayMs?: number
   /** Wait before trying again after a network failure, in ms. */
   retryMs?: number
@@ -87,7 +87,7 @@ export interface SaverOptions {
   /** True while a gesture is open: the save waits until it ends. */
   busy?: () => boolean
   onState: (s: SaveState) => void
-  /** Called on a 409, after the state shows the failure: the owner reloads the server's copy. */
+  /** Called on a 409, after the state shows the failure: the person reloads the server's copy. */
   onConflict?: (message: string) => void
 }
 

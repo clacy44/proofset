@@ -194,9 +194,59 @@ describe('the outcome list', () => {
   })
 
   it('says so when the layer it names is not in the creative, and offers no button for it', () => {
-    const markup = html({ outcomes: [out('layout_dropped', 'info', { layerId: 'subheadline' })] })
+    const markup = html({ outcomes: [out('text_squeezed', 'warning', { layerId: 'subheadline' })] })
     expect(markup).toContain('a layer this creative does not have')
     expect(markup).not.toContain('Open in the editor')
+  })
+
+  it('names an item the layout left out in plain words, with no layer to open and no word of a missing layer', () => {
+    const markup = html({
+      outcomes: [
+        out('layout_dropped', 'info', {
+          layerId: 'badge',
+          message: 'The badge was left out: too small for its words.'
+        }),
+        out('layout_dropped', 'info', { layerId: 'rider-2', message: 'The rider-2 layer was left out: no room.' })
+      ]
+    })
+    expect(markup).toContain('Left out: <b>Badge</b>')
+    expect(markup).toContain('Left out: <b>Decoration 2</b>')
+    expect(markup).toContain('The badge was left out: too small for its words.')
+    expect(markup).not.toContain('does not have')
+    expect(markup).not.toContain('Open in the editor')
+    // control: the same ids under a check that is not about what the layout left out are a real mismatch, as before
+    const mismatch = html({ outcomes: [out('text_squeezed', 'warning', { layerId: 'badge' })] })
+    expect(mismatch).toContain('a layer this creative does not have')
+    expect(mismatch).not.toContain('Left out:')
+  })
+
+  it('takes the kind of a rider that was left out from the studio sentence, and keeps "Decoration N" where the sentence does not name one', () => {
+    const named = html({
+      outcomes: [
+        out('layout_dropped', 'info', {
+          layerId: 'rider-1',
+          message:
+            "The rider-1 layer was left out: the seam's band was left out: it would lie over the badge or the logo."
+        }),
+        out('layout_dropped', 'info', {
+          layerId: 'rider-3',
+          message:
+            "The rider-3 layer was left out: the seam's outline was left out: it has no room clear of the words and the product."
+        }),
+        out('layout_dropped', 'info', { layerId: 'rider-2', message: 'The rider-2 layer was left out: no room.' })
+      ]
+    })
+    expect(named).toContain('Left out: <b>Seam band</b>')
+    expect(named).toContain('Left out: <b>Seam outline</b>')
+    expect(named).toContain('Left out: <b>Decoration 2</b>')
+    expect(named).not.toContain('Decoration 1')
+  })
+
+  it('keeps the layer of a left-out item that the creative does have, with its button', () => {
+    const markup = html({ outcomes: [out('layout_dropped', 'info', { layerId: 'headline' })] })
+    expect(markup).toContain('Layer: <b>Headline</b>')
+    expect(markup).toContain('Open in the editor')
+    expect(markup).not.toContain('Left out:')
   })
 
   it('reads a check the studio could not run as "Not checked", with its own sentence', () => {
@@ -373,8 +423,8 @@ describe('machine translation', () => {
 
 describe('every check the studio can report has a name', () => {
   // The ids of every CheckOutcome the studio can emit, read from the Kotlin source: pipeline/check/Review.kt (legal_prohibited_word, placeholder_image, logo_present,
-  // machine_translated, product_fidelity, generated_lettering, and the checks it passes on from DocumentChecks.kt), pipeline/check/document/DocumentChecks.kt (required_content, missing_image,
-  // missing_glyphs, font_fallback, text_overflow, copy_spacing, safe_area, logo_min_size, logo_readable, text_contrast, image_resolution, layout_dropped, text_squeezed) and
+  // machine_translated, product_fidelity, generated_lettering, layout_finished, and the checks it passes on from DocumentChecks.kt), pipeline/check/document/DocumentChecks.kt (required_content, missing_image,
+  // missing_glyphs, font_fallback, text_overflow, copy_spacing, safe_area, product_safe_area, logo_min_size, logo_readable, text_contrast, image_resolution, layout_dropped, text_squeezed) and
   // pipeline/check/BrandCheck.kt (logo_present, brand_color_used). When a check is added there, add its id here and a name in CHECK_NAMES.
   const SERVER_CHECK_IDS = [
     'legal_prohibited_word',
@@ -385,6 +435,7 @@ describe('every check the studio can report has a name', () => {
     'text_overflow',
     'copy_spacing',
     'safe_area',
+    'product_safe_area',
     'logo_present',
     'text_contrast',
     'logo_min_size',
@@ -394,6 +445,7 @@ describe('every check the studio can report has a name', () => {
     'image_resolution',
     'layout_dropped',
     'text_squeezed',
+    'layout_finished',
     'machine_translated',
     'product_fidelity',
     'generated_lettering'
@@ -407,5 +459,63 @@ describe('every check the studio can report has a name', () => {
 
   it('names no id the studio does not report', () => {
     expect(Object.keys(CHECK_NAMES).filter((id) => !SERVER_CHECK_IDS.includes(id))).toEqual([])
+  })
+})
+
+describe('a logo that stands on the photograph, and the product against the bands the app covers', () => {
+  const LOGO_ON_PHOTO = 'The logo stands on the photograph, where its contrast is not measured: look at it.'
+  const html = (outcomes: CheckOutcome[]) =>
+    renderToStaticMarkup(
+      <Outcomes outcomes={outcomes} layers={new Map()} layerAction="Open in the editor" onLayer={() => undefined} />
+    )
+
+  it('puts a logo_readable that was not checked under what a person should look at, with its sentence, and does not count it as passed', () => {
+    const outcomes = [
+      out('logo_readable', 'notChecked', { message: LOGO_ON_PHOTO }),
+      out('text_contrast', 'pass'),
+      out('logo_present', 'pass')
+    ]
+    const groups = groupOutcomes(outcomes)
+    expect(groups.map((g) => g.title)).toEqual(['To look at', 'Passed'])
+    expect(groups[0]?.outcomes.map((o) => o.check)).toEqual(['logo_readable'])
+    expect(groups[1]?.outcomes.map((o) => o.check)).toEqual(['text_contrast', 'logo_present'])
+    const markup = html(outcomes)
+    expect(markup).toContain('Logo readable')
+    expect(markup).toContain(LOGO_ON_PHOTO)
+    expect(markup).toContain('Not checked')
+    expect(markup).toContain('2 checks passed')
+    expect(tallyResults([{ worst: 'notChecked' }])).toBe('1 to look at')
+  })
+
+  it('names product_safe_area in plain words for each of its three statuses', () => {
+    expect(CHECK_NAMES.product_safe_area).toBe("Product clear of the app's bands")
+    expect(checkName('product_safe_area')).toBe("Product clear of the app's bands")
+
+    // pass: a closed line of passed checks, never an open sentence
+    const passed = groupOutcomes([
+      out('product_safe_area', 'pass', { message: 'The product stands inside the safe area.' })
+    ])
+    expect(passed.map((g) => g.title)).toEqual(['Passed'])
+    expect(html([out('product_safe_area', 'pass')])).toContain('1 check passed')
+
+    // warning: under "To look at" with the studio's sentence and a warning badge
+    const warned = html([
+      out('product_safe_area', 'warning', {
+        message: 'The product runs 38 px under the band the app covers at the top.'
+      })
+    ])
+    expect(warned).toContain('Product clear of the app&#x27;s bands')
+    expect(warned).toContain('The product runs 38 px under the band the app covers at the top.')
+    expect(warned).toContain('Warning')
+    expect(warned).not.toContain('passed')
+
+    // notChecked: under "To look at" with its sentence, not counted as passed
+    const unknown = 'The product was not located in this photograph, so its place against the bands is not checked.'
+    const unchecked = [out('product_safe_area', 'notChecked', { message: unknown }), out('missing_image', 'pass')]
+    expect(groupOutcomes(unchecked).map((g) => g.title)).toEqual(['To look at', 'Passed'])
+    const markup = html(unchecked)
+    expect(markup).toContain(unknown)
+    expect(markup).toContain('Not checked')
+    expect(markup).toContain('1 check passed')
   })
 })

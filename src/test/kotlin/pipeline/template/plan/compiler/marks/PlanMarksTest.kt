@@ -412,6 +412,7 @@ class PlanMarksTest {
     @Test
     fun `no mark of any word is off the artboard or shares a cell with the words, the legal line, the button, the badge or the logo's corner, in any size of any shape`() {
         var kept = 0
+        var onPicture = 0
 
         for (shape in planShapes) {
             val formats = sizesOf(shape)
@@ -430,18 +431,22 @@ class PlanMarksTest {
                                 val box = cellsOf(mark, format)
                                 ensure(box[0] >= -1e-4 && box[1] >= -1e-4 && box[2] <= GRID + 1e-4 && box[3] <= GRID + 1e-4) { "on the artboard: ${word.word} $area over $over in ${shape.word} at ${format.width}x${format.height}: ${mark.slot} $box" }
                                 ensure(banned.none { box.shares(it) }) { "off the words, the button, the badge and the logo: ${word.word} $area over $over in ${shape.word} at ${format.width}x${format.height}: ${mark.slot} $box" }
-                                ensure(!over || !box.shares(picture)) { "off the photograph, as nothing lies over it to hold the mark: ${word.word} $area in ${shape.word}: ${mark.slot} $box" }
+
+                                if (over && box.shares(picture))
+                                    onPicture++
+
                                 kept++
                             }
                     }
         }
 
-        println("MEASURED checked $kept marks of every word in every shape, size and layering")
+        println("MEASURED checked $kept marks of every word in every shape, size and layering, $onPicture of them over the photograph")
         assertTrue(kept > 20_000, "the scan found marks to check: $kept")
+        assertTrue(onPicture > 0, "marks drawn over the photograph are kept now: $onPicture")
     }
 
     @Test
-    fun `over the picture a mark is kept only on cells that an earlier opaque rect or rounded panel over the picture covers`() {
+    fun `over the picture a mark is kept wherever the words, the button, the badge and the logo leave room, whatever covers the photograph there`() {
         val shape = AspectClass.SQUARE
         val picture = checkNotNull(basePlan.layouts.square.picture).area
         val cover = Area(8, 3, 3, 4)
@@ -458,68 +463,51 @@ class PlanMarksTest {
             assertTrue(box[0] >= cover.x - 1e-4 && box[1] >= cover.y - 1e-4 && box[2] <= cover.x + cover.w + 1e-4 && box[3] <= cover.y + cover.h + 1e-4, "on the cover: $box")
         }
 
-        val wider = layoutOf(
-            shape,
-            listOf(panel(PanelShape.RECT, cover, over = true), panel(PanelShape.HATCH, Area(7, 2, 5, 6), over = true))
+        // The mark at place [number] of [panels], drawn over the picture, and the same panel drawn behind it: what is
+        // kept does not depend on what lies under the mark, only on where the words and the rest are.
+        fun kept(panels: List<Panel>, number: Int): Pair<List<ShapeSpec>, List<ShapeSpec>> {
+            fun drawn(over: Boolean): List<ShapeSpec> {
+                val layout = layoutOf(shape, panels.mapIndexed { i, p -> if (i == number - 1) p.copy(overPicture = over) else p })
+                return decorShapes(number, layout.panels[number - 1], shape, layout, PlanType.DIAGONAL)
+            }
+
+            return drawn(over = true) to drawn(over = false)
+        }
+
+        val cases = mapOf(
+            "a bar as high as the area, which lies partly off the cover" to
+                (listOf(panel(PanelShape.RECT, cover, over = true), panel(PanelShape.HATCH, Area(7, 3, 5, 6), over = true)) to 2),
+            "a see-through panel" to
+                (listOf(panel(PanelShape.RECT, cover, over = true, opacity = 90), panel(PanelShape.HATCH, cover, over = true)) to 2),
+            "a panel behind the picture" to
+                (listOf(panel(PanelShape.RECT, cover, over = false), panel(PanelShape.HATCH, cover, over = true)) to 2),
+            "a panel drawn after the mark" to
+                (listOf(panel(PanelShape.HATCH, cover, over = true), panel(PanelShape.RECT, cover, over = true)) to 1),
+            "a fade" to
+                (listOf(panel(PanelShape.FADE_FROM_LEFT, cover, over = true), panel(PanelShape.HATCH, cover, over = true)) to 2),
+            "no panel at all" to
+                (listOf(panel(PanelShape.DOTS, Area(7, 1, 4, 4), over = true)) to 1)
         )
-        assertEquals(
-            emptyList(),
-            decorShapes(2, wider.panels[1], shape, wider, PlanType.DIAGONAL),
-            "a bar as high as the area would lie off the cover, and so would every bar"
-        )
-        val seeThrough = layoutOf(
-            shape,
-            listOf(
-                panel(PanelShape.RECT, cover, over = true, opacity = 90),
-                panel(PanelShape.HATCH, cover, over = true)
+
+        for ((what, case) in cases) {
+            val (panels, number) = case
+            val (over, under) = kept(panels, number)
+            assertTrue(over.isNotEmpty() && over.all { it.aboveHero }, "$what: the marks lie on the photograph")
+            assertEquals(
+                under.map { Triple(it.slot, it.box, it.points) },
+                over.map { Triple(it.slot, it.box, it.points) },
+                "$what: the same marks as behind the picture"
             )
-        )
-        assertEquals(
-            emptyList(),
-            decorShapes(2, seeThrough.panels[1], shape, seeThrough, PlanType.DIAGONAL),
-            "a see-through panel holds no mark"
-        )
-        val behind = layoutOf(
-            shape,
-            listOf(panel(PanelShape.RECT, cover, over = false), panel(PanelShape.HATCH, cover, over = true))
-        )
-        assertEquals(
-            emptyList(),
-            decorShapes(2, behind.panels[1], shape, behind, PlanType.DIAGONAL),
-            "a panel behind the picture holds none either"
-        )
-        val later = layoutOf(
-            shape,
-            listOf(panel(PanelShape.HATCH, cover, over = true), panel(PanelShape.RECT, cover, over = true))
-        )
-        assertEquals(
-            emptyList(),
-            decorShapes(1, later.panels[0], shape, later, PlanType.DIAGONAL),
-            "a panel drawn after the mark does not hold it"
-        )
-        val fade = layoutOf(
-            shape,
-            listOf(panel(PanelShape.FADE_FROM_LEFT, cover, over = true), panel(PanelShape.HATCH, cover, over = true))
-        )
-        assertEquals(
-            emptyList(),
-            decorShapes(2, fade.panels[1], shape, fade, PlanType.DIAGONAL),
-            "only a plain rect or rounded panel holds a mark"
-        )
+        }
+
         val round = layoutOf(
             shape,
             listOf(panel(PanelShape.ROUNDED, cover, over = true), panel(PanelShape.DOTS, cover, over = true))
         )
         assertEquals(
-            8,
+            12,
             decorShapes(2, round.panels[1], shape, round, PlanType.DIAGONAL).size,
-            "12 dots, less the four in the corner cells of a rounded panel"
-        )
-        val onPicture = layoutOf(shape, listOf(panel(PanelShape.DOTS, Area(7, 1, 4, 4), over = true)))
-        assertEquals(
-            emptyList(),
-            decorShapes(1, onPicture.panels[0], shape, onPicture, PlanType.DIAGONAL),
-            "nothing covers the photograph, so no mark lies on it"
+            "12 dots, and the four in the corner cells of a rounded panel are kept too"
         )
         val underPicture = layoutOf(shape, listOf(panel(PanelShape.DOTS, Area(7, 1, 4, 4), over = false)))
         assertTrue(

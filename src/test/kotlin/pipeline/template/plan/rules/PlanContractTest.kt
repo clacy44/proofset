@@ -135,12 +135,11 @@ class PlanContractTest {
     }
 
     @Test
-    fun `a plan that passes is not corrected, every type set fits the example campaign, the concepts are given type sets and the version is 18`() {
+    fun `a plan that passes is not corrected, every type set fits the example campaign, the concepts are given type sets and the version is 20`() {
         assertEquals(CorrectedPlan(plan = basePlan, mends = emptyList()), mendPlan(basePlan))
-        assertEquals(18, PROMPT_VERSION)
+        assertEquals(23, PROMPT_VERSION)
         assertEquals(TypeSet.entries, fittingTypeSets(checkNotNull(builtInTemplate("arch")), proofCampaignOf(migasol)))
-        // The concepts are no longer classic: each candidate is given a type set of its own (the first slice that gives
-        // concepts type sets).
+        // The concepts are no longer classic: each candidate is given a type set of its own (concepts carry type sets).
         assertTrue(conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens).none { it.typeSet == TypeSet.CLASSIC })
     }
 }

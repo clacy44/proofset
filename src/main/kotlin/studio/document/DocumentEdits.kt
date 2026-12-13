@@ -5,7 +5,7 @@ import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.document.model.ResetOverride
 
 /**
- * Takes the named properties of the named layers out of their overrides (the "reset" of a save, B.4); the caller then
+ * Takes the named properties of the named layers out of their overrides (the "reset" of a save); the caller then
  * merges with the template's output so that they take the template's value again. A layer id the creative does not have
  * is a 400.
  */

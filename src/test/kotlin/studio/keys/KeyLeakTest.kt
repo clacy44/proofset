@@ -6,6 +6,7 @@ import ch.qos.logback.classic.spi.IThrowableProxy
 import ch.qos.logback.core.read.ListAppender
 import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
+import io.github.clacy44.creative.pipeline.generate.ProviderFailure
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.studio.GOLDEN
@@ -123,7 +124,7 @@ class KeyLeakTest {
         1 -> ImageGenerationException("Gemini returned HTTP 400: the key $secret was refused, see $link")
         2 -> ImageGenerationException("Gemini returned HTTP 403: key $shaped is not allowed").also {
             it.initCause(
-                io.github.clacy44.creative.pipeline.generate.ProviderFailure(
+                ProviderFailure(
                     "Gemini returned HTTP 403",
                     "key $shaped is not allowed, see $link"
                 )

@@ -9,7 +9,7 @@ import type { Viewport } from './viewport'
 const READY_TIMEOUT_MS = 10000
 
 /**
- * The artboard under the viewport transform. First paint (contract D.4): the saved picture from render.png sits
+ * The artboard under the viewport transform. First paint: the saved picture from render.png sits
  * behind while every sprite is fetched, top layer first; the layers swap in when all have arrived (or failed), and
  * the picture is taken away.
  */

@@ -8,8 +8,10 @@ import { Icon } from '../ui'
 import { LayoutMaker, type UseAction } from './LayoutMaker'
 import { OtherBrands } from './OtherBrands'
 import { checkedValue, hasRadio, isMade, tileLabel, writerState, type Lead, type Writer } from './designModel'
-import { LAYOUT_WORDS, layoutPreviewUrl, squarestFormat } from './layoutModel'
+import { briefPath } from '../shared/paths'
+import { designerWords, LAYOUT_WORDS, layoutPreviewUrl, layoutWriterName, squarestFormat } from './layoutModel'
 import { useMakerAvailability } from './useMakerAvailability'
+import { useMakerResume } from './useMakerResume'
 import { useRemoveLayout } from './useRemoveLayout'
 
 export interface LayoutStepCampaign {
@@ -46,7 +48,7 @@ export function DesignLead({ mode, lead, banner }: { mode: DesignMode; lead: Lea
 
 /**
  * The one switch under the cards: with the model designing it brings in the standard designs ("Use a standard design"); with a standard
- * design it gives the design back to the model ("Let Gemini design"). It is not drawn where it would do nothing: no switch to the model
+ * design it gives the design back to the model ("Let <provider> design"). It is not drawn where it would do nothing: no switch to the model
  * while the model cannot be used. It is the first stop of the part when there is no card to stop on.
  */
 export function DesignSwitch({
@@ -55,6 +57,7 @@ export function DesignSwitch({
   expanded,
   controls,
   first,
+  writerName,
   onShow,
   onModel
 }: {
@@ -63,6 +66,8 @@ export function DesignSwitch({
   expanded: boolean
   controls: string | undefined
   first: boolean
+  /** Who writes the layouts, as the studio's provider list names it. */
+  writerName?: string
   onShow: () => void
   onModel: () => void
 }) {
@@ -89,7 +94,7 @@ export function DesignSwitch({
         onClick={onModel}
       >
         <Icon name="spark" size={14} strokeWidth={2} />
-        {LAYOUT_WORDS.letModel}
+        {designerWords(writerName).letModel}
       </button>
     )
   }
@@ -107,7 +112,7 @@ export interface LayoutStepProps {
   /** The person asked for the standard designs while the model designs. */
   showStandard: boolean
   onShowStandard: (on: boolean) => void
-  /** "Let Gemini design": the model designs again; the saved design stays as it is. */
+  /** "Let <provider> design": the model designs again; the saved design stays as it is. */
   onLetModel: () => void
   /** The design the campaign has saved (not the one being picked): "Redesign" names the maker when it is a made one. */
   saved?: TemplateInfo
@@ -191,6 +196,11 @@ export function LayoutStep({
     setOpen(false)
     document.getElementById('bf-new-layout')?.focus()
   }, [])
+  // A notice or a row of the activity list brings the person back to the designs: the maker opens and shows that job.
+  const resumeJobId = useMakerResume('briefDesign', () => {
+    setMounted(true)
+    setOpen(true)
+  })
 
   // The card of the layout just used takes the focus: it is the thing that changed.
   useEffect(() => {
@@ -273,6 +283,7 @@ export function LayoutStep({
         expanded={showStandard}
         controls={radios ? groupId : undefined}
         first={!radios}
+        writerName={layoutWriterName(writer.providers)}
         onShow={() => onShowStandard(!showStandard)}
         onModel={onLetModel}
       />
@@ -287,12 +298,15 @@ export function LayoutStep({
           locale={campaign.locale}
           title={label}
           model={available.ready ? available.model : undefined}
+          provider={available.ready ? available.provider : undefined}
           canAsk={available.ready}
           reason={available.ready ? undefined : available.reason}
           note={available.ready ? undefined : available.note}
           actions={actions}
           campaignRevision={campaign.revision}
           revise={revise}
+          origin={{ surface: 'briefDesign', path: briefPath(campaign.id, 'design') }}
+          resumeJobId={resumeJobId}
           onClose={close}
           onWorking={setWorking}
         />

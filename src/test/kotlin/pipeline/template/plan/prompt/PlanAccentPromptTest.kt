@@ -27,10 +27,12 @@ class PlanAccentPromptTest {
     )
 
     private val standing =
-        "headlineAccent: one of \"none\", \"firstLine\", \"lastLine\". " +
+        "headlineAccent: one of \"none\", \"firstLine\", \"middleLine\", \"lastLine\", \"firstWord\", \"lastWord\". " +
             "It sets one line of the headline in the brand's accent color, or in its secondary color where the accent does not stand out, and the rest in the color of the words, in every size: \"firstLine\" the first line, \"lastLine\" the last. " +
-            "The studio breaks the headline into lines for each size and language, so you choose the line and never the words. " +
-            "The headline is drawn in one color where it fits on one line, and where neither color stands out against what the words sit on. " +
+            "\"middleLine\" the middle line, which needs three or more lines. " +
+            "\"firstWord\" and \"lastWord\" set only that one word, wherever the lines break. " +
+            "The studio breaks the headline into lines for each size and language, so you choose the line or the word at an end and never the words between. " +
+            "A line accent is drawn in one color where the headline fits on one line, and any accent is drawn in one color where neither color stands out against what the words sit on. " +
             "Write \"none\" for a headline in one color."
 
     private val composition =
@@ -39,12 +41,12 @@ class PlanAccentPromptTest {
             "On words that sit on accent, write \"none\"."
 
     @Test
-    fun `the version of the instructions is 6, the one that added the headline accent`() {
-        assertEquals(18, PROMPT_VERSION)
+    fun `the version of the instructions is 20, and 19 was the one that added the headline accent's middle line`() {
+        assertEquals(23, PROMPT_VERSION)
     }
 
     @Test
-    fun `the standing instructions say the three words, the two colors and the one line rule, straight after the badge and before the rules`() {
+    fun `the standing instructions say the six words, the two colors and the one line rule, straight after the badge and before the rules`() {
         val lines = planSystemPrompt().lines()
         val at = lines.indexOf(standing)
         assertTrue(at > 0, "the standing sentence is a line of the instructions")
@@ -52,7 +54,7 @@ class PlanAccentPromptTest {
         assertEquals("", lines[at + 1])
         assertTrue(lines[at + 2].startsWith("THE RULES."))
         val words = serializer<HeadlineAccent>().descriptor.let { d -> (0 until d.elementsCount).map { d.getElementName(it) } }
-        assertEquals(listOf("none", "firstLine", "lastLine"), words)
+        assertEquals(listOf("none", "firstLine", "middleLine", "lastLine", "firstWord", "lastWord"), words)
         assertTrue(words.all { "\"" + it + "\"" in standing })
         assertTrue("in the brand's accent color, or in its secondary color where the accent does not stand out" in standing)
     }

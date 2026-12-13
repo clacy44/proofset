@@ -30,9 +30,9 @@ private fun crossings(shape: AspectClass, layout: ShapeLayout): List<Pair<WordAr
 
 /**
  * [start] with the panels that cross a word area mended where they can be; each panel is tried once, and one that a
- * mend reveals under it is tried in its turn.
+ * mend reveals under it is tried in its turn. [angle] is the plan's angle in degrees, which a band's rule reads.
  */
-internal fun mendCrossings(shape: AspectClass, start: ShapeLayout, mends: MutableList<Mend>): ShapeLayout {
+internal fun mendCrossings(shape: AspectClass, start: ShapeLayout, angle: Int, mends: MutableList<Mend>): ShapeLayout {
     var layout = start
     val tried = mutableListOf<Panel>()
     repeat(2 * MAX_PANELS) {
@@ -42,7 +42,7 @@ internal fun mendCrossings(shape: AspectClass, start: ShapeLayout, mends: Mutabl
         val (word, number) = untried ?: return layout
         tried += layout.panels[number - 1]
 
-        mendCrossing(shape, layout, number, word)?.let { made ->
+        mendCrossing(shape, layout, number, word, angle)?.let { made ->
             layout = made.layout
             mends += Mend(shape, MendKind.DECOR_CROSSES_WORDS, made.sentence)
         }
@@ -65,7 +65,7 @@ private class Made(
  * the panel crossing a word area or would leave a word area on a fault it was not on before. Another panel that crosses
  * [word] too is not this panel's fault: it is mended in its turn.
  */
-private fun mendCrossing(shape: AspectClass, layout: ShapeLayout, number: Int, word: WordArea): Made? {
+private fun mendCrossing(shape: AspectClass, layout: ShapeLayout, number: Int, word: WordArea, angle: Int): Made? {
     val panel = layout.panels[number - 1]
 
     if (wordAreas(layout).any { panel.area.holds(it.area) })
@@ -79,7 +79,7 @@ private fun mendCrossing(shape: AspectClass, layout: ShapeLayout, number: Int, w
         crossesNone && before.containsAll(underFaults(shape, made.layout))
     }
 
-    return behindHolder(shape, layout, number, word)?.takeIf(settles) ?: trimmed(shape, layout, number, settles)
+    return behindHolder(shape, layout, number, word)?.takeIf(settles) ?: trimmed(shape, layout, number, angle, settles)
 }
 
 /**
@@ -167,14 +167,14 @@ private fun cutsFor(area: Area, words: List<Area>): List<Cut> {
  * moved by the same amount; the shallowest cut that [settles] is the one taken. A cut or move that leaves the panel on
  * any word area is not taken. Null when none does.
  */
-private fun trimmed(shape: AspectClass, layout: ShapeLayout, number: Int, settles: (Made) -> Boolean): Made? {
+private fun trimmed(shape: AspectClass, layout: ShapeLayout, number: Int, angle: Int, settles: (Made) -> Boolean): Made? {
     val panel = layout.panels[number - 1]
 
     for (cut in cutsFor(panel.area, wordAreas(layout).map { it.area })) {
         val trim = cut.trim(panel.area)
         val trimmedPanel = panel.copy(area = trim)
         val fits = trim.w >= 1 && trim.h >= 1
-        val trimOk = fits && (bandProblem(shape, number, panel) != null || bandProblem(shape, number, trimmedPanel) == null)
+        val trimOk = fits && (bandProblem(shape, number, panel, angle) != null || bandProblem(shape, number, trimmedPanel, angle) == null)
         val area = if (trimOk) trim else cut.move(panel.area)
 
         if (!inPanelRange(area))

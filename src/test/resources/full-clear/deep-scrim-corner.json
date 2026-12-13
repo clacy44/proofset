@@ -1,0 +1,32 @@
+{
+  "name": "Deep Scrim Corner",
+  "idea": "A full photograph under a dark scrim with corner dots and an accent headline line.",
+  "direction": {
+    "arrangement": "full",
+    "photo": {
+      "end": "start",
+      "upright": "bottom"
+    },
+    "riders": [
+      {
+        "kind": "dots",
+        "side": "corner",
+        "color": "accent",
+        "at": 85,
+        "length": 45,
+        "opacity": 80
+      }
+    ],
+    "ground": "primary",
+    "type": {
+      "set": "poster",
+      "accent": "lastLine",
+      "size": "large"
+    },
+    "logo": {
+      "size": "large"
+    },
+    "style": "photoLed",
+    "density": "balanced"
+  }
+}

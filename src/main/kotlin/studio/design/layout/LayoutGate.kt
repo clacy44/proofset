@@ -2,6 +2,7 @@ package io.github.clacy44.creative.studio.design.layout
 
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanForm
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
@@ -13,13 +14,18 @@ import io.github.clacy44.creative.studio.keys.holdsKey
  * taken from the text), and then proved by the caller. Text that holds a configured key, or anything shaped like one
  * ([holdsKey]), is refused first: a plan is stored and shown, and a key must not be in it. The plan that is read is
  * tested too, written again ([encodePlan]): a value that the text writes with JSON unicode escapes is not in the text
- * as it stands, and is in the plan.
+ * as it stands, and is in the plan. [form] is [PlanForm.STORED] only for a plan the studio itself stored.
  */
-fun gateLayout(text: String, id: String, secrets: Collection<String>): PlanResult<AcceptedPlan> {
+fun gateLayout(
+    text: String,
+    id: String,
+    secrets: Collection<String>,
+    form: PlanForm = PlanForm.ANSWER
+): PlanResult<AcceptedPlan> {
     if (holdsKey(text, secrets))
         return PlanResult.Refused(listOf(KEY_IN_TEXT_SENTENCE))
 
-    val accepted = acceptPlan(text, id)
+    val accepted = acceptPlan(text, id, form)
 
     if (accepted is PlanResult.Ok && holdsKey(encodePlan(accepted.value.plan), secrets))
         return PlanResult.Refused(listOf(KEY_IN_TEXT_SENTENCE))

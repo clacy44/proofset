@@ -35,7 +35,7 @@ export function iconFor(l: Layer): EditorIconName {
 /** The shown name of the group a drag would join, or null. */
 const intoName = (layers: readonly Layer[], id: string): string | null => {
   const g = layers.find((l) => l.id === id)
-  return g ? layerLabel(g) : null
+  return g ? layerLabel(g, layers) : null
 }
 
 /** The card that follows the pointer: the pressed row's own content (nothing in it answers), with a count when several travel. Over a group it rings itself and names the group it would join. */
@@ -45,7 +45,8 @@ function LayerCard({
   state,
   refused,
   into,
-  cardRef
+  cardRef,
+  layers
 }: {
   view: DragView
   row: LayerRow | undefined
@@ -53,6 +54,8 @@ function LayerCard({
   refused: boolean
   into: string | null
   cardRef: React.RefObject<HTMLDivElement | null>
+  /** Every layer of the creative, which the parts of a device are counted in. */
+  layers: readonly Layer[]
 }) {
   if (!row) return null
   const l = row.layer
@@ -87,7 +90,7 @@ function LayerCard({
           <EditorIcon name={iconFor(l)} size={16} />
         </span>
         <span className="ed-row-name">
-          {layerLabel(l)}
+          {layerLabel(l, layers)}
           {l.type === 'group' && row.memberCount !== undefined ? <small>{row.memberCount}</small> : null}
         </span>
         {into ? (
@@ -169,7 +172,7 @@ export function LayersPanel() {
     setRenaming(null)
     const layer = doc.layers.find((l) => l.id === id)
     // The field starts from the shown name: a commit that leaves it alone writes nothing (renameTo says so).
-    const name = layer ? renameTo(layer, typed) : undefined
+    const name = layer ? renameTo(layer, typed, doc.layers) : undefined
     if (name === undefined) return
     session.apply((d) => patchLayers(d, [id], () => ({ name })))
   }
@@ -182,7 +185,7 @@ export function LayersPanel() {
     refocus.current = id // the row is moved in the page, which drops the focus: it is put back below
     session.apply((d) => reorderLayers(d, [id], op))
     const moved = doc.layers.find((l) => l.id === id)
-    const name = moved ? layerLabel(moved) : ''
+    const name = moved ? layerLabel(moved, doc.layers) : ''
     setMoved(name + ', ' + (after + 1) + ' of ' + rows.length)
   }
   // The row of the layer just selected (one just added, one chosen on the canvas) is brought into view, inside the list only.
@@ -267,7 +270,7 @@ export function LayersPanel() {
               <button
                 type="button"
                 className="ed-row-grip"
-                aria-label={'Reorder ' + layerLabel(l)}
+                aria-label={'Reorder ' + layerLabel(l, doc.layers)}
                 aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                 title="Drag to reorder"
                 onKeyDown={(e) => {
@@ -304,7 +307,7 @@ export function LayersPanel() {
                 <input
                   className="ed-row-name-input"
                   autoFocus
-                  defaultValue={layerLabel(l)}
+                  defaultValue={layerLabel(l, doc.layers)}
                   aria-label="Layer name"
                   onClick={(e) => e.stopPropagation()}
                   onBlur={(e) => commitName(l.id, e.currentTarget.value)}
@@ -315,15 +318,15 @@ export function LayersPanel() {
                   }}
                 />
               ) : (
-                <span className="ed-row-name" title={layerLabel(l)}>
-                  {layerLabel(l)}
+                <span className="ed-row-name" title={layerLabel(l, doc.layers)}>
+                  {layerLabel(l, doc.layers)}
                   {isGroupRow && row.memberCount !== undefined ? <small>{row.memberCount}</small> : null}
                 </span>
               )}
               <button
                 type="button"
                 className="ed-row-btn"
-                aria-label={l.visible ? 'Hide ' + layerLabel(l) : 'Show ' + layerLabel(l)}
+                aria-label={l.visible ? 'Hide ' + layerLabel(l, doc.layers) : 'Show ' + layerLabel(l, doc.layers)}
                 aria-pressed={!l.visible}
                 data-on={!l.visible || undefined}
                 onClick={(e) => {
@@ -336,7 +339,7 @@ export function LayersPanel() {
               <button
                 type="button"
                 className="ed-row-btn"
-                aria-label={l.locked ? 'Unlock ' + layerLabel(l) : 'Lock ' + layerLabel(l)}
+                aria-label={l.locked ? 'Unlock ' + layerLabel(l, doc.layers) : 'Lock ' + layerLabel(l, doc.layers)}
                 aria-pressed={l.locked}
                 data-on={l.locked || undefined}
                 onClick={(e) => {
@@ -373,6 +376,7 @@ export function LayersPanel() {
           refused={view.plan.kind === 'refused'}
           into={into}
           cardRef={card}
+          layers={doc.layers}
         />
       ) : null}
       <span className="sr-only" role="status">
@@ -386,7 +390,7 @@ export function LayersPanel() {
               return (
                 <ListRow
                   key={n.slot}
-                  title={notShownName(n.slot)}
+                  title={notShownName(n.slot, n.reason)}
                   secondary={KIND_WORD[n.kind]}
                   trailing={
                     action.kind === 'restore' ? (

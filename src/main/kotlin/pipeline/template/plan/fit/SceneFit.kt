@@ -19,7 +19,7 @@ import kotlin.math.min
 const val SCENE_BOX_MARGIN = 0.03
 
 /** [facts]' subject with [SCENE_BOX_MARGIN] of its width and height added on every side, kept inside the photograph. */
-private fun paddedFacts(facts: PictureFacts): PictureFacts {
+internal fun paddedFacts(facts: PictureFacts): PictureFacts {
     val box = checkNotNull(facts.subject)
     val x0 = max(0.0, box.x - SCENE_BOX_MARGIN * box.w)
     val y0 = max(0.0, box.y - SCENE_BOX_MARGIN * box.h)
@@ -40,7 +40,7 @@ internal fun paddedScenes(scenes: List<LabeledFacts>): List<LabeledFacts> =
  * Every focus word, [own] first and then nearest first by the distance between the crops they make, and in the order of
  * the list when two are as near.
  */
-private fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
+internal fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
     val at = cropOf(own, MIN_ZOOM)
 
     fun distance(focus: PictureFocus): Double {
@@ -52,8 +52,8 @@ private fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
 }
 
 /**
- * True when, with the crop of [focus] and [zoom], the located product of every one of [scenes] is whole, inside the
- * mask and uncovered in every one of [windows].
+ * True when, with the crop the builder draws for [focus] and [zoom] ([drawnAt]), the located product of every one of
+ * [scenes] is whole, inside the mask and uncovered in every one of [windows] that judges it.
  */
 internal fun sceneProductShown(
     windows: List<HeroWindow>,
@@ -62,10 +62,10 @@ internal fun sceneProductShown(
     focus: PictureFocus,
     zoom: Int
 ): Boolean {
-    val crop = cropOf(focus, zoom)
-
     return windows.all { window ->
-        scenes.indices.all { index ->
+        val crop = window.drawnAt(focus, zoom)
+
+        scenes.indices.filter { window.judges(scenes[it]) }.all { index ->
             val paddedHero = measureHero(
                 heroWindow = window,
                 picture = padded[index],

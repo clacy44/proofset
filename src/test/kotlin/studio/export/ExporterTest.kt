@@ -108,7 +108,7 @@ class ExporterTest {
         )
 
     @Test
-    fun `files are named as G4, the ZIP holds exactly the record's items and a manifest, and the job ends with the exportId`() = testApplication {
+    fun `files are named as the export rule says, the ZIP holds exactly the record's items and a manifest, and the job ends with the exportId`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
         client.build(GOLDEN, listOf(SQUARE_ES, en, leaderboard))

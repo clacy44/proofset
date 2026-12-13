@@ -39,14 +39,17 @@ import {
   type CampaignChoice,
   type StepInfo
 } from '../ui'
+import { DevActivity } from './DevActivity'
 import { FoundationParts } from './DevFoundation'
+import { DeliveryParts } from './DevDelivery'
+import { StepBarParts } from './DevStepBar'
 import { SettingsParts } from './DevSettings'
 import { Part, Row } from './parts'
 import './dev.css'
 
 /*
  * /dev/ui: every piece of the design system in its states, with realistic content, so a reviewer can
- * check it against section 11 of the build contract addendum. It is not in the navigation. The sample ads below are drawn in CSS with a
+ * check it against the design system's rules. It is not in the navigation. The sample ads below are drawn in CSS with a
  * sample brand's colors (dev.css); they stand in for the renders the server will produce.
  */
 
@@ -852,6 +855,9 @@ export function DevUi() {
 
       <FoundationParts />
       <SettingsParts />
+      <DeliveryParts />
+      <StepBarParts />
+      <DevActivity />
     </div>
   )
 }

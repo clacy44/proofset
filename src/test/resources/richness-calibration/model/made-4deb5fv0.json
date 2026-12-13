@@ -1,0 +1,237 @@
+{
+  "name": "Larkwell Word Lead",
+  "idea": "A light surface layout that leads with a large text column and pairs it with a circular product photograph.",
+  "type": "orbit",
+  "layouts": {
+    "skyscraper": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 1,
+          "y": 7,
+          "w": 10,
+          "h": 4
+        },
+        "mask": "ellipse",
+        "focus": "center",
+        "zoom": 110
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 2,
+          "w": 12,
+          "h": 5
+        },
+        "align": "center",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 11,
+          "w": 12,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": null
+    },
+    "tall": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 6,
+          "y": 0,
+          "w": 5,
+          "h": 4
+        },
+        "mask": "ellipse",
+        "focus": "center",
+        "zoom": 110
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 4,
+          "w": 10,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 9,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "portrait": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 3,
+          "y": 7,
+          "w": 6,
+          "h": 4
+        },
+        "mask": "ellipse",
+        "focus": "center",
+        "zoom": 110
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 2,
+          "w": 10,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 11,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "square": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 7,
+          "y": 2,
+          "w": 5,
+          "h": 8
+        },
+        "mask": "ellipse",
+        "focus": "center",
+        "zoom": 110
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 3,
+          "w": 7,
+          "h": 7
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 10,
+          "w": 7,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "landscape": {
+      "background": "surface",
+      "panels": [],
+      "picture": {
+        "area": {
+          "x": 7,
+          "y": 2,
+          "w": 5,
+          "h": 8
+        },
+        "mask": "ellipse",
+        "focus": "center",
+        "zoom": 110
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 3,
+          "w": 7,
+          "h": 7
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 10,
+          "w": 7,
+          "h": 2
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    }
+  }
+}

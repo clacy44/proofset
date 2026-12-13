@@ -5,6 +5,8 @@
  * "The button label was reduced to ..."): those are shown as the studio wrote them, are not made from this table, and
  * the button is "Button" here and "the button label" there.
  */
+import { deviceName } from './deviceNames'
+
 const NAMES: Readonly<Record<string, string>> = {
   legal: 'Legal line',
   hero: 'Flat picture',
@@ -18,9 +20,9 @@ const NAMES: Readonly<Record<string, string>> = {
   logo: 'Logo'
 }
 
-/** "legal" becomes "Legal line"; a slot with no entry above is read from its id: "sun-halo" becomes "Sun halo". */
+/** "legal" becomes "Legal line"; a slot of a seam's device by its kind (deviceNames.ts); a slot with no entry above is read from its id: "sun-halo" becomes "Sun halo". */
 export function slotName(slot: string): string {
-  const known = NAMES[slot]
+  const known = NAMES[slot] ?? deviceName(slot)
   if (known) return known
   const s = slot.replace(/[-_]+/g, ' ').trim()
   if (s === '') return 'Layer'

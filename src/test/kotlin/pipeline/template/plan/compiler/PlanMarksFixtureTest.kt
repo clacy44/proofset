@@ -13,7 +13,9 @@ import io.github.clacy44.creative.pipeline.template.contactSheet
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.layout.BuildResult
+import io.github.clacy44.creative.pipeline.template.layout.PRODUCT_EDGE_BAND
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
+import io.github.clacy44.creative.pipeline.template.layout.overlaps
 import io.github.clacy44.creative.pipeline.template.layout.turned
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
@@ -37,6 +39,7 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.rules.fittedFor
 import io.github.clacy44.creative.pipeline.template.plan.rules.ruleSentences
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
+import io.github.clacy44.creative.pipeline.template.splitExamples
 import io.github.clacy44.creative.pipeline.template.templateProblems
 import io.github.clacy44.creative.pipeline.template.writeFlat
 import java.nio.file.Files
@@ -257,6 +260,32 @@ class PlanMarksFixtureTest {
         println("MEASURED checked $marks marks and $badges badges in the documents of the fixture")
         assertEquals(emptyList(), problems)
         assertTrue(marks > 0 && badges > 0, "there were marks and badges to keep apart: $marks $badges")
+    }
+
+    @Test
+    fun `no small shape of a mark of the fixture meets the Product of a split creative, grown by the edge band, for both brands and every size`() {
+        val template = compiled(plan)
+        var marks = 0
+
+        for (example in splitExamples)
+            for (format in builtInFormats()) {
+                val label = "${example.brand.id} ${example.product.id} ${format.id}"
+                val built = assertIs<BuildResult.Built>(
+                    buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts),
+                    label
+                )
+                val product = built.document.layers.filterIsInstance<Layer.Image>().first { it.slot == "product" }
+                val box = Box(product.x, product.y, product.width, product.height)
+                val band = PRODUCT_EDGE_BAND * format.width
+
+                for (mark in built.document.layers.filterIsInstance<Layer.Shape>().filter { isMarkSlot(it.slot) }) {
+                    marks++
+                    assertTrue(!turned(Box(mark.x, mark.y, mark.width, mark.height), mark.rotation).overlaps(box, band), "$label: ${mark.slot} meets the product")
+                }
+            }
+
+        println("MEASURED checked $marks marks against the Product of split creatives")
+        assertTrue(marks > 0, "there were marks to keep off the product: $marks")
     }
 
     @Test

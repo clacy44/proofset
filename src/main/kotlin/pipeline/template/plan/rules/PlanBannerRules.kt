@@ -19,10 +19,10 @@ import io.github.clacy44.creative.pipeline.template.plan.model.MAX_BANNER_PANELS
 internal fun bannerProblems(plan: LayoutPlan): List<String> {
     val banners = plan.banners ?: return emptyList()
 
-    return deviceProblems("wide", banners.wide) + deviceProblems("strip", banners.strip)
+    return deviceProblems("wide", banners.wide, plan.angle) + deviceProblems("strip", banners.strip, plan.angle)
 }
 
-private fun deviceProblems(where: String, devices: BannerDevices?): List<String> = buildList {
+private fun deviceProblems(where: String, devices: BannerDevices?, angle: Int): List<String> = buildList {
     if (devices == null)
         return@buildList
 
@@ -40,7 +40,7 @@ private fun deviceProblems(where: String, devices: BannerDevices?): List<String>
             add("$at panel $number: a ${panel.shape.word} is not allowed on a banner; use a band, a lean, an outline or a mark")
 
         bannerAreaProblems(at, number, panel.area)
-        bandProblem(bannerShape, number, panel)?.let { add("$at $it") }
+        bandProblem(bannerShape, number, panel, angle)?.let { add("$at $it") }
 
         if (panel.opacity !in MIN_OPACITY..MAX_OPACITY) {
             val size = if (panel.opacity < MIN_OPACITY) "small" else "large"

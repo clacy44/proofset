@@ -26,7 +26,7 @@ const LOGO_WORDS: Record<LogoVariant, string> = {
 }
 
 /**
- * The kinds of layer that can be added, grouped as in contract I.4. `onGenerate` opens the picture generator on Picture or on Backdrop; the focus comes back to the Add button.
+ * The kinds of layer that can be added, grouped as the add menu shows them. `onGenerate` opens the picture generator on Picture or on Backdrop; the focus comes back to the Add button.
  * It is a menu of the keyboard too: opening it puts the focus on its first item (Arrow Up opens it on the last); the arrow keys, Home and End
  * move through the items in reading order, typing a word finds one, Enter or Space chooses, Escape closes and gives the focus back to the button,
  * and Tab closes it and goes on. While it is open none of these keys reaches the editor's own shortcuts (an arrow would move the layer behind it).

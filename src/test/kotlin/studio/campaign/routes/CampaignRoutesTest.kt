@@ -108,7 +108,7 @@ class CampaignRoutesTest {
     }
 
     @Test
-    fun `ids that break G3 are 400 on the campaign routes`() = testApplication {
+    fun `ids that break the id rules are 400 on the campaign routes`() = testApplication {
         application { studioModule(testApp(dir)) }
 
         for (bad in listOf("Upper", "a_b", "-lead", "trail-", "a--b", "con", "nul", "com1", "lpt9", "a".repeat(65))) {
@@ -124,7 +124,7 @@ class CampaignRoutesTest {
 
         assertError(client.postJson("/api/campaigns", campaignJson("con")), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.postJson("/api/campaigns", campaignJson("Bad Id")), HttpStatusCode.BadRequest, "bad_request")
-        // An encoded dot is a spelling the guard refuses before any identifier is looked at (R1); the plain one is a
+        // An encoded dot is a spelling the guard refuses before any identifier is looked at; the plain one is a
         // bad identifier.
         assertError(client.get("/api/campaigns/%2e%2e"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/campaigns/.."), HttpStatusCode.BadRequest, "bad_request")

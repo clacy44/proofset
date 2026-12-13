@@ -1,0 +1,202 @@
+/*
+ * A picture seen in the real layout before it is used. Nothing here is new: the frames are the ring and the paper of the picture tiles,
+ * the fresh candidate keeps its ink ring, and the pair "Now / With this one" is the one thing that is laid out for this.
+ */
+
+/* The header of the grid: the choice of view at the right end of the row, and what it shows under it. */
+.gp-group:has(> .pv-switch) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.gp-group:has(> .pv-switch) > * {
+  grid-column: 1 / -1;
+}
+.gp-group:has(> .pv-switch) > h4 {
+  grid-column: 1;
+  grid-row: 1;
+}
+.gp-group:has(> .pv-switch) > .pv-switch {
+  grid-column: 2;
+  grid-row: 1;
+}
+.pv-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.pv-switch-lbl {
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.pv-notes {
+  display: grid;
+  gap: 2px;
+  margin-top: calc(-1 * var(--sp-1));
+}
+.pv-notes p {
+  margin: 0;
+  font: 400 var(--fs-caption) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+
+/* A frame: the shape of the creative on the paper, the picture contained and centered. The tile's own frame gives up its square. */
+.gp-cand-img:has(> .pv-frame) {
+  aspect-ratio: auto;
+}
+.pv-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--pv-ratio, 1);
+  overflow: hidden;
+  background: var(--paper-2);
+}
+.pv-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The picture alone stands in while the layout is placed and when it could not be. */
+.pv-alone {
+  position: absolute;
+  inset: 0;
+}
+.pv-frame[data-state='placing'] .pv-alone {
+  opacity: 0.35;
+}
+.pv-placing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 400 var(--fs-caption) / 1.3 var(--f-ui);
+  color: var(--ink-2);
+}
+/* A line at the foot of the frame: "This creative keeps its own picture." or why the layout was not placed. */
+.pv-foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
+  font: 400 var(--fs-caption) / 1.35 var(--f-ui);
+  color: var(--ink-2);
+}
+.pv-foot-failed .btn {
+  flex: none;
+}
+/* Two classes: the picture panel's own rule for the corner link sets the bottom edge and loads after this file, so one class would lose and stretch the button. */
+.gp-full.pv-larger {
+  top: var(--sp-2);
+  bottom: auto;
+}
+
+/* The focus view: a sheet over the sheet. */
+.dlg-box.pv-focus {
+  width: min(1080px, 94vw);
+  max-height: 92vh;
+  gap: var(--sp-5);
+  overflow: auto;
+}
+.pv-focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+.pv-focus-head h3 {
+  min-width: 0;
+  margin: 0;
+  font: 600 var(--fs-h3) / 1.2 var(--f-ui);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.pv-cap {
+  margin: 0;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.pv-cap-now {
+  color: var(--ink-3);
+}
+.pv-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+.pv-fig {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+}
+.pv-pair .pv-fig {
+  justify-items: center;
+}
+/* As wide as the creative is at this height, so a tall size does not stand in a wide empty box: the height is never over 48vh. */
+.pv-frame-focus {
+  width: min(100%, calc(48vh * var(--pv-ratio, 1)));
+  justify-self: center;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--art-ring);
+}
+/* The picture that would be used wears the ring a new candidate wears on its tile. */
+.pv-fig-new .pv-frame-focus {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.pv-others {
+  display: grid;
+  gap: var(--sp-3);
+}
+.pv-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-4);
+}
+.pv-strip .pv-fig {
+  width: auto;
+}
+.pv-frame-strip {
+  width: auto;
+  height: 120px;
+  min-width: 120px;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--art-ring);
+}
+.pv-frame-strip .pv-foot {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-micro);
+}
+.pv-size {
+  font: 400 var(--fs-caption) var(--f-ui);
+  color: var(--ink-3);
+}
+.pv-focus-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.pv-focus-foot .btn:last-child {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .pv-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

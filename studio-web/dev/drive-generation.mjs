@@ -565,7 +565,7 @@ try {
   await until(async () => (await phase('.gp .jp')) === 'succeeded', 20000)
   const genBody = lastPost('/generations')?.body
   check(
-    "the request is the contract's, with the untouched prompt left to the server",
+    "the request is the API's, with the untouched prompt left to the server",
     genBody?.productId === P1 &&
       genBody?.shape === '1:1' &&
       genBody?.count === 1 &&

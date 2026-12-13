@@ -4,9 +4,12 @@ import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.FormatGroup
 import io.github.clacy44.creative.pipeline.localize.BASE_LANGUAGE
 import io.github.clacy44.creative.pipeline.localize.localizedMessages
+import io.github.clacy44.creative.pipeline.render.text.TextMemo
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
+import io.github.clacy44.creative.pipeline.template.plan.concept.lightRolesOf
 import io.github.clacy44.creative.pipeline.template.plan.concept.workedExampleFor
+import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.prompt.ExampleKind
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PlanBrief
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PlanPictureNote
@@ -22,19 +25,24 @@ import io.github.clacy44.creative.studio.campaign.model.CampaignCopy
 import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
+import io.github.clacy44.creative.studio.design.picture.HeroSubjects
+import io.github.clacy44.creative.studio.document.drawnContent
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.production.campaignContent
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.production.toBrief
 import io.github.clacy44.creative.studio.production.withSplit
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * What a layout is made for and proved against: one campaign with its brand kit as the renderer sees it. [proof] is the
  * campaign as the pipeline's proof wants it (the words of the first product in every language, the campaign's own
  * sizes), and [brief] says the same to the model. [photographs] is the asset id of a photograph by product id that a
  * production generated or found for a product it has none chosen for, which the designer looks at when the campaign has
- * none chosen (in memory only, never stored with the layout).
+ * none chosen (in memory only, never stored with the layout). [drawnContents] is the content of every creative the campaign draws, as the
+ * studio builds it, by product id and language: what the sentences about a design's devices are read against.
  */
 class LayoutContext(
     val campaign: Campaign,
@@ -42,7 +50,8 @@ class LayoutContext(
     val proof: ProofCampaign,
     private val formats: List<Format>,
     private val locales: List<String>,
-    val photographs: Map<String, String> = emptyMap()
+    val photographs: Map<String, String> = emptyMap(),
+    val drawnContents: Map<Pair<String, String>, CreativeContent> = emptyMap()
 ) {
 
     val brandId: String get() = campaign.brandId
@@ -123,14 +132,24 @@ class LayoutContext(
 private val CampaignCopy.holdsWords: Boolean
     get() = listOf(eyebrow, subheadline, cta, legal).any { !it.isNullOrBlank() } || badge.any { it.isNotBlank() }
 
-/** Makes the [LayoutContext] of a campaign from the stores the proof and the model's brief are drawn from. */
+/**
+ * Makes the [LayoutContext] of a campaign from the stores the proof and the model's brief are drawn from. [heroSubjects] says where the product
+ * is in the campaign's single photograph, so that the proof builds and clamps with the product the creatives place.
+ */
 class LayoutContexts(
     private val campaigns: CampaignStore,
     private val formats: FormatStore,
     private val campaignViews: CampaignViews,
     private val renderContexts: StudioRenderContexts,
-    private val assets: AssetStore
+    private val assets: AssetStore,
+    private val heroSubjects: HeroSubjects
 ) {
+
+    /**
+     * The roles of the brand [brandId]'s kit whose color is light (see lightRolesOf): what a design's ground is read against.
+     * 409 brand_kit_missing when there is no such kit, as [StudioRenderContexts.forBrand] says.
+     */
+    suspend fun lightRolesFor(brandId: String): Set<Role> = lightRolesOf(renderContexts.forBrand(brandId).tokens)
 
     /**
      * The context of [campaignId]: 404 when there is no such campaign, 422 when its brief is not complete (the
@@ -152,6 +171,11 @@ class LayoutContexts(
         // A product shown as a product and a backdrop is judged as its creatives show it: the two pictures, not the
         // photograph it was cut from.
         val split = assets.splitPictures(campaign, product.id)
+
+        // A single photograph is judged with where its product is, as the creatives draw it (DocumentBuild): the plate the proof reads is then
+        // cut back from the same product box as the plate the finish draws. A designer with no photograph chosen looks at the one in [photographs].
+        val hero = campaign.media[product.id]?.heroAssetId ?: photographs[product.id]
+        val subject = if (split == null) withContext(Dispatchers.IO) { heroSubjects.of(brand.images, hero) } else null
         val copy = locales.associateWith { locale ->
             campaignContent(
                 campaign = campaign,
@@ -159,8 +183,17 @@ class LayoutContexts(
                 locale = locale,
                 message = messages.getValue(locale),
                 brandCopy = brand.kit.brand.adCopy
-            ).withSplit(split)
+            ).copy(heroSubject = subject).withSplit(split)
         }
+        val drawn = campaign.brief.products.flatMap { each ->
+            val pictures = assets.splitPictures(campaign, each.id)
+
+            locales.map { locale ->
+                val content = drawnContent(campaign, each, locale, messages.getValue(locale), brand, heroSubjects, pictures, photographs[each.id])
+
+                (each.id to locale) to content
+            }
+        }.toMap()
         val formats = campaign.formatIds.mapNotNull { this.formats.find(it) }
         val custom = formats.filter { it.group == FormatGroup.CUSTOM }
 
@@ -169,14 +202,16 @@ class LayoutContexts(
             meta = brand.meta,
             proof = ProofCampaign(
                 tokens = brand.tokens,
-                fonts = brand.fonts,
+                // The words of one job are measured once: every stage of its designs reads its fonts from here, so the memo goes down with them.
+                fonts = brand.fonts.withTextMemo(TextMemo()),
                 locales = locales,
                 customFormats = custom,
                 copy = copy
             ),
             formats = formats,
             locales = locales,
-            photographs = photographs
+            photographs = photographs,
+            drawnContents = drawn
         )
     }
 }

@@ -4,7 +4,7 @@ import io.github.clacy44.creative.pipeline.render.Box
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where a box lands when it is moved into the safe area (C.3). */
+/** Where a box lands when it is moved into the safe area. */
 class LayoutBoxesTest {
     @Test
     fun `a box as wide as the area is kept at the area's left edge and is not cut, even when rounding puts the right bound below it`() {

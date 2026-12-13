@@ -214,8 +214,7 @@ class RendererTest {
         assertEquals(Box(0.0, 0.0, 10.0, 10.0), measureLayer(g, ctx()).bounds)
     }
 
-    // The three invariants of the old ComposerTest that were about drawing, held on documents the layout engine built
-    // (E.5).
+    // The three invariants of the old ComposerTest that were about drawing, held on documents the layout engine built.
     private fun built(
         brand: ExampleBrand,
         template: String,

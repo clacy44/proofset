@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan.compiler
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.ClassLayout
+import io.github.clacy44.creative.pipeline.template.FamilyType
 import io.github.clacy44.creative.pipeline.template.ItemSpec
 import io.github.clacy44.creative.pipeline.template.LengthTerm
 import io.github.clacy44.creative.pipeline.template.LengthUnit
@@ -69,11 +70,15 @@ private fun ItemSpec.withType(style: TypeSetStyle, factor: SizeFactor, shape: As
         copy(style = this.style.restyled(eyebrow, factor.eyebrow))
     }
     "headline" -> {
-        val type = if (shape == AspectClass.STRIP) style.headline.weightOnly() else style.headline
+        val type = if (shape == AspectClass.STRIP) style.headline.inStrip() else style.headline
+
+        // The strip also carries the family's own type, which its last try falls back to when the set's case does not fit the words.
+        val family = if (shape == AspectClass.STRIP) FamilyType(gapBefore, this.style.restyled(style.headline.weightOnly(), factor.headline)) else null
 
         copy(
             gapBefore = widened(gapBefore, type.gap * headlineShare(this.style.maxSize, this.style.headroom)),
-            style = this.style.restyled(type, factor.headline)
+            style = this.style.restyled(type, factor.headline),
+            familyType = family
         )
     }
     "cta" -> copy(style = this.style.restyled(style.button, 1.0))

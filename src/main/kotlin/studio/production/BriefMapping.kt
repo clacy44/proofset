@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
  */
 private val briefJson = Json { prettyPrint = true }
 
-/** F.3: the campaign as the pipeline's brief. The campaign id is the brief's campaignId. */
+/** The campaign as the pipeline's brief. The campaign id is the brief's campaignId. */
 fun toBrief(campaign: Campaign) = Brief(
     campaignId = campaign.id,
     market = campaign.brief.market,

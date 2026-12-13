@@ -1,0 +1,30 @@
+{
+  "name": "Pepper Blackout",
+  "idea": "Peppers fill the frame; an ink-dark scrim sets off tight caps, one yellow word and a burst sticker.",
+  "direction": {
+    "arrangement": "full",
+    "photo": {
+      "end": "start",
+      "square": "start",
+      "strip": "start",
+      "share": "compact"
+    },
+    "ground": "ink",
+    "type": {
+      "set": "poster",
+      "accent": "firstWord",
+      "eyebrow": "asWritten"
+    },
+    "button": {
+      "shape": "rounded"
+    },
+    "logo": {
+      "size": "large"
+    },
+    "badge": {
+      "shape": "burst",
+      "color": "accent"
+    },
+    "style": "photoLed"
+  }
+}

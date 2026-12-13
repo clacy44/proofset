@@ -29,7 +29,7 @@ data class BrandView(
     val id: String,
     val brand: BrandInput,
     val meta: BrandKitMeta,
-    val tokens: Map<String, String>, // token -> "#RRGGBB", after derivation (D.2)
+    val tokens: Map<String, String>, // token -> "#RRGGBB", after derivation
     val display: FontRef,
     val text: FontRef
 )

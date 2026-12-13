@@ -22,8 +22,11 @@ import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.design.DesignDue
 import io.github.clacy44.creative.studio.design.asAi
+import io.github.clacy44.creative.studio.design.dueByClock
 import io.github.clacy44.creative.studio.design.library.LayoutLibrary
+import io.github.clacy44.creative.studio.design.look.LOOK_NO_FAULTS
 import io.github.clacy44.creative.studio.design.look.LookScript
 import io.github.clacy44.creative.studio.design.look.lookApp
 import io.github.clacy44.creative.studio.design.look.lookNames
@@ -59,7 +62,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -73,10 +78,12 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
@@ -90,6 +97,8 @@ private fun layoutFileOf(app: StudioApp, id: String): MadeLayout =
 
 /** What a look saw, as the page is told: the tall picture of the half-page, with the fault the first test picks. */
 private const val OVER_PRODUCT_TALL = "Layout 1 was looked at in 3 sizes and these faults were seen: something is drawn over the product (Half-page)."
+
+private const val CALM_ROUND = "src/main/resources/layouts/systems/calm-round.json"
 
 private const val KEPT_AS_PASSED = "so the layout stays as it passed the checks."
 
@@ -138,7 +147,7 @@ private class LogCapture {
 
 /** The sentence a repair is told for the tall picture's fault of something drawn over the product. */
 private const val TALL_OVER_PRODUCT_SENTENCE =
-    "tall picture (Half-page 300x600): seen as drawn, a shape, line, badge or logo lies over the product; move it off the product or move the window, so that nothing is drawn over the product"
+    "tall picture (Half-page 300x600): seen as drawn, a shape, line, badge or logo lies over the product; keep it: slide it along its edge or shrink it until it clears the product, or move the window; lay it behind the picture or leave it out only when none of these clears the product"
 
 /**
  * The designer looks at a design that passed every check, once, before it saves it, and asks for one mended layout when
@@ -249,7 +258,7 @@ class DesignLookTest {
         val script = LookScript()
         val app = StudioApp(
             StudioConfig(dir.resolve("throws").resolve("w"), DEFAULT_PORT, null, photographExamples),
-            mapOf("GEMINI_API_KEY" to FAKE_KEY, LAYOUT_LOOK_SETTING to "on"),
+            plainPath + mapOf("GEMINI_API_KEY" to FAKE_KEY, LAYOUT_LOOK_SETTING to "on"),
             // recorded before systems (prompt 12 and earlier)
             designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a look test builds the placeholder only, not ${name?.flag}") },
@@ -258,7 +267,7 @@ class DesignLookTest {
             },
             designLookerFactory = { _, _ -> looker }
         )
-        app.layoutDesign.corrections = Corrections().withoutFill()
+        app.layoutDesign.corrections = Corrections().withoutFill().withoutStances()
         runBlocking { seedIfNeeded(app) }
         lateinit var job: Job
         testApplication {
@@ -556,8 +565,9 @@ class DesignLookTest {
 
         assertEquals(JobStatus.SUCCEEDED, r.job.status, r.job.error)
         assertEquals("mended", r.layoutFile().provenance.look?.outcome)
-        val sent = r.script.gemini.pictures.filter { it.size == 3 }.flatten().map { it.bytes }
-        assertEquals(3, sent.size, "the three renders of the one look")
+        val looks = r.script.gemini.pictures[1].map { it.bytes }
+        assertEquals(3, looks.size, "the three renders of the one look")
+        val sent = looks + r.script.gemini.pictures[2].first().bytes
         val encoded = sent.map { Base64.getEncoder().encodeToString(it) }
         assertTrue(encoded.all { it.length > 1000 }, "the renders are real pictures")
         val assets = r.app.campaigns.require(GOLDEN).media.values.mapNotNull { it.heroAssetId }
@@ -647,6 +657,7 @@ class DesignLookTest {
         val script = LookScript(looks = { _, _ -> awaitCancellation() })
         val app = lookApp(dir, script.gemini, "on")
         app.layoutDesign.designBudget = 1.seconds
+        app.layoutDesign.designLanding = 300.milliseconds
         application { studioModule(app) }
         app.asAi(GOLDEN)
         val job = app.awaitJob(client.startedProduction(GOLDEN))
@@ -672,6 +683,7 @@ class DesignLookTest {
         // The budget is over when the look of layout 1 has begun, however long the judging before it took.
         app.layoutDesign.productionTimer = { due ->
             looking.await()
+            due.noNewCalls.complete(Unit)
             due.stopAsking.complete(Unit)
             due.outOfTime.complete(Unit)
         }
@@ -689,8 +701,109 @@ class DesignLookTest {
 
         for (e in stopped) {
             assertEquals("designReady", e.data!!.str("reason"))
-            assertEquals("Layout ${e.number("index")} was stopped: another design had passed the checks.", e.message)
+            assertEquals("Layout ${e.number("index")} was stopped: the ${app.layoutDesign.designBudget.inWholeSeconds} s were over, and another design had passed the checks.", e.message)
         }
+    }
+
+    @Test
+    fun `a look that is on its way when no new call may start is not stopped, and the design is saved with what it saw`() = testApplication {
+        val looking = CompletableDeferred<Unit>()
+        val budgetOver = CompletableDeferred<Unit>()
+        val script = LookScript(
+            looks = { _, _ ->
+                looking.complete(Unit)
+                budgetOver.await()
+                modelReply(LOOK_NO_FAULTS)
+            },
+            layout = { _, input, _ -> if (candidateOf(input) == 1) goodAnswerFor(input) else awaitCancellation() }
+        )
+        val app = lookApp(dir, script.gemini, "on")
+        // Only noNewCalls is complete while the look comes back: the calls on their way and the looks are stopped after
+        // the design is saved.
+        app.layoutDesign.productionTimer = { due ->
+            looking.await()
+            due.noNewCalls.complete(Unit)
+            budgetOver.complete(Unit)
+            due.firstSaved.await()
+            due.stopAsking.complete(Unit)
+            due.outOfTime.complete(Unit)
+        }
+        application { studioModule(app) }
+        app.asAi(GOLDEN)
+        val job = app.awaitJob(client.startedProduction(GOLDEN))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(1, script.lookCalls.get())
+        val design = job.events.single { it.type == "stageFinished" && it.stage == "design" }.data!!
+        assertEquals("made", design.str("outcome"))
+        assertEquals("clean", layoutFileOf(app, design.str("templateId")).provenance.look?.outcome)
+        assertEquals(listOf("clean"), job.events("layoutLooked").map { it.data!!.str("outcome") })
+        val stopped = job.events("candidateStopped").sortedBy { it.number("index") }
+        assertEquals(listOf(2, 3), stopped.map { it.number("index") })
+        assertEquals(setOf("designReady"), stopped.map { it.data!!.str("reason") }.toSet())
+    }
+
+    /**
+     * A studio whose candidate 1 has its call on its way when the budget is over, with no design saved: the answer lands
+     * after the budget, and [onLanding] runs just before it is returned. The timer is the real one ([dueByClock]) with
+     * no budget left to wait for and a landing that only a saved design ends, so that the test waits for no clock.
+     */
+    private fun landingApp(onLanding: (StudioApp) -> Unit = {}): Pair<StudioApp, LookScript> {
+        lateinit var app: StudioApp
+        val captured = CompletableDeferred<DesignDue>()
+        val asked = AtomicInteger()
+        val allAsked = CompletableDeferred<Unit>()
+        val script = LookScript(layout = { _, input, _ ->
+            if (asked.incrementAndGet() == 3)
+                allAsked.complete(Unit)
+
+            if (candidateOf(input) == 1) {
+                captured.await().noNewCalls.await()
+                onLanding(app)
+                goodAnswerFor(input)
+            } else
+                awaitCancellation()
+        })
+        app = lookApp(dir, script.gemini, "on")
+        app.layoutDesign.productionTimer = { due ->
+            captured.complete(due)
+            allAsked.await()
+            dueByClock(Duration.ZERO, 10.minutes, due)
+        }
+
+        return app to script
+    }
+
+    @Test
+    fun `a call on its way when the budget is over, with no design saved, lands, passes and is saved with its look stopped, and its save ends the landing`() = testApplication {
+        val (app, script) = landingApp()
+        application { studioModule(app) }
+        app.asAi(GOLDEN)
+        val job = app.awaitJob(client.startedProduction(GOLDEN))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        val design = job.events.single { it.type == "stageFinished" && it.stage == "design" }.data!!
+        assertEquals("made", design.str("outcome"))
+        assertEquals(1, design.getValue("index").jsonPrimitive.content.toInt())
+        assertEquals("stopped", job.events("layoutSaved").single().data!!.str("look"))
+        assertEquals("stopped", layoutFileOf(app, design.str("templateId")).provenance.look?.outcome)
+        assertEquals(0, script.lookCalls.get(), "no look was sent after the budget")
+        assertEquals(emptyList(), job.events("layoutLooked"), "a look that was stopped is not told as a look")
+        val stopped = job.events("candidateStopped").sortedBy { it.number("index") }
+        assertEquals(listOf(2, 3), stopped.map { it.number("index") }, "the save ended the landing: the calls on their way were abandoned")
+        assertEquals(setOf("designReady"), stopped.map { it.data!!.str("reason") }.toSet())
+    }
+
+    @Test
+    fun `no render is drawn for a look when no new call may start`() = testApplication {
+        // The brand kit goes just before the answer lands: a render drawn after that fails and would be told as a look
+        // that could not be made.
+        val (app, script) = landingApp { it.brands.delete("migasol") }
+        application { studioModule(app) }
+        app.asAi(GOLDEN)
+        val job = app.awaitJob(client.startedProduction(GOLDEN))
+        val saved = job.events("layoutSaved").single().data!!
+        assertEquals("stopped", saved.str("look"))
+        assertEquals(emptyList(), job.events("layoutLooked"))
+        assertEquals(0, script.lookCalls.get())
     }
 
     // ---- how many calls ----
@@ -786,17 +899,22 @@ class DesignLookTest {
         assertTrue("\nMend only these faults, in the tall shape; write every other shape exactly as it is in your previous answer.\nReturn the whole corrected plan as JSON only." in repair.userPrompt)
         assertTrue("It passed every check, and was then looked at as finished pictures; these faults were seen:\n1. " in repair.userPrompt)
         assertTrue("\n\nYour previous answer:\n{" in repair.userPrompt)
-        // The repair is an ordinary layout call: it carries the photographs that went with the first request, and no
-        // render (the look's own request carries three).
+        // The repair is an ordinary layout call that carries the studio's own drawing of the one shape the look named
+        // (the look's own request carries three), then the photographs that went with the first request.
         val sent = r.script.gemini.pictures.map { it.size }
         assertEquals(3, sent.size)
-        assertEquals(listOf(sent[0], 3, sent[0]), sent, "request, look, repair")
+        assertEquals(listOf(sent[0], 3, 1 + sent[0]), sent, "request, look, repair")
         assertTrue(sent[0] < 3)
+        assertEquals(listOf("render 1: Half-page 300x600"), repair.pictures.take(1))
+        assertTrue(
+            "It passed every check, and was then looked at as finished pictures; these faults were seen:\n1. $TALL_OVER_PRODUCT_SENTENCE\nThe first picture sent with this request is your previous answer as the studio drew it: it is the tall shape at Half-page 300x600. Gray boxes stand in for the logo and for words this request does not send; they are not faults. The pictures after it are the campaign's photographs, as in the first request. Look at the drawing before you mend: it shows the faults named above.\n" in repair.userPrompt,
+            repair.userPrompt
+        )
         assertEquals(listOf("lookRepair"), r.calls("lookRepair").map { it.data!!.str("kind") })
     }
 
     @Test
-    fun `the providerCall events of the look and of the repair are told by the fields of the contract, with index 0 and the layout's number`() {
+    fun `the providerCall events of the look and of the repair are told by the fields of the event, with index 0 and the layout's number`() {
         val usage = buildJsonObject { put("total_input_tokens", 3100); put("total_output_tokens", 20); put("total_thought_tokens", 400); put("total_tokens", 3520) }
         val script = LookScript(
             looks = { _, _ -> modelReply(lookNames("overProduct"), usage = usage) },
@@ -931,6 +1049,42 @@ class DesignLookTest {
         "worse",
         "It was asked for once more, but the mended layout leaves out or squeezes more, $KEPT_AS_PASSED"
     )
+
+    /**
+     * The arch plan with the banner devices of the calm-round system plan: a design with more to it than the arch plan
+     * alone, in the wide and strip sizes that are bare without them.
+     */
+    private fun withBanners(plan: String): String {
+        val banners = studioJson.parseToJsonElement(Files.readString(Path.of(CALM_ROUND))).jsonObject.getValue("banners")
+
+        return JsonObject(studioJson.parseToJsonElement(plan).jsonObject + ("banners" to banners)).toString()
+    }
+
+    @Test
+    fun `a repair that takes the banner devices away has less to it, and the plan that passed is kept`() {
+        val withDevices = LookScript(layout = { _, input, _ -> modelReply(withBanners(passing(input))) })
+        val passed = run(withDevices, mode = "off", folder = "poorer-base").layoutFile().plan
+        val script = LookScript(
+            looks = { _, _ -> modelReply(lookNames("overProduct", 1)) },
+            layout = { _, input, _ ->
+                modelReply(if (isRepairOfLook(input)) mendedTall(input) else withBanners(passing(input)))
+            }
+        )
+
+        val r = run(script, folder = "poorer")
+        assertEquals(JobStatus.SUCCEEDED, r.job.status, r.job.error)
+        val made = r.layoutFile()
+        assertEquals(passed, made.plan, "the saved plan is the plan that passed, byte for byte")
+        assertEquals(1, made.provenance.attempts)
+        assertEquals(listOf("kept", "poorer"), listOf(made.provenance.look?.outcome, made.provenance.look?.reason))
+        assertEquals("poorer", r.looked.single().data!!.str("reason"))
+        assertEquals("$OVER_PRODUCT_TALL It was asked for once more, but the mended layout has less to it than the one that passed, $KEPT_AS_PASSED", r.looked.single().message)
+        assertEquals(2, r.script.layoutCalls.get())
+        assertEquals(
+            listOf("lookRepair", "poorer", listOf("The mended layout has less to it than the one that passed.")),
+            r.answer(3).let { listOf(it.kind, it.outcome, it.problems) }
+        )
+    }
 
     @Test
     fun `each guard writes its sentence and outcome in the answer file of the repair`() {
@@ -1080,6 +1234,8 @@ class DesignLookTest {
         assertEquals(1, r.saved.size, "the plan that passed is saved and reported")
         assertEquals("stopped", r.saved.single().data!!.str("look"))
         assertEquals("stopped", r.layoutFile().provenance.look?.outcome)
+        assertEquals(false, r.saved.single().data!!.getValue("richnessMeasured").jsonPrimitive.boolean, "the plan is saved unmeasured")
+        assertEquals(0L, r.saved.single().data!!.getValue("richnessMs").jsonPrimitive.long, "and was not scored")
         assertEquals(passedPlan(), r.layoutFile().plan, "as it passed")
         assertEquals(1, r.layoutFile().provenance.attempts)
         assertEquals(calls, script.layoutCalls.get())

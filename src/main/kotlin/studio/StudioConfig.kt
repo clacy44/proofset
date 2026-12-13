@@ -6,18 +6,20 @@ import java.nio.file.Path
 
 /**
  * What a studio is started with: the [workspace] folder, the [port], the built front end [web] (null to serve the API
- * only) and the [examples] folder.
+ * only), the [examples] folder and [localOnly], set by the development server's --local: the workspace stays a plain
+ * folder whatever the settings say of S3 (openStudio reads it from the caller).
  */
 data class StudioConfig(
     val workspace: Path,
     val port: Int,
     val web: Path?,
-    val examples: Path
+    val examples: Path,
+    val localOnly: Boolean = false
 )
 
 /**
- * Where the core routes tell the run lane that something changed. Both default to doing nothing; the lane that rebuilds
- * documents (Propagation, B.4) sets them at start. They are called after the change is saved and the campaign lock is
+ * Where the core routes tell the production code that something changed. Both default to doing nothing; the code that rebuilds
+ * documents (Propagation) sets them at start. They are called after the change is saved and the campaign lock is
  * released, so a hook may take the lock itself.
  */
 class StudioHooks {
@@ -41,4 +43,11 @@ class StudioHooks {
      * because the weight and width of what they draw are written into them.
      */
     var brandLookChanged: suspend (brandId: String) -> Unit = { }
+
+    /**
+     * An export finished and is whole (its record is written) and its job was not cancelled: [exportId] of [campaignId]
+     * may be delivered. Called from the export's job, after its work returned; a refusal it throws is told in a warning of
+     * the export job, and never changes the export.
+     */
+    var exportFinished: (campaignId: String, exportId: String) -> Unit = { _, _ -> }
 }

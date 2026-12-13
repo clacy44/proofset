@@ -350,7 +350,7 @@ try {
   )
   await page.screenshot({ path: SHOTS + '/shots/fx-C2-review-reason-check-failed.png' })
   await page.unroute(/\/campaigns\/[^/]+\/reviews$/)
-  // W3.11: the jump to the editor has one name on the review screen. A blocking outcome that names no layer and no picture
+  // the jump to the editor has one name on the review screen. A blocking outcome that names no layer and no picture
   // (the studio's answer for the list is changed in the browser only) leaves the footer's plain way into the editor.
   await page.route(/\/campaigns\/[^/]+\/reviews$/, async (route) => {
     const res = await route.fetch()
@@ -366,14 +366,14 @@ try {
   const inFooter = page.locator('.rv-appr').getByRole('link', { name: 'Open in editor', exact: true })
   const inHead = page.locator('.rv-detail-title').getByRole('link', { name: 'Open in editor', exact: true })
   check(
-    'W3.11 the footer and the head of the panel both say "Open in editor", and both go to the creative in the editor',
+    'the footer and the head of the panel both say "Open in editor", and both go to the creative in the editor',
     (await inFooter.count()) === 1 &&
       (await inHead.count()) === 1 &&
       (await inFooter.getAttribute('href')) === editorHref &&
       (await inHead.getAttribute('href')) === editorHref,
     (await inFooter.getAttribute('href')) + ' | ' + (await inHead.getAttribute('href'))
   )
-  check('W3.11 and the review says "Open editor" nowhere', !/\bOpen editor\b/.test(await body(page)))
+  check('and the review says "Open editor" nowhere', !/\bOpen editor\b/.test(await body(page)))
   await shot(page, 'review-open-in-editor')
   await page.screenshot({ path: SHOTS + '/shots/fx-W3.11-review-open-in-editor.png' })
   await page.unroute(/\/campaigns\/[^/]+\/reviews$/)
@@ -584,7 +584,7 @@ try {
     dlg.replace(/\s+/g, ' ').slice(0, 120)
   )
   check(
-    'W3.12 the sheet\'s row says "To approve" with the number, and does not say they are already approved',
+    'the sheet\'s row says "To approve" with the number, and does not say they are already approved',
     new RegExp('To approve\\s*' + pick.n + '\\b').test(dlg) && !/creatives approved/i.test(dlg),
     dlg.replace(/\s+/g, ' ').slice(0, 120)
   )
@@ -647,7 +647,7 @@ try {
   const startBtn = page.getByRole('button', { name: 'Export ' + pick.n + ' creatives' })
   const heightBefore = (await startBtn.boundingBox()).height
   await startBtn.click()
-  // W3.7: while the export runs, the button keeps its height (the note is under it, not beside it)
+  // while the export runs, the button keeps its height (the note is under it, not beside it)
   const sawNote = await page
     .getByText('An export is running.')
     .waitFor({ timeout: 10000 })
@@ -659,7 +659,7 @@ try {
   const noteBox = sawNote ? await page.locator('.ex-start-note').boundingBox() : null
   const btnBox = await startBtn.boundingBox()
   check(
-    'W3.7 the Export button keeps its height while an export runs, and the note sits under it, not beside it',
+    'the Export button keeps its height while an export runs, and the note sits under it, not beside it',
     sawNote &&
       Math.abs(heightDuring - heightBefore) < 0.6 &&
       heightBefore > 30 &&
@@ -675,15 +675,15 @@ try {
     await page.screenshot({ path: SHOTS + '/shots/fx-W3.7-export-running.png' })
   }
   await page.waitForSelector('.ex-result', { timeout: 120000 })
-  // W3.6: the finished card says it is finished
+  // the finished card says it is finished
   const jobTitle = (await text('.jp h3')).trim()
   check(
-    'W3.6 the finished card is titled "Exported N creatives as JPEG", not "Exporting"',
+    'the finished card is titled "Exported N creatives as JPEG", not "Exporting"',
     jobTitle === 'Exported ' + pick.n + ' creatives as JPEG' &&
       /^Finished in/.test((await text('.jp .jp-line')).trim()),
     jobTitle
   )
-  // W2.7 (the part the chair kept): when an export finishes, the keyboard focus is on its Download ZIP
+  // When an export finishes, the keyboard focus is on its Download ZIP
   const focusOnZip = await page
     .waitForFunction(
       () =>
@@ -698,7 +698,7 @@ try {
       () => false
     )
   check(
-    'W2.7 when the export finishes, the keyboard focus is on its Download ZIP',
+    'when the export finishes, the keyboard focus is on its Download ZIP',
     focusOnZip,
     await page.evaluate(
       () => document.activeElement?.tagName + ' ' + (document.activeElement?.textContent ?? '').trim().slice(0, 30)
@@ -739,17 +739,17 @@ try {
     zipRes.status === 200 && zipRes.magic === 'PK',
     JSON.stringify(zipRes)
   )
-  // W3.6: the export shown under "Your export" is not listed again under "Earlier exports"
+  // the export shown under "Your export" is not listed again under "Earlier exports"
   const zipLinks = await page
     .locator('a[download]')
     .evaluateAll((as, h) => as.filter((a) => a.getAttribute('href') === h).length, zipHref)
   check(
-    'W3.6 one export is listed once: its Download ZIP is on the page once, not again under Earlier exports',
+    'one export is listed once: its Download ZIP is on the page once, not again under Earlier exports',
     zipLinks === 1,
     zipLinks + ' links to ' + zipHref
   )
   check(
-    'W3.6 no earlier export is called Latest while the newest one is the one shown above',
+    'no earlier export is called Latest while the newest one is the one shown above',
     (await page.locator('.ex-hrow .ex-latest').count()) === 0
   )
   await shot(page, 'export-done-once')

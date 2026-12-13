@@ -1,11 +1,16 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import type { Asset, Campaign } from '../api/types'
 import { Button, Notice, StatusBadge, Tabs } from '../ui'
+import { useCampaignFrame } from '../app/CampaignFrame'
 import { useAssetsById } from '../assets/useAssets'
 import { isStandIn } from '../assets/kinds'
 import { SHAPES, type Shape } from './generateModel'
 import { GeneratePanel } from './GeneratePanel'
 import { HeroLibrary } from './HeroLibrary'
+import { PicturePreviewProvider } from './preview/PreviewContext'
+import { campaignSetup } from './preview/previewModel'
+import { picturesPath } from '../shared/paths'
+import { useHeroResume } from './useHeroResume'
 import {
   BACKDROP_FIRST,
   sheetTitle,
@@ -60,6 +65,8 @@ export function HeroSheet({
 }: HeroSheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // A notice or a row of the activity list brings the person back to the pictures of this well: the panel follows that job.
+  const resumeJobId = useHeroResume(well)
   const firstWell = useRef(true)
   useEffect(() => {
     const el = ref.current
@@ -80,6 +87,21 @@ export function HeroSheet({
   const current = useAssetsById([currentId]).get(currentId ?? '')
   // A backdrop goes behind a product picture: until the product has one, the studio does not take a backdrop.
   const waiting = !wellOpen(well, media)
+  // The pictures can be seen in the campaign's own layout, in the first of its usual sizes and, larger, in two more.
+  const { matrix } = useCampaignFrame()
+  const setup = useMemo(
+    () =>
+      campaignSetup({
+        campaignId: campaign.id,
+        revision: campaign.revision,
+        productId,
+        role: well === 'product' ? 'product' : 'backdrop',
+        matrix,
+        current: currentId,
+        media
+      }),
+    [campaign.id, campaign.revision, productId, well, matrix, currentId, media]
+  )
   return (
     <dialog
       ref={ref}
@@ -146,26 +168,35 @@ export function HeroSheet({
                 onChanged={onChanged}
               />
             ) : (
-              <GeneratePanel
-                key={productId + well}
-                campaignId={campaign.id}
-                brandId={campaign.brandId}
-                productId={productId}
-                productName={productName}
-                heroAssetId={media?.heroAssetId}
-                // The product alone starts from the reference photo the campaign chose, else from its flat picture; a backdrop takes no reference.
-                referenceAssetId={
-                  well === 'product' ? (media?.referenceAssetId ?? media?.heroAssetId) : media?.referenceAssetId
-                }
-                roleAssetId={currentId}
-                currentAssetId={currentId}
-                purpose={wellPurpose(well)}
-                initialShape={startingShape(current)}
-                everyLabel={well === 'product' ? 'Use as the product picture' : 'Use as the backdrop'}
-                onChanged={onChanged}
-                onJobEnded={onJobEnded}
-                onChooseLibrary={() => onTab('library')}
-              />
+              <PicturePreviewProvider key={productId + well} setup={setup}>
+                <GeneratePanel
+                  key={productId + well}
+                  campaignId={campaign.id}
+                  brandId={campaign.brandId}
+                  productId={productId}
+                  productName={productName}
+                  heroAssetId={media?.heroAssetId}
+                  // The product alone starts from the reference photo the campaign chose, else from its flat picture; a backdrop takes no reference.
+                  referenceAssetId={
+                    well === 'product' ? (media?.referenceAssetId ?? media?.heroAssetId) : media?.referenceAssetId
+                  }
+                  roleAssetId={currentId}
+                  currentAssetId={currentId}
+                  purpose={wellPurpose(well)}
+                  origin={{
+                    surface: 'picturesSheet',
+                    path: picturesPath(campaign.id, productId, 'generate', well),
+                    purpose: wellPurpose(well),
+                    well
+                  }}
+                  resumeJobId={resumeJobId}
+                  initialShape={startingShape(current)}
+                  everyLabel={well === 'product' ? 'Use as the product picture' : 'Use as the backdrop'}
+                  onChanged={onChanged}
+                  onJobEnded={onJobEnded}
+                  onChooseLibrary={() => onTab('library')}
+                />
+              </PicturePreviewProvider>
             )}
           </div>
         </div>

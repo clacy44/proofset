@@ -26,7 +26,7 @@ import {
   type Writer
 } from '../../design/designModel'
 import { DesignLead, LayoutStep } from '../../design/LayoutStep'
-import { LAYOUT_WORDS } from '../../design/layoutModel'
+import { LAYOUT_WORDS, layoutWriterName } from '../../design/layoutModel'
 import { useCampaignTemplates } from '../../design/templateCatalog'
 import { BASE_LANGUAGE } from '../../shared/languages'
 import {
@@ -267,7 +267,10 @@ export function BriefForm({
   const summaryOf = (part: PartKey) =>
     part === 'copy' && avoided.length > 0
       ? { text: 'Words to avoid', empty: false }
-      : partSummary(part, draft, { brandName: brand?.brand.name, templateName: designWords(designMode, template) })
+      : partSummary(part, draft, {
+          brandName: brand?.brand.name,
+          templateName: designWords(designMode, template, layoutWriterName(writer.providers))
+        })
 
   const addSize = async () => {
     const width = Number(size.width)
@@ -533,7 +536,13 @@ export function BriefForm({
               <>
                 <DesignLead
                   mode={designMode}
-                  lead={designLead(designMode, template, writerNow, writerNote(writer))}
+                  lead={designLead(
+                    designMode,
+                    template,
+                    writerNow,
+                    writerNote(writer),
+                    layoutWriterName(writer.providers)
+                  )}
                   banner={
                     designMode === 'ai'
                       ? bannerLine(

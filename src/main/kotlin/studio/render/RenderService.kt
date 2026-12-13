@@ -36,7 +36,7 @@ import kotlin.math.roundToLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** G.3: output of at most 16 megapixels (16 x 2^20 pixels, so a 4096 x 4096 artboard is just allowed at scale 1). */
+/** Output of at most 16 megapixels (16 x 2^20 pixels, so a 4096 x 4096 artboard is just allowed at scale 1). */
 const val MAX_OUTPUT_PIXELS = 16L * 1024 * 1024
 
 private const val SPRITE_CACHE_BYTES = 200L * 1024 * 1024
@@ -79,7 +79,7 @@ data class ExportedFile(
     override fun hashCode(): Int = 31 * fileName.hashCode() + bytes.contentHashCode()
 }
 
-/** Pictures of documents and layers: render.png, the download, the editor's sprites (D.4) and the layout preview. */
+/** Pictures of documents and layers: render.png, the download, the editor's sprites and the layout preview. */
 class RenderService(
     private val campaigns: CampaignStore,
     private val renderContexts: StudioRenderContexts,
@@ -130,7 +130,7 @@ class RenderService(
         DocumentPng(etag, png)
     }
 
-    /** G.4: the creative at export size from the saved revision; the file name and the bytes. */
+    /** The creative at export size from the saved revision; the file name and the bytes. */
     suspend fun download(
         campaignId: String,
         key: DocKey,
@@ -147,7 +147,7 @@ class RenderService(
     }
 
     /**
-     * G.4: [document] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened
+     * [document] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened
      * on white as a JPEG at 0.92; the file name and the bytes. A transparent PNG stays transparent only where the
      * document draws no background.
      */
@@ -245,7 +245,7 @@ class RenderService(
     }
 
     /**
-     * D.4: one layer, as the client has it, drawn alone on transparent. A group has no picture (null). The layer is
+     * One layer, as the client has it, drawn alone on transparent. A group has no picture (null). The layer is
      * checked as it would be inside a document, so a bad color is a 422 and never an exception from the renderer.
      */
     suspend fun sprite(

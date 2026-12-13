@@ -6,6 +6,7 @@ import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.measureLayer
+import io.github.clacy44.creative.pipeline.render.turnedAbout
 import java.util.Locale
 
 private const val OVERLAP_TOLERANCE = 1.5
@@ -63,7 +64,7 @@ internal fun overlapProblems(document: CreativeDocument, renderContext: RenderCo
         when (layer) {
             is Layer.Text, is Layer.Cta -> Piece(
                 id = layer.id,
-                bounds = measureLayer(layer, renderContext).bounds,
+                bounds = turnedAbout(measureLayer(layer, renderContext).bounds, layer),
                 isBadge = false
             )
             is Layer.Logo -> {

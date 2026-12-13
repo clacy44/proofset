@@ -67,7 +67,9 @@ private fun sentences(
 
 /**
  * Builds the text prompt for one hero image. It is deterministic because the asset library names a generated
- * image by a hash of its prompt. The campaign message and logo are never requested, as they are drawn in code.
+ * image by a hash of its prompt. The campaign message is never requested, as it is drawn in code; the brand's logo
+ * is requested only for a product with no photograph, when it is attached as a [PromptReference.LOGO] reference to
+ * be printed on the packaging.
  * The brand kit words the creative part; the composition and no-text sentences are added here, so a template
  * cannot remove them.
  *

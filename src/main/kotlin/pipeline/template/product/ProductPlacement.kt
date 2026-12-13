@@ -71,9 +71,9 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
 
 /**
  * Where the product may be drawn: the part of [window] inside its [mask] (the window's own box for none) that lies on
- * [artboard], shrunk to [ROOM_SHARE] about its center. Null when there is none.
+ * [artboard], shrunk to [ROOM_SHARE] about its center (across its width only where [shareY] is false: the rows a caller bounds itself are then used whole). Null when there is none.
  */
-internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
+internal fun productRoom(window: Box, mask: Mask?, artboard: Box, shareY: Boolean = true): Area? {
     val windowBox = Rectangle2D.Double(window.x, window.y, window.width, window.height)
     val outline = mask?.let {
         shapePath(
@@ -92,7 +92,7 @@ internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
         return null
 
     val toCenter = AffineTransform.getTranslateInstance(frame.centerX, frame.centerY).apply {
-        scale(ROOM_SHARE, ROOM_SHARE)
+        scale(ROOM_SHARE, if (shareY) ROOM_SHARE else 1.0)
         translate(-frame.centerX, -frame.centerY)
     }
 

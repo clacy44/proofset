@@ -13,11 +13,17 @@ import kotlin.math.min
 internal const val BANNER_SHARE_STEP = 0.05
 
 /**
+ * The narrowest a strip's picture is drawn, as a share of the strip's width: the strip's headline is set in the set's case on one line where it can,
+ * and that may cost the picture width, but never below this; a longer headline gives way (smaller, then two lines, as the strip's tries order) before the picture does.
+ */
+internal const val STRIP_PICTURE_FLOOR = 0.15
+
+/**
  * The air the copy keeps from the picture's inner edge, and between the headline and the button of a strip, as
  * fractions of the banner's width.
  */
-private const val EDGE_AIR = 0.03
-private const val BUTTON_AIR = 0.02
+internal const val EDGE_AIR = 0.03
+internal const val BUTTON_AIR = 0.02
 
 /**
  * A picture whose window reaches within this share of the banner's width of the right edge is one the share rewrite can

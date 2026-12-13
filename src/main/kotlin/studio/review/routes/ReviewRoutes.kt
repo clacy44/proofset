@@ -18,7 +18,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
 /**
- * G.2 review and approval. A review is of the saved revision and is stored with it; GET shows the stored result and
+ * Review and approval. A review is of the saved revision and is stored with it; GET shows the stored result and
  * marks it stale when the creative has changed since. An approval is refused (409) for another revision than the
  * current one, for a creative not reviewed at this revision, and for one with a blocking outcome in that review.
  */

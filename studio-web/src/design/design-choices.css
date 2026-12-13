@@ -1,0 +1,94 @@
+/*
+ * The two choices of design direction in the maker: a style and a density, each a group of native radio buttons drawn as
+ * the product's chips (the radio itself stays in the page for the arrow keys and the screen reader, and is only not drawn).
+ */
+.dc {
+  display: grid;
+  gap: var(--sp-3);
+}
+.dc-group {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dc-legend {
+  padding: 0;
+  margin-bottom: 2px;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.dc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dc-chip {
+  position: relative;
+  display: inline-flex;
+}
+.dc-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dc-chip span {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  color: var(--ink-2);
+  font: 500 var(--fs-ui) var(--f-ui);
+  white-space: nowrap;
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+.dc-chip:hover input:not(:disabled):not(:checked) + span {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.dc-chip input:checked + span {
+  background: var(--select-wash);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+.dc-chip input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.dc-chip input:disabled {
+  cursor: default;
+}
+.dc-why {
+  color: var(--ink-2);
+}
+.dc-chip input:disabled + span {
+  opacity: 0.4;
+}
+.dc-meaning {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  min-height: 1.4em;
+}
+
+/* What a run was asked for, said once under its slots. */
+.lm-asked {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.3 var(--f-ui);
+}
+.lm-asked b {
+  color: var(--ink-2);
+  font-weight: 600;
+}

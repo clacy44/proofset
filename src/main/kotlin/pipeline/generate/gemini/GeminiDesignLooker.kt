@@ -44,7 +44,7 @@ const val LOOK_PROMPT_VERSION = 2
 const val LOOK_SYSTEM = "You check finished advertising creatives for four visible faults. Answer only JSON."
 
 /**
- * What the model is asked of the pictures of one design: the text of the contract word for word, with the count and the
+ * What the model is asked of the pictures of one design: the prompt text word for word, with the count and the
  * one-line [sizes] filled in (each is a built-in format's name and its pixels; no word of the campaign goes in).
  * Pictures are named by their number in the order they are sent.
  */

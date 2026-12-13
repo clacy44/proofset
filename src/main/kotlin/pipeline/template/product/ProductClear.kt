@@ -8,12 +8,21 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.draw.shapePath
+import io.github.clacy44.creative.pipeline.render.layerBox
+import io.github.clacy44.creative.pipeline.render.turnedAbout
 import io.github.clacy44.creative.pipeline.template.layout.CLEARANCE
 import io.github.clacy44.creative.pipeline.template.layout.LayoutBuilder
-import io.github.clacy44.creative.pipeline.template.layout.PRODUCT_EDGE_BAND
+import io.github.clacy44.creative.pipeline.template.layout.intersect
 import io.github.clacy44.creative.pipeline.template.layout.isBannerSlot
+import io.github.clacy44.creative.pipeline.template.layout.outerPartOf
 import io.github.clacy44.creative.pipeline.template.layout.overlaps
+import io.github.clacy44.creative.pipeline.template.layout.plateEdgeFloor
+import io.github.clacy44.creative.pipeline.template.layout.roomyWritten
+import io.github.clacy44.creative.pipeline.template.layout.seam.isRiderLayer
 import io.github.clacy44.creative.pipeline.template.layout.turned
+import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMarkSlot
+import io.github.clacy44.creative.pipeline.template.plan.fit.PRODUCT_KEPT_SIZE
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.PICTURE_MIN_MARGIN
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.sizeFloor
 import io.github.clacy44.creative.pipeline.template.plan.rules.MIN_COVER_OPACITY
 import java.awt.BasicStroke
@@ -21,6 +30,7 @@ import java.awt.Shape
 import java.awt.geom.AffineTransform
 import java.awt.geom.Area as OutlineArea
 import java.awt.geom.Rectangle2D
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -56,9 +66,12 @@ private const val OBSTACLE_OPACITY = 0.25
  * is found (of those that hold the product at the largest height, the one of the most area) and the product, at the
  * largest whole height, is centered in it. When that is under [MIN_SHARE_OF_WINDOW] of the window's shorter side, or
  * under the size floor of the picture rules, the product stays where [placeProduct] put it. The devices a plan adds to
- * a banner are not obstacles: [LayoutBuilder.dropBannerDevices] takes out the ones that meet the product; and in a
- * banner of a made design the product keeps to the outer part of its window and the badge is not an obstacle but goes
- * when it meets the product.
+ * a banner are not obstacles: [LayoutBuilder.dropBannerDevices] takes out the ones that meet the product, and nor are
+ * the marks of a plan, and nor is any layer of a seam's riders: they lie beneath the Product, which stands over them (the dots and
+ * swath parts are still taken out by [dropMarksOnProduct] where they meet it). The seam's wedge is an obstacle, as the edge of the
+ * seam itself: the product keeps the clearance from it, unless a loud style's product stands across the seam's edge ([acrossBox]); and in a banner of a made design the product keeps to the outer part of its window and the badge is not an obstacle but goes
+ * when it meets the product. At the story of a directed plan the product is bottom-aligned in the clear part of its window and lies in
+ * the rows the apps do not cover ([storyClearBox]).
  */
 internal fun LayoutBuilder.placeProductClear() {
     val backdrop = layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "backdrop" } ?: return
@@ -83,36 +96,49 @@ internal fun LayoutBuilder.placeProductClear() {
     // when they meet instead of moving the product.
     val shape = aspectClassOf(format.width, format.height)
     val wideBanner = (shape == AspectClass.WIDE || shape == AspectClass.STRIP) && template.layouts[shape]?.bannerPicture != null
-    val madeBanner = bannerShare != null || wideBanner
+    // A banner the plan wrote that was given a larger picture keeps its product out of the band beside the picture's inner edge on either side of the frame, but is
+    // not a banner of a made design in any other way: its badge stays where it is and the product keeps off it.
+    val widenedWritten = bannerShare != null && roomyWritten()
+    val madeBanner = (bannerShare != null && !widenedWritten) || wideBanner
+    val room = if (widenedWritten || (madeBanner && window.x + window.width / 2 > frame.width / 2)) outerPartOf(window) else artboard
 
-    val room = if (madeBanner && window.x + window.width / 2 > frame.width / 2) {
-        Box(
-            x = window.x + PRODUCT_EDGE_BAND * frame.width,
-            y = 0.0,
-            width = window.width - PRODUCT_EDGE_BAND * frame.width,
-            height = frame.height
+    val coveredTop = format.safeArea?.takeIf { template.directed }?.let { frame.safe.y }
+
+    val clear = if (coveredTop != null) {
+        storyClearBox(
+            window = window,
+            backdrop = backdrop,
+            artboard = artboard,
+            cut = cut,
+            coveredTop = coveredTop,
+            coveredBottom = format.height - checkNotNull(format.safeArea).bottom
         )
     } else {
-        artboard
+        val usual = clearBox(
+            window = window,
+            backdrop = backdrop,
+            artboard = artboard,
+            room = room,
+            cut = cut,
+            keepOffBadge = !madeBanner
+        )
+
+        // A loud style's product may stand across the seam's edge, but only where that makes it no smaller than the window alone leaves it.
+        val across = if (madeBanner) null else acrossBox(window, backdrop, artboard, room, cut, usual)
+
+        across ?: usual
     }
 
-    val clear = clearBox(
-        window = window,
-        backdrop = backdrop,
-        artboard = artboard,
-        room = room,
-        cut = cut,
-        keepOffBadge = !madeBanner
-    )
-
     if (clear != null) {
+        val aired = airedInBanner(clear)
+
         layers[layers.indexOf(product)] = product.copy(
-            x = clear.x,
-            y = clear.y,
-            width = clear.width,
-            height = clear.height
+            x = aired.x,
+            y = aired.y,
+            width = aired.width,
+            height = aired.height
         )
-        dropBadgeUnder(madeBanner, clear)
+        dropBadgeUnder(madeBanner, aired)
         return
     }
 
@@ -122,7 +148,17 @@ internal fun LayoutBuilder.placeProductClear() {
         width = product.width,
         height = product.height
     )
-    dropBadgeUnder(madeBanner, productBox)
+    val aired = airedInBanner(productBox)
+
+    if (aired != productBox)
+        layers[layers.indexOf(product)] = product.copy(
+            x = aired.x,
+            y = aired.y,
+            width = aired.width,
+            height = aired.height
+        )
+
+    dropBadgeUnder(madeBanner, aired)
 }
 
 /** In a banner of a made design a badge that meets the product [at] is left out, as a picture too small for both is. */
@@ -145,25 +181,114 @@ private fun LayoutBuilder.dropBadgeUnder(madeBanner: Boolean, at: Box) {
     }
 }
 
+/**
+ * Where the product goes at the story of a directed plan, whose top [coveredTop] px and whose foot from [coveredBottom] the apps cover: bottom-aligned in the clear
+ * part of its window, from the covered band's line plus the air ([plateEdgeFloor], the floor the logo's plate keeps from a band) to the window's foot less the picture rules' margin and to the foot band's line
+ * less the air, when the window allows it with the product at [PRODUCT_KEPT_SIZE] or more of the
+ * height it has where the covered band is not asked for ([clearBox]); else drawn at that share of its height, as low as it
+ * goes, so that its center is in the rows the apps leave and as little of it as may be is under the band; but where that would stand a photograph at the top's product across the head band, it stands wholly below the band's line. Null when the window has no room.
+ */
+private fun LayoutBuilder.storyClearBox(
+    window: Box,
+    backdrop: Layer.Image,
+    artboard: Box,
+    cut: ProductCut,
+    coveredTop: Double,
+    coveredBottom: Double
+): Box? {
+    val usual = clearBox(window, backdrop, artboard, artboard, cut, keepOffBadge = true, until = coveredBottom, bottomAligned = true)
+        ?: return null
+    val least = usual.height * PRODUCT_KEPT_SIZE
+
+    // The rows the product stands in run from the head band's line plus the air to the window's foot less the picture rules' margin (and to the foot band's line less the air): the room is not shrunk
+    // again in height, so that the product is as large as the rows allow.
+    val air = plateEdgeFloor(frame.u)
+    val margin = PICTURE_MIN_MARGIN * window.height + 1.0
+    val rows = { from: Double ->
+        clearBox(
+            window = window,
+            backdrop = backdrop,
+            artboard = artboard,
+            room = artboard,
+            cut = cut,
+            keepOffBadge = true,
+            from = max(from, window.y + margin),
+            until = min(window.y + window.height - margin, coveredBottom - air),
+            bottomAligned = true,
+            shareY = false
+        )
+    }
+    val below = rows(coveredTop + air)
+
+    if (below != null && below.height >= least - EPSILON)
+        return below
+
+    // A photograph at the top, whose window begins over the band the apps cover at the head, stands its product wholly below that band, on the floor of its window: the rows
+    // below the band are the room it has, as the rows above the foot band are at the foot.
+    if (below != null && window.y < coveredTop)
+        return below
+
+    val drawn = clearBox(
+        window = window,
+        backdrop = backdrop,
+        artboard = artboard,
+        room = artboard,
+        cut = cut,
+        keepOffBadge = true,
+        from = coveredTop - least / 2,
+        until = coveredBottom,
+        bottomAligned = true,
+        tallest = least
+    ) ?: usual
+
+    // Where the air leaves the product of a narrow shape under the size floor ([clearBox] has no box for it), the share drawn above would stand across that band: the air gives way and the
+    // product stands wholly below the band, on its line.
+    if (window.y < coveredTop && drawn.y < coveredTop)
+        return rows(coveredTop) ?: drawn
+
+    return drawn
+}
+
+/**
+ * The box of the product in the clear part of its window. With [from] set, only the part of the room from that y down is used, and
+ * with [until] set only the part down to that y;
+ * with [bottomAligned] the product stands on the floor of the rectangle it is set in and not at its center; with [tallest]
+ * set it is not drawn taller than that. [sized] is the window the product's least share is read from, which is [window] unless the window was
+ * grown to let the product cross the seam (the share is the picture's own, not the grown one's); with [ignoreWedge] the seam's wedge is no obstacle.
+ */
 private fun LayoutBuilder.clearBox(
     window: Box,
     backdrop: Layer.Image,
     artboard: Box,
     room: Box,
     cut: ProductCut,
-    keepOffBadge: Boolean
+    keepOffBadge: Boolean,
+    from: Double? = null,
+    until: Double? = null,
+    bottomAligned: Boolean = false,
+    tallest: Double? = null,
+    sized: Box = window,
+    ignoreWedge: Boolean = false,
+    shareY: Boolean = true
 ): Box? {
-    val wideRoom = productRoom(window, backdrop.mask, room) ?: return null
+    val wideRoom = productRoom(window, backdrop.mask, room, shareY) ?: return null
 
     val center = wideRoom.bounds2D
     val toCenter = AffineTransform.getTranslateInstance(center.centerX, center.centerY).apply {
-        scale(CLEAR_ROOM_SHARE, CLEAR_ROOM_SHARE)
+        scale(CLEAR_ROOM_SHARE, if (shareY) CLEAR_ROOM_SHARE else 1.0)
         translate(-center.centerX, -center.centerY)
     }
     val allowed = wideRoom.createTransformedArea(toCenter)
 
+    if (from != null || until != null) {
+        val top = from ?: (center.y - 1.0)
+        val bottom = until ?: (center.y + center.height + 1.0)
+
+        allowed.intersect(OutlineArea(Rectangle2D.Double(center.x - 1.0, top, center.width + 2.0, bottom - top)))
+    }
+
     val bounds = allowed.bounds2D
-    val blocked = obstacles(layers.indexOf(backdrop), keepOffBadge)
+    val blocked = obstacles(layers.indexOf(backdrop), keepOffBadge, ignoreWedge)
     val cellWidth = bounds.width / ROOM_GRID
     val cellHeight = bounds.height / ROOM_GRID
 
@@ -226,7 +351,7 @@ private fun LayoutBuilder.clearBox(
     }
 
     val rect = best ?: return null
-    val high = floor(bestHeight)
+    val high = floor(if (tallest != null) min(bestHeight, tallest) else bestHeight)
     val wide = high * aspect
 
     if (high <= 0.0)
@@ -234,13 +359,13 @@ private fun LayoutBuilder.clearBox(
 
     val placed = Box(
         x = rect.x + (rect.width - wide) / 2,
-        y = rect.y + (rect.height - high) / 2,
+        y = if (bottomAligned) rect.y + rect.height - high else rect.y + (rect.height - high) / 2,
         width = wide,
         height = high
     )
     val shortSide = min(
-        min(window.x + window.width, artboard.x + artboard.width) - max(window.x, artboard.x),
-        min(window.y + window.height, artboard.y + artboard.height) - max(window.y, artboard.y)
+        min(sized.x + sized.width, artboard.x + artboard.width) - max(sized.x, artboard.x),
+        min(sized.y + sized.height, artboard.y + artboard.height) - max(sized.y, artboard.y)
     )
     val shape = aspectClassOf(format.width, format.height)
     val size = max(placed.width, placed.height)
@@ -256,21 +381,76 @@ private fun LayoutBuilder.clearBox(
 private const val EPSILON = 1e-9
 
 /**
+ * The box of a loud style's product where it stands across the seam's edge onto the ground, or null when it may not and the product stays where
+ * [usual] puts it. It may when all of these hold: the template breaks out, the layout has a seam, the product fits the window grown past the seam's
+ * edges by [PRODUCT_BREAKOUT] of the short side with the wedge no obstacle, it is no smaller than [usual], and on every seam side it either stands
+ * across the edge by [PICTURE_MIN_MARGIN] of the window or is clear of it by as much (a nearer miss is never drawn, as the picture rules would report it).
+ * Where it ends as a near-miss it is slid toward the ground until it clearly stands across ([slideAcross]), and kept there only if nothing is in its way. Where
+ * it stands across it then goes on to the largest overhang that is free among a few steps of the short side ([standFurtherAcross]).
+ * When it stands across, [LayoutBuilder.productReach] records the box it was let stand in, which the picture rules read it against.
+ */
+private fun LayoutBuilder.acrossBox(
+    window: Box,
+    backdrop: Layer.Image,
+    artboard: Box,
+    room: Box,
+    cut: ProductCut,
+    usual: Box?
+): Box? {
+    if (!template.productBreaksOut)
+        return null
+
+    val lines = productSeamLines()
+
+    if (lines.isEmpty())
+        return null
+
+    val grown = acrossSeam(window, lines, PRODUCT_BREAKOUT * frame.u)
+    val across = clearBox(
+        window = grown,
+        backdrop = backdrop,
+        artboard = artboard,
+        room = room,
+        cut = cut,
+        keepOffBadge = true,
+        sized = window,
+        ignoreWedge = true
+    ) ?: return null
+
+    if (usual != null && across.height < usual.height - EPSILON)
+        return null
+
+    val reach = intersect(grown, artboard) ?: return null
+    val blocked = obstacles(layers.indexOf(backdrop), withBadge = true, ignoreWedge = true)
+    val free = { box: Box ->
+        val rect = Rectangle2D.Double(box.x, box.y, box.width, box.height)
+
+        blocked.none { it.intersects(rect) }
+    }
+    val sides = lines.map { it.edge.side }
+    val slid = slideAcross(across, window, sides, reach, frame.u, free) ?: return null
+    val placed = standFurtherAcross(slid, window, sides, reach, frame.u, free)
+
+    val gaps = seamGaps(placed, window, artboard, lines)
+
+    if (gaps.any { abs(it) < PICTURE_MIN_MARGIN })
+        return null
+
+    if (gaps.any { it < 0.0 })
+        productReach = reach
+
+    return placed
+}
+
+/**
  * What the product keeps clear of, each grown by [CLEARANCE]: the layers after the picture at [pictureIndex] that are
  * drawn over it, and the copy.
  */
-private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List<OutlineArea> {
+private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean, ignoreWedge: Boolean): List<OutlineArea> {
     val grow = CLEARANCE * frame.u
     val boxes = buildList {
         addAll(this@obstacles.copyBoxes)
-        this@obstacles.layers.filter { it is Layer.Text || it is Layer.Cta }.mapTo(this) {
-            Box(
-                x = it.x,
-                y = it.y,
-                width = it.width,
-                height = it.height
-            )
-        }
+        this@obstacles.layers.filter { it is Layer.Text || it is Layer.Cta }.mapTo(this) { turnedAbout(layerBox(it), it) }
         this@obstacles.layers.mapNotNullTo(this) { layer ->
             when (layer) {
                 is Layer.Badge -> if (withBadge) {
@@ -299,7 +479,11 @@ private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List
         .toMutableList()
 
     for (layer in layers.drop(pictureIndex + 1)) {
-        if (layer !is Layer.Shape || !layer.visible || isBannerSlot(layer.slot))
+        if (layer !is Layer.Shape || !layer.visible || isBannerSlot(layer.slot) || isMarkSlot(layer.slot) || isRiderLayer(layer.slot))
+            continue
+
+        // The wedge of a loud style's split is no obstacle: the product stands over the seam, as the reference designs stand it over the bands.
+        if (ignoreWedge && layer.slot.orEmpty().startsWith("seam-wedge-"))
             continue
 
         val outline = outlineOf(layer)

@@ -99,11 +99,8 @@ internal val PanelShape.word: String
  */
 internal const val FADE_COVER_SHARE = 0.6
 
-/**
- * The tangent of the design's angle; declared before the lines that are worked out from it, which are built when the
- * file is first used.
- */
-private val tanDiagonal = tan(Math.toRadians(DIAGONAL_DEGREES.toDouble()))
+/** The tangent of [angle], in degrees. */
+private fun tanOf(angle: Int): Double = tan(Math.toRadians(angle.toDouble()))
 
 /** The widths, in columns, that [bandAreaLine] gives the least rows for. */
 private val bandLineWidths = listOf(4, 6, 8, 10, 12)
@@ -120,7 +117,7 @@ internal val bandAreaLine: String =
     planShapes.joinToString("; ") { shape ->
         "${shape.word} ${bandLineWidths.joinToString(", ") { bandRows(it, shape).toString() }}"
     } +
-    "; each row more makes the band one row thicker."
+    "; each row more makes the band one row thicker. A plan that names another angle needs the rows the band rule gives for it."
 
 /**
  * What the model is told of the decoration words, one line each in the standing instructions, in the order of the
@@ -156,29 +153,31 @@ internal val decorPromptLines: List<String> = listOf(
 /**
  * How far a slanted edge rises across [area] at the design's angle in the nominal format of [shape], as a share of the
  * area's height. One cell is as wide as the artboard's width over twelve and as high as its height over twelve, so the
- * rise is w * A * tan(angle) / h, A being the nominal width over height of the shape.
+ * rise is w * A * tan(angle) / h, A being the nominal width over height of the shape and [angle] the design's angle in
+ * degrees.
  */
-internal fun rise(area: Area, shape: AspectClass): Double = area.w * nominalAspect(shape) * tanDiagonal / area.h
+internal fun rise(area: Area, shape: AspectClass, angle: Int): Double = area.w * nominalAspect(shape) * tanOf(angle) / area.h
 
 /**
  * The rows a band [cols] wide needs at the design's angle in [shape]: the least height at which its slant is at most
- * [MAX_BAND_RISE] of it.
+ * [MAX_BAND_RISE] of it. [angle] is the design's angle in degrees; the standing instructions give the rows at the
+ * default.
  */
-internal fun bandRows(cols: Int, shape: AspectClass): Int {
-    val rows = cols * nominalAspect(shape) * tanDiagonal / MAX_BAND_RISE - 1e-9
+internal fun bandRows(cols: Int, shape: AspectClass, angle: Int = DIAGONAL_DEGREES): Int {
+    val rows = cols * nominalAspect(shape) * tanOf(angle) / MAX_BAND_RISE - 1e-9
 
     return ceil(rows).toInt()
 }
 
 /**
  * The sentence, without the shape's name in front, for a band that is too flat to be drawn at the design's angle in its
- * area; null when it can be.
+ * area; null when it can be. [angle] is the design's angle in degrees.
  */
-internal fun bandProblem(shape: AspectClass, number: Int, panel: Panel): String? {
+internal fun bandProblem(shape: AspectClass, number: Int, panel: Panel, angle: Int = DIAGONAL_DEGREES): String? {
     if (!panel.shape.isBand || panel.area.w !in panelAreaLimits.w || panel.area.h !in panelAreaLimits.h)
         return null
 
-    val rows = bandRows(panel.area.w, shape)
+    val rows = bandRows(panel.area.w, shape, angle)
 
     if (panel.area.h >= rows)
         return null

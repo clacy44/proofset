@@ -155,6 +155,18 @@ class DocumentJsonTest {
     }
 
     @Test
+    fun `the origin's polish sentence is never written when null, and one that is set survives a round trip`() {
+        val origin = Origin("arch", "skyscraper", "p", "es-MX")
+        val told = doc(text()).copy(origin = origin.copy(polishNote = "The legal line is set lower, so that it stands further under the button."))
+        val plain = documentJson.parseToJsonElement(encodeDocument(doc(text()).copy(origin = origin))).jsonObject.getValue("origin").jsonObject
+        val written = encodeDocument(told)
+
+        assertFalse("polishNote" in plain)
+        assertTrue("polishNote" in documentJson.parseToJsonElement(written).jsonObject.getValue("origin").jsonObject)
+        assertEquals(told, decodeDocument(written))
+    }
+
+    @Test
     fun `a rebuild takes the squeezed list from the fresh document, as it takes dropped`() {
         val fresh = doc(text()).copy(
             origin = Origin("arch", "skyscraper", "p", "es-MX", squeezed = listOf(SqueezedSlot("cta", 9.7, 10.2)))
@@ -380,11 +392,14 @@ class DocumentJsonTest {
     fun `polygon point counts and range are enforced`() {
         val three = listOf(Point(0.0, 0.0), Point(1.0, 0.0), Point(0.5, 1.0))
         assertEquals(emptyList(), problems(doc(shape(kind = ShapeKind.POLYGON, points = three))))
-        assertRejected(doc(shape(kind = ShapeKind.POLYGON, points = three.take(2))), "needs 3 to 16 points")
+        assertRejected(doc(shape(kind = ShapeKind.POLYGON, points = three.take(2))), "needs 3 to $MAX_POLYGON_POINTS points")
         assertRejected(
-            doc(shape(kind = ShapeKind.POLYGON, points = List(17) { Point(0.5, 0.5) })),
-            "needs 3 to 16 points"
+            doc(shape(kind = ShapeKind.POLYGON, points = List(MAX_POLYGON_POINTS + 1) { Point(0.5, 0.5) })),
+            "needs 3 to $MAX_POLYGON_POINTS points"
         )
+        assertEquals(256, MAX_POLYGON_POINTS)
+        assertEquals(emptyList(), problems(doc(shape(kind = ShapeKind.POLYGON, points = List(256) { Point(0.5, 0.5) }))), "256 points")
+        assertRejected(doc(shape(kind = ShapeKind.POLYGON, points = List(257) { Point(0.5, 0.5) })), "needs 3 to 256 points")
         assertRejected(doc(shape(kind = ShapeKind.POLYGON, points = three + Point(2.0, 0.0))), "must be 0 to 1")
     }
 

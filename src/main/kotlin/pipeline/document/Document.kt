@@ -1,6 +1,9 @@
 package io.github.clacy44.creative.pipeline.document
 
 import io.github.clacy44.creative.pipeline.document.style.ColorRef
+import io.github.clacy44.creative.pipeline.render.Box
+import io.github.clacy44.creative.pipeline.template.HeroSubject
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -54,6 +57,82 @@ data class Origin(
     // true: the brief marks the legal line required. The layout engine keeps it then; the review blocks a creative that
     // no longer shows it (a document stored before the field reads false)
     val legalRequired: Boolean = false,
+    // true: the headline's accent word asked for a second face that cannot set it, so it kept the headline's face (the
+    // mend ACCENT_FACE_DROPPED). Never written when false, so every stored document keeps its bytes.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val accentFaceDropped: Boolean = false,
+    // the sentence that says why a directed plan's wash was left out of this size, where the contrast of the copy on it
+    // decided so (layout/seam/WashLayers.kt); the plan's proof carries it as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val washNote: String? = null,
+    // the px that a directed plan's words had their gaps spread by in an upright size (layout/WordsSpread.kt): the height of the words
+    // that a reading of the stack takes off, so that the plan's decisions see the stack as it was fitted. Never written when 0.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val wordsSpread: Double = 0.0,
+    // the sentence that says a strip set its headline in the family's case because the set's case did not fit its words (LayoutStacks.kt);
+    // the proof carries it as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val stripNote: String? = null,
+    // the box a cut-out's product was let stand in when it crosses the seam's edge onto the ground (product/ProductBreakout.kt): the window grown past
+    // the seam's edges, on the artboard. The picture rules read the product against it and not against the window. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val productReach: Box? = null,
+    // the sentence that says a swath's stroke slid along an edge of its corner and enters the frame by it (layout/seam/CornerSlide.kt); the plan's proof
+    // carries it as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val slideNote: String? = null,
+    // the sentence that says a seam's outline was not drawn at this size because the product stands over most of it (layout/OutlineUnderProduct.kt); the proof
+    // carries it as a note, as it does washNote. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val outlineNote: String? = null,
+    // the sentence that says the words began further from the seam so that the product could stand across it (layout/SeamRoom.kt); the proof carries it as a note.
+    // Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val roomNote: String? = null,
+    // the sentence that says a seam's ghost was not drawn at this size because the product stands over most of it (layout/GhostUnderProduct.kt); the proof carries it as a note.
+    // Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ghostNote: String? = null,
+    // the sentence that says a line, a dot or a stroke of a seam's rider was left out of a story because it would lie over the words, the button, the legal line, the logo or the badge
+    // (layout/StoryRiderClear.kt); the proof carries it as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ringNote: String? = null,
+    // the sentences that say why a device of a seam's rider (an outline, an echo, a fan of dots, or a frame laid inside the photograph) was left out whole: it could not be shown to read on what it lies on,
+    // or the product would have cut it (layout/DeviceStrength.kt); the proof carries it as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val deviceNote: String? = null,
+    // the sentence that says why a directed plan's headline stayed level in this size though its template asked for an angle: which condition
+    // of the build-level test (layout/LayoutTilt.kt) the build with the angle failed, and by how much. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val tiltNote: String? = null,
+    // the sentence that says the logo was set further from the frame's edge so that its plate stands whole, and the words further from the plate
+    // (layout/PlateRoom.kt): the plate's padding is kept where that costs the words and the picture nothing. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val plateNote: String? = null,
+    // the sentences that say the finishing build moved the legal line or the button, or set the subheadline in a narrower box (layout/FinishDecided.kt).
+    // Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val polishNote: String? = null,
+    // the zoom a single photograph is drawn at where its window was drawn closer on a small located product (layout/seam/ProductCloser.kt). No rule reads it: a replay counts the sizes that have it.
+    // Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val closerZoom: Double? = null,
+    // where the product is in the single photograph this document was built with, when the build knew it (the content's located subject), so that a rule that reads the document alone
+    // can find the product as it is drawn (layout/PlateRoom.kt productBoxesOf). Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val heroSubject: HeroSubject? = null,
+    // the sentence that says a strip's words stand beside the logo and not under it, because the column under the logo was too low for them (layout/LayoutEngine.kt). The plan's proof carries it
+    // as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val besideNote: String? = null,
+    // the sentence that says the plan asked for a plate under the logo and the build left it out, because the logo can be read on the flat color it stands on (layout/LogoTreatment.kt);
+    // the plan's proof carries it as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val logoNote: String? = null,
+    // the sentence that says a headline that fell on one line has its accent on its first or last word and not on the line it asked for (layout/AccentOneLine.kt); the plan's proof carries it
+    // as a note. Never written when null.
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val accentNote: String? = null,
 )
 
 /**

@@ -1,21 +1,18 @@
 package io.github.clacy44.creative.studio.design.layout
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.generate.DesignLooker
 import io.github.clacy44.creative.pipeline.generate.LayoutReply
 import io.github.clacy44.creative.pipeline.generate.LookClean
 import io.github.clacy44.creative.pipeline.generate.LookFailed
 import io.github.clacy44.creative.pipeline.generate.LookFound
 import io.github.clacy44.creative.pipeline.generate.LookRateLimited
-import io.github.clacy44.creative.pipeline.generate.LookResult
 import io.github.clacy44.creative.pipeline.generate.LookUnusable
 import io.github.clacy44.creative.pipeline.generate.SchemaDroppedFailure
-import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_PROMPT_VERSION
-import io.github.clacy44.creative.pipeline.generate.gemini.lookPrompt
+import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.MAX_PLAN_TEXT
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.encodeShape
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
+import io.github.clacy44.creative.pipeline.template.plan.direct.model.Density
 import io.github.clacy44.creative.pipeline.template.plan.fit.smallestWindowSentences
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.windowRangeSentences
@@ -36,18 +33,18 @@ import io.github.clacy44.creative.studio.design.look.lookRepairSentence
 import io.github.clacy44.creative.studio.design.look.lookRepairText
 import io.github.clacy44.creative.studio.design.look.lookedMessage
 import io.github.clacy44.creative.studio.design.look.shownFaults
-import io.github.clacy44.creative.studio.design.look.wordsOf
-import io.github.clacy44.creative.studio.design.model.LayoutAnswerFile
 import io.github.clacy44.creative.studio.design.model.LayoutLookRecord
 import io.github.clacy44.creative.studio.design.model.LookFaultRecord
 import io.github.clacy44.creative.studio.design.picture.DesignLook
 import io.github.clacy44.creative.studio.design.picture.DesignPictures
+import io.github.clacy44.creative.studio.design.picture.labeledAsRenders
+import io.github.clacy44.creative.studio.design.picture.renderedLine
+import io.github.clacy44.creative.studio.design.picture.repairRenders
 import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.keys.SecretSource
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import io.github.clacy44.creative.studio.serverLog
-import java.util.Locale
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
@@ -58,31 +55,42 @@ import kotlinx.serialization.json.put
  * The repairs of a layout job: the request that follows a refusal, and the one look at a plan that passed, with the
  * repair that the look may ask for.
  */
-class LayoutRepair(
-    private val secretSource: SecretSource,
+internal class LayoutRepair(
+    internal val secretSource: SecretSource,
     private val designPictures: DesignPictures,
-    private val layouts: LayoutStore,
+    layouts: LayoutStore,
     private val design: LayoutDesign,
     private val judge: LayoutJudge,
-    private val calls: ProviderCalls
+    internal val calls: ProviderCalls,
+    private val richness: DesignRichness
 ) {
+
+    private val lookCall = LookCall(secretSource, layouts, calls)
 
     /**
      * The request that follows a refusal: for an answer that is a plan, the plan as the studio corrected it, the
      * corrections, the shapes that are kept and the faults of the others ([RepairBrief]); for one that is not, the
      * answer as it was and the reasons. A refusal at the picture stage repeats the smallest window of each shape it
-     * names: what the model changes is the window, the studio fits the photograph.
+     * names: what the model changes is the window, the studio fits the photograph. A plan that compiled is drawn in the
+     * sizes of the shapes the faults name, and those drawings go before the campaign's photographs ([drawingsOf]). An
+     * answer that was asked for as an art direction is asked again by [directionRequest].
      */
-    internal fun repairRequest(
+    internal suspend fun repairRequest(
         plan: DesignPlan,
         first: String,
         reply: LayoutReply,
         result: Judged,
-        look: DesignLook
-    ): String {
-        val corrected = result.corrected ?: return answerRepairText(first, calls.answerOf(reply), result.problems)
+        look: DesignLook,
+        sent: SentWords
+    ): RepairRequest {
+        if (result.directed)
+            return directionRequest(plan, first, reply, result, look, sent)
 
-        val shown = shownFaults(result.faults).map { it.sentence }.toSet()
+        val corrected = result.corrected
+            ?: return RepairRequest(answerRepairText(first, calls.answerOf(reply), result.problems), look.prompt)
+
+        val faultsShown = shownFaults(result.faults)
+        val shown = faultsShown.map { it.sentence }.toSet()
         val named = result.pictureProblems.filter { it in shown }
 
         val windows = if (named.isEmpty()) {
@@ -98,8 +106,11 @@ class LayoutRepair(
         }
 
         val text = redactSecrets(encodePlan(corrected).take(MAX_PLAN_TEXT), secretSource.secretValues())
+        val started = TimeSource.Monotonic.markNow()
+        val drawings = drawingsOf(plan, result.drawable, look, sent, faultsShown.mapNotNull { it.shape })
+        val renderMs = started.elapsedNow().inWholeMilliseconds.takeIf { drawings.isNotEmpty() }
 
-        return RepairBrief(
+        val brief = RepairBrief(
             first = first,
             plan = text,
             mends = result.mends.map { it.copy(sentence = redactSecrets(it.sentence, secretSource.secretValues())) },
@@ -107,16 +118,40 @@ class LayoutRepair(
             faults = result.faults,
             fitted = result.fitted,
             windows = windows,
-            ranges = ranges
-        ).text()
+            ranges = ranges,
+            rendered = drawings.map(::renderedLine)
+        )
+
+        return RepairRequest(brief.text(), drawings.map { it.picture } + look.prompt, renderMs)
+    }
+
+    /**
+     * The drawings of [drawable], the plan the refused answer came to, in the sizes of the [shapes] the faults name
+     * (picture/RepairRenders.kt). None when the photographs are not sent ([look] holds none), when the answer was no
+     * plan that compiled ([drawable] is null), or when the job may send no more requests.
+     */
+    internal suspend fun drawingsOf(
+        plan: DesignPlan,
+        drawable: AcceptedPlan?,
+        look: DesignLook,
+        sent: SentWords,
+        shapes: List<AspectClass>
+    ): List<LookRender> {
+        val hero = look.pictures.firstOrNull()
+
+        if (drawable == null || hero == null || look.prompt.isEmpty() || plan.noNewCalls.isCompleted)
+            return emptyList()
+
+        return designPictures.repairRenders(plan.context, drawable, hero, sent, shapes)
     }
 
     /**
      * The look at a design that passed every check, before it is saved (see [LayoutDesign]): a design that is a
      * revision, or whose photographs were not sent, or that has no looker, is returned as it passed, with no event and
-     * no record. Otherwise one request shows the model three renders of it; a fault it names is asked for once more
-     * with the studio's own sentences, in [LookMode.ON], and the mended plan replaces the one that passed only when it
-     * passes every check and the three guards. In every other case the plan that passed is returned as it passed, with
+     * no record. Otherwise one request shows the model three renders of it; a fault it names is, for a plain plan, asked
+     * for once more with the studio's own sentences, in [LookMode.ON] (a directed design's faults are only recorded, since
+     * the repair's guards cannot keep shapes unchanged when a direction is written again), and the mended plan replaces the one that passed only when it
+     * passes every check and the five guards. In every other case the plan that passed is returned as it passed, with
      * what the look came to. Each of the two calls is a providerCall event with index 0 and the layout's number in
      * "layout"; a 429 stops the job's further requests; nothing here sends a third call.
      */
@@ -157,6 +192,11 @@ class LayoutRepair(
 
         jobContext.ensureActive()
 
+        // No call of any kind is sent after the budget is over, so the renders for one are not drawn: the plan that
+        // passed is saved as it passed.
+        if (plan.noNewCalls.isCompleted)
+            return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
+
         val renders = try {
             designPictures.lookRenders(
                 context = plan.context,
@@ -179,10 +219,15 @@ class LayoutRepair(
         jobContext.ensureActive()
 
         val sizes = renders.map { it.size }
+
+        // No call of any kind is sent after the budget is over: the plan that passed is saved as it passed.
+        if (plan.noNewCalls.isCompleted)
+            return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
+
         val started = TimeSource.Monotonic.markNow()
         val answered = design.stoppable(plan.outOfTime) { looker.look(renders.map { it.picture }, sizes) }
         val result = answered ?: return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
-        lookCall(
+        lookCall.report(
             jobContext = jobContext,
             plan = plan,
             looker = looker,
@@ -209,16 +254,17 @@ class LayoutRepair(
 
         val faults = found.map { LookFaultRecord(it.fault.word, it.render.shape.word) }
 
-        fun kept(why: String): ToSave {
+        fun kept(why: String, plain: ToSave = passed): ToSave {
             looked(
                 jobContext = jobContext,
                 index = index,
                 outcome = LOOK_KEPT,
                 faults = found,
-                reason = why
+                reason = why,
+                density = plan.density
             )
 
-            return passed.withLook(
+            return plain.withLook(
                 LayoutLookRecord(
                     outcome = LOOK_KEPT,
                     faults = faults,
@@ -228,7 +274,9 @@ class LayoutRepair(
             )
         }
 
-        if (plan.lookMode == LookMode.RECORD) {
+        // The look-repair's guards keep the shapes the look names unchanged, which a rewritten direction cannot promise, and
+        // its sentences name windows and cells: the look of a directed design is recorded only.
+        if (plan.lookMode == LookMode.RECORD || passed.accepted.plan.direction != null) {
             looked(
                 jobContext = jobContext,
                 index = index,
@@ -247,13 +295,23 @@ class LayoutRepair(
 
         val sentences = found.map { lookRepairSentence(it.fault, it.render.shape, it.render.size) }
         val named = planShapes.filter { shape -> found.any { it.render.shape == shape } }
+
+        // The look's own drawings of the sizes it named, as it saw them, go before the campaign's photographs.
+        val drawings = labeledAsRenders(renders.filter { render -> found.any { it.render == render } })
+        val sentPictures = drawings.map { it.picture } + look.prompt
         val prompt = lookRepairText(
             first = first,
             answer = redactSecrets(encodePlan(passed.accepted.plan).take(MAX_PLAN_TEXT), secretSource.secretValues()),
             sentences = sentences,
             fitted = fitted,
-            shapes = named.map { it.word }
+            shapes = named.map { it.word },
+            rendered = drawings.map(::renderedLine)
         )
+
+        // The look can only subtract: no call is sent after the budget is over.
+        if (plan.noNewCalls.isCompleted)
+            return passed.withLook(LayoutLookRecord(LOOK_STOPPED))
+
         val attempt = passed.attempts + 2
 
         val mended = try {
@@ -264,7 +322,7 @@ class LayoutRepair(
                     index = 0,
                     attempt = attempt,
                     prompt = prompt,
-                    pictures = look.prompt,
+                    pictures = sentPictures,
                     kind = "lookRepair",
                     thinking = thinking,
                     layout = index
@@ -292,7 +350,7 @@ class LayoutRepair(
                 schemaDropped = e is SchemaDroppedFailure,
                 schemaRefusal = (e as? SchemaDroppedFailure)?.schemaRefusal,
                 kind = "lookRepair",
-                pictures = look.prompt,
+                pictures = sentPictures,
                 thinking = thinking
             )
 
@@ -308,7 +366,17 @@ class LayoutRepair(
             concept = concept,
             look = look
         )
-        val guard = guardOf(passed, judged, named)
+        val unchanged = guardOf(passed, judged, named)
+        val mendedPlan = judged.accepted
+        val checked = unchanged == null && mendedPlan != null && judged.proof != null
+
+        // The mended plan is compared with the other candidates of the request that have passed and with the designs made
+        // earlier for the campaign, not with itself.
+        val signature = if (checked) design.variety.signatureFor(plan, mendedPlan) else null
+        val alike = alikeGuard(signature != null && design.variety.closeToEarlier(plan, index, concept, signature, passed.alikeEarlier))
+        val before = if (checked && alike == null) richness.of(plan, passed.accepted) else null
+        val after = if (before != null && mendedPlan != null) richness.of(plan, mendedPlan) else null
+        val guard = unchanged ?: alike ?: poorerGuard(before, after, plan.density)
         calls.record(
             plan = plan,
             jobContext = jobContext,
@@ -321,7 +389,7 @@ class LayoutRepair(
             schemaDropped = mended.schemaDropped,
             schemaRefusal = mended.facts.schemaRefusal,
             kind = "lookRepair",
-            pictures = look.prompt,
+            pictures = sentPictures,
             thinking = thinking,
             fitted = judged.fitted
         )
@@ -333,7 +401,7 @@ class LayoutRepair(
             return kept("refused")
 
         if (guard != null)
-            return kept(guard.word)
+            return kept(guard.word, before?.let { passed.withScore(it) } ?: passed)
 
         looked(
             jobContext = jobContext,
@@ -342,167 +410,17 @@ class LayoutRepair(
             faults = found
         )
 
+        // The mended plan is the design this candidate is now: the candidates that pass later are compared with it.
+        signature?.let { plan.passedSignatures[index] = PassedSignature(it, concept.system != null) }
+
         return ToSave(
             accepted = accepted,
             proof = proof,
             attempts = attempt,
             look = LayoutLookRecord(LOOK_MENDED, faults, model = model),
-            mends = judged.mends
-        )
-    }
-
-    /** The reason a mended layout is not used: its [word], and the [sentence] the answer file keeps. */
-    private data class MendGuard(
-        val word: String,
-        val sentence: String
-    )
-
-    /**
-     * Why a mended layout that passed every check is still not used, as the word of the reason and the sentence the
-     * answer file keeps, or null when it may replace the one that passed: it is the same layout, or it changes the
-     * family or a shape that was not named, or it leaves out or squeezes more than the one that passed.
-     */
-    private fun guardOf(passed: ToSave, judged: Judged, named: List<AspectClass>): MendGuard? {
-        val accepted = judged.accepted ?: return null
-        val proof = judged.proof ?: return null
-
-        if (planDigest(accepted.plan) == planDigest(passed.accepted.plan))
-            return MendGuard(
-                word = "same",
-                sentence = "The mended layout was the same as the one that passed."
-            )
-
-        val unnamed = planShapes.filter { it !in named }
-        val changedShapes = unnamed.filter { shape ->
-            val written = accepted.plan.layouts[shape]?.let { encodeShape(it) }
-            val before = passed.accepted.plan.layouts[shape]?.let { encodeShape(it) }
-
-            written != before
-        }
-        val changedType = listOfNotNull("type".takeIf { accepted.plan.type != passed.accepted.plan.type })
-        val changed = changedShapes.map { it.word } + changedType
-
-        if (changed.isNotEmpty())
-            return MendGuard(
-                word = "changedOthers",
-                sentence = "The mended layout changed shapes that were not named: ${wordsOf(changed)}."
-            )
-
-        if (proof.dropped > passed.proof.dropped || proof.squeezed > passed.proof.squeezed)
-            return MendGuard(
-                word = "worse",
-                sentence = "The mended layout leaves out or squeezes more than the one that passed."
-            )
-
-        return null
-    }
-
-    /**
-     * One look, reported with a providerCall event of the kind "look" (the writer's fields from the call's facts, and
-     * the layout's number; nothing of the pictures) and kept in layouts/answers/ as the studio read it. A 429 stops the
-     * job's requests, as the writer's does. The event has index 0: the call is the candidate's, made after its answer
-     * was judged, so that the page, which counts a failed providerCall against the candidate it names, counts none.
-     */
-    private fun lookCall(
-        jobContext: JobContext,
-        plan: DesignPlan,
-        looker: DesignLooker,
-        index: Int,
-        attempt: Int,
-        ms: Long,
-        renders: List<LookRender>,
-        result: LookResult
-    ) {
-        val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
-        val provider = looker.id.replaceFirstChar { it.uppercase() }
-
-        val failure = when (result) {
-            is LookClean, is LookFound -> null
-            is LookUnusable -> result.sentence
-            is LookFailed -> result.sentence
-            is LookRateLimited -> "$provider returned HTTP 429"
-        }
-
-        if (result is LookRateLimited)
-            plan.rateLimited = plan.rateLimited ?: "$provider returned HTTP 429, so the studio sent no more requests."
-
-        val message = if (failure == null) {
-            "$provider looked at layout $index in $seconds s."
-        } else {
-            "$provider did not look at layout $index after $seconds s: $failure"
-        }
-
-        calls.emitProviderCall(
-            jobContext = jobContext,
-            message = message,
-            provider = looker.id,
-            model = looker.model,
-            index = 0,
-            attempt = attempt,
-            ms = ms,
-            schemaDropped = false,
-            failure = failure,
-            facts = result.facts,
-            kind = "look",
-            pictures = renders.size,
-            thinking = looker.thinkingLevel
-        ) { put("layout", index) }
-
-        val seen = (result as? LookFound)?.findings.orEmpty()
-
-        val answer = when (result) {
-            is LookClean -> buildJsonObject { put("faults", JsonArray(emptyList())) }.toString()
-            is LookFound -> buildJsonObject {
-                val shown = result.findings.map {
-                    buildJsonObject {
-                        put("picture", it.picture)
-                        put("fault", it.fault.word)
-                    }
-                }
-                put("faults", JsonArray(shown))
-            }.toString()
-            else -> ""
-        }
-
-        val outcome = when (result) {
-            is LookClean -> "clean"
-            is LookFound -> "faults"
-            is LookUnusable -> "unusable"
-            is LookFailed -> "failed"
-            is LookRateLimited -> "limited"
-        }
-
-        val problems = if (result is LookFound) {
-            seen.map {
-                val render = renders[it.picture - 1]
-
-                lookRepairSentence(it.fault, render.shape, render.size)
-            }
-        } else {
-            listOfNotNull(failure)
-        }
-
-        val secrets = secretSource.secretValues()
-        val file = LayoutAnswerFile(
-            promptVersion = LOOK_PROMPT_VERSION,
-            provider = looker.id,
-            model = looker.model,
-            userPrompt = redactSecrets(lookPrompt(renders.map { it.size }), secrets),
-            answer = redactSecrets(answer, secrets),
-            outcome = outcome,
-            problems = problems.map { redactSecrets(it, secrets) }.take(MAX_REASONS),
-            schemaMode = "jsonOnly",
-            schemaRefusal = null,
-            kind = "look",
-            pictures = renders.map { it.picture.label },
-            thinkingLevel = looker.thinkingLevel
-        )
-
-        layouts.writeAnswer(
-            jobId = jobContext.jobId,
-            number = index,
-            attempt = attempt,
-            record = file
+            mends = judged.mends,
+            score = after,
+            alikeEarlier = passed.alikeEarlier
         )
     }
 
@@ -516,7 +434,8 @@ class LayoutRepair(
         outcome: String,
         faults: List<LookSeen> = emptyList(),
         reason: String? = null,
-        sentence: String? = null
+        sentence: String? = null,
+        density: Density? = null
     ) {
         val message = lookedMessage(
             index = index,
@@ -524,7 +443,9 @@ class LayoutRepair(
             faults = faults.map { it.fault to it.render.format.name },
             reason = reason,
             sentence = sentence,
-            sizes = lookFormats().size
+            sizes = lookFormats().size,
+            provider = design.writerLabel(),
+            density = density
         )
 
         jobContext.emit(

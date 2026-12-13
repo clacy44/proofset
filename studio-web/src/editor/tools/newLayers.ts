@@ -1,5 +1,5 @@
 /*
- * New layers for the add menu and the tools (contract I.4). Every layer made here is a free copy: no slot, no link,
+ * New layers for the add menu and the tools. Every layer made here is a free copy: no slot, no link,
  * no overrides, so it is never touched by a rebuild. Sizes scale with the artboard (1080 px is the unit), colors and
  * fonts are brand tokens, and a new layer is placed in the middle of the safe area unless the user pointed at a spot.
  */
@@ -67,7 +67,7 @@ export const ADD_PRESETS: readonly AddPreset[] = [
   { id: 'gradient', group: 'Backdrop', label: 'Gradient' }
 ]
 
-/** The corners of the diagonal panel preset (box-relative, contract B.1). */
+/** The corners of the diagonal panel preset (box-relative). */
 export const DIAGONAL_PANEL: readonly Point[] = [
   { x: 0, y: 0 },
   { x: 1, y: 0 },
@@ -160,7 +160,7 @@ export function freeName(doc: CreativeDocument, name: string): string {
   const taken = new Set<string>()
   for (const l of doc.layers) {
     taken.add(l.name)
-    taken.add(layerLabel(l))
+    taken.add(layerLabel(l, doc.layers))
   }
   if (!taken.has(name)) return name
   let n = 2

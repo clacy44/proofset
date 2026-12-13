@@ -23,6 +23,12 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/**
+ * The most points a polygon layer or a polygon mask holds. A curve sampled to a quarter pixel needs up to 97 points a
+ * side, and 256 holds the two sides of a band.
+ */
+internal const val MAX_POLYGON_POINTS = 256
+
 @Serializable
 sealed class Layer {
     abstract val id: String // unique in the document, [A-Za-z0-9_-]{1,64}; a template layer's id is its slot name
@@ -71,7 +77,7 @@ sealed class Layer {
         val maxLines: Int? = null, // null = no limit beyond the box height
         val shadow: Shadow? = null,
         val outline: Stroke? = null, // stroke of the glyph outlines, drawn under the fill
-        val accent: TextAccent? = null, // one line in another color; drawn only when two or more lines have words
+        val accent: TextAccent? = null, // one line (drawn only when two or more lines have words) or one word in another color
     ) : Layer()
 
     @Serializable
@@ -94,7 +100,7 @@ sealed class Layer {
         // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
         val shape: ShapeKind,
         val cornerRadius: Double = 0.0, // px, RECT only
-        val points: List<Point> = emptyList(), // POLYGON only: 3..16 points, box-relative 0..1
+        val points: List<Point> = emptyList(), // POLYGON only: 3..MAX_POLYGON_POINTS points, box-relative 0..1
         val fill: Fill? = null,
         val stroke: Stroke? = null,
     ) : Layer()

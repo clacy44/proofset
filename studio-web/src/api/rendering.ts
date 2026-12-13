@@ -9,7 +9,7 @@ export interface LayerSpriteResponse {
   renderMs: number | undefined
 }
 
-/** Decodes the X-Layer-Metrics header: base64url of the LayerMetrics JSON (D.4). */
+/** Decodes the X-Layer-Metrics header: base64url of the LayerMetrics JSON. */
 export function decodeLayerMetrics(header: string): LayerMetrics {
   const base64 = header.replace(/-/g, '+').replace(/_/g, '/')
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)

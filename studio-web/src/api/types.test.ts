@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CreativeDocument } from './types'
 
 describe('the document types', () => {
-  it('describe a document the way Kotlin encodes it (B.5 style), including the ARCH shape', () => {
+  it('describe a document the way Kotlin encodes it, including the ARCH shape', () => {
     const doc: CreativeDocument = {
       schema: 1,
       revision: 3,

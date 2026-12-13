@@ -18,6 +18,14 @@ const val BRAND_FAMILY = "brand"
 internal const val SCRIPT_FAMILY = "Kaushan Script"
 
 /**
+ * How much larger than the family's headline a script headline is set, at most: it still shrinks to the family's own
+ * minimum when the column is tight. A single word of a headline set in the script face (WordRun.scale) is drawn at this
+ * many times the headline's size too, because at the headline's own size the script reads thin and small beside a bold
+ * face.
+ */
+internal const val SCRIPT_HEADLINE_SCALE = 1.2
+
+/**
  * The bundled families a brand's typography may name: every family but the script face, whose letters and metrics fit a
  * headline and not the body of a layout.
  */

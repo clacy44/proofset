@@ -600,9 +600,11 @@ describe('jobs', () => {
       )
     }
     expect(JSON.stringify(Object.values(JOB_KIND_LABELS))).not.toMatch(/hero/i)
+    expect(JOB_KIND_LABELS.deliver).toBe('Delivery')
+    expect(jobTitle({ kind: 'deliver', request: {} })).toBe('Delivery')
   })
 
-  it('names a production by its status: it is never "created" while it runs, or when it failed or was cancelled with nothing counted (ruling G4)', () => {
+  it('names a production by its status: it is never "created" while it runs, or when it failed or was cancelled with nothing counted', () => {
     expect(jobTitle({ kind: 'produce', request: {}, status: 'running' })).toBe('Creating creatives')
     expect(jobTitle({ kind: 'produce', request: {}, status: 'queued' })).toBe('Creating creatives')
     expect(jobTitle({ kind: 'produce', request: {}, status: 'failed' })).toBe('Create creatives')
@@ -624,7 +626,7 @@ describe('jobs', () => {
     expect(jobTitle({ kind: 'generateHero', request: {}, status: 'running' })).toBe('Flat picture')
   })
 
-  it('titles a production by what it made: "No creatives created" for none (ruling G4)', () => {
+  it('titles a production by what it made: "No creatives created" for none', () => {
     expect(jobTitle({ kind: 'produce', request: {}, result: { built: 0, failed: 3 } })).toBe('No creatives created')
     expect(jobTitle({ kind: 'produce', request: {}, result: { built: 0, blocked: 2 } })).toBe('No creatives created')
     expect(jobTitle({ kind: 'produce', request: {}, result: { built: 2 } })).toBe('Creatives created')

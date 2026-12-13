@@ -89,7 +89,7 @@ class ProductionWarningsTest {
     fun `the three recognized wordings are said in the studio's terms and any other warning is passed on as it is`() {
         val c = realApp(dir).campaigns.require(summer)
         assertEquals("3 placeholder pictures were used: the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it.",
-            studioWarning("3 placeholder image(s) used: the placeholder generator ran (chosen with --generator, or because no image API key is set)", c))
+            studioWarning("3 placeholder image(s) used: the placeholder generator ran (chosen for the run, or because no image API key is set)", c))
         assertEquals("Some other warning", studioWarning("Some other warning", c))
     }
 }

@@ -3,6 +3,7 @@ package io.github.clacy44.creative.studio.design.store
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanForm
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.jsonNestingExceeds
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
@@ -56,7 +57,7 @@ fun isMadeLayoutId(id: String): Boolean = idPattern.matches(id)
  * the digest of the template that was proved, and is used only while its plan still compiles to that very template, so
  * a plan changed by hand after the proof, or a compiler that changed since, makes the file unusable until it is made or
  * imported again. It does not stop someone who computes the digest on purpose from forging a file; the files are the
- * owner's own.
+ * user's own.
  */
 fun templateDigest(template: Template): String = sha256Hex(Json.encodeToString(Template.serializer(), template).toByteArray(Charsets.UTF_8))
 
@@ -349,7 +350,7 @@ class LayoutStore(private val ws: Workspace) {
                 )
             )
 
-        val accepted = when (val gated = acceptPlan(layout.plan.toString(), id)) {
+        val accepted = when (val gated = acceptPlan(layout.plan.toString(), id, PlanForm.STORED)) {
             is PlanResult.Refused -> return Read(
                 LayoutLookup.Unreadable(
                     id = id,

@@ -176,24 +176,28 @@ class PlanRulesTest {
     }
 
     @Test
-    fun `words on the picture, or on a panel that is partial, see-through, not plain or secondary, are refused`() {
+    fun `words on the picture, or on a panel that is partial or secondary, are refused, and a device or a see-through panel under them is measured, not refused`() {
         val textAndLegal = { what: String -> listOf("square text area: $what", "square legal area: $what") }
         assertEquals(
             textAndLegal("it sits on the picture; move it, or put an opaque panel over the picture behind it"),
             problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(area = Area(0, 0, 12, 12))) }
         )
         assertEquals(
-            textAndLegal("panel 2 crosses it; the panel must cover all of the area or none of it"),
+            textAndLegal("panel 2 crosses it; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort"),
             problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0], it.panels[1].copy(area = Area(4, 0, 3, 12)))) }
         )
-        assertEquals(
-            textAndLegal("panel 1 behind it is not a plain rectangle; use a rect or rounded panel there"),
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = PanelShape.ELLIPSE), it.panels[1])) }
-        )
-        assertEquals(
-            textAndLegal("panel 1 behind it is see-through; use opacity 100 there"),
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(opacity = 80), it.panels[1])) }
-        )
+        // The two refusals that cell geometry used to make for a device or a see-through panel are the proof's now
+        // (WordsGround.kt): the rules let the words lie there and name the ground the words take their color from.
+        assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = PanelShape.ELLIPSE), it.panels[1])) })
+        assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(opacity = 80), it.panels[1])) })
+        val square = checkNotNull(basePlan.layouts[AspectClass.SQUARE])
+        val ground = assertIs<Under.Color>(underArea("square", "text area", square.copy(panels = listOf(square.panels[1])), square.text.area)).role
+
+        for (panel in listOf(square.panels[0].copy(shape = PanelShape.ELLIPSE), square.panels[0].copy(opacity = 80))) {
+            val measured = underArea("square", "text area", square.copy(panels = listOf(panel, square.panels[1])), square.text.area)
+            assertEquals(ground, assertIs<Under.Measured>(measured, panel.toString()).role, "the words take the color of what is under the device")
+        }
+
         assertEquals(
             textAndLegal("panel 1 behind it is secondary, which has no text color; use primary, accent, surface or ink"),
             problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.SECONDARY), it.panels[1])) }
@@ -257,15 +261,13 @@ class PlanRulesTest {
     }
 
     @Test
-    fun `a circle or a ring behind the words, the legal line or a button's own area is refused like an oval`() {
-        for (shape in listOf(PanelShape.CIRCLE, PanelShape.RING)) {
-            val words = "panel 1 behind it is not a plain rectangle; use a rect or rounded panel there"
+    fun `a circle or a ring behind the words, the legal line or a button's own area is let through like an oval, and the proof measures the ground under the words`() {
+        for (shape in listOf(PanelShape.CIRCLE, PanelShape.RING))
             assertEquals(
-                listOf("square text area: $words", "square legal area: $words"),
+                emptyList(),
                 problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = shape), it.panels[1])) },
                 shape.name
             )
-        }
     }
 
     @Test
@@ -319,7 +321,7 @@ class PlanRulesTest {
     )
 
     @Test
-    fun `a mark across the words, the legal line and the picture is accepted, where a panel of another word across them is refused`() {
+    fun `a mark across the words, the legal line and the picture is accepted, where a plain panel across them is refused and a device across them is left to the proof`() {
         // The square's words lie in the left half over its first panel, and its picture is the right half.
         val across = markWords.map { Panel(it, Area(0, 3, 12, 9), Role.SECONDARY, 100, false) }
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + across.take(MAX_PANELS - it.panels.size)) })
@@ -337,9 +339,9 @@ class PlanRulesTest {
         )
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.HATCH, Area(4, 3, 4, 6), Role.SECONDARY, 100, false)) }, "a mark that crosses the edge of the words")
         val crossing = problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.RECT, Area(4, 3, 4, 6), Role.SECONDARY, 100, false)) }
-        assertEquals(listOf("square text area: panel 3 crosses it; the panel must cover all of the area or none of it"), crossing, "the control: a rect across the same cells is refused")
+        assertEquals(listOf("square text area: panel 3 crosses it; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort"), crossing, "the control: a rect across the same cells is refused")
         val triangle = problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.TRIANGLE, Area(0, 3, 6, 6), Role.SECONDARY, 100, false)) }
-        assertEquals(listOf("square text area: panel 3 behind it is not a plain rectangle; use a rect or rounded panel there"), triangle, "and so is a triangle over all of them")
+        assertEquals(emptyList(), triangle, "a triangle over all of them is measured on the built document, not refused")
     }
 
     @Test
@@ -354,15 +356,15 @@ class PlanRulesTest {
     }
 
     @Test
-    fun `a lean across the words is refused as a band is, and a lean too flat for the design's angle is refused with the rows it needs`() {
+    fun `a lean across the words is let through as a band is, and a lean too flat for the design's angle is refused with the rows it needs`() {
         for (word in listOf(PanelShape.LEAN_RIGHT, PanelShape.LEAN_LEFT)) {
             assertEquals(
-                listOf("square text area: panel 3 behind it is not a plain rectangle; use a rect or rounded panel there"),
+                emptyList(),
                 problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(word, Area(0, 3, 6, 6), Role.SECONDARY, 100, false)) },
                 word.word
             )
             assertEquals(
-                listOf("square text area: panel 3 crosses it; the panel must cover all of the area or none of it"),
+                emptyList(),
                 problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(word, Area(4, 3, 4, 6), Role.SECONDARY, 100, false)) },
                 word.word
             )

@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.draw.coverSource
 import io.github.clacy44.creative.pipeline.render.draw.shapePath
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
+import io.github.clacy44.creative.pipeline.template.layout.seam.RIDER_OBSTACLE_OPACITY
 import io.github.clacy44.creative.pipeline.template.plan.rules.MIN_COVER_OPACITY
 import java.awt.Shape
 import java.awt.geom.AffineTransform
@@ -72,22 +73,29 @@ internal fun edgesOf(facts: PictureFacts, subject: Frac, window: Box, view: Box?
 
 /**
  * The gap from the product to each window edge that lies inside the artboard, as a share of the window's width or
- * height; negative when the product runs past the edge.
+ * height; negative when the product runs past the edge. With a [reach] (the box a cut-out's product was let stand in, which lies past the
+ * window across the seam), a side the reach extends past and the product stands across by [PICTURE_MIN_MARGIN] of the window or more is
+ * left out: the product stands across the seam there, which the builder decided. A nearer miss keeps its gap.
  */
-internal fun gapsOf(drawn: Box, window: Box, artboard: Box): List<Triple<String, Double, Boolean>> = listOf(
-    Triple("left", (drawn.x - window.x) / window.width, window.x > EDGE_TOLERANCE),
-    Triple(
-        "right",
-        (window.x + window.width - drawn.x - drawn.width) / window.width,
-        window.x + window.width < artboard.width - EDGE_TOLERANCE
-    ),
-    Triple("top", (drawn.y - window.y) / window.height, window.y > artboard.y + EDGE_TOLERANCE),
-    Triple(
-        "bottom",
-        (window.y + window.height - drawn.y - drawn.height) / window.height,
-        window.y + window.height < artboard.y + artboard.height - EDGE_TOLERANCE
-    )
-).filter { (_, _, shown) -> shown }
+internal fun gapsOf(drawn: Box, window: Box, artboard: Box, reach: Box?): List<Triple<String, Double, Boolean>> {
+    val left = (drawn.x - window.x) / window.width
+    val right = (window.x + window.width - drawn.x - drawn.width) / window.width
+    val top = (drawn.y - window.y) / window.height
+    val bottom = (window.y + window.height - drawn.y - drawn.height) / window.height
+    val pastLeft = reach != null && reach.x < window.x - EDGE_TOLERANCE
+    val pastRight = reach != null && reach.x + reach.width > window.x + window.width + EDGE_TOLERANCE
+    val pastTop = reach != null && reach.y < window.y - EDGE_TOLERANCE
+    val pastBottom = reach != null && reach.y + reach.height > window.y + window.height + EDGE_TOLERANCE
+
+    fun shown(gap: Double, inside: Boolean, past: Boolean): Boolean = inside && !(past && -gap >= PICTURE_MIN_MARGIN)
+
+    return listOf(
+        Triple("left", left, shown(left, window.x > EDGE_TOLERANCE, pastLeft)),
+        Triple("right", right, shown(right, window.x + window.width < artboard.width - EDGE_TOLERANCE, pastRight)),
+        Triple("top", top, shown(top, window.y > artboard.y + EDGE_TOLERANCE, pastTop)),
+        Triple("bottom", bottom, shown(bottom, window.y + window.height < artboard.y + artboard.height - EDGE_TOLERANCE, pastBottom))
+    ).filter { (_, _, shown) -> shown }
+}
 
 internal fun maskWord(kind: ShapeKind): String = when (kind) {
     ShapeKind.ARCH -> "arch"
@@ -123,7 +131,7 @@ internal fun samplePoints(rect: Box): List<Point2D> =
     }
 
 internal fun covers(layer: Layer): Boolean = when (layer) {
-    is Layer.Shape -> layer.fill != null && layer.opacity >= MIN_COVER_OPACITY / 100.0
+    is Layer.Shape -> layer.fill != null && layer.opacity >= leastCover(layer)
     is Layer.Badge, is Layer.Logo, is Layer.Text, is Layer.Cta -> true
     else -> false
 }
@@ -196,8 +204,16 @@ internal fun hides(layer: Layer, point: Point2D): Boolean {
 
     val fill = (layer as? Layer.Shape)?.fill ?: return true
 
-    return opacityAt(fill, boxOf(layer), point) * layer.opacity >= MIN_COVER_OPACITY / 100.0
+    return opacityAt(fill, boxOf(layer), point) * layer.opacity >= leastCover(layer)
 }
+
+/**
+ * The opacity, from 0 to 1, from which [layer] hides what is under it for the picture rules: [MIN_COVER_OPACITY] for any shape, but
+ * [RIDER_OBSTACLE_OPACITY] for the band or the ghost of a seam's rider, which lie over the product where it stands (a product is
+ * never covered, at any opacity: a ghost that shows through at a quarter or more tints it).
+ */
+private fun leastCover(layer: Layer): Double =
+    if (isRiderBand(layer)) RIDER_OBSTACLE_OPACITY else MIN_COVER_OPACITY / 100.0
 
 /**
  * The end of the slot of the second and third circle of an arcs panel ("panel-4-arc3"), which the plan wrote as one

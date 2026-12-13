@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.classic.spi.IThrowableProxy
 import ch.qos.logback.core.read.ListAppender
+import io.github.clacy44.creative.pipeline.generate.AnswerSchema
 import io.github.clacy44.creative.pipeline.generate.DesignLooker
 import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
@@ -28,6 +29,7 @@ import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.delivery.WebhookCall
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.stubTokens
@@ -108,7 +110,8 @@ class FakeWriter(override val model: String) : LayoutWriter {
         system: String,
         prompt: String,
         pictures: List<PromptPicture>,
-        thinking: String?
+        thinking: String?,
+        schema: AnswerSchema
     ): LayoutReply = LayoutNone(schemaDropped = false)
 }
 
@@ -169,7 +172,7 @@ fun settingsFileWith(path: Path, text: String): Path {
  * exist) and [environment]. [probe] answers every check (the default accepts the key). The stub catalog and tokens
  * are used unless [renderer] is true; [examples] is the folder the first start seeds from. [generator] makes the image
  * generator from the provider and the key it was given; [writer] makes the layout writer; [move] replaces the move that
- * puts a written settings file in place.
+ * puts a written settings file in place; [webhookCall] is the studio's call to the delivery webhook.
  */
 fun keyedStudio(
     dir: Path,
@@ -181,7 +184,8 @@ fun keyedStudio(
     workspace: Workspace? = null,
     move: ((Path, Path) -> Unit)? = null,
     generator: (GeneratorName, String?) -> ImageGenerator = { name, _ -> FakeGenerator(id = name.flag) },
-    writer: (key: String, model: String, thinking: String) -> LayoutWriter = { _, model, _ -> FakeWriter(model) }
+    writer: (key: String, model: String, thinking: String) -> LayoutWriter = { _, model, _ -> FakeWriter(model) },
+    webhookCall: WebhookCall = WebhookCall()
 ): KeyedStudio {
     val recorder = KeyRecorder()
     val probed = CopyOnWriteArrayList<Pair<ProviderKey, String>>()
@@ -223,7 +227,8 @@ fun keyedStudio(
             subjectLocatorFactory = locatorFactory,
             designLookerFactory = lookerFactory,
             translatorFactory = translatorFactory,
-            keyStore = store
+            keyStore = store,
+            webhookCall = webhookCall
         )
     } else {
         StudioApp(
@@ -237,7 +242,8 @@ fun keyedStudio(
             subjectLocatorFactory = locatorFactory,
             designLookerFactory = lookerFactory,
             translatorFactory = translatorFactory,
-            keyStore = store
+            keyStore = store,
+            webhookCall = webhookCall
         )
     }
 

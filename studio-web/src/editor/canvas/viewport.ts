@@ -1,6 +1,5 @@
 /*
- * The viewport of the stage: one transform, translate(panX, panY) scale(zoom), on the artboard element (contract
- * D.4). Screen coordinates are measured from the stage's top left corner.
+ * The viewport of the stage: one transform, translate(panX, panY) scale(zoom), on the artboard element. Screen coordinates are measured from the stage's top left corner.
  */
 import type { RenderScale } from '../../api/types'
 import type { Vec } from './geometry'
@@ -95,7 +94,7 @@ export function stepZoom(zoom: number, direction: 1 | -1): number {
 
 const SCALES: readonly RenderScale[] = [0.25, 0.5, 1, 2]
 
-/** The sprite scale for a zoom and a device pixel ratio: the product rounded up to one of 0.25, 0.5, 1, 2 (D.4). */
+/** The sprite scale for a zoom and a device pixel ratio: the product rounded up to one of 0.25, 0.5, 1, 2. */
 export function spriteScale(zoom: number, dpr: number): RenderScale {
   const want = zoom * dpr
   return SCALES.find((s) => s >= want - 1e-9) ?? 2

@@ -17,6 +17,7 @@ import io.github.clacy44.creative.pipeline.template.plan.prompt.PlanPictureNote
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Frac
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.LabeledFacts
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.PictureFacts
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.heroSubject
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.locatedAt
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measurePicture
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureFactSentence
@@ -188,8 +189,9 @@ class DesignPictures(
      * request holds. With [send] false no copy is made and none goes with the request (the setting
      * GEMINI_LAYOUT_PICTURE), but the facts are still stated.
      *
-     * With [locating], a photograph that the pixel measurement calls a scene is looked up in [subjects] under the
-     * SHA-256 of the bytes that are sent to the model; on a miss the locator is asked once and a well-formed answer
+     * A photograph that the pixel measurement calls a scene is looked up in [subjects] under the SHA-256 of the bytes
+     * that are sent to the model, whether or not there is a locator: the stored position of a product is the studio's
+     * knowledge of the photograph. On a miss, with [locating], the locator is asked once and a well-formed answer
      * (found, or not found) is stored. A found box becomes the scene's subject; every other outcome leaves the
      * photograph a scene with none, with no error. A pack shot is never asked about, a photograph past
      * [MAX_PROMPT_PICTURES] is not sent and so is not located, and with [send] false nothing is sent and nothing is
@@ -250,8 +252,9 @@ class DesignPictures(
 
             val measured = measurePicture(image)
 
-            // The product alone is known, so the model is never asked where it is.
-            val box = if (locating != null && prompt != null && split == null && measured.kind == PictureKind.SCENE) {
+            // The product alone is known, so the model is never asked where it is. Where a scene's product is, is the studio's
+            // knowledge of the photograph, not a provider's: a stored answer is read whether or not the job has a locator.
+            val box = if (prompt != null && split == null && measured.kind == PictureKind.SCENE) {
                 locatedBox(
                     locating = locating,
                     number = number,
@@ -292,7 +295,7 @@ class DesignPictures(
 
     /**
      * What a look at [hero] may draw: for a product shown as a product and a backdrop, [hero]'s asset answers with the
-     * picture the designer was shown (the backdrop with the cut-out where it stood, ruling R5), so the look sees what
+     * picture the designer was shown (the backdrop with the cut-out where it stood), so the look sees what
      * the window will show; any other picture answers as [images] does.
      */
     internal fun lookImages(campaign: Campaign, hero: DesignPicture, images: ImageSource): ImageSource {
@@ -308,19 +311,21 @@ class DesignPictures(
      * The three pictures a look is shown for the design [accepted] was judged as: each size of [lookFormats] built with
      * the campaign's words in the language of its market and the first product's photograph, and drawn with only what
      * the layout request sent ([standIns]) at a scale that makes its longest side [MAX_PROMPT_PICTURE_SIDE] pixels. A
-     * build that fails is a failure of the render, and the caller's.
+     * build that fails is a failure of the render, and the caller's. A repair request draws other [formats].
      */
     internal suspend fun lookRenders(
         context: LayoutContext,
         accepted: AcceptedPlan,
         hero: DesignPicture,
-        sent: SentWords
+        sent: SentWords,
+        formats: List<Format> = lookFormats()
     ): List<LookRender> {
         val brand = renderContexts.forBrand(context.brandId)
 
         // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as
-        // one photograph.
-        val shown = context.marketContent.copy(product = null, backdrop = null)
+        // one photograph, and with where its product is, as the proof built it, so that the look draws the crop the studio
+        // will draw.
+        val shown = context.marketContent.copy(product = null, backdrop = null, heroSubject = hero.facts.heroSubject())
 
         return lookRendersOf(
             template = accepted.template,
@@ -329,18 +334,19 @@ class DesignPictures(
             fonts = context.proof.fonts,
             images = lookImages(context.campaign, hero, brand.images),
             heroAsset = hero.assetId,
-            sent = sent
+            sent = sent,
+            formats = formats
         )
     }
 
     /**
      * Where the product is in the photograph whose PNG copy is [bytes]: the stored answer for exactly these bytes, else
      * the locator's, which is asked once and stored when it is well formed. Null when there is no box: not found, an
-     * unusable or failed answer, or a job that may send no more requests. A photograph of the same bytes in two
+     * unusable or failed answer, a job that may send no more requests, or a miss in the store of a job with no [locating]. A photograph of the same bytes in two
      * products is asked about once per job ([asked]), and by two jobs at once once in all ([SubjectStore.locked]).
      */
     private suspend fun locatedBox(
-        locating: PictureLocating,
+        locating: PictureLocating?,
         number: Int,
         product: Product,
         bytes: ByteArray,
@@ -354,8 +360,10 @@ class DesignPictures(
         // Two jobs that hold the same photograph take turns: the second finds the first one's answer in the store
         // instead of asking again.
         val stored = subjects.read(bytes)
-        val answered = stored ?: subjects.locked(digest) {
-            subjects.read(bytes) ?: if (locating.stopped()) null else askLocator(locating, number, product, bytes)
+        val answered = stored ?: locating?.let { asking ->
+            subjects.locked(digest) {
+                subjects.read(bytes) ?: if (asking.stopped()) null else askLocator(asking, number, product, bytes)
+            }
         }
         val location = answered ?: return null
 
