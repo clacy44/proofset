@@ -423,7 +423,7 @@ describe('machine translation', () => {
 
 describe('every check the studio can report has a name', () => {
   // The ids of every CheckOutcome the studio can emit, read from the Kotlin source: pipeline/check/Review.kt (legal_prohibited_word, placeholder_image, logo_present,
-  // machine_translated, product_fidelity, generated_lettering, layout_finished, and the checks it passes on from DocumentChecks.kt), pipeline/check/document/DocumentChecks.kt (required_content, missing_image,
+  // machine_translated, product_fidelity, generated_lettering, layout_finished, and the checks it passes on from DocumentChecks.kt), studio/review/SeveralThings.kt (product_pieces), pipeline/check/document/DocumentChecks.kt (required_content, missing_image,
   // missing_glyphs, font_fallback, text_overflow, copy_spacing, safe_area, product_safe_area, logo_min_size, logo_readable, text_contrast, image_resolution, layout_dropped, text_squeezed) and
   // pipeline/check/BrandCheck.kt (logo_present, brand_color_used). When a check is added there, add its id here and a name in CHECK_NAMES.
   const SERVER_CHECK_IDS = [
@@ -448,6 +448,7 @@ describe('every check the studio can report has a name', () => {
     'layout_finished',
     'machine_translated',
     'product_fidelity',
+    'product_pieces',
     'generated_lettering'
   ]
 

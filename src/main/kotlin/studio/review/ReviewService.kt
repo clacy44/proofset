@@ -314,7 +314,7 @@ class ReviewService(
             renderContext = renderContext,
             brand = brand.kit,
             facts = factsOf(campaign, document)
-        )
+        ) + severalThingsOutcomes(document) { assets.get(it)?.cutout?.pieces ?: 1 }
 
         return ReviewResult(
             key = key.toString(),

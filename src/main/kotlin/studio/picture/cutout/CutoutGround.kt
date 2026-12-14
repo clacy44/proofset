@@ -19,8 +19,8 @@ private const val SHADOW_MAX_SPREAD = 0.12
 private const val EDGE_REACH = 3
 private const val EDGE_DEAD_ZONE = 4
 private const val EDGE_RAMP = 24.0
-private const val SPECKLE_SHARE = 0.005
 private const val MAIN_SHARE = 0.9
+private const val SOFT_REACH = 2
 private const val TRIM_MARGIN = 2
 internal const val SOLID = 0.5f
 internal val stepX = intArrayOf(-1, 1, 0, 0)
@@ -290,69 +290,43 @@ internal fun dilated(set: BooleanArray, w: Int, h: Int, reach: Int): BooleanArra
 }
 
 /**
- * Keeps the one thing the picture shows: the 8-connected groups of solid pixels smaller than [SPECKLE_SHARE] of the
+ * Keeps the one thing the picture shows: the 8-connected groups of solid pixels smaller than a speck's share of the
  * largest are dropped (with the soft pixels that only they carried). Returns false when the largest group holds less
  * than [MAIN_SHARE] of what remains: the picture shows more than one thing. A picture with no solid pixel at all
  * returns true and is left for the caller's box check. When [solid] is given (a key color), it says which pixels count
  * as solid: those solid before the edge mend that are still shown, and see-through glass.
  */
 internal fun keepMainThing(alpha: FloatArray, w: Int, h: Int, solid: BooleanArray? = null): Boolean {
-    fun solidAt(p: Int) = solid?.get(p) ?: (alpha[p] >= SOLID)
+    val groups = solidGroupsOf(w, h) { solid?.get(it) ?: (alpha[it] >= SOLID) }
 
-    val label = IntArray(alpha.size) { -1 }
-    val sizes = ArrayList<Int>()
-    val queue = IntArray(alpha.size)
+    if (groups.sizes.isEmpty())
+        return true
 
-    for (start in alpha.indices) {
-        if (!solidAt(start) || label[start] >= 0)
-            continue
+    val remaining = groups.sizes.filterIndexed { id, _ -> groups.counts(id) }.sum()
 
-        val id = sizes.size
-        label[start] = id
-        var head = 0
-        var tail = 0
-        queue[tail++] = start
-
-        while (head < tail) {
-            val from = queue[head++]
-            val x = from % w
-            val y = from / w
-
-            for (yy in max(0, y - 1)..min(h - 1, y + 1)) {
-                for (xx in max(0, x - 1)..min(w - 1, x + 1)) {
-                    val q = yy * w + xx
-
-                    if (!solidAt(q) || label[q] >= 0)
-                        continue
-
-                    label[q] = id
-                    queue[tail++] = q
-                }
-            }
-        }
-
-        sizes.add(tail)
-    }
-
-    val largest = sizes.maxOrNull() ?: return true
-    val kept = sizes.map { it >= SPECKLE_SHARE * largest }
-
-    if (largest < MAIN_SHARE * sizes.filterIndexed { i, _ -> kept[i] }.sum())
+    if (groups.largest < MAIN_SHARE * remaining)
         return false
 
-    val solid = BooleanArray(alpha.size) { label[it] >= 0 && kept[label[it]] }
+    keepSolid(alpha, w, h, BooleanArray(alpha.size) { groups.label[it] >= 0 && groups.counts(groups.label[it]) })
+
+    return true
+}
+
+/**
+ * Clears every pixel of [alpha] that is neither in [kept] nor a soft pixel (less than [SOLID]) within [SOFT_REACH] of it:
+ * the soft edge of what is kept stays, and what only a dropped thing carried goes.
+ */
+internal fun keepSolid(alpha: FloatArray, w: Int, h: Int, kept: BooleanArray) {
     val reach = dilated(
-        set = solid,
+        set = kept,
         w = w,
         h = h,
-        reach = 2
+        reach = SOFT_REACH
     )
 
     for (p in alpha.indices)
-        if (alpha[p] > 0f && !(solid[p] || (alpha[p] < SOLID && reach[p])))
+        if (alpha[p] > 0f && !(kept[p] || (alpha[p] < SOLID && reach[p])))
             alpha[p] = 0f
-
-    return true
 }
 
 /** The box of the solid pixels, or null when there are none. */

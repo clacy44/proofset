@@ -19,7 +19,7 @@ const frame = (over: Partial<Frame> = {}): Frame => ({
 const cut = (over: Partial<Cut> = {}): Cut => ({
   id: 'ast_cut',
   file: { name: 'c.png', mediaType: 'image/png', width: 200, height: 300, bytes: 1, sha256: 'x', hasAlpha: true },
-  cutout: { canvasWidth: 1000, canvasHeight: 500, x: 300, y: 100, ground: '#F5E6D8' },
+  cutout: { canvasWidth: 1000, canvasHeight: 500, x: 300, y: 100, ground: '#F5E6D8', pieces: 1 },
   ...over
 })
 
@@ -70,7 +70,7 @@ describe('where a cut-out stands in the layer it was cut from', () => {
   it('rounds the box to hundredths', () => {
     const p = removeBackgroundPatch(
       frame({ width: 333, height: 333 }),
-      cut({ cutout: { canvasWidth: 997, canvasHeight: 991, x: 13, y: 17 } })
+      cut({ cutout: { canvasWidth: 997, canvasHeight: 991, x: 13, y: 17, pieces: 1 } })
     )
     for (const n of [p.x, p.y, p.width, p.height]) expect(Math.round((n as number) * 100) / 100).toBe(n)
   })

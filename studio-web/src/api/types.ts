@@ -648,6 +648,8 @@ export interface Provenance {
 /**
  * What is known of a cut-out: the picture it was cut from was canvasWidth x canvasHeight pixels, and the file (the product,
  * trimmed) stood at x, y in it. "ground" is the "#RRGGBB" color that was removed, absent when the picture was already transparent.
+ * "pieces" is how many separate things the cut-out holds, counted only for a cut-out built from a service's outline; for any other cut-out,
+ * and for a record written before the number, it is 1 and says nothing about the picture.
  */
 export interface CutoutFacts {
   canvasWidth: number
@@ -655,6 +657,7 @@ export interface CutoutFacts {
   x: number
   y: number
   ground?: string
+  pieces: number
 }
 
 export interface Asset {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { acceptAsset, getAsset, getAssetUsage } from '../api/assets'
 import type { Asset } from '../api/types'
 import { errorText } from '../shared/errors'
@@ -48,6 +48,7 @@ export function useHeroChoice({
   const [busy, setBusy] = useState<string>()
   const [outcome, setOutcome] = useState<HeroOutcome>()
   const [problem, setProblem] = useState<string>()
+  const clearProblem = useCallback(() => setProblem(undefined), [])
 
   const accept = async (assetId: string, back: boolean, previous: string | undefined): Promise<boolean> => {
     setBusy(assetId)
@@ -108,6 +109,8 @@ export function useHeroChoice({
     clear: () => {
       setOutcome(undefined)
       setProblem(undefined)
-    }
+    },
+    /** Forgets the problem only: what a failed change said does not hold once the picture changed another way. */
+    clearProblem
   }
 }

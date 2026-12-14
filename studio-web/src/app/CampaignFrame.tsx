@@ -66,6 +66,8 @@ export interface CampaignFrameData {
   reviewOf: (key: string) => ReviewLookup
   /** Fetches the campaign, its matrix, its reviews and its exports again. */
   reload: () => void
+  /** How many reads of the campaign itself have ended, with an answer or a failure; a screen that asked for a reload sees it over when this grows. */
+  campaignSettled: number
   /** Takes an answer the caller already holds (a saved campaign) and refreshes what depends on it. */
   adopt: (view: CampaignView) => void
 }
@@ -346,7 +348,16 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
 
   return (
     <FrameContext.Provider
-      value={{ view, matrix: matrix.data, exportCount: facts.exportCount, reviews, reviewOf, reload, adopt }}
+      value={{
+        view,
+        matrix: matrix.data,
+        exportCount: facts.exportCount,
+        reviews,
+        reviewOf,
+        reload,
+        campaignSettled: campaign.settled,
+        adopt
+      }}
     >
       <AppShell
         topBar={{

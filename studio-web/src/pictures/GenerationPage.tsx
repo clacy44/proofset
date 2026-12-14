@@ -49,6 +49,7 @@ import {
 import { HeroSheet } from './HeroSheet'
 import { JobProgress } from '../jobs/JobProgress'
 import { PhotoroomSeparateButton, PhotoroomSeparateLine } from './PhotoroomSeparate'
+import { ProductPieces } from './ProductPieces'
 import { PHOTOROOM_WORDS, separateStartable } from './photoroomModel'
 import { usePhotoroom, type PhotoroomReadiness } from './usePhotoroom'
 import { separatedNotice, separating, usePhotoroomSeparation, type PhotoroomSeparation } from './usePhotoroomSeparation'
@@ -211,12 +212,17 @@ function PendingWell({ well }: { well: Well }) {
 }
 
 interface ProductBlockProps {
+  campaignId: string
   productId: string
   name: string
   media: ProductMedia | undefined
   waiting: ReadonlyMap<string, number>
   making: ReadonlySet<string>
   onOpen: (productId: string, well: Well, tab?: HeroTab) => void
+  /** Called after the product picture was replaced from the card, so the screen reads the campaign again. */
+  onChanged: () => void
+  /** How many reads of the campaign have ended, with an answer or a failure. */
+  settled: number
   /** The product whose flat picture is being split now, what came of the last split, and the way to ask for one. */
   splitting: string | undefined
   split: SplitResult | undefined
@@ -250,12 +256,15 @@ function SplitWhy({ split, offer }: { split: Exclude<SplitResult, { kind: 'done'
  * that holds one flat picture shows it across both places, with the two ways to make the layers.
  */
 function ProductBlock({
+  campaignId,
   productId,
   name,
   media,
   waiting,
   making,
   onOpen,
+  onChanged,
+  settled,
   splitting,
   split,
   onSplit,
@@ -423,6 +432,14 @@ function ProductBlock({
               <EmptyWell key={well} {...p} />
             )
           })}
+          <ProductPieces
+            campaignId={campaignId}
+            productId={productId}
+            productName={name}
+            product={assets.get(media?.productAssetId ?? '')}
+            settled={settled}
+            onChanged={onChanged}
+          />
           <span className="pb-join" aria-hidden="true" />
         </div>
       )}
@@ -463,7 +480,7 @@ function HistoryRow({ job, productName }: { job: JobSummary; productName: (id: s
 }
 
 function PicturesScreen() {
-  const { view, reload } = useCampaignFrame()
+  const { view, reload, campaignSettled } = useCampaignFrame()
   const campaign = view.campaign
   const campaignId = campaign.id
   const products = campaign.brief.products
@@ -576,12 +593,15 @@ function PicturesScreen() {
           {products.map((p) => (
             <ProductBlock
               key={p.id}
+              campaignId={campaignId}
               productId={p.id}
               name={p.name || 'Untitled product'}
               media={campaign.media[p.id]}
               waiting={waitingBy}
               making={making}
               onOpen={open}
+              onChanged={changed}
+              settled={campaignSettled}
               splitting={splitter.busy}
               split={splitter.result}
               onSplit={splitter.split}

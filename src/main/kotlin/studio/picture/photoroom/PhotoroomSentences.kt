@@ -38,8 +38,8 @@ const val PHOTOROOM_STILL_TOO_LARGE_SENTENCE = "The cut-out was still larger tha
 /** 502 photoroom_failed: Photoroom answered and the studio could not keep the cut-out, for a reason that is not one to quote. */
 const val PHOTOROOM_NOT_KEPT_SENTENCE = "Photoroom cut the picture out, but the studio could not save the cut-out, so it was not kept. $USED_ONE"
 
-/** The warning beside a cut-out that holds more than one thing: all of them are kept. */
-const val PHOTOROOM_SEVERAL_THINGS_SENTENCE = "Photoroom kept more than one thing in this photograph, and all of them are in the cut-out. If only one of them is the product, crop the photograph and try again."
+/** The warning beside a cut-out that holds more than one thing: all of them are kept, and the product's card can keep the largest. */
+const val PHOTOROOM_SEVERAL_THINGS_SENTENCE = "Photoroom kept more than one thing in this photograph, and all of them are in the cut-out. If only one of them is the product, press Keep only the largest on the product's card."
 
 /**
  * The sentence for a call that did not cut the picture out, in the studio's own words: the status and the code word are

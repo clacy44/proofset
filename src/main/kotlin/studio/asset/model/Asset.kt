@@ -24,6 +24,9 @@ data class Asset(
 /**
  * The asset's file is a trimmed cut-out; [x], [y] are its top-left corner in the canvas it was cut from; [ground] is
  * "#RRGGBB" of the color removed, or null when the source was already transparent or a service removed its background.
+ * [pieces] is how many separate things the cut-out holds (groups of solid pixels that touch nowhere, specks not counted). It is
+ * counted only for a cut-out built from a service's outline, and counted again on the file that is stored; for any other cut-out it
+ * is 1 and says nothing about the picture, as it is for a record written before the number existed.
  */
 @Serializable
 data class CutoutFacts(
@@ -31,7 +34,8 @@ data class CutoutFacts(
     val canvasHeight: Int,
     val x: Int,
     val y: Int,
-    val ground: String? = null
+    val ground: String? = null,
+    val pieces: Int = 1
 )
 
 @Serializable

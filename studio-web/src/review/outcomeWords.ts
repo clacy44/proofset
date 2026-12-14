@@ -38,6 +38,7 @@ export const CHECK_NAMES: Record<string, string> = {
   layout_finished: 'Layout adjustments',
   machine_translated: 'Machine translation',
   product_fidelity: 'Product accuracy',
+  product_pieces: 'Things in the product picture',
   generated_lettering: 'Lettering in generated pictures'
 }
 

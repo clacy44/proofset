@@ -36,6 +36,13 @@ export const rejectAsset = (assetId: string, o?: RequestOptions) =>
 export const cutOutAsset = (assetId: string, o?: RequestOptions) =>
   request<Asset>('POST', '/api/assets/' + seg(assetId) + '/cutout', undefined, o)
 
+/**
+ * Keeps only the largest thing of a cut-out that holds several: answers the new cut-out asset (201) and leaves the source as it was.
+ * A refusal (not a cut-out, or one thing already) is 422 cannot_cut_out, in a sentence fit to show. Nothing is sent to any service.
+ */
+export const keepLargestOfAsset = (assetId: string, o?: RequestOptions) =>
+  request<Asset>('POST', '/api/assets/' + seg(assetId) + '/cutout/largest', undefined, o)
+
 /** Turns a product's one photograph into a product and a backdrop in every format. 409 already_separate or no_hero, 422 cannot_cut_out. */
 export const separateProduct = (campaignId: string, productId: string, o?: RequestOptions) =>
   request<SeparateProductResponse>(

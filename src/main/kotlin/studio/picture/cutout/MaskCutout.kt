@@ -16,7 +16,8 @@ private const val SHAPE_TOLERANCE = 0.01
  * color. An answer of another size is drawn to the original's size first, and one of another shape (more than one
  * percent apart) is not used. An answer that is see-through in less than the share of a picture the studio counts as already
  * cut out is not used either, because a cut-out of the whole photograph is no cut-out. Specks are dropped as the studio's
- * own cut-out drops them; when the mask keeps more than one thing, all of them stay and the outcome says so.
+ * own cut-out drops them; when the mask keeps more than one thing, all of them stay, and the cut-out's facts and the
+ * outcome say how many things it holds.
  */
 fun cutOutWithMask(original: BufferedImage, answer: BufferedImage): MaskOutcome {
     if (!answer.colorModel.hasAlpha())
@@ -46,7 +47,10 @@ fun cutOutWithMask(original: BufferedImage, answer: BufferedImage): MaskOutcome 
         val p = (box.y + it / box.width) * w + box.x + it % box.width
         val a = (used[p] * 255).roundToInt()
 
-        if (a == 0) 0 else (a shl 24) or (colors[p] and 0xFFFFFF)
+        if (a == 0)
+            0
+        else
+            (a shl 24) or (colors[p] and 0xFFFFFF)
     }
     cut.setRGB(0, 0, box.width, box.height, pixels, 0, box.width)
 
@@ -55,10 +59,11 @@ fun cutOutWithMask(original: BufferedImage, answer: BufferedImage): MaskOutcome 
         canvasHeight = h,
         x = box.x,
         y = box.y,
-        ground = null
+        ground = null,
+        pieces = piecesOf(used, w, h)
     )
 
-    return MaskOutcome.Cut(CutOutcome.CutOut(cut, facts, plate = null), severalThings = !oneThing)
+    return MaskOutcome.Cut(CutOutcome.CutOut(cut, facts, plate = null), severalThings = facts.pieces > 1)
 }
 
 /** The pixels of [answer] at [w] by [h], drawn smoothly to that size when it has another. */
@@ -78,7 +83,8 @@ private fun maskAt(answer: BufferedImage, w: Int, h: Int): IntArray {
 /**
  * This cut-out made [s] times as large. The picture is drawn smoothly at its scaled size rounded down to whole pixels (at
  * least one), and the canvas and the corner are scaled and rounded down the same way, so that the box stays inside the
- * canvas. The ground is kept. A scaled cut-out lands where the full one would.
+ * canvas. The ground is kept. A scaled cut-out lands where the full one would. The number of pieces is copied, not counted again:
+ * a smooth shrink can close a narrow gap, so a caller that stores the result counts it with [recounted].
  */
 internal fun CutOutcome.CutOut.scaledBy(s: Double): CutOutcome.CutOut {
     val width = floor(cutout.width * s).toInt().coerceAtLeast(1)
@@ -94,7 +100,8 @@ internal fun CutOutcome.CutOut.scaledBy(s: Double): CutOutcome.CutOut {
         canvasHeight = floor(facts.canvasHeight * s).toInt(),
         x = floor(facts.x * s).toInt(),
         y = floor(facts.y * s).toInt(),
-        ground = facts.ground
+        ground = facts.ground,
+        pieces = facts.pieces
     )
 
     return CutOutcome.CutOut(scaled, scaledFacts, plate)

@@ -24,6 +24,7 @@ import io.github.clacy44.creative.studio.picture.cutout.cutOutWithMask
 import io.github.clacy44.creative.studio.picture.cutout.derivedProvenance
 import io.github.clacy44.creative.studio.picture.cutout.libraryCutoutDraft
 import io.github.clacy44.creative.studio.picture.cutout.readPicture
+import io.github.clacy44.creative.studio.picture.cutout.recounted
 import io.github.clacy44.creative.studio.picture.cutout.requireCutOutKind
 import io.github.clacy44.creative.studio.picture.cutout.scaledBy
 import io.github.clacy44.creative.studio.picture.model.PhotoroomCutoutAnswer
@@ -131,9 +132,8 @@ class PhotoroomCutout(
             is MaskOutcome.Unusable -> throw unusableAnswer(maskSentence(outcome.problem))
             is MaskOutcome.Cut -> outcome
         }
-        val warning = PHOTOROOM_SEVERAL_THINGS_SENTENCE.takeIf { cut.severalThings }
 
-        return withContext(Dispatchers.IO) { fitted(cut.made, answer, warning) }
+        return withContext(Dispatchers.IO) { fitted(cut.made, answer) }
     }
 
     /** The failure for an answer that was paid for and cannot be used; the log says only that it was unusable. */
@@ -195,19 +195,23 @@ class PhotoroomCutout(
 
     /**
      * The cut-out as a picture the library takes: at most 25 MB as a PNG. A larger one is made smaller, up to three times,
-     * because the library would refuse it and a paid result would be lost.
+     * because the library would refuse it and a paid result would be lost. A shrink can close a gap between two things, so the
+     * things are counted again on the picture that is kept, and the warning follows that number.
      */
-    private fun fitted(first: CutOutcome.CutOut, answer: PhotoroomAnswer, warning: String?): PhotoroomCut {
+    private fun fitted(first: CutOutcome.CutOut, answer: PhotoroomAnswer): PhotoroomCut {
         var made = first
 
         for (attempt in 1..FITTING_TRIES) {
             val png = encodePng(made.cutout)
 
-            if (png.size <= MAX_UPLOAD_BYTES)
+            if (png.size <= MAX_UPLOAD_BYTES) {
+                val warning = PHOTOROOM_SEVERAL_THINGS_SENTENCE.takeIf { made.facts.pieces > 1 }
+
                 return PhotoroomCut(made, inspectImage(png), answer.ms, answer.uncertainty, warning)
+            }
 
             if (attempt < FITTING_TRIES)
-                made = made.scaledBy(sqrt(MAX_UPLOAD_BYTES.toDouble() / png.size) * FITTING_MARGIN)
+                made = made.scaledBy(sqrt(MAX_UPLOAD_BYTES.toDouble() / png.size) * FITTING_MARGIN).recounted()
         }
 
         throw photoroomFailed(PHOTOROOM_STILL_TOO_LARGE_SENTENCE)

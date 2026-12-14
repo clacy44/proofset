@@ -215,6 +215,21 @@ button.pw:hover .pw-change {
   background: var(--vm);
 }
 
+/* Under the product picture of a cut-out that holds several things: one quiet line and a small button; a notice takes the full width. */
+.pw-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  min-width: 0;
+  padding: 0 var(--sp-1);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.pw-pieces-note {
+  grid-column: 1 / -1;
+}
+
 /* An empty well: a dashed frame, one sentence, and the ways to fill it. */
 .pw-frame {
   display: grid;
@@ -279,6 +294,18 @@ button.pw:hover .pw-change {
   }
   .pb-wells {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .pb-wells > .pw-product {
+    order: 1;
+  }
+  .pb-wells > .pw-pieces {
+    order: 2;
+  }
+  .pb-wells > .pw-pieces-note {
+    order: 3;
+  }
+  .pb-wells > .pw-backdrop {
+    order: 4;
   }
   .pb-join {
     display: none;

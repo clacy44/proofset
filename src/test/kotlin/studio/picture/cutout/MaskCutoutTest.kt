@@ -133,9 +133,8 @@ class MaskCutoutTest {
         val facts = cut.made.facts
         val picture = cut.made.cutout
 
-        for ((x, y) in listOf(30 to 30, 160 to 70)) {
+        for ((x, y) in listOf(30 to 30, 160 to 70))
             assertEquals(255, picture.alphaAt(x - facts.x, y - facts.y), "at $x, $y")
-        }
 
         assertEquals(18, facts.x)
         assertEquals(18, facts.y)
@@ -152,6 +151,59 @@ class MaskCutoutTest {
         assertEquals(18, facts.y)
         assertEquals(84, cut.made.cutout.width)
         assertEquals(64, cut.made.cutout.height)
+        assertEquals(1, facts.pieces)
+    }
+
+    @Test
+    fun `the facts of an answer that keeps one thing say one piece`() {
+        val cut = cutOf(cutOutWithMask(original(), answer(200, 100, listOf(60, 20, 80, 60))))
+
+        assertEquals(1, cut.made.facts.pieces)
+    }
+
+    @Test
+    fun `the facts of an answer that keeps two things of one size say two pieces`() {
+        val cut = cutOf(cutOutWithMask(original(), answer(200, 100, listOf(20, 20, 50, 60), listOf(120, 20, 50, 60))))
+
+        assertEquals(2, cut.made.facts.pieces)
+    }
+
+    @Test
+    fun `a small second thing is a piece and is said, although the first is the main thing`() {
+        val cut = cutOf(cutOutWithMask(original(), answer(200, 100, listOf(20, 10, 100, 80), listOf(150, 40, 12, 12))))
+
+        assertEquals(2, cut.made.facts.pieces)
+        assertTrue(cut.severalThings)
+        assertEquals(255, cut.made.cutout.alphaAt(156 - cut.made.facts.x, 46 - cut.made.facts.y), "the small thing is in the cut-out")
+    }
+
+    @Test
+    fun `a speck is not a piece`() {
+        val cut = cutOf(cutOutWithMask(original(), answer(200, 100, listOf(60, 20, 80, 60), listOf(10, 90, 2, 2))))
+
+        assertEquals(1, cut.made.facts.pieces)
+    }
+
+    @Test
+    fun `two things a pixel apart that merge when the picture is made smaller are stored as one`() {
+        val cut = cutOf(cutOutWithMask(original(), answer(200, 100, listOf(20, 20, 42, 40), listOf(63, 20, 40, 40))))
+        assertEquals(2, cut.made.facts.pieces, "control: one pixel of ground between the two things")
+
+        val smaller = cut.made.scaledBy(0.25)
+        assertEquals(2, smaller.facts.pieces, "scaling alone copies the number")
+
+        assertEquals(1, piecesOf(smaller.cutout), "control: the smaller picture holds one thing")
+        assertEquals(1, smaller.recounted().facts.pieces)
+    }
+
+    @Test
+    fun `two things far apart stay two when the picture is made smaller`() {
+        val cut = cutOf(cutOutWithMask(original(), answer(200, 100, listOf(20, 20, 42, 40), listOf(130, 20, 40, 40))))
+
+        val smaller = cut.made.scaledBy(0.25).recounted()
+
+        assertEquals(2, smaller.facts.pieces)
+        assertEquals(2, piecesOf(smaller.cutout))
     }
 
     @Test

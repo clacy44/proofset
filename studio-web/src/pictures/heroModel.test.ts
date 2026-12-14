@@ -210,7 +210,7 @@ describe('what a product holds', () => {
 describe('how a picture came to be', () => {
   const provenance = (origin: string, extra: object = {}) =>
     ({ origin, derivedFrom: [], placeholder: false, createdAt: '', ...extra }) as unknown as Asset['provenance']
-  const cutout = { canvasWidth: 1, canvasHeight: 1, x: 0, y: 0 }
+  const cutout = { canvasWidth: 1, canvasHeight: 1, x: 0, y: 0, pieces: 1 }
 
   it('names the provider of a generated picture, and says uploaded and cut from a photo as the stored origin says them', () => {
     expect(pictureOrigin({ kind: 'cutout', provenance: provenance('generated', { provider: 'gemini' }), cutout })).toBe(
@@ -279,7 +279,7 @@ describe('the Library part of a well', () => {
       id,
       kind,
       productId,
-      cutout: cut ? { canvasWidth: 1, canvasHeight: 1, x: 0, y: 0 } : undefined
+      cutout: cut ? { canvasWidth: 1, canvasHeight: 1, x: 0, y: 0, pieces: 1 } : undefined
     }) as unknown as Asset
 
   it('lists for the product the pictures already cut out first, then the others, each group in the library order', () => {

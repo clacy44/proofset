@@ -109,7 +109,7 @@ A third key, `PHOTOROOM_API_KEY`, is set in the Photoroom section of Settings li
 
 A product photograph is sent to Photoroom (`POST https://sdk.photoroom.com/v1/segment`) only when a person clicks **Separate with Photoroom** on a flat picture and the studio cannot cut the product out itself, or clicks **Cut out with Photoroom** beside a refusal of the studio's own cut-out. It is never sent automatically, in a batch or in the background.
 
-Each cut-out Photoroom makes uses one image of its account, and a refusal uses none. The photograph goes re-encoded, without its file name or metadata, and the studio keeps only the outline Photoroom draws, applied to the photograph's own pixels (`src/main/kotlin/studio/picture/photoroom/PhotoroomCutout.kt` : `cutOut`).
+Each cut-out Photoroom makes uses one image of its account, and a refusal uses none. The photograph goes re-encoded, without its file name or metadata, and the studio keeps only the outline Photoroom draws, applied to the photograph's own pixels (`src/main/kotlin/studio/picture/photoroom/PhotoroomCutout.kt` : `cutOut`). Photoroom keeps everything it reads as foreground, so a cut-out may hold more than one thing; the studio keeps all of them, warns when it does, and the product's card offers **Keep only the largest** to make a new cut-out of the biggest one in a single click. Whatever touches the biggest thing in the outline stays with it.
 
 With **Separate with Photoroom**, the photograph also goes to Gemini to draw the backdrop when a Gemini key is set. Photoroom says it does not keep the images it processes (https://docs.photoroom.com/getting-started/frequently-asked-questions.md).
 
