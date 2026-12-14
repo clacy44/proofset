@@ -624,7 +624,7 @@ class LayoutDirectedTest {
         assertTrue(sentence in again, "the repair holds the sentence")
         val aboutArrangement = repairs.drop(1).all { "This layout has the same arrangement as layout" in it }
         assertTrue(aboutArrangement, "a request after the repair asks about the arrangement")
-        assertFalse(refusal.data!!.getValue("final").jsonPrimitive.content.toBoolean())
+        assertFalse(refusal.data.getValue("final").jsonPrimitive.content.toBoolean())
         assertEquals(listOf(1, 2), job.events("layoutSaved").map { it.number("index") }.sorted(), "the repaired candidate 2 is its own and is saved")
     }
 

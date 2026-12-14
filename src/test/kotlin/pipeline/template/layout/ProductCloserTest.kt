@@ -54,6 +54,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
+
+private val defaultsWrittenJson = Json { encodeDefaults = true }
 
 /**
  * A window whose located product takes under 15 percent of its area is drawn closer on the product as the last step of the build, once everything over the picture is final ([closerCrop]): the least zoom, in the
@@ -469,7 +472,7 @@ class ProductCloserTest {
 
         val pack = veilLab[1].facts.heroSubject()
         assertEquals(false, checkNotNull(pack).scene)
-        assertTrue(!kotlinx.serialization.json.Json.encodeToString(HeroSubject.serializer(), pack).contains("scene"), "never written when false")
-        assertTrue(kotlinx.serialization.json.Json { encodeDefaults = true }.encodeToString(HeroSubject.serializer(), located).contains("\"scene\":true"), "written when true")
+        assertTrue(!Json.encodeToString(HeroSubject.serializer(), pack).contains("scene"), "never written when false")
+        assertTrue(defaultsWrittenJson.encodeToString(HeroSubject.serializer(), located).contains("\"scene\":true"), "written when true")
     }
 }

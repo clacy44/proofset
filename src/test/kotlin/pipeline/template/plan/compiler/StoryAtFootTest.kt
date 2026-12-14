@@ -116,16 +116,16 @@ class StoryAtFootTest {
             val logoOf = { scale: Double? -> assertNotNull(assertIs<PlanResult.Ok<Template>>(compilePlan(cornered.copy(storyLogoScale = scale), "corner")).value.story).logo }
             val plain = logoOf(null)
             val smaller = logoOf(0.8)
-            val at = { box: BoxSpec, name: String ->
+            val at = { box: BoxSpec ->
                 val x = evaluateLength(box.x, 1080.0, 1920.0)
                 val y = evaluateLength(box.y, 1080.0, 1920.0)
                 val w = evaluateLength(box.w, 1080.0, 1920.0)
                 val h = evaluateLength(box.h, 1080.0, 1920.0)
 
-                listOf(x, x + w / 2, x + w, y, y + h / 2, y + h).map { it.also { _ -> name } }
+                listOf(x, x + w / 2, x + w, y, y + h / 2, y + h)
             }
-            val was = at(plain, "was")
-            val now = at(smaller, "now")
+            val was = at(plain)
+            val now = at(smaller)
 
             val horizontal = when (corner) {
                 LogoCorner.TOP_LEFT, LogoCorner.BOTTOM_LEFT -> 0
@@ -155,7 +155,7 @@ class StoryAtFootTest {
         val photo = assertNotNull(atTop.picture).area
 
         assertTrue(isWindowAtFoot(tall), "positive control: the tall layout turned over has its photograph at the foot")
-        assertEquals(GRID, assertNotNull(atFoot.picture).area.y + atFoot.picture!!.area.h, "positive control: the story keeps the photograph at the foot where the field is not set")
+        assertEquals(GRID, assertNotNull(atFoot.picture).area.y + atFoot.picture.area.h, "positive control: the story keeps the photograph at the foot where the field is not set")
         assertEquals(0, photo.y, "the photograph is across the top")
         assertTrue(atTop.text.area.y >= photo.h, "and the words are under it")
         assertFalse("storyAtTop" in encodePlan(plan), "an absent field is never written")

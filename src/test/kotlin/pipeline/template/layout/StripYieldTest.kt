@@ -91,7 +91,7 @@ class StripYieldTest {
         val live = template("live-strideon-diagonal-surge")
         val strip = live.layouts.getValue(AspectClass.STRIP)
 
-        return live.copy(layouts = live.layouts + (AspectClass.STRIP to strip.copy(hero = strip.hero?.copy(box = strip.hero!!.box.copy(aspect = 1.0), mask = Mask(ShapeKind.ARCH)))))
+        return live.copy(layouts = live.layouts + (AspectClass.STRIP to strip.copy(hero = strip.hero?.copy(box = strip.hero.box.copy(aspect = 1.0), mask = Mask(ShapeKind.ARCH)))))
     }
 
     private fun Template.withoutEyebrow(): Template {

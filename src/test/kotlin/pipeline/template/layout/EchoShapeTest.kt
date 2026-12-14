@@ -25,6 +25,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 
+private val recordedJson = Json { ignoreUnknownKeys = true }
+
 /**
  * An echo of an arc seam repeats the seam's shape beside the seam: drawn on the ground's side it is three lines that read as curves, each bulging from its chord by at least a twentieth of its run, or it is
  * left out whole and told. The design is a recorded one: a split with a shallow arc edge, an echo and a fan of dots, the photograph on top in a skyscraper. At 120 by 600 and 160 by 600 the lines, cut to the
@@ -36,7 +38,7 @@ class EchoShapeTest {
     private val recorded = """{"name":"Warm Arc & Script","idea":"A curved split on warm cream with echo lines, dots, and a brush-script last line.","direction":{"arrangement":"split","photo":{"end":"start","square":"start","strip":"start","upright":"top","share":"regular","tone":"none"},"seam":{"shape":"arc","bulge":"out","depth":"shallow"},"riders":[{"kind":"echo","side":"ground","color":"secondary","weight":"thin","at":50,"length":80},{"kind":"dots","side":"ground","color":"accent","weight":"regular","at":30,"length":50}],"ground":"surface","type":{"set":"classic","align":"end","accent":"lastLine","accentFace":"script","size":"large","eyebrow":"upper"},"button":{"place":"column","shape":"pill","icon":"arrow","color":"accent"},"logo":{"size":"regular"},"badge":null}}"""
 
     private val template: Template = run {
-        val answer = Json { ignoreUnknownKeys = true }.decodeFromString<DirectedAnswer>(recorded)
+        val answer = recordedJson.decodeFromString<DirectedAnswer>(recorded)
         val campaign = DirectionCampaign(answer.name, answer.idea, PlanType.ORBIT, null, roleColorsOf(brand.tokens))
         val plan = mendPlan(expandDirection(answer.direction, campaign).plan).plan
 

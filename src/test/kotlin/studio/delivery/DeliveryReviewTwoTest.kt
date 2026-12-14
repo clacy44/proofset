@@ -126,7 +126,7 @@ class DeliveryReviewTwoTest {
             assertEquals(1, bodyOf(stub, 1).getValue("sent").jsonPrimitive.int)
             assertEquals(1, bodyOf(stub, 1).getValue("held").jsonPrimitive.int)
             assertEquals(1, job.result!!.getValue("delivered").jsonPrimitive.int)
-            assertEquals(1, job.result!!.getValue("held").jsonPrimitive.int)
+            assertEquals(1, job.result.getValue("held").jsonPrimitive.int)
             assertEquals(
                 listOf("${fixtureKey("b")} was held back: $HELD_BY_APPROVAL"),
                 job.events.filter { it.type == "warning" }.map { it.message }
@@ -161,7 +161,7 @@ class DeliveryReviewTwoTest {
         assertEquals(2, summary.getValue("sent").jsonPrimitive.int, "a was filed in the first run and counts, though its approval is gone")
         assertEquals(0, summary.getValue("held").jsonPrimitive.int)
         assertEquals(2, second.result!!.getValue("delivered").jsonPrimitive.int)
-        assertEquals(0, second.result!!.getValue("held").jsonPrimitive.int)
+        assertEquals(0, second.result.getValue("held").jsonPrimitive.int)
     }
 
     @Test

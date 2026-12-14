@@ -554,7 +554,7 @@ class StoryKeptTest {
 
             built.document.layers.filterIsInstance<Layer.Image>().first { it.slot == "hero" }.crop
         }
-        val unmeasured = plan.template.copy(story = plan.template.story?.copy(hero = plan.template.story?.hero?.copy(exact = false)))
+        val unmeasured = plan.template.copy(story = plan.template.story?.copy(hero = plan.template.story.hero?.copy(exact = false)))
 
         assertEquals(0.5 to 0.4, cropOf(plan.template).let { it.focusX to it.focusY }, "the anchor is the layer's own focus")
         assertTrue(cropOf(unmeasured).let { it.focusX to it.focusY } != (0.5 to 0.4), "control: the same focus not marked exact is moved clear of the seam by the builder")

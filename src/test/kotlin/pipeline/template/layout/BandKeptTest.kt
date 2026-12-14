@@ -23,6 +23,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 
+private val recordedJson = Json { ignoreUnknownKeys = true }
+
 /**
  * The band of a recorded design with a straight seam stays at every size once the picture rules have judged it. The words stand at the layout's own gap from the seam, which at the story,
  * the square and the widescreen is under 3 percent of the short side (31.9, 18.0 and 32.0 px against 32.4 px at the first two); a band lies flush with the seam, so it is no nearer the words than the seam is,
@@ -32,7 +34,7 @@ class BandKeptTest {
     private val brand = galleryBrands.first { it.id == "strideon" }
     private val recorded = """{"name": "Crisp Trail Split","idea": "Straight split on light surface with thin seam lines, heavy caps, and a lime last word.","direction": {"arrangement": "split","photo": {"end": "start","square": "start","upright": "top","share": "regular","tone": "none"},"seam": {"shape": "straight"},"riders": [{"kind": "band","side": "ground","color": "primary","weight": "thin"},{"kind": "outline","color": "secondary","weight": "thin"}],"ground": "surface","type": {"set": "caps","align": "start","accent": "lastWord","size": "large"},"button": {"place": "column","shape": "square","icon": "arrow","color": "accent"},"logo": {"size": "regular"},"badge": {"shape": "pill","color": "primary"}}}"""
 
-    private val expanded = Json { ignoreUnknownKeys = true }.decodeFromString<DirectedAnswer>(recorded).let {
+    private val expanded = recordedJson.decodeFromString<DirectedAnswer>(recorded).let {
         mendPlan(expandDirection(it.direction, DirectionCampaign(it.name, it.idea, PlanType.FULLBLEED)).plan).plan
     }
 

@@ -152,7 +152,7 @@ class LiveDesignSheetTest {
         val ownGround = ink?.takeIf { it.carriesGround }?.shares?.firstOrNull()?.color
         val inkNote = if (ink == null) "no ink" else (if (ink.carriesGround) "own ground " + "%06x".format(ownGround!!.rgb and 0xffffff) else "ink " + ink.shares.take(2).joinToString("/") { "%06x".format(it.color.rgb and 0xffffff) })
         val contrast = if (ownGround != null && flat != null) "own ground against the panel %.2f".format(flat.minOf { contrastRatio(ownGround, it) }) else "-"
-        val fill = (plate as? Layer.Shape)?.let { shape -> ((shape.fill as? Fill.Solid)?.color?.toString() ?: "gradient") + (shape.stroke?.let { " stroke " + it } ?: " no stroke") } ?: "-"
+        val fill = (plate as? Layer.Shape)?.let { shape -> ((shape.fill as? Fill.Solid)?.color ?: "gradient") + (shape.stroke?.let { " stroke " + it } ?: " no stroke") } ?: "-"
         val shapeNote = (plate as? Layer.Shape)?.let { p ->
             val ring = listOf(logo.x - p.x, logo.y - p.y, p.x + p.width - logo.x - logo.width, p.y + p.height - logo.y - logo.height)
             "SHAPE radius share %.2f".format(p.cornerRadius / p.height) + " plate %.0fx%.0f".format(p.width, p.height) + " ring l t r b " + ring.joinToString(" ") { "%.1f".format(it) } + " fill " + fill

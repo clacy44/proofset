@@ -209,7 +209,7 @@ class StoryBandsTest {
         assertTrue(builder.logoPlatedBySeating, "the second seating ran: head $head, logo ${logo.y} to ${logo.y + logo.height} x ${logo.x} w ${logo.width}, panel from ${panel?.y}, plate ${plate?.y}, needs plate ${builder.logoNeedsPlate}, layers ${document.layers.map { it.slot }}")
         assertTrue(plate != null, "the plate is drawn")
         assertTrue(panel != null && panel.y == top && logo.y + logo.height > panel.y, "the logo's box lies on the panel: logo ${logo.y} to ${logo.y + logo.height}, panel from ${panel?.y}")
-        assertTrue(plate!!.y >= head + floor - 0.5 && plate.y + plate.height <= foot - floor + 0.5, "the plate lies between the bands: ${plate.y} to ${plate.y + plate.height}")
+        assertTrue(plate.y >= head + floor - 0.5 && plate.y + plate.height <= foot - floor + 0.5, "the plate lies between the bands: ${plate.y} to ${plate.y + plate.height}")
 
         val control = recipe(panel = "page", reach = 5.0)
         assertTrue(!control.first.logoPlatedBySeating && control.second.layers.none { it.slot == "logo-plate" }, "control: with a panel the ink reads on, the logo is not seated again and has no plate")

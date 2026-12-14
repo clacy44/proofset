@@ -86,6 +86,6 @@ class WashFloorTest {
 
         assertTrue(contrastAt(swath, WASH_MIX_MAX) < LARGE_DEVICE_FLOOR, "positive control: the most mix is not seen")
         assertEquals(emptyList(), washes(document))
-        assertTrue(assertNotNull(document.origin?.washNote).startsWith("The wash is left out: at 50 percent"), document.origin?.washNote.toString())
+        assertTrue(assertNotNull(document.origin?.washNote).startsWith("The wash is left out: at 50 percent"), document.origin.washNote)
     }
 }

@@ -213,6 +213,6 @@ class DocumentBuildSubjectTest {
         println("rebuild for edited words: saved=${cropOf(edited)} restacked=${cropOf(restacked)} template=$plain zoom-told=${restacked.origin?.closerZoom}")
         assertTrue(restacked.layers.filterIsInstance<Layer.Text>().any { it.slot == "headline" && it.text.endsWith(" on every trail") }, "precondition: the words are the edited ones")
         assertEquals(cropOf(built), cropOf(restacked), "the picture does not move under an edit that did not touch it")
-        assertEquals(built.origin?.closerZoom, restacked.origin?.closerZoom, "and it still tells the zoom the closer drew")
+        assertEquals(built.origin.closerZoom, restacked.origin?.closerZoom, "and it still tells the zoom the closer drew")
     }
 }

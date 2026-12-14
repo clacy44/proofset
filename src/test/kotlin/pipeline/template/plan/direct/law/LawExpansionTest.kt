@@ -439,7 +439,7 @@ class LawExpansionTest {
                     assertEquals(a.text.area, b.text.area, "${name} ${shape} text")
                     assertEquals(a.legal.area, b.legal.area, "${name} ${shape} legal")
                     assertEquals(a.button.area, b.button.area, "${name} ${shape} button")
-                    assertTrue(b.picture!!.area.x + b.picture!!.area.w <= b.text.area.x, "${name} ${shape} the picture comes first")
+                    assertTrue(b.picture!!.area.x + b.picture.area.w <= b.text.area.x, "${name} ${shape} the picture comes first")
                     assertTrue(b.text.area.x + b.text.area.w <= b.button.area!!.x, "${name} ${shape} the button follows the words")
                 } else {
                     assertEquals(a.text.area.mirroredColumns(), b.text.area, "${name} ${shape} text")
@@ -1022,7 +1022,7 @@ class LawExpansionTest {
             val wasWide = checkNotNull(plain.picture).area.let { it.w > it.h }
             val besides = squareSetBeside(direction).isNotEmpty()
 
-            assertEquals(direction.arrangement == Arrangement.SPLIT && wasWide, besides, "${direction.arrangement} ${plain.picture?.area}")
+            assertEquals(direction.arrangement == Arrangement.SPLIT && wasWide, besides, "${direction.arrangement} ${plain.picture.area}")
 
             if (besides) {
                 set++
@@ -1053,7 +1053,7 @@ class LawExpansionTest {
 
                 assertEquals(resolved.ground, layout.background, label)
                 assertEquals(emptyList(), layout.panels, label)
-                assertEquals(PictureTone.NONE, layout.picture?.tone, label)
+                assertEquals(PictureTone.NONE, layout.picture.tone, label)
                 assertTrue(window.w < GRID || window.h < GRID, "${label}: the photograph is not the whole artboard")
                 assertTrue(!window.shares(layout.text.area) && !window.shares(layout.legal.area), "${label}: the words do not lie on the photograph")
                 assertTrue(layout.button.area?.let { !window.shares(it) } ?: true, "${label}: the button does not lie on the photograph")

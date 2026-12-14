@@ -339,7 +339,7 @@ class LawStoryRowsTest {
         assertNull(plan.storyRows, "the rows the top has")
         assertEquals(false, plan.storyAtFoot)
         assertNotNull(plan.storyCrop?.anchorX)
-        assertNotNull(plan.storyCrop?.anchorY)
+        assertNotNull(plan.storyCrop.anchorY)
         assertEquals(STORY_ANCHOR_NOTE, choice.line.footNote)
         assertNull(choice.line.meterNote)
     }

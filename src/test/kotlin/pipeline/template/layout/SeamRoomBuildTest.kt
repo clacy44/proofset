@@ -107,10 +107,10 @@ class SeamRoomBuildTest {
         assertTrue(roomKept(first, scaled(0.95), lines, short), "at 0.95 of its size the headline is kept")
         assertFalse(roomKept(first, scaled(0.85), lines, short), "at 0.85 it is refused")
 
-        val lost = second.copy(origin = second.origin?.copy(dropped = second.origin?.dropped.orEmpty() + DroppedSlot("subheadline", "no room", DropKind.NO_ROOM)))
+        val lost = second.copy(origin = second.origin?.copy(dropped = second.origin.dropped.orEmpty() + DroppedSlot("subheadline", "no room", DropKind.NO_ROOM)))
         assertFalse(roomKept(first, lost, lines, short), "a slot more left out is refused")
 
-        val noBadge = second.copy(origin = second.origin?.copy(dropped = second.origin?.dropped.orEmpty().filter { it.slot != "badge" }))
+        val noBadge = second.copy(origin = second.origin?.copy(dropped = second.origin.dropped.orEmpty().filter { it.slot != "badge" }))
         assertFalse(roomKept(first, noBadge, lines, short), "the badge that came back is a difference too: the same slots are required")
         assertFalse(roomKept(first, first, lines, short), "a build with no gain is refused")
     }
@@ -153,7 +153,7 @@ class SeamRoomBuildTest {
                     assertEquals(before, after, "$file $id: the limit copy is built as it was")
                 else {
                     assertTrue(roomKept(before, after, seamLinesOf(template, format), short), "$file $id: the limit copy got the room, so the guard must hold")
-                    assertEquals(before.origin?.dropped?.map { it.slot }, after.origin?.dropped?.map { it.slot }, "$file $id: the same slots")
+                    assertEquals(before.origin?.dropped?.map { it.slot }, after.origin.dropped.map { it.slot }, "$file $id: the same slots")
                 }
             }
         }
@@ -246,7 +246,7 @@ class SeamRoomBuildTest {
         val follows = maxOf(FOLLOW_GAP * short, FOLLOW_GAP_FLOOR_PX)
         assertTrue(gap >= follows - 0.5 && gap <= follows + 1.0, "the legal line stands under the button at $follows px: ${gap} px")
 
-        fun withDropped(entry: DroppedSlot) = second.copy(origin = second.origin?.copy(dropped = second.origin?.dropped.orEmpty() + entry))
+        fun withDropped(entry: DroppedSlot) = second.copy(origin = second.origin?.copy(dropped = second.origin.dropped.orEmpty() + entry))
 
         assertTrue(roomKept(first, withDropped(DroppedSlot("rider-1", STROKE_MOVED + "top right corner to the bottom right corner: it is not left out", DropKind.NO_ROOM)), lines, short), "a stroke moved to another corner is drawn")
         assertFalse(roomKept(first, withDropped(DroppedSlot("rider-1", "the seam's band was left out", DropKind.NO_ROOM)), lines, short), "control: a rider that is left out is a slot more")

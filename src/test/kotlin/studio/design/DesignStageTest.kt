@@ -634,6 +634,7 @@ class DesignStageTest {
         assertEquals("arch", app.campaigns.require(GOLDEN).templateId)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `a production keeps asking the others after the first design is saved and stops them when the budget is over`() = testApplication {
         val jobId = CompletableDeferred<String>()
