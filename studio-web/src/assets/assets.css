@@ -298,6 +298,10 @@
   height: 100%;
   display: block;
 }
+/* A picture drawn clear of any checker: whatever sits behind the thumbnail is its ground. */
+.athumb-clear {
+  background: none;
+}
 .ad-prev .athumb-alpha,
 .al-thumb .athumb-alpha,
 .ed-asset-thumb .athumb-alpha,

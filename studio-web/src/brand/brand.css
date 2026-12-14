@@ -76,8 +76,19 @@
 }
 .bk-logo {
   display: grid;
+  /* One column that is never wider than the tile. Left to size itself it is as wide as the widest unbroken line inside, which is
+     the Replace and Remove buttons side by side, and the picture box takes that width and grows taller with it (its height follows its width). */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr auto;
   gap: 2px;
+}
+/* Where subgrid is known the tiles of a row share their rows: the pictures, the names and the buttons line up even when one tile's buttons wrap. */
+@supports (grid-template-rows: subgrid) {
+  .bk-logo {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 2px;
+  }
 }
 .bk-logo-img {
   display: grid;
@@ -90,6 +101,10 @@
   color: var(--ink-3);
   font: 400 var(--fs-small) var(--f-ui);
 }
+/* A logo made for a dark background is shown on the page's own dark. */
+.bk-logo-img-dark {
+  background: var(--ink);
+}
 .bk-logo b {
   font: 600 var(--fs-ui) var(--f-ui);
 }
@@ -99,7 +114,9 @@
 }
 .bk-logo-a {
   display: flex;
-  align-self: end;
+  /* Replace and Remove are two lines when the tile is too narrow for both. */
+  flex-wrap: wrap;
+  align-self: start;
   gap: var(--sp-2);
   margin-top: var(--sp-2);
 }

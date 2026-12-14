@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { LogoVariant } from '../api/types'
 import { errorText } from '../shared/errors'
-import { Button, useToast } from '../ui'
+import { Button, cx, useToast } from '../ui'
 import { AssetThumb } from '../assets/AssetThumb'
 import { uploadWithProgress } from '../assets/upload'
 import { rememberAsset, useAssetsById } from '../assets/useAssets'
@@ -68,8 +68,12 @@ export function Logos({
           const asset = id ? assets.get(id) : undefined
           return (
             <div key={v.variant} className="bk-logo">
-              <div className="bk-logo-img">
-                {asset ? <AssetThumb asset={asset} fit="contain" decorative /> : <span>{id ? 'Missing' : 'None'}</span>}
+              <div className={cx('bk-logo-img', asset && v.onDark && 'bk-logo-img-dark')}>
+                {asset ? (
+                  <AssetThumb asset={asset} fit="contain" decorative clear />
+                ) : (
+                  <span>{id ? 'Missing' : 'None'}</span>
+                )}
               </div>
               <b>{v.label}</b>
               <small>{v.help ?? '\u00a0'}</small>

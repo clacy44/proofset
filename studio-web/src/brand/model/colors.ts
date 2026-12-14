@@ -23,12 +23,21 @@ export const COLOR_ROLES: readonly RoleInfo[] = [
 /** The label of a role, for the pairs listed under the colors. */
 const roleLabel = (role: ColorRole): string => COLOR_ROLES.find((r) => r.role === role)!.label
 
-/** The five versions of a logo. `help` is said only where the label alone leaves a question: a limit, or which background it is for. */
-export const LOGO_VARIANTS: readonly { variant: LogoVariant; label: string; help?: string; required?: boolean }[] = [
+/**
+ * The five versions of a logo. `help` is said only where the label alone leaves a question: a limit, or which background it is for.
+ * `onDark` marks the version made for a dark background: it is previewed on one, the others on a light one.
+ */
+export const LOGO_VARIANTS: readonly {
+  variant: LogoVariant
+  label: string
+  help?: string
+  required?: boolean
+  onDark?: boolean
+}[] = [
   { variant: 'primary', label: 'Primary logo', help: 'Required', required: true },
   { variant: 'secondary', label: 'Secondary logo' },
   { variant: 'mark', label: 'Logo mark' },
-  { variant: 'light', label: 'Light logo', help: 'On dark' },
+  { variant: 'light', label: 'Light logo', help: 'On dark', onDark: true },
   { variant: 'dark', label: 'Dark logo', help: 'On light' }
 ]
 
