@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.localize.localizedMessages
 import io.github.clacy44.creative.pipeline.model.InputProblem
 import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
+import io.github.clacy44.creative.studio.activity.instantOrNull
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.brand.store.BrandStore
@@ -144,8 +145,11 @@ class CampaignViews(
         )
     }
 
-    /** When the newest export of [campaign] was made; null when there is none. */
-    private fun newestExport(campaign: Campaign): Instant? = exports.list(campaign.id).mapNotNull { momentOf(it.createdAt) }.maxOrNull()
+    /**
+     * When the newest export of [campaign] was made; null when there is none. An export record that cannot be read is
+     * skipped: the time is only shown on a card, and the export pages still report the record's error.
+     */
+    private fun newestExport(campaign: Campaign): Instant? = exports.createdTimes(campaign.id).mapNotNull(::instantOrNull).maxOrNull()
 
     /**
      * A creative to stand for the campaign in lists: the first square social one that exists, else the first that
@@ -236,7 +240,7 @@ class CampaignViews(
         val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
         val stored = safely(fallback = null) { reviews.readReview(campaign.id, key) }
         val review = stored?.takeIf { it.countsFor(now) }
-        val changedAt = listOfNotNull(stored?.let { momentOf(it.reviewedAt) }, approval?.let { momentOf(it.approvedAt) }).maxOrNull()
+        val changedAt = listOfNotNull(stored?.let { instantOrNull(it.reviewedAt) }, approval?.let { instantOrNull(it.approvedAt) }).maxOrNull()
 
         return Cell(
             built = true,

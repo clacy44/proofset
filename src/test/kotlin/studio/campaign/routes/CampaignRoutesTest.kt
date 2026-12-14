@@ -986,6 +986,34 @@ class CampaignRoutesTest {
     }
 
     @Test
+    fun `an export record that cannot be read does not fail the list and leaves the readable exports`() = testApplication {
+        val app = seededApp(dir)
+        application { studioModule(app) }
+        app.exports.put(ExportRecord("exp_000000000001", "summer-refresh", "2026-12-07T09:00:00Z", ExportFormat.PNG, emptyList(), "a.zip"))
+        val damaged = dir.resolve("workspace/campaigns/summer-refresh/exports/exp_000000000002")
+        Files.createDirectories(damaged)
+        Files.writeString(damaged.resolve("export.json"), "{ not json")
+        summaryAt(app)
+
+        val response = client.get("/api/campaigns")
+        assertEquals(HttpStatusCode.OK, response.status)
+        val list = studioJson.decodeFromString<List<CampaignSummary>>(response.bodyAsText())
+        assertEquals("2026-12-07T09:00:00Z", list.first { it.id == "summer-refresh" }.updatedAt)
+    }
+
+    @Test
+    fun `the list is ordered by the time its cards show, newest first`() = testApplication {
+        val app = seededApp(dir)
+        application { studioModule(app) }
+        app.campaigns.write(app.campaigns.require("migasol-golden-mornings").copy(updatedAt = "2026-12-03T00:00:00Z"))
+        app.exports.put(ExportRecord("exp_000000000001", "summer-refresh", "2026-12-07T09:00:00Z", ExportFormat.PNG, emptyList(), "a.zip"))
+        summaryAt(app)
+
+        val list = studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns"))
+        assertEquals(listOf("summer-refresh", "migasol-golden-mornings"), list.map { it.id })
+    }
+
+    @Test
     fun `a campaign change later than every creative keeps the campaign's time`() {
         val app = seededApp(dir)
         val key = builtKey(app)

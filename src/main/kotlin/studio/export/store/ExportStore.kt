@@ -4,6 +4,7 @@ import io.github.clacy44.creative.studio.export.model.ExportRecord
 import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.childFolders
 import java.nio.file.Files
+import kotlinx.serialization.SerializationException
 
 /** campaigns/<id>/exports/<exportId>/export.json (ExportRecord) beside the exported files and the ZIP. */
 class ExportStore(private val ws: Workspace) {
@@ -32,6 +33,19 @@ class ExportStore(private val ws: Workspace) {
 
         return removed
     }
+
+    /**
+     * When each export of the campaign was made, as its record writes it. A record that cannot be decoded is left out, so
+     * one damaged file does not hide the others.
+     */
+    fun createdTimes(campaignId: String): List<String> =
+        childFolders(ws.resolve("campaigns", campaignId, "exports")).mapNotNull {
+            try {
+                ws.readJson<ExportRecord>(it.resolve("export.json"))?.createdAt
+            } catch (_: SerializationException) {
+                null
+            }
+        }
 
     /** The campaign's exports, newest first. */
     fun list(campaignId: String): List<ExportRecord> =

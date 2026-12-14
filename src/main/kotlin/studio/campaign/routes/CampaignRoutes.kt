@@ -7,6 +7,7 @@ import io.github.clacy44.creative.pipeline.model.InvalidInputException
 import io.github.clacy44.creative.pipeline.model.parseBrief
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.activity.instantOrNull
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.attachment
 import io.github.clacy44.creative.studio.api.badRequest
@@ -21,6 +22,7 @@ import io.github.clacy44.creative.studio.api.slug
 import io.github.clacy44.creative.studio.api.withBrandLock
 import io.github.clacy44.creative.studio.campaign.model.BriefFields
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.model.CampaignSummary
 import io.github.clacy44.creative.studio.campaign.model.CreateCampaignRequest
 import io.github.clacy44.creative.studio.campaign.model.DesignMode
 import io.github.clacy44.creative.studio.campaign.model.DuplicateCampaignRequest
@@ -106,8 +108,8 @@ fun Route.campaignRoutes(app: StudioApp) {
 
             val summaries = app.campaigns.all()
                 .filter { it.archived == archived }
-                .sortedWith(compareByDescending<Campaign> { it.updatedAt }.thenBy { it.id })
                 .map { app.campaignViews.summary(it) }
+                .sortedWith(compareByDescending<CampaignSummary> { instantOrNull(it.updatedAt) }.thenBy { it.id })
 
             call.respond(summaries)
         }
