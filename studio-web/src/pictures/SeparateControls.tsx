@@ -3,6 +3,7 @@ import type { ImageLayer } from '../api/types'
 import { isStandIn } from '../assets/kinds'
 import { useAssetsById } from '../assets/useAssets'
 import { JobProgress } from '../jobs/JobProgress'
+import { useEditorEnv } from '../editor/context'
 import { Button, Notice } from '../ui'
 import { CANNOT_SEPARATE } from '../editor/inspectors/pictureModel'
 import { useSeparate } from '../editor/inspectors/useSeparate'
@@ -19,6 +20,7 @@ import { usePhotoroom } from './usePhotoroom'
 export function SeparateControls({ layer, lead }: { layer: ImageLayer; lead: ReactNode }) {
   const { busy, why, jobId, separate, separateWithPhotoroom, finished, dismiss } = useSeparate()
   const photoroom = usePhotoroom()
+  const { campaign } = useEditorEnv()
   const picture = useAssetsById([layer.asset]).get(layer.asset)
   const standIn = !!picture && isStandIn(picture)
   const [sheet, setSheet] = useState(false)
@@ -60,6 +62,7 @@ export function SeparateControls({ layer, lead }: { layer: ImageLayer; lead: Rea
             state={photoroom.state}
             read={photoroom.read}
             backdropBy={photoroom.backdropBy}
+            briefProblems={campaign.briefIssues.length}
             standIn={standIn}
             onRetry={photoroom.retry}
             className="ed-hint"

@@ -95,13 +95,13 @@ class ModelSettingTest {
     }
 
     @Test
-    fun `a picture model that cannot be sent is not quoted and its problem says it is sent as it is`() {
+    fun `a picture model that cannot be sent is not quoted and its problem says it is not used`() {
         val shown = viewsOf("GEMINI_IMAGE_MODEL=Some Model\n").getValue("GEMINI_IMAGE_MODEL")
 
         assertNull(shown.value)
         assertNull(shown.effective)
         assertEquals(
-            "GEMINI_IMAGE_MODEL is set to something that is not a model name. It is sent as it is; replace it or reset it to the default.",
+            "GEMINI_IMAGE_MODEL is set to something that is not a model name, so this picture model is not used until the name is replaced or reset.",
             shown.problem
         )
     }

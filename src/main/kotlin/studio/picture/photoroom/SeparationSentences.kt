@@ -48,6 +48,15 @@ internal const val BACKDROP_START_SENTENCE = "Making the backdrop."
 /** The end of the backdrop stage when no picture provider is set up. */
 internal const val NO_DRAWER_SENTENCE = "No picture provider is set up, so the backdrop is a plain color for now."
 
+/** The end of the backdrop stage when the brief is not complete, so that no prompt can be written for a drawn backdrop. */
+internal const val BRIEF_INCOMPLETE_SENTENCE = "The creative brief is not complete yet, so the backdrop is a plain color for now."
+
+/** The start of the stage that uses the cut-out Photoroom made earlier from this photograph. */
+internal const val REUSING_SENTENCE = "Photoroom already cut this photograph out, and that cut-out is kept in the library."
+
+/** The end of the stage that uses the cut-out Photoroom made earlier from this photograph. */
+internal const val REUSED_SENTENCE = "The cut-out that Photoroom made earlier is used, so nothing is sent to Photoroom."
+
 /** The end of the backdrop stage after a provider failed to draw it. */
 internal const val PLAIN_AFTER_FAILURE_SENTENCE = "The backdrop is a plain color for now."
 

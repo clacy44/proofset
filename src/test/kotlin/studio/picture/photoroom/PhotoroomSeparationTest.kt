@@ -40,6 +40,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import java.io.IOException
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -119,6 +120,14 @@ class PhotoroomSeparationTest {
         assertEquals(HttpStatusCode.Accepted, response.status, response.bodyAsText())
 
         return response.bodyAsText().obj().getValue("jobId").jsonPrimitive.content
+    }
+
+    /** Sets both pictures of the scene product to other assets, as a person would while a job works. */
+    private fun plantPictures(app: StudioApp) {
+        val campaign = app.campaigns.require(SCENE_CAMPAIGN)
+        val planted = app.assets.all().filter { it.id != heroOf(app).id }.take(2).map { it.id }
+        val media = campaign.media.getValue(SCENE_PRODUCT).copy(productAssetId = planted[0], backdropAssetId = planted[1])
+        app.campaigns.write(campaign.copy(media = campaign.media + (SCENE_PRODUCT to media)))
     }
 
     private fun Job.result(name: String): String? = result?.get(name)?.jsonPrimitive?.content
@@ -483,6 +492,132 @@ class PhotoroomSeparationTest {
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals(PRODUCT_GONE_SENTENCE, job.error)
         assertEquals(0, stub.received.size)
+    }
+
+    @Test
+    fun `a photograph that Photoroom already cut out is not sent again, and the cut-out kept from the first job is used`() = testApplication {
+        lateinit var app: StudioApp
+        val planting = AtomicBoolean(true)
+        val stub = stubOf { if (planting.get()) plantPictures(app) }
+        app = sceneAppOf(stub)
+        application { studioModule(app) }
+        val untouched = app.campaigns.require(SCENE_CAMPAIGN).media
+
+        val first = app.awaitJob(client.startScene())
+
+        assertEquals(JobStatus.FAILED, first.status)
+        val kept = app.assets.all().single { it.kind == AssetKind.CUTOUT && it.provenance.provider == "photoroom" }
+        planting.set(false)
+        app.campaigns.write(app.campaigns.require(SCENE_CAMPAIGN).copy(media = untouched))
+
+        val second = app.awaitJob(client.startScene())
+
+        assertEquals(JobStatus.SUCCEEDED, second.status, second.error)
+        assertEquals(1, stub.received.size)
+        assertEquals(kept.id, second.result("productAssetId"))
+        assertEquals("photoroom", second.result("cutBy"))
+        assertEquals(1, app.assets.all().count { it.kind == AssetKind.CUTOUT && it.provenance.provider == "photoroom" })
+        assertEquals(kept.id, app.campaigns.require(SCENE_CAMPAIGN).media.getValue(SCENE_PRODUCT).productAssetId)
+        assertTrue(second.events.none { it.type == "providerCall" }, "nothing was sent, so no call is reported")
+        assertEquals(
+            "The cut-out that Photoroom made earlier is used, so nothing is sent to Photoroom.",
+            second.events.first { it.type == "stageFinished" && it.stage == "photoroom" }.message
+        )
+    }
+
+    @Test
+    fun `a cut-out that was rejected is not used again, and the photograph is sent once more`() = testApplication {
+        lateinit var app: StudioApp
+        val planting = AtomicBoolean(true)
+        val stub = stubOf { if (planting.get()) plantPictures(app) }
+        app = sceneAppOf(stub)
+        application { studioModule(app) }
+        val untouched = app.campaigns.require(SCENE_CAMPAIGN).media
+
+        app.awaitJob(client.startScene())
+        val kept = app.assets.all().single { it.kind == AssetKind.CUTOUT && it.provenance.provider == "photoroom" }
+        app.assets.modify(kept.id) { it.copy(status = AssetStatus.REJECTED) }
+        planting.set(false)
+        app.campaigns.write(app.campaigns.require(SCENE_CAMPAIGN).copy(media = untouched))
+
+        val second = app.awaitJob(client.startScene())
+
+        assertEquals(JobStatus.SUCCEEDED, second.status, second.error)
+        assertEquals(2, stub.received.size)
+        assertTrue(second.result("productAssetId") != kept.id, "the rejected cut-out is not the product's picture")
+    }
+
+    @Test
+    fun `a backdrop that was to be plain when the job was accepted stays plain when a picture provider is set up while it waits`() = testApplication {
+        val drawer = FakeGenerator(id = "gemini", usesReference = true)
+        val settings = ConcurrentHashMap(photoroomOnly)
+        val app = sceneAppOf(stubOf(), settings) { if (it == GeneratorName.GEMINI) drawer else FakeGenerator(id = it.flag) }
+        application { studioModule(app) }
+        val release = CompletableDeferred<Unit>()
+        val blockers = (0 until 2).map { app.jobRunner.submit(JobKind.PRODUCE, "block$it", buildJsonObject {}) { release.await(); null } }
+
+        val jobId = client.startScene()
+        settings[GEMINI_KEY_SETTING] = GEMINI_TEST_KEY
+        release.complete(Unit)
+        blockers.forEach { app.awaitJob(it.id) }
+        val job = app.awaitJob(jobId)
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals("plain", job.result("backdrop"))
+        assertNull(job.result("backdropBy"))
+        assertEquals(0, drawer.calls.get())
+        assertEquals(
+            "No picture provider is set up, so the backdrop is a plain color for now.",
+            job.events.first { it.type == "stageFinished" && it.stage == "backdrop" }.message
+        )
+    }
+
+    @Test
+    fun `a backdrop that was to be drawn when the job was accepted is not made plain without a word when the key is gone`() = testApplication {
+        val drawer = FakeGenerator(id = "gemini", usesReference = true)
+        val settings = ConcurrentHashMap(photoroomAndGemini)
+        val stub = stubOf()
+        val app = sceneAppOf(stub, settings) { if (it == GeneratorName.GEMINI) drawer else FakeGenerator(id = it.flag) }
+        application { studioModule(app) }
+        val release = CompletableDeferred<Unit>()
+        val blockers = (0 until 2).map { app.jobRunner.submit(JobKind.PRODUCE, "block$it", buildJsonObject {}) { release.await(); null } }
+
+        val jobId = client.startScene()
+        settings.remove(GEMINI_KEY_SETTING)
+        release.complete(Unit)
+        blockers.forEach { app.awaitJob(it.id) }
+        val job = app.awaitJob(jobId)
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(1, stub.received.size)
+        assertEquals(0, drawer.calls.get())
+        val warning = job.events.first { it.type == "warning" && it.stage == "backdrop" }
+        assertTrue(warning.message.startsWith("Gemini could not draw the backdrop: "), warning.message)
+        assertTrue(warning.message.endsWith("The cut-out is kept, and the backdrop is a plain color for now."), warning.message)
+        assertTrue(app.assets.all().any { it.id == job.result("productAssetId") }, "the cut-out is kept")
+        assertEquals("The backdrop is a plain color for now.", job.events.first { it.type == "stageFinished" && it.stage == "backdrop" }.message)
+    }
+
+    @Test
+    fun `with a brief that is not complete the backdrop is plain, said plainly, and no picture provider is called`() = testApplication {
+        val drawer = FakeGenerator(id = "gemini", usesReference = true)
+        val stub = stubOf()
+        val app = sceneAppOf(stub, photoroomAndGemini) { if (it == GeneratorName.GEMINI) drawer else FakeGenerator(id = it.flag) }
+        application { studioModule(app) }
+        val campaign = app.campaigns.require(SCENE_CAMPAIGN)
+        app.campaigns.write(campaign.copy(brief = campaign.brief.copy(message = "")))
+
+        val job = app.awaitJob(client.startScene())
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals("photoroom", job.result("cutBy"))
+        assertEquals("plain", job.result("backdrop"))
+        assertEquals(0, drawer.calls.get())
+        assertTrue(job.events.none { it.type == "warning" }, "no provider failed, so nothing is warned of")
+        assertEquals(
+            "The creative brief is not complete yet, so the backdrop is a plain color for now.",
+            job.events.first { it.type == "stageFinished" && it.stage == "backdrop" }.message
+        )
     }
 
     @Test

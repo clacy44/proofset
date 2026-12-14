@@ -62,12 +62,19 @@ export function heroBadge(asset: Asset | undefined): string {
   return ORIGIN_LABELS[origin] + ' ' + kind
 }
 
+/** A cut-out that Photoroom made from another picture: the same test the product card uses to say "Cut out by Photoroom". */
+const isPhotoroomCutout = (asset: Asset): boolean =>
+  asset.kind === 'cutout' &&
+  asset.provenance.provider === 'photoroom' &&
+  (asset.provenance.origin === 'derived' || asset.provenance.origin === 'edited')
+
 /**
  * Where a picture came from, in a few words for the Source row: "Uploaded", "Generated", "Generated · Stand-in", "Demo picture",
- * "Copy" (the original is named beside it by the pane), with the provider after a dot when one is recorded. It never prints
- * the provenance note, which is written for the pipeline.
+ * "Copy" (the original is named beside it by the pane), "Cut out by Photoroom" for a cut-out that Photoroom made, with the provider
+ * after a dot when one is recorded. It never prints the provenance note, which is written for the pipeline.
  */
 export function sourceLine(asset: Asset): string {
+  if (isPhotoroomCutout(asset)) return 'Cut out by Photoroom'
   const { origin, provider } = asset.provenance
   const base: Record<AssetOrigin, string> = {
     uploaded: 'Uploaded',
@@ -85,7 +92,8 @@ export function sourceLine(asset: Asset): string {
 }
 
 /** The word between the Source line and the picture it names: a copy is "of" its original, anything else was made "from" it. */
-export const sourceJoin = (asset: Asset): 'of' | 'from' => (asset.provenance.origin === 'derived' ? 'of' : 'from')
+export const sourceJoin = (asset: Asset): 'of' | 'from' =>
+  asset.provenance.origin === 'derived' && !isPhotoroomCutout(asset) ? 'of' : 'from'
 
 /** Provider and model in one phrase, or what is known of it. */
 export function providerLine(asset: Asset): string {

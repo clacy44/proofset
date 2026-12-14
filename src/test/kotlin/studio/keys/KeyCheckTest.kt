@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
@@ -50,6 +51,39 @@ class KeyCheckTest {
         val openai = openai(200, """{"object": "list", "data": []}""")
         assertEquals(KeyCheckOutcome.ACCEPTED, openai.outcome)
         assertEquals("OpenAI accepted this key. The check asked OpenAI which models the key can use; nothing was made.", openai.sentence)
+    }
+
+    /** The check of a key that the environment sets, which the studio did not save, answered by [answer]. */
+    private fun outside(key: ProviderKey, answer: suspend (ProviderKey, String) -> KeyReply): KeyCheckView = runBlocking {
+        val store = KeyStore(KeyFile(settingsFileWith(dir.resolve("settings/.env"), "A=1\n")), mapOf(key.setting to KEY_ONE), answer)
+
+        checkKey(store, key, listOf(KEY_ONE))
+    }
+
+    @Test
+    fun `a check of a key that is set outside Proofset never says it is saved, for each provider and each answer that tells nothing`() {
+        for (key in ProviderKey.entries) {
+            val tells = listOf(
+                "answered HTTP 500" to outside(key) { k, _ -> probeOf(k, HttpReply(500, "")) },
+                "is limiting" to outside(key) { k, _ -> probeOf(k, HttpReply(429, "")) },
+                "form Proofset does not read" to outside(key) { _, _ -> throw ImageGenerationException("a reply too large") },
+                "could not be reached" to outside(key) { _, _ -> error("no route") },
+                "did not answer" to outside(key) { _, _ -> throw SocketTimeoutException("slow") }
+            )
+
+            for ((part, view) in tells) {
+                assertFalse(view.sentence.contains("saved"), "${key.id}: ${view.sentence}")
+                assertTrue(view.sentence.contains("It is set outside Proofset."), "${key.id} ${part}: ${view.sentence}")
+            }
+        }
+    }
+
+    @Test
+    fun `a refusal of a key that is set outside Proofset says where to change it, and a saved key keeps its words`() {
+        val refused = outside(ProviderKey.OPENAI) { k, _ -> probeOf(k, HttpReply(401, "")) }
+
+        assertEquals("OpenAI refused this key. It is set outside Proofset: change the variable and restart Proofset.", refused.sentence)
+        assertEquals("OpenAI refused this key. It is saved: replace it or remove it.", openai(401, "").sentence)
     }
 
     private fun photoroom(status: Int, body: String) = check(ProviderKey.PHOTOROOM) { key, _ -> probeOf(key, HttpReply(status, body)) }

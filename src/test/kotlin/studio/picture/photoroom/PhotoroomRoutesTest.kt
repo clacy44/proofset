@@ -14,14 +14,17 @@ import io.github.clacy44.creative.studio.keys.CapturedLogs
 import io.github.clacy44.creative.studio.keys.assertNoPiece
 import io.github.clacy44.creative.studio.picture.model.PhotoroomCutoutAnswer
 import io.github.clacy44.creative.studio.pngBytes
+import io.github.clacy44.creative.studio.production.awaitJob
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.github.clacy44.creative.studio.workspace.replaceFile
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import java.io.IOException
 import java.nio.file.Path
@@ -35,12 +38,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
@@ -52,6 +57,12 @@ private const val JPEG_START = "\u00FF\u00D8\u00FF"
 
 /** How long the stub of a slow answer waits, so that a second request arrives while the first is still being answered. */
 private const val SLOW_ANSWER_MS = 700L
+
+/** The campaign whose product's photograph is a scene, which the studio's own cut-out refuses. */
+private const val SCENE_CAMPAIGN = "summer-refresh"
+
+/** What the Photoroom routes refuse a request from another page with. */
+private const val PHOTOROOM_REFUSAL = "A photograph can be sent to Photoroom only from the studio's own pages."
 
 @Tag("slow")
 class PhotoroomRoutesTest {
@@ -306,6 +317,84 @@ class PhotoroomRoutesTest {
         assertEquals(before, app.assets.all().size)
         assertFalse(logs.text.contains("the disk said no"), "the text of the failure is not logged")
         assertNoPiece(logs.text, "the log", PHOTOROOM_TEST_KEY)
+    }
+
+    @Test
+    fun `both Photoroom routes refuse a request that another page could have made, and send nothing`() = testApplication {
+        val stub = cutting()
+        val app = photoroomApp(dir, stub)
+        val scene = app.photographOf()
+        photoSize = app.sizeOf(scene)
+        application { studioModule(app) }
+        val urls = listOf(
+            "/api/assets/${scene.id}/cutout/photoroom",
+            "/api/campaigns/$SCENE_CAMPAIGN/products/${scene.productId}/separate/photoroom"
+        )
+        val before = app.assets.all().size
+
+        for (url in urls) {
+            val unlike = client.post(url) { header("Sec-Fetch-Site", "none") }
+            assertEquals(PHOTOROOM_REFUSAL, assertError(unlike, HttpStatusCode.Forbidden, "forbidden").getValue("message").jsonPrimitive.content)
+
+            for (origin in listOf("http://evil.example", "https://localhost", "http://localhost:1", "null", "http://127.0.0.1")) {
+                val foreign = client.post(url) { header(HttpHeaders.Origin, origin) }
+                assertEquals(PHOTOROOM_REFUSAL, assertError(foreign, HttpStatusCode.Forbidden, "forbidden").getValue("message").jsonPrimitive.content)
+            }
+
+            assertError(client.post("$url?key=1"), HttpStatusCode.BadRequest, "bad_request")
+        }
+
+        assertEquals(0, stub.received.size)
+        assertEquals(before, app.assets.all().size)
+        assertEquals(emptyList(), app.jobRunner.active(SCENE_CAMPAIGN))
+    }
+
+    @Test
+    fun `an ordinary request from the page passes both Photoroom routes, and no answer is kept by a cache`() = testApplication {
+        val stub = cutting()
+        val app = photoroomApp(dir, stub)
+        val scene = app.photographOf()
+        photoSize = app.sizeOf(scene)
+        application { studioModule(app) }
+
+        val cut = client.post("/api/assets/${scene.id}/cutout/photoroom") {
+            header(HttpHeaders.Origin, "http://localhost")
+            header("Sec-Fetch-Site", "same-origin")
+        }
+
+        assertEquals(HttpStatusCode.Created, cut.status, cut.bodyAsText())
+        assertEquals("no-store", cut.headers[HttpHeaders.CacheControl])
+
+        val separate = client.post("/api/campaigns/$SCENE_CAMPAIGN/products/${scene.productId}/separate/photoroom") {
+            header(HttpHeaders.Origin, "http://localhost")
+            header("Sec-Fetch-Site", "same-origin")
+        }
+
+        assertEquals(HttpStatusCode.Accepted, separate.status, separate.bodyAsText())
+        assertEquals("no-store", separate.headers[HttpHeaders.CacheControl])
+        app.jobRunner.active(SCENE_CAMPAIGN).forEach { app.awaitJob(it.id) }
+    }
+
+    @Test
+    fun `a send that is cancelled while Photoroom works still keeps the cut-out that was paid for`() = testApplication {
+        val stub = stubOf { (w, h) -> PhotoroomReply(200, answerPng(w, h), delayMs = SLOW_ANSWER_MS) }
+        val app = photoroomApp(dir, stub)
+        val scene = app.photographOf()
+        photoSize = app.sizeOf(scene)
+        val before = app.assets.all().size
+
+        coroutineScope {
+            val running = launch { app.photoroomCutout.sendingOnce(scene) { app.photoroomCutout.cutOutAndSave(scene) } }
+
+            while (stub.received.isEmpty())
+                delay(10.milliseconds)
+
+            running.cancelAndJoin()
+        }
+
+        assertEquals(1, stub.received.size)
+        assertEquals(before + 1, app.assets.all().size)
+        assertTrue(app.assets.all().any { it.kind == AssetKind.CUTOUT && it.provenance.provider == "photoroom" })
     }
 
     /** The refusal the cut-out core makes of the answer that [reply] gives, after checking that it made no asset. */

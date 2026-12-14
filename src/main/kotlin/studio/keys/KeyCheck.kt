@@ -51,7 +51,7 @@ suspend fun checkKey(store: KeyStore, key: ProviderKey, held: Collection<String>
     if (!usableKey(value))
         throw conflict("key_unusable", "The ${key.label} key has a character a key cannot have, so it cannot be sent to check it. Replace it.")
 
-    val verdict = verdictOf(probe, key, value)
+    val verdict = verdictOf(probe, key, value, store.fromEnvironment(key.setting))
     serverLog.info(
         "Checked the {} key: {}{}.",
         key.label,
@@ -71,72 +71,79 @@ suspend fun checkKey(store: KeyStore, key: ProviderKey, held: Collection<String>
  * What asking [probe] came to: a reply is judged, and a timeout, a reply that is too large and no reply are each their
  * own sentence.
  */
-private suspend fun verdictOf(probe: KeyProbe, key: ProviderKey, value: String): Verdict = try {
+private suspend fun verdictOf(probe: KeyProbe, key: ProviderKey, value: String, outside: Boolean): Verdict = try {
     val reply = withTimeoutOrNull(KEY_CHECK_TIMEOUT) { probe(key, value) }
 
     when {
-        reply == null -> timedOut(key)
-        reply.noReply -> unreached(key)
-        else -> judged(key, reply)
+        reply == null -> timedOut(key, outside)
+        reply.noReply -> unreached(key, outside)
+        else -> judged(key, reply, outside)
     }
 } catch (e: CancellationException) {
     throw e
 } catch (_: SocketTimeoutException) {
-    timedOut(key)
+    timedOut(key, outside)
 } catch (_: ImageGenerationException) {
-    unreadable(key)
+    unreadable(key, outside)
 } catch (e: Exception) {
     serverLog.warn("Checking the {} key failed with {}.", key.label, e.javaClass.simpleName)
-    unreached(key)
+    unreached(key, outside)
 }
 
-/** The verdict for a provider that did not answer within the time allowed: the key was not checked, and it is saved. */
-private fun timedOut(key: ProviderKey) =
+/** What a sentence says of where the key is kept: set outside Proofset (by an environment variable) when [outside], else saved. */
+private fun kept(outside: Boolean) = if (outside) "It is set outside Proofset." else "It is saved."
+
+/** The verdict for a provider that did not answer within the time allowed: the key was not checked, and where it is kept is said. */
+private fun timedOut(key: ProviderKey, outside: Boolean) =
     Verdict(
         KeyCheckOutcome.UNANSWERED,
-        "${key.label} did not answer in ${KEY_CHECK_TIMEOUT.inWholeSeconds} s, so the key was not checked. It is saved."
+        "${key.label} did not answer in ${KEY_CHECK_TIMEOUT.inWholeSeconds} s, so the key was not checked. ${kept(outside)}"
     )
 
-/** The verdict for a provider that could not be reached at all: the key was not checked, and it is saved. */
-private fun unreached(key: ProviderKey) =
+/** The verdict for a provider that could not be reached at all: the key was not checked, and where it is kept is said. */
+private fun unreached(key: ProviderKey, outside: Boolean) =
     Verdict(
         KeyCheckOutcome.UNANSWERED,
-        "${key.label} could not be reached, so the key was not checked. It is saved. Check the internet connection."
+        "${key.label} could not be reached, so the key was not checked. ${kept(outside)} Check the internet connection."
     )
 
-/** The verdict for an answer in a form the studio does not read: the key was not checked, and it is saved. */
-private fun unreadable(key: ProviderKey, status: Int? = null) =
+/** The verdict for an answer in a form the studio does not read: the key was not checked, and where it is kept is said. */
+private fun unreadable(key: ProviderKey, outside: Boolean, status: Int? = null) =
     Verdict(
         KeyCheckOutcome.UNANSWERED,
-        "${key.label} answered in a form Proofset does not read, so the key was not checked. It is saved.",
+        "${key.label} answered in a form Proofset does not read, so the key was not checked. ${kept(outside)}",
         status
     )
 
 /** The verdict on a [reply] that has a status: accepted, refused, limited, or one that tells nothing. */
-private fun judged(key: ProviderKey, reply: KeyReply): Verdict {
+private fun judged(key: ProviderKey, reply: KeyReply, outside: Boolean): Verdict {
     if (reply.status == 200)
-        return if (reply.listed) accepted(key, reply) else unreadable(key = key, status = 200)
+        return if (reply.listed) accepted(key, reply) else unreadable(key = key, outside = outside, status = 200)
 
     val code = reply.codeWord
 
     return when {
         refuses(key, reply) -> Verdict(
             KeyCheckOutcome.REFUSED,
-            "${key.label} refused this key${code?.let { " ($it)" }.orEmpty()}. It is saved: replace it or remove it.${emptyAccountHint(key)}",
+            "${key.label} refused this key${code?.let { " ($it)" }.orEmpty()}. ${refusedKeptSentence(outside)}${emptyAccountHint(key)}",
             reply.status
         )
         reply.rateLimited -> Verdict(
             outcome = KeyCheckOutcome.UNANSWERED,
-            sentence = "${key.label} is limiting this account right now (HTTP 429${code?.let { ", $it" }.orEmpty()}), so the key was not checked. It is saved.",
+            sentence = "${key.label} is limiting this account right now (HTTP 429${code?.let { ", $it" }.orEmpty()}), so the key was not checked. ${kept(outside)}",
             status = 429
         )
         else -> Verdict(
             KeyCheckOutcome.UNANSWERED,
-            "${key.label} answered HTTP ${reply.status}${code?.let { " ($it)" }.orEmpty()}, so this check could not tell whether the key works. It is saved.",
+            "${key.label} answered HTTP ${reply.status}${code?.let { " ($it)" }.orEmpty()}, so this check could not tell whether the key works. ${kept(outside)}",
             reply.status
         )
     }
 }
+
+/** What a refusal says of the key it refused: a saved key can be replaced or removed here, one set outside Proofset only where it is set. */
+private fun refusedKeptSentence(outside: Boolean) =
+    if (outside) "It is set outside Proofset: change the variable and restart Proofset." else "It is saved: replace it or remove it."
 
 /**
  * The verdict for a provider that accepted the key: Gemini and OpenAI listed their models for it, and Photoroom read out

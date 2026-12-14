@@ -93,7 +93,7 @@ fun ModelSetting.readProblem(): String {
         isThinking() -> "$setting is set to a word that is not low, medium, high or xhigh, so $label cannot write designs until an effort is chosen here."
         this == ModelSetting.GEMINI_LANGUAGE || this == ModelSetting.OPENAI_LANGUAGE ->
             "$setting is set to something that is not a model name, so this model is not asked until the name is replaced or reset."
-        else -> "$setting is set to something that is not a model name. It is sent as it is; replace it or reset it to the default."
+        else -> "$setting is set to something that is not a model name, so this picture model is not used until the name is replaced or reset."
     }
 }
 

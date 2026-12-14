@@ -3,7 +3,8 @@
  *
  * Only what the events carried is counted. A providerCall of a model has "ms" (measured), and "kind" when the call was a layout call;
  * token fields are summed only when a call reported them. A call that the placeholder generator answered (placeholder: true) called no model:
- * it is named as a stand-in and is never counted as a request, nor its time. No price is shown, because the events hold none.
+ * it is named as a stand-in and is never counted as a request, nor its time. A call to Photoroom is a service and not a model: it is told
+ * apart as pictures sent, and is not counted as a request, nor its time or tokens. No price is shown, because the events hold none.
  */
 import type { JobEvent, JsonValue } from '../api/types'
 import { formatElapsed } from './jobView'
@@ -38,6 +39,9 @@ export interface JobFacts {
   failed: number
   /** Calls the placeholder answered: no model was called. */
   standIns: number
+  /** Pictures sent to Photoroom, which is a service and not a model, and how many of those calls failed. */
+  photoroom: number
+  photoroomFailed: number
   /** The measured time of all model requests together, and of the longest one. Undefined when there was none. */
   totalMs?: number
   longestMs?: number
@@ -77,6 +81,8 @@ export function foldFacts(events: readonly JobEvent[]): JobFacts {
     requests: {},
     failed: 0,
     standIns: 0,
+    photoroom: 0,
+    photoroomFailed: 0,
     tokens: {},
     tokenCalls: 0,
     heroes: { reused: 0, generated: 0, standIns: 0 }
@@ -90,6 +96,11 @@ export function foldFacts(events: readonly JobEvent[]): JobFacts {
     if (e.type === 'providerCall') {
       if (data.placeholder === true) {
         facts.standIns += 1
+        continue
+      }
+      if (data.provider === 'photoroom') {
+        facts.photoroom += 1
+        if (data.ok === false) facts.photoroomFailed += 1
         continue
       }
       const kind = kindOf(data)
@@ -167,6 +178,10 @@ export function workLines(facts: JobFacts): string[] {
     const source =
       facts.tokenCalls === requests ? 'Tokens' : 'Tokens, from ' + facts.tokenCalls + ' of ' + requests + ' requests'
     lines.push('Asked the model for ' + asked + failed + time + (tokens ? '. ' + source + ': ' + tokens : '') + '.')
+  }
+  if (facts.photoroom > 0) {
+    const failed = facts.photoroomFailed > 0 ? '; ' + facts.photoroomFailed + ' of them failed' : ''
+    lines.push('Sent ' + count(facts.photoroom, ['picture', 'pictures']) + ' to Photoroom' + failed + '.')
   }
   if (facts.standIns > 0) {
     lines.push(

@@ -112,6 +112,16 @@ describe('the line that says where the photograph goes', () => {
     )
   })
 
+  it('says the backdrop is a plain color because the brief is not complete, whatever provider is set up', () => {
+    expect(separateLine('ready', 'Gemini', false, 'known', 2)).toBe(
+      first + '; the backdrop is then a plain color, because the creative brief is not complete yet.'
+    )
+    expect(separateLine('ready', 'Gemini', false, 'known', 0)).toBe(
+      first + ', and then to Gemini to draw the backdrop without the product.'
+    )
+    expect(separateLine('ready', undefined, false, 'known', 2)).toBe(first + '; the backdrop is then a plain color.')
+  })
+
   it('says the backdrop is a plain color when no provider takes a photograph', () => {
     expect(separateLine('ready', undefined, false, 'known')).toBe(first + '; the backdrop is then a plain color.')
   })

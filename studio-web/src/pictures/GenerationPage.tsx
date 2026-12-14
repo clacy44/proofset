@@ -223,6 +223,8 @@ interface ProductBlockProps {
   onSplit: (productId: string) => void
   /** Whether a photograph can be sent to Photoroom, and the separations of this campaign's products with it. */
   photoroom: PhotoroomReadiness
+  /** How many things the campaign's brief still needs, which the line under the Photoroom button says a backdrop needs none of. */
+  briefProblems: number
   separation: PhotoroomSeparation
   onSeparated: (productId: string, job: Job) => void
 }
@@ -258,6 +260,7 @@ function ProductBlock({
   split,
   onSplit,
   photoroom,
+  briefProblems,
   separation,
   onSeparated
 }: ProductBlockProps) {
@@ -369,6 +372,7 @@ function ProductBlock({
               state={photoroom.state}
               read={photoroom.read}
               backdropBy={photoroom.backdropBy}
+              briefProblems={briefProblems}
               standIn={standIn}
               onRetry={photoroom.retry}
             />
@@ -582,6 +586,7 @@ function PicturesScreen() {
               split={splitter.result}
               onSplit={splitter.split}
               photoroom={photoroom}
+              briefProblems={view.briefProblems.length}
               separation={separation}
               onSeparated={(id, job) => void separated(id, job)}
             />

@@ -1,6 +1,8 @@
 /**
  * The studio API: Photoroom, the outside service that removes a photograph's background. A photograph leaves this computer
- * only through the two requests here, each sent on one click; the studio tries its own cut-out first where it can.
+ * only through the two requests here, each sent on one click. Cutting one picture out sends that picture to Photoroom as asked,
+ * with no cut-out of the studio's own tried first; separating a product's photograph tries the studio's own cut-out first and
+ * sends the photograph to Photoroom only when the studio refuses.
  */
 import type { Asset, JobStarted } from './types'
 import { type RequestOptions, request, seg } from './http'

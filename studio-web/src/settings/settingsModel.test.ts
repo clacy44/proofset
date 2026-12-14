@@ -67,7 +67,9 @@ describe('what the dialog says about a key', () => {
 
   it('says what each key is used for', () => {
     expect(usageLine('gemini')).toBe('Designs, translations and pictures made with Gemini use this key.')
-    expect(usageLine('openai')).toBe('Pictures made with OpenAI use this key.')
+    expect(usageLine('openai')).toBe(
+      'Pictures made with OpenAI, designs when OpenAI writes them, and the list of OpenAI models in Settings use this key.'
+    )
     expect(usageLine('photoroom')).toBe(
       'Cut-outs made with Photoroom use this key; each uses one image of the Photoroom account, and Check uses none.'
     )
@@ -135,7 +137,7 @@ describe('what the dialog says about a key', () => {
       keep: 'Keep it'
     })
     expect(removeSheet(OPENAI).body).toBe(
-      'Pictures made with OpenAI stop until a key is added again. Jobs that are running now finish with the key they started with.'
+      'Pictures made with OpenAI, designs when OpenAI writes them, and the list of OpenAI models stop until a key is added again. Jobs that are running now finish with the key they started with.'
     )
     expect(removeSheet(PHOTOROOM).body).toBe(
       'Cut-outs with Photoroom stop until a key is added again. A separation that has not sent its photograph yet stops, and nothing is sent.'

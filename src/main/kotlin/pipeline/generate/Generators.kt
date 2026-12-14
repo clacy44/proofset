@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.generate
 
 import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_IMAGE_MODEL
 import io.github.clacy44.creative.pipeline.generate.gemini.geminiImageGenerator
+import io.github.clacy44.creative.pipeline.generate.gemini.isModelId
 import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_IMAGE_MODEL
 import io.github.clacy44.creative.pipeline.generate.openai.openAiImageGenerator
 import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
@@ -24,7 +25,9 @@ enum class GeneratorName(val flag: String) { GEMINI("gemini"), OPENAI("openai"),
 /**
  * Picks the image generator for a run. [name] is the generator the person chose, or null when none was chosen, in which
  * case Gemini is used if its key is set in [env], else OpenAI if its key is set, else the placeholder. [env] is a
- * parameter so tests can fake it. Throws [IllegalArgumentException] when a provider is asked for without its key.
+ * parameter so tests can fake it. Throws [IllegalArgumentException] when a provider is asked for without its key, or when
+ * the setting that names its picture model holds what is not a model name (the name is never sent as it is, and the message
+ * does not quote it).
  */
 fun chooseGenerator(name: GeneratorName?, env: Map<String, String>): ImageGenerator = when (name) {
     GeneratorName.GEMINI -> gemini(env) ?: missingKey(GEMINI_KEY_SETTING, name)
@@ -40,12 +43,21 @@ private fun missingKey(variable: String, name: GeneratorName): Nothing =
 
 private fun gemini(env: Map<String, String>): ImageGenerator? {
     val key = nonBlank(env, GEMINI_KEY_SETTING) ?: return null
-    return geminiImageGenerator(key, nonBlank(env, GEMINI_IMAGE_MODEL_SETTING) ?: DEFAULT_GEMINI_IMAGE_MODEL)
+    return geminiImageGenerator(key, imageModel(env, GEMINI_IMAGE_MODEL_SETTING, DEFAULT_GEMINI_IMAGE_MODEL))
 }
 
 private fun openAi(env: Map<String, String>): ImageGenerator? {
     val key = nonBlank(env, OPENAI_KEY_SETTING) ?: return null
-    return openAiImageGenerator(key, nonBlank(env, OPENAI_IMAGE_MODEL_SETTING) ?: DEFAULT_OPENAI_IMAGE_MODEL)
+    return openAiImageGenerator(key, imageModel(env, OPENAI_IMAGE_MODEL_SETTING, DEFAULT_OPENAI_IMAGE_MODEL))
+}
+
+/** The model the setting called [setting] names, its blanks left off, or [default] when it names none; a name that cannot be sent is refused. */
+private fun imageModel(env: Map<String, String>, setting: String, default: String): String {
+    val named = env[setting]?.trim()?.takeIf { it.isNotEmpty() } ?: return default
+
+    require(isModelId(named)) { "$setting is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most" }
+
+    return named
 }
 
 private fun nonBlank(env: Map<String, String>, name: String): String? = env[name]?.takeIf { it.isNotBlank() }

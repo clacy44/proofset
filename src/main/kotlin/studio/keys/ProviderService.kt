@@ -60,8 +60,8 @@ class ProviderService(
 
     /**
      * The image providers: whether each is usable (its key is set; the key itself is never reported), its model, and
-     * what it can do. A model name that holds a key, or a piece of one, is not reported (the picture model, the layout model
-     * and the design model alike): the list is sent as it is.
+     * what it can do. A model name that cannot be sent, or that holds a key or a piece of one, is not reported (the picture
+     * model, the layout model and the design model alike): the list is sent as it is.
      */
     fun providers(): List<ProviderInfo> {
         val geminiKey = setting(GEMINI_KEY_SETTING)
@@ -113,17 +113,18 @@ class ProviderService(
     }
 
     /**
-     * The picture model the setting called [name] holds, or [default] when it holds none; null when what it holds is a key
-     * in [secrets], or a piece of one.
+     * The picture model the setting called [name] holds (its blanks left off), or [default] when it holds none; null when
+     * what it holds is not a model name that can be sent, or is a key in [secrets] or a piece of one. This is the name the
+     * generator is built with, so it is what the next picture call uses.
      */
     private fun pictureModel(name: String, default: String, secrets: Collection<String>): String? =
-        (setting(name)?.takeIf { it.isNotBlank() } ?: default).takeIf { isShown(it, secrets) }
+        (setting(name)?.trim()?.takeIf { it.isNotEmpty() } ?: default).takeIf { isModelId(it) && isShown(it, secrets) }
 
     /**
      * The image generator for [name], built through the generator factory this service was given, which is the
      * pipeline's chooseGenerator by default (null picks the first available: Gemini, then OpenAI, then the
      * placeholder). A provider whose key is not set is a 409 provider_unavailable, worded as GET /api/providers words
-     * it.
+     * it; so is one whose picture model is not a name that can be sent, which is never sent as it is.
      */
     fun generatorFor(name: GeneratorName?): ImageGenerator {
         if (name == GeneratorName.GEMINI || name == GeneratorName.OPENAI) {
@@ -144,9 +145,18 @@ class ProviderService(
         // One reading of the settings for the check and for the build: a key removed in between is a 409, never an
         // exception from the build.
         val snapshot = settingsNow()
-        ProviderKey.entries.firstOrNull { it.id == chosen.flag }?.let { keyIn(snapshot, it) }
+        ProviderKey.entries.firstOrNull { it.id == chosen.flag }?.let {
+            keyIn(snapshot, it)
+            requirePictureModel(it)
+        }
 
         return generatorFactory(chosen, snapshot)
+    }
+
+    /** 409 provider_unavailable when the picture model of [key] is not a name that can be sent, in the words of the design models. */
+    private fun requirePictureModel(key: ProviderKey) {
+        if (providers().first { it.id == key.id }.model == null)
+            throw conflict("provider_unavailable", notModelNameNote(pictureSettingOf(key)))
     }
 
     /**
@@ -318,7 +328,7 @@ class ProviderService(
         if (!info.available)
             return info.note
 
-        return "The setting ${modelSettingOf(key)} is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
+        return notModelNameNote(modelSettingOf(key))
     }
 
     /**
@@ -419,6 +429,13 @@ class ProviderService(
     internal fun configuredModel(provider: ProviderKey): String =
         setting(modelSettingOf(provider))?.trim()?.takeIf { it.isNotEmpty() } ?: defaultModelOf(provider)
 }
+
+private fun pictureSettingOf(provider: ProviderKey) =
+    if (provider == ProviderKey.OPENAI) OPENAI_IMAGE_MODEL_SETTING else GEMINI_IMAGE_MODEL_SETTING
+
+/** Why a model cannot be used when the setting called [setting] holds what is not a model name; it never quotes the value. */
+private fun notModelNameNote(setting: String) =
+    "The setting $setting is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
 
 private fun modelSettingOf(provider: ProviderKey) =
     if (provider == ProviderKey.OPENAI) OPENAI_LAYOUT_MODEL_SETTING else LAYOUT_MODEL_SETTING

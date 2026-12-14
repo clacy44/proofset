@@ -22,9 +22,11 @@ import io.github.clacy44.creative.studio.picture.cutout.CutOutcome
 import io.github.clacy44.creative.studio.picture.cutout.MaskOutcome
 import io.github.clacy44.creative.studio.picture.cutout.cutOutWithMask
 import io.github.clacy44.creative.studio.picture.cutout.derivedProvenance
+import io.github.clacy44.creative.studio.picture.cutout.libraryCutoutDraft
 import io.github.clacy44.creative.studio.picture.cutout.readPicture
 import io.github.clacy44.creative.studio.picture.cutout.requireCutOutKind
 import io.github.clacy44.creative.studio.picture.cutout.scaledBy
+import io.github.clacy44.creative.studio.picture.model.PhotoroomCutoutAnswer
 import io.github.clacy44.creative.studio.render.encodePng
 import io.github.clacy44.creative.studio.serverLog
 import java.awt.image.BufferedImage
@@ -107,6 +109,19 @@ class PhotoroomCutout(
 
         // The answer is paid for: reading it, however long it waits for a permit, is not stopped by a cancel.
         return withContext(NonCancellable) { paidFor { usable(original, image, answer) } }
+    }
+
+    /**
+     * Cuts [source] out with Photoroom as [cutOut] does and saves the cut-out in the library as an active asset. Once the
+     * picture leaves, an image may be used, so the send, the reading of the answer and the save all run to the end whatever a
+     * cancel says (the call's own time limit still bounds the send); a failure after the answer says an image was used.
+     */
+    suspend fun cutOutAndSave(source: Asset): PhotoroomCutoutAnswer = withContext(NonCancellable) {
+        val cut = cutOut(source)
+        val draft = paidFor { libraryCutoutDraft(source, cut.made.facts) }
+        val asset = withContext(Dispatchers.IO) { save(source, cut, draft) }
+
+        PhotoroomCutoutAnswer(asset, cut.warning)
     }
 
     /** The cut-out of [original] by Photoroom's [image], made to fit the library; 502 photoroom_failed when it cannot be used. */

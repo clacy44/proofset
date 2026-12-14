@@ -82,18 +82,25 @@ export function backdropDrawer(list: readonly ProviderInfo[] | undefined): strin
   return provider && !provider.isPlaceholder && provider.usesReference ? providerName(provider) : undefined
 }
 
-/** The line under "Separate with Photoroom": where the photograph goes, or why the control cannot be used. */
+/**
+ * The line under "Separate with Photoroom": where the photograph goes, or why the control cannot be used. A backdrop is drawn only
+ * when a prompt can be written for it, so while the campaign's brief still needs something ("briefProblems" is how many things) the
+ * backdrop is a plain color whatever provider is set up.
+ */
 export function separateLine(
   state: PhotoroomState,
   backdropBy: string | undefined,
   standIn: boolean,
-  read: DestinationsRead
+  read: DestinationsRead,
+  briefProblems = 0
 ): string {
   if (state === 'notSetUp') return PHOTOROOM_WORDS.notSetUp
   if (state === 'unusable') return PHOTOROOM_WORDS.unusable
   if (standIn) return PHOTOROOM_WORDS.standIn
   if (read === 'failed') return PHOTOROOM_WORDS.keysNotReadable
   if (read === 'reading') return PHOTOROOM_WORDS.keysNotRead
+  if (backdropBy && briefProblems > 0)
+    return STUDIO_FIRST + '; the backdrop is then a plain color, because the creative brief is not complete yet.'
   if (backdropBy) return STUDIO_FIRST + ', and then to ' + backdropBy + ' to draw the backdrop without the product.'
   return STUDIO_FIRST + '; the backdrop is then a plain color.'
 }

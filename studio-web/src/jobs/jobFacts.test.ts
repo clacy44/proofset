@@ -94,6 +94,22 @@ describe('foldFacts', () => {
     expect(tokensText({ total: 900 })).toBe('900 in all')
   })
 
+  it('says that a picture went to Photoroom, which is not a model, and counts it as no request', () => {
+    const call = (extra: JobEvent['data'] = {}) =>
+      ev('providerCall', { provider: 'photoroom', shape: '1:1', ms: 2000, ok: true, ...extra })
+    const f = foldFacts([call()])
+    expect(f.requests).toEqual({})
+    expect(f.totalMs).toBeUndefined()
+    expect(workLines(f)).toEqual(['Sent 1 picture to Photoroom.'])
+    expect(workLines(foldFacts([call(), call(), call({ ok: false })]))).toEqual([
+      'Sent 3 pictures to Photoroom; 1 of them failed.'
+    ])
+    expect(workLines(foldFacts([call(), model('compose', 1000)]))).toEqual([
+      'Asked the model for 1 plan. The calls took 1 s added together, the longest 1 s.',
+      'Sent 1 picture to Photoroom.'
+    ])
+  })
+
   it('reads each event once, whatever the repeats', () => {
     const one = model('compose', 100)
     expect(foldFacts([one, one]).requests).toEqual({ plan: 1 })

@@ -49,6 +49,8 @@ export function PhotoroomSeparateButton({
 export interface PhotoroomSeparateLineProps extends PhotoroomSeparateProps {
   /** The name of the provider that would draw the backdrop; undefined when none would. */
   backdropBy?: string
+  /** How many things the campaign's brief still needs: while it needs any, the backdrop is a plain color, whoever could draw it. */
+  briefProblems?: number
   /** Reads again what failed to be read; offered beside the sentence that says the keys could not be read. */
   onRetry?: () => void
   className?: string
@@ -59,6 +61,7 @@ export function PhotoroomSeparateLine({
   state,
   read,
   backdropBy,
+  briefProblems = 0,
   standIn = false,
   onRetry,
   className
@@ -66,7 +69,7 @@ export function PhotoroomSeparateLine({
   const retry = read === 'failed' && state !== 'notSetUp' && state !== 'unusable' && !standIn ? onRetry : undefined
   return (
     <p className={className}>
-      {separateLine(state, backdropBy, standIn, read)}
+      {separateLine(state, backdropBy, standIn, read, briefProblems)}
       {retry ? (
         <>
           {' '}

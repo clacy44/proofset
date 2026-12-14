@@ -48,6 +48,12 @@ describe('the line under it', () => {
     )
   })
 
+  it('says the backdrop is a plain color while the brief is not complete, before the click', () => {
+    expect(line({ state: 'ready', backdropBy: 'Gemini', briefProblems: 3 })).toBe(
+      '<p>Proofset first tries to cut the product out itself. Only if it cannot is this photograph sent to Photoroom; the backdrop is then a plain color, because the creative brief is not complete yet.</p>'
+    )
+  })
+
   it('says the backdrop is a plain color when no provider takes a photograph', () => {
     expect(line({ state: 'ready' })).toContain('the backdrop is then a plain color.')
   })

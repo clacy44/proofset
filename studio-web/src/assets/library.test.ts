@@ -468,6 +468,25 @@ describe('provenance words', () => {
     ).toBe('Copy')
   })
 
+  it('says that Photoroom cut a cut-out out, and keeps "Copy of" for the studio\'s own', () => {
+    const cutout = (provider?: string) =>
+      asset({
+        id: 'c',
+        kind: 'cutout',
+        provenance: {
+          origin: 'derived',
+          derivedFrom: ['p'],
+          placeholder: false,
+          createdAt: 't',
+          ...(provider ? { provider, note: 'Background removed by Photoroom' } : {})
+        }
+      })
+    expect(sourceLine(cutout('photoroom'))).toBe('Cut out by Photoroom')
+    expect(sourceJoin(cutout('photoroom'))).toBe('from')
+    expect(sourceLine(cutout())).toBe('Copy')
+    expect(sourceJoin(cutout())).toBe('of')
+  })
+
   it('joins a copy to its original with "of" and anything made from a picture with "from"', () => {
     const prov = (over: Partial<Asset['provenance']>): Asset['provenance'] => ({
       origin: 'uploaded',

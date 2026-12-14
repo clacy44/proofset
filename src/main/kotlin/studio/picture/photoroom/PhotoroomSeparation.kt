@@ -6,6 +6,7 @@ import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.asset.createPlainBackdrop
 import io.github.clacy44.creative.studio.asset.model.Asset
+import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetStatus
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
@@ -17,6 +18,7 @@ import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.clientMessage
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
+import io.github.clacy44.creative.studio.keys.ProviderKey
 import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.providerKeyOf
 import io.github.clacy44.creative.studio.picture.HeroGeneration
@@ -29,6 +31,7 @@ import io.github.clacy44.creative.studio.picture.cutout.derivedProvenance
 import io.github.clacy44.creative.studio.picture.cutout.plateDraft
 import io.github.clacy44.creative.studio.picture.cutout.platePicture
 import io.github.clacy44.creative.studio.picture.cutout.productCutoutDraft
+import io.github.clacy44.creative.studio.production.briefProblems
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.github.clacy44.creative.studio.workspace.nowIso
@@ -45,7 +48,9 @@ import kotlinx.serialization.json.put
 /**
  * Separates a product's flat photograph in one job: the studio's own cut-out first, Photoroom only when the studio
  * refuses, then the backdrop, then both layers of the product in one save. Nothing is sent to Photoroom without the
- * click that queued the job, and nothing is sent when the studio can cut the photograph out itself.
+ * click that queued the job, and nothing is sent when the studio can cut the photograph out itself. A photograph that
+ * Photoroom already cut out, in a job that did not finish, is not sent a second time: the cut-out kept is used. Who makes the
+ * backdrop is decided when the job is accepted and kept, whatever the providers are when the job runs.
  */
 class PhotoroomSeparation(
     private val campaigns: CampaignStore,
@@ -83,12 +88,30 @@ class PhotoroomSeparation(
             throw conflict("stand_in", PHOTOROOM_STAND_IN_SENTENCE)
 
         val request = buildJsonObject { put("productId", productId) }
+        val maker = backdropMakerFor(campaign)
 
         synchronized(lock) {
             if (jobRunner.active(campaignId).any { it.isSeparating(productId) })
                 throw conflict("already_separating", ALREADY_SEPARATING_SENTENCE)
 
-            return jobRunner.submit(JobKind.SEPARATE, campaignId, request) { jobContext -> separate(jobContext, campaignId, product, hero) }
+            return jobRunner.submit(JobKind.SEPARATE, campaignId, request) { jobContext -> separate(jobContext, campaignId, product, hero, maker) }
+        }
+    }
+
+    /**
+     * Who makes the backdrop of a photograph that Photoroom cuts out, as of now: a picture provider that is set up and takes
+     * a photograph draws it, unless no prompt can be written for it yet (the brief of [campaign] is not complete); any other
+     * case is a plain color, with the sentence that says why.
+     */
+    private fun backdropMakerFor(campaign: Campaign): BackdropMaker {
+        val drawer = providerService.providers().firstOrNull { it.available && !it.isPlaceholder }
+            ?: return BackdropMaker.Plain(NO_DRAWER_SENTENCE)
+        val label = providerKeyOf(drawer.id)?.label ?: drawer.id
+
+        return when {
+            !drawer.usesReference -> BackdropMaker.Plain(descriptionOnlySentence(label))
+            briefProblems(campaign).isNotEmpty() -> BackdropMaker.Plain(BRIEF_INCOMPLETE_SENTENCE)
+            else -> BackdropMaker.Draws(drawer.id, label)
         }
     }
 
@@ -96,13 +119,19 @@ class PhotoroomSeparation(
     private fun Job.isSeparating(productId: String): Boolean =
         kind == JobKind.SEPARATE && (request["productId"] as? JsonPrimitive)?.contentOrNull == productId
 
-    private suspend fun separate(jobContext: JobContext, campaignId: String, product: Product, hero: Asset): JsonObject {
+    private suspend fun separate(
+        jobContext: JobContext,
+        campaignId: String,
+        product: Product,
+        hero: Asset,
+        maker: BackdropMaker
+    ): JsonObject {
         val campaign = campaigns.require(campaignId)
         requireUnchanged(campaign, product, hero)
         val cutout = cutOut(jobContext, campaign, product, hero)
         jobContext.ensureActive()
 
-        val backdrop = backdropFor(jobContext, campaign, product, hero, cutout)
+        val backdrop = backdropFor(jobContext, campaign, product, hero, cutout, maker)
         jobContext.ensureActive()
         setLayers(jobContext, campaignId, product, hero, cutout, backdrop)
 
@@ -149,6 +178,15 @@ class PhotoroomSeparation(
         requireUnchanged(campaigns.require(campaign.id), product, hero)
         jobContext.ensureActive()
 
+        val kept = keptCutOutOf(hero)
+
+        if (kept != null) {
+            jobContext.emit("stageStarted", REUSING_SENTENCE, PHOTOROOM_STAGE)
+            jobContext.emit("stageFinished", REUSED_SENTENCE, PHOTOROOM_STAGE)
+
+            return SeparatedCutout(kept, CUT_BY_PHOTOROOM, null)
+        }
+
         // A send of this photograph that is already under way fails the job here, before anything is said or sent. Once the
         // send starts an image may be used, so the call, the reading of its answer and the save run to the end whatever a
         // cancel says; the cancel takes effect when the stage is over.
@@ -160,6 +198,15 @@ class PhotoroomSeparation(
 
         return SeparatedCutout(asset, CUT_BY_PHOTOROOM, null)
     }
+
+    /**
+     * The cut-out that Photoroom made from [hero] and that is still in the library, the newest when there are several: one
+     * that a job kept when a later step failed. A cut-out that was rejected, or deleted, is not one.
+     */
+    private fun keptCutOutOf(hero: Asset): Asset? = assets.all()
+        .filter { it.kind == AssetKind.CUTOUT && it.status != AssetStatus.REJECTED && it.cutout != null }
+        .filter { it.provenance.provider == ProviderKey.PHOTOROOM.id && it.provenance.derivedFrom == listOf(hero.id) }
+        .maxByOrNull { it.provenance.createdAt }
 
     /** Sends the photograph to Photoroom once and saves what comes back at once, before anything else can go wrong. */
     private suspend fun sendAndSave(jobContext: JobContext, campaign: Campaign, product: Product, hero: Asset): Asset {
@@ -185,15 +232,17 @@ class PhotoroomSeparation(
     }
 
     /**
-     * The backdrop: the photograph's own ground when the studio cut the product out, else one a picture provider draws
-     * from the photograph when one is set up and takes a photograph, else a plain color.
+     * The backdrop: the photograph's own ground when the studio cut the product out, else what [maker] says (decided when the
+     * job was accepted): one a picture provider draws from the photograph, or a plain color. A provider that cannot draw it
+     * when the step runs (its key is gone, say) fails the draw with its own sentence; the choice is never made again here.
      */
     private suspend fun backdropFor(
         jobContext: JobContext,
         campaign: Campaign,
         product: Product,
         hero: Asset,
-        cutout: SeparatedCutout
+        cutout: SeparatedCutout,
+        maker: BackdropMaker
     ): SeparatedBackdrop {
         jobContext.emit("stageStarted", BACKDROP_START_SENTENCE, BACKDROP_STAGE)
 
@@ -214,20 +263,19 @@ class PhotoroomSeparation(
             return SeparatedBackdrop(asset, PHOTO_BACKDROP)
         }
 
-        val drawer = providerService.providers().firstOrNull { it.available && !it.isPlaceholder }
-            ?: return plain(jobContext, campaign, product, cutout, NO_DRAWER_SENTENCE)
-        val label = providerKeyOf(drawer.id)?.label ?: drawer.id
-
-        if (!drawer.usesReference)
-            return plain(jobContext, campaign, product, cutout, descriptionOnlySentence(label))
+        val draws = when (maker) {
+            is BackdropMaker.Plain -> return plain(jobContext, campaign, product, cutout, maker.ending)
+            is BackdropMaker.Draws -> maker
+        }
+        val label = draws.label
 
         try {
             val shape = nearestShape(hero.file.width, hero.file.height)
-            val drawnId = heroGeneration.backdropFromPhoto(jobContext, campaign.id, product.id, hero.id, drawer.id, shape)
+            val drawnId = heroGeneration.backdropFromPhoto(jobContext, campaign.id, product.id, hero.id, draws.provider, shape)
             val drawn = withContext(Dispatchers.IO) { assets.modify(drawnId) { it.copy(status = AssetStatus.ACTIVE) } }
             jobContext.emit("stageFinished", drawnSentence(label), BACKDROP_STAGE)
 
-            return SeparatedBackdrop(drawn, GENERATED_BACKDROP, drawer.id)
+            return SeparatedBackdrop(drawn, GENERATED_BACKDROP, draws.provider)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

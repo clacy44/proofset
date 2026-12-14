@@ -84,7 +84,8 @@ export const fieldLabel = (view: Pick<ProviderKeyView, 'name'>): string => view.
 
 const USAGE: Record<KeyProvider, string> = {
   gemini: 'Designs, translations and pictures made with Gemini use this key.',
-  openai: 'Pictures made with OpenAI use this key.',
+  openai:
+    'Pictures made with OpenAI, designs when OpenAI writes them, and the list of OpenAI models in Settings use this key.',
   photoroom:
     'Cut-outs made with Photoroom use this key; each uses one image of the Photoroom account, and Check uses none.'
 }
@@ -128,7 +129,8 @@ export const changeOffered = (kind: SectionKind): boolean => kind === 'saved' ||
 
 const STOPS: Record<KeyProvider, string> = {
   gemini: 'Designs, translations and pictures made with Gemini stop until a key is added again.',
-  openai: 'Pictures made with OpenAI stop until a key is added again.',
+  openai:
+    'Pictures made with OpenAI, designs when OpenAI writes them, and the list of OpenAI models stop until a key is added again.',
   photoroom: 'Cut-outs with Photoroom stop until a key is added again.'
 }
 
