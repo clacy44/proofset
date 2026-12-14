@@ -168,7 +168,8 @@ All of them, each with its file: [LIMITATIONS.md](docs/LIMITATIONS.md).
 | The assignment | Each requested item mapped to the screen and the code that meets it | [ASSIGNMENT.md](docs/ASSIGNMENT.md) |
 | A campaign from brief to export | Campaigns, Brand kits, Asset library, Creative brief, Product pictures, Design, Create creatives, Editor, Creative review, Export | [WORKFLOW.md](docs/WORKFLOW.md) |
 | How it works | Engine: parse and localize, legal check, pictures, compose and check. The engine never names the server's package (`src/test/kotlin/pipeline/PipelineBoundaryTest.kt` fails if it does); the page is in `studio-web`, the server in `src/main/kotlin/studio` | [ENGINE.md](docs/ENGINE.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| The design loop | Cast, ask for three art directions, laws, strict read, mend, rules, fit, ladder, proof, look, adopt, fallback inside 150 s | [DESIGN-LOOP.md](docs/DESIGN-LOOP.md), [DESIGN-LAWS.md](docs/DESIGN-LAWS.md) |
+| The design layout language | What the model writes (a direction), and what the laws, checks and repairs guarantee, with an example that the program accepts | [PLAN-LANGUAGE.md](docs/PLAN-LANGUAGE.md) |
+| The design loop | Cast, ask for three art directions, laws, strict read, mend, rules, fit, ladder, proof, look, adopt, fallback inside 150 s | [DESIGN-LOOP.md](docs/DESIGN-LOOP.md) |
 | What a design costs | 25.3 s of studio work for the live Strideon plan; a live job of three designs took 7 model calls and 68.4 to 106.4 s | [DESIGN-LOOP.md](docs/DESIGN-LOOP.md#what-a-design-costs) |
 | Delivery webhook | Off until set; posts approved creatives after an export; five rules, one place in the code each | [DELIVERY-WEBHOOK.md](docs/DELIVERY-WEBHOOK.md) |
 | Storage | `S3_BUCKET` named: S3 first, local copy second, stop if unusable; otherwise the `workspace` folder | [STORAGE.md](docs/STORAGE.md) |

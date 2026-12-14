@@ -50,7 +50,7 @@ Where to start reading for each stage.
 
 ## How a size of a directed design is built
 
-A design the model writes is a direction; the laws draw it into a plan; the builder then draws the plan at each size. The order matters, because the plan's stages measure a build that is level, and the decisions that can only make a size better are taken last, for each size, on the build before them. The explanation of each rule, with its numbers, is in [What a direction is drawn into](DESIGN-LAWS.md#what-a-direction-is-drawn-into).
+A design the model writes is a direction; the laws draw it into a plan; the builder then draws the plan at each size. The order matters, because the plan's stages measure a build that is level, and the decisions that can only make a size better are taken last, for each size, on the build before them. The words, laws, checks and repairs are listed in [The design layout language](PLAN-LANGUAGE.md).
 
 | Step | What it decides | Where |
 |---|---|---|
