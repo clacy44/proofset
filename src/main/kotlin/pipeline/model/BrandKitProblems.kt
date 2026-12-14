@@ -2,8 +2,7 @@ package io.github.clacy44.creative.pipeline.model
 
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.format.formatProblems
-import io.github.clacy44.creative.pipeline.render.text.brandFamilies
-import io.github.clacy44.creative.pipeline.render.text.bundledFonts
+import io.github.clacy44.creative.pipeline.render.text.FontFamilyInfo
 
 /** Lists each palette color that is not #RRGGBB; a brand with no palette has none to check. */
 internal fun paletteProblems(colors: BrandColors?): List<InputProblem> {
@@ -25,19 +24,19 @@ internal fun paletteProblems(colors: BrandColors?): List<InputProblem> {
 }
 
 /**
- * Lists a typography face whose family is not one of the bundled families, or whose weight that family does not have.
- * The two messages name the choices, so the brand file can be fixed from the message alone.
+ * Lists a typography face whose family is not one of [families] (the fonts the kit can use: the bundled families and the
+ * fonts a person added), or whose weight that family does not have. The two messages name the choices, so the brand
+ * file can be fixed from the message alone.
  */
-internal fun typographyProblems(typography: Typography?): List<InputProblem> {
+internal fun typographyProblems(typography: Typography?, families: List<FontFamilyInfo>): List<InputProblem> {
     typography ?: return emptyList()
-    val families = bundledFonts().brandFamilies()
 
     return listOf("display" to typography.display, "text" to typography.text).mapNotNull { (role, face) ->
         val family = families.firstOrNull { it.family.equals(face.family, ignoreCase = true) }
 
         val message = when {
             family == null ->
-                "typography.$role family \"${face.family}\" is not a bundled font; use one of ${families.joinToString(", ") { it.family }}"
+                "typography.$role family \"${face.family}\" is not one of the fonts this brand kit can use; use one of ${families.joinToString(", ") { it.family }}"
             face.weight !in family.weights ->
                 "typography.$role weight ${face.weight} is not available in ${family.family}; use one of ${family.weights.joinToString(", ")}"
             else -> null

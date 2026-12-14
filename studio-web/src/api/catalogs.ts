@@ -8,7 +8,7 @@ import type {
   TranslateRequest,
   TranslateResponse
 } from './types'
-import { type RequestOptions, request } from './http'
+import { type RequestOptions, queryString, request } from './http'
 
 export const listTemplates = (o?: RequestOptions) => request<TemplateInfo[]>('GET', '/api/templates', undefined, o)
 
@@ -21,11 +21,13 @@ export const listFormats = (o?: RequestOptions) => request<Format[]>('GET', '/ap
 export const createFormat = (body: CreateFormatRequest, o?: RequestOptions) =>
   request<Format>('POST', '/api/formats', body, o)
 
-export const listFonts = (o?: RequestOptions) => request<FontFamilyInfo[]>('GET', '/api/fonts', undefined, o)
+/** The families a page can offer: the studio's own, the fonts added to the studio and, with a brand kit's id, the ones added to that kit. */
+export const listFonts = (o: RequestOptions & { brandId?: string } = {}) =>
+  request<FontFamilyInfo[]>('GET', '/api/fonts', undefined, { ...o, query: { brandId: o.brandId, ...o.query } })
 
-/** The address of a bundled font's TrueType file (a page draws a font choice in that font from it). */
-export const fontFileUrl = (family: string, weight: number): string =>
-  '/api/fonts/' + encodeURIComponent(family) + '/' + weight
+/** The address of a font's TrueType file (a page draws a font choice in that font from it); a brand kit's own font names the kit. */
+export const fontFileUrl = (family: string, weight: number, brandId?: string): string =>
+  '/api/fonts/' + encodeURIComponent(family) + '/' + weight + queryString({ brandId })
 
 export const listProviders = (o?: RequestOptions) => request<ProviderInfo[]>('GET', '/api/providers', undefined, o)
 

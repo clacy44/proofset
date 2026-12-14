@@ -9,6 +9,7 @@ import { errorText } from '../shared/errors'
 import { BASE_LANGUAGE, languageName } from '../shared/languages'
 import type { SaveResult } from '../app/leaveGuard'
 import { useLeaveGuard } from '../app/useLeaveGuard'
+import { useFontsVersion } from '../shared/fontsVersion'
 import { useLoad } from '../shared/useLoad'
 import { Button, ConfirmSheet, Field, Notice, PageHeader, Panel, SaveBar, TextArea, TokenField, useToast } from '../ui'
 import {
@@ -80,6 +81,8 @@ export function BrandEditor({
   const [busy, setBusy] = useState(false)
   /** A logo is still uploading: the draft is clean until it lands, so the menu treats it as a change that is on its way. */
   const [uploading, setUploading] = useState(false)
+  /** A font is still being added to this kit: counted the same way, apart from the logos so that one ending does not clear the other. */
+  const [addingFont, setAddingFont] = useState(false)
   const [asking, setAsking] = useState<Asking | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
   /** The language rows and the font rows that are open: they open in place, and stay as they are while the kit is edited. */
@@ -92,7 +95,8 @@ export function BrandEditor({
   /** A refused save has named a field: the focus goes to it once it is on the screen. */
   const focusProblem = useRef(false)
   const noticeBox = useRef<HTMLDivElement>(null)
-  const fonts = useLoad((signal) => listFonts({ signal }), [])
+  const fontsVersion = useFontsVersion()
+  const fonts = useLoad((signal) => listFonts({ signal, brandId: view.id }), [view.id, fontsVersion])
   const live = useLoad((signal) => listCampaigns(false, { signal }), [])
   const arch = useLoad((signal) => listCampaigns(true, { signal }), [])
   const users = useMemo(
@@ -413,7 +417,7 @@ export function BrandEditor({
 
   const content = (
     <>
-      <PageHeader title="Brand kit" description={usedBy} status={switcher?.(dirty || uploading)} />
+      <PageHeader title="Brand kit" description={usedBy} status={switcher?.(dirty || uploading || addingFont)} />
       {notices}
       <div className="bk-cols">
         <div className="bk-col">
@@ -437,6 +441,8 @@ export function BrandEditor({
             name={b.name}
             buttonText={buttonText}
             fonts={fonts}
+            brandId={view.id}
+            onBusyChange={setAddingFont}
             problems={shown}
             open={openFonts}
             onToggle={(f, o) => setOpenFonts((list) => toggled(list, f, o))}

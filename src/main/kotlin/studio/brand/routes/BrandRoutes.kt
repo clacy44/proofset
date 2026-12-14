@@ -70,7 +70,7 @@ suspend fun brandView(app: StudioApp, id: String): BrandView {
     val brand = app.brands.parseBrand(text)
 
     val kit = try {
-        app.brands.loadKit(id, text)
+        app.brands.loadKit(id, text, app.fontLibrary.brandFamilies(id))
     } catch (e: InvalidInputException) {
         // A read that overlapped the kit's delete finds its files gone: the kit is not there, which is a plain 404.
         if (!app.brands.exists(id))

@@ -50,4 +50,24 @@ class StudioHooks {
      * the export job, and never changes the export.
      */
     var exportFinished: (campaignId: String, exportId: String) -> Unit = { _, _ -> }
+
+    /**
+     * The removal of an added font passed its check and has not yet changed anything: called while every other add and
+     * remove of fonts waits, so it must not ask for one. What it does (a save of a creative, say) is looked at again by
+     * the check that follows the change.
+     */
+    var fontRemovalChecked: suspend () -> Unit = { }
+
+    /**
+     * A brand kit save passed its check and has not been written yet; the save lock of the kit is held, so this must not
+     * ask for the font library's mutex. What a change of the added fonts does in this gap is looked at again by the save
+     * once it has written.
+     */
+    var brandKitChecked: () -> Unit = { }
+
+    /**
+     * An added font that changes how creatives are drawn is published and its kits' seals have not moved yet: called with
+     * no lock held, before the first seal moves. A picture drawn now is drawn with the new font under the old seal.
+     */
+    var fontAddPublished: suspend () -> Unit = { }
 }

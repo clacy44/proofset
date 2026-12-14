@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.model
 
 import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.render.text.FontFamilyInfo
 import java.awt.Color
 import java.awt.Font
 import java.awt.FontFormatException
@@ -80,7 +81,7 @@ private val hexColorPattern = Regex("#[0-9a-fA-F]{6}")
 fun parseHexColor(text: String): Color? =
     if (hexColorPattern.matches(text)) Color(text.substring(1).toInt(16)) else null
 
-internal fun loadKitText(brandText: String, folder: Path): BrandKit {
+internal fun loadKitText(brandText: String, folder: Path, families: List<FontFamilyInfo>): BrandKit {
     val brand = parseBrandText(brandText)
 
     val logo = try {
@@ -109,7 +110,8 @@ internal fun loadKitText(brandText: String, folder: Path): BrandKit {
     // Each problem is made here with its field and kind (the field is the name brand.json uses), so nothing reads a
     // sentence back.
     val problems = buildList {
-        if (brand.name.isBlank()) add(InputProblem("name", ProblemKind.BLANK, "name must not be blank"))
+        if (brand.name.isBlank())
+            add(InputProblem("name", ProblemKind.BLANK, "name must not be blank"))
 
         if (brand.imageStyle.isBlank())
             add(InputProblem("imageStyle", ProblemKind.BLANK, "imageStyle must not be blank"))
@@ -129,7 +131,7 @@ internal fun loadKitText(brandText: String, folder: Path): BrandKit {
             add(InputProblem("accentColor", ProblemKind.INVALID, "accentColor must be #RRGGBB, but is \"${brand.accentColor}\""))
 
         addAll(paletteProblems(brand.colors))
-        addAll(typographyProblems(brand.typography))
+        addAll(typographyProblems(brand.typography, families))
         addAll(logoProblems)
         addAll(adCopyProblems(brand.adCopy))
         addAll(formatTokenProblems(brand.formats))

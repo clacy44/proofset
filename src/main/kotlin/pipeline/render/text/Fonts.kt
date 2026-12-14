@@ -40,7 +40,7 @@ data class ResolvedFont(
     val fallback: Boolean
 )
 
-/** [source] is "bundled" or "brand". */
+/** [source] is "bundled", "studio" (a font added for every brand kit), "kit" (a font added for one brand kit) or "brand". */
 @Serializable
 data class FontFamilyInfo(
     val family: String,

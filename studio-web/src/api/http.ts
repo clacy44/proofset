@@ -103,7 +103,8 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
   'delivered_already',
   'delivery_running',
   'confirm_needed',
-  'delivery_record_unreadable'
+  'delivery_record_unreadable',
+  'font_in_use'
 ])
 
 /** The code the API gives a status, for an answer that carries no envelope (a proxy error page, say). */

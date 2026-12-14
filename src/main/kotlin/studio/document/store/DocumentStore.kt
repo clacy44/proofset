@@ -3,6 +3,7 @@ package io.github.clacy44.creative.studio.document.store
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.decodeDocument
 import io.github.clacy44.creative.pipeline.document.documentJson
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.api.revisionConflict
@@ -157,6 +158,33 @@ class DocumentStore(private val workspace: Workspace) {
         val layers = tree?.get("layers") as? JsonArray ?: return emptySet()
 
         return layers.mapNotNull { ((it as? JsonObject)?.get("asset") as? JsonPrimitive)?.contentOrNull }.toSet()
+    }
+
+    /**
+     * The fonts one document names: the font of each text, button and badge layer (in a group or not) and the font of a
+     * text's accent, read from the raw JSON so that a layer of a kind this version does not know cannot hide one. A
+     * document that cannot be read as JSON names none: it cannot be drawn either.
+     */
+    fun fontRefs(campaignId: String, key: DocKey): Set<FontRef> {
+        val file = existingFile(campaignId, key) ?: return emptySet()
+
+        val layers = try {
+            (documentJson.parseToJsonElement(Files.readString(file)) as? JsonObject)?.get("layers") as? JsonArray
+        } catch (_: IllegalArgumentException) {
+            null
+        } ?: return emptySet()
+
+        return layers
+            .filterIsInstance<JsonObject>()
+            .flatMap { layer -> listOfNotNull(layer["font"], (layer["accent"] as? JsonObject)?.get("font")) }
+            .mapNotNull { element ->
+                try {
+                    documentJson.decodeFromJsonElement(FontRef.serializer(), element)
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+            }
+            .toSet()
     }
 
     fun delete(campaignId: String, key: DocKey) {

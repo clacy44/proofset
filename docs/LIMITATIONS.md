@@ -46,6 +46,7 @@ Known limits of the studio, grouped by area. Each item names the file that holds
 
 ## Pictures, logo, badge and type
 
+- An added font is a TrueType file (.ttf) of 10 MB or less, upright, one weight per file. Web fonts (WOFF), font collections, PostScript outlines (.otf), variable fonts and italics are refused.
 - **A badge that no corner shows whole is left out,** with a note (`src/main/kotlin/pipeline/template/plan/mend/ladder/CornerRungs.kt` : `badgeRungs`).
 - **A small logo does not shrink a wordmark bound by its width.** The logo box is 0.8, 1 or 1.25 of the family's height for small, regular, large (`src/main/kotlin/pipeline/template/plan/compiler/PlanSpecs.kt` : `logoBox`); a wordmark sized by box width keeps its width.
 - **A tilted headline is for two styles and some sizes.** Only bold and geometric tilt, by 6 degrees, rising toward the end of the lines. The strip and a wide banner under 200 px tall stay level; elsewhere the angle stays only where it costs nothing (`src/main/kotlin/pipeline/template/layout/LayoutTilt.kt` : `tiltDecided`).

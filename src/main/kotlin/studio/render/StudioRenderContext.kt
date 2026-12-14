@@ -16,6 +16,8 @@ import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
 import io.github.clacy44.creative.studio.brand.model.seal
 import io.github.clacy44.creative.studio.brand.store.BrandStore
+import io.github.clacy44.creative.studio.font.AddedFonts
+import io.github.clacy44.creative.studio.font.NoAddedFonts
 import io.github.clacy44.creative.studio.review.BrandStamp
 import java.io.IOException
 import java.util.Locale
@@ -27,8 +29,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * Everything the renderer needs for one brand kit at one revision: its tokens (logo references are asset ids), the
- * bundled fonts plus the kit's own font as family "brand", and an [ImageSource] over the asset library. Immutable; a
- * new revision is a new one.
+ * bundled fonts, the fonts people added for the studio and for this kit plus the kit's own font as family "brand", and an
+ * [ImageSource] over the asset library. Immutable; a new revision is a new one, and so is a change of the added fonts
+ * ([generation]).
  */
 class BrandRender(
     val brandId: String,
@@ -37,7 +40,9 @@ class BrandRender(
     val fonts: FontRegistry,
     val images: ImageSource,
     /** The loaded kit (logo picture, font, colors, legal word lists), for the pipeline run and for review. */
-    val kit: BrandKit
+    val kit: BrandKit,
+    /** The generation of the added fonts this context was built from. */
+    val generation: Long = 0
 ) {
 
     /**
@@ -58,10 +63,12 @@ class BrandRender(
     val stamp: BrandStamp get() = BrandStamp(meta.instance, meta.seal)
 
     /**
-     * True when this context was built from the kit as it is saved now: the same kit (instance) and the same save
-     * (revision), not just the same seal.
+     * True when this context was built from the kit as it is saved now: the same kit (instance), the same save
+     * (revision) and the same seal. A seal that moved without a save (a font that was added) shows here, so a context
+     * built before it is never taken for the kit as it stands.
      */
-    fun isOf(instance: String, revision: Long): Boolean = meta.instance == instance && meta.revision == revision
+    fun isOf(instance: String, revision: Long, seal: Long): Boolean =
+        meta.instance == instance && meta.revision == revision && this.seal == seal
 
     fun context(locale: String): RenderContext = RenderContext(
         tokens = tokens,
@@ -72,17 +79,19 @@ class BrandRender(
 }
 
 /**
- * The render context per brand. A brand's context is built once and reused until its kit changes revision;
+ * The render context per brand. A brand's context is built once and reused until its kit changes revision or seal;
  * decoded pictures are shared by every brand through one [DecodedImageCache], keyed by asset id (an asset's file never
  * changes). [tokensFor] is the studio's seam for the brand tokens; [fonts] makes a fresh registry of the bundled
- * families.
+ * families, to which the fonts of [addedFonts] are added. A context is also built again when the added fonts have
+ * changed since it was built.
  */
 class StudioRenderContexts(
     private val brands: BrandStore,
     private val assets: AssetStore,
     private val tokensFor: (kit: BrandKit, revision: Long) -> BrandTokens,
     private val fonts: () -> FontRegistry = ::bundledFonts,
-    private val images: DecodedImageCache = DecodedImageCache()
+    private val images: DecodedImageCache = DecodedImageCache(),
+    private val addedFonts: AddedFonts = NoAddedFonts
 ) {
 
     private val cache = ConcurrentHashMap<String, BrandRender>()
@@ -93,9 +102,11 @@ class StudioRenderContexts(
 
         // A cached context was built from one saved pair (below), so it is as consistent as a fresh one. It is the same
         // kit only when the instance is the same as well: a kit deleted and made again under the same id starts at
-        // revision 0 once more. The test is the save (revision), not the seal: a save that only changed words nothing
-        // draws still replaces a context whose kit text is old.
-        return cache[brandId]?.takeIf { it.isOf(seen.instance, seen.revision) }
+        // revision 0 once more. The save (revision) is part of the test, so that a save that only changed words nothing
+        // draws still replaces a context whose kit text is old, and so is the seal: it can move with no save (a font
+        // was added), and a context holds the seal it was built with, which every picture key, every ETag and every
+        // approval decision reads. A change of the added fonts replaces it too.
+        return cache[brandId]?.takeIf { it.isOf(seen.instance, seen.revision, seen.seal) && it.generation == addedFonts.generation }
     }
 
     /**
@@ -109,13 +120,19 @@ class StudioRenderContexts(
         // One load of a brand at a time. Lock order: this brand's mutex, then (briefly, holding no suspension) the
         // store's leaf lock, then the decode gate; nothing holding the leaf lock or the gate asks for the mutex.
         return loading.computeIfAbsent(brandId) { Mutex() }.withLock {
+            // The generation of the added fonts is read before anything is built from them: a change that lands while the
+            // context is built leaves it with the older number, so the next call builds it again.
+            val generation = addedFonts.generation
+
             // The two files are read again, together, with no save half done: the revision above may belong to a save
             // that has written brand.json and not yet kit.json. Only their bytes are read under the pair lock; the kit
             // is parsed and its logo decoded after it is released, from the text that was read.
             val stored = withContext(Dispatchers.IO) { brands.readPair(brandId) } ?: throw missingBrandKit(brandId)
-            cache[brandId]?.takeIf { it.isOf(stored.meta.instance, stored.meta.revision) }?.let { return@withLock it }
+            cache[brandId]?.takeIf { it.isOf(stored.meta.instance, stored.meta.revision, stored.meta.seal) && it.generation == generation }?.let {
+                return@withLock it
+            }
 
-            load(brandId, stored).also { cache[brandId] = it }
+            load(brandId, stored, generation).also { cache[brandId] = it }
         }
     }
 
@@ -139,12 +156,12 @@ class StudioRenderContexts(
         cache.remove(brandId)
     }
 
-    private suspend fun load(brandId: String, stored: BrandStore.StoredKit): BrandRender {
+    private suspend fun load(brandId: String, stored: BrandStore.StoredKit, generation: Long): BrandRender {
         val meta = stored.meta
 
         val kit = try {
             val brandText = stored.brandText ?: throw InvalidInputException("brand kit", listOf("brand.json is missing"))
-            brands.loadKit(brandId, brandText)
+            brands.loadKit(brandId, brandText, addedFonts.brandFamilies(brandId))
         } catch (e: InvalidInputException) {
             // A kit read that overlapped the kit's delete finds its files gone: that is the kit being missing, not a
             // kit that does not load.
@@ -162,6 +179,7 @@ class StudioRenderContexts(
         val logos = given.logos.mapValues { (variant, ref) -> meta.logoAssets[variant] ?: primary ?: ref }
         val tokens = given.withLogos(logos)
         val registry = fonts().also {
+            addedFonts.registerInto(it, brandId)
             it.register(
                 family = "brand",
                 weight = 600,
@@ -177,7 +195,8 @@ class StudioRenderContexts(
             tokens = tokens,
             fonts = registry,
             images = imageSource(meta),
-            kit = kit
+            kit = kit,
+            generation = generation
         )
     }
 

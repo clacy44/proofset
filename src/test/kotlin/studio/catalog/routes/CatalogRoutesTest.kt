@@ -55,6 +55,18 @@ class CatalogRoutesTest {
     }
 
     @Test
+    fun `the font list takes the id of a brand kit, and a kit that is not there or an id that is not one is refused`() = testApplication {
+        application { studioModule(seededApp(dir)) }
+        val plain = client.getText("/api/fonts")
+        assertEquals(plain, client.getText("/api/fonts?brandId=larkwell"), "a kit with no fonts of its own adds none")
+        val unknown = assertError(client.get("/api/fonts?brandId=nobody"), HttpStatusCode.NotFound, "not_found")
+        assertEquals("There is no brand kit nobody.", unknown.getValue("message").jsonPrimitive.content)
+        assertError(client.get("/api/fonts?brandId=Bad_Id"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(client.get("/api/fonts/Inter/400?brandId=nobody"), HttpStatusCode.NotFound, "not_found")
+        assertEquals(HttpStatusCode.OK, client.get("/api/fonts/Inter/400?brandId=larkwell").status)
+    }
+
+    @Test
     fun `the default catalog is the pipeline's template catalog, every standard design in its order`() {
         val found = shippedTemplates()
         assertEquals(builtInTemplateIds, found.map { it.id })

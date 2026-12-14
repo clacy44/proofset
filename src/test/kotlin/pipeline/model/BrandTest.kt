@@ -2,6 +2,9 @@ package io.github.clacy44.creative.pipeline.model
 
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
+import io.github.clacy44.creative.pipeline.render.text.FontFamilyInfo
+import io.github.clacy44.creative.pipeline.render.text.brandFamilies
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import java.awt.Color
 import java.nio.file.Files
 import java.nio.file.Path
@@ -281,14 +284,14 @@ class BrandTest {
     fun `a typography family that is not bundled is rejected, listing the families`() {
         val brand = goodBrand.copy(typography = Typography(FontRef("Comic Sans", 400), FontRef("Outfit", 500)))
         val problem = problemsOf(writeKit(brand)).single()
-        assertEquals("typography.display family \"Comic Sans\" is not a bundled font; use one of Inter, Outfit, Oswald, Playfair Display", problem)
+        assertEquals("typography.display family \"Comic Sans\" is not one of the fonts this brand kit can use; use one of Inter, Outfit, Oswald, Playfair Display", problem)
     }
 
     @Test
     fun `the bundled script face is not a face a brand may name, and the message lists the four that it may`() {
         val brand = goodBrand.copy(typography = Typography(FontRef("Kaushan Script", 400), FontRef("Outfit", 500)))
         val problem = problemsOf(writeKit(brand)).single()
-        assertEquals("typography.display family \"Kaushan Script\" is not a bundled font; use one of Inter, Outfit, Oswald, Playfair Display", problem)
+        assertEquals("typography.display family \"Kaushan Script\" is not one of the fonts this brand kit can use; use one of Inter, Outfit, Oswald, Playfair Display", problem)
     }
 
     @Test
@@ -303,6 +306,20 @@ class BrandTest {
     fun `typography that names bundled families and their weights loads, whatever the case of the family`() {
         val brand = goodBrand.copy(typography = Typography(FontRef("outfit", 800), FontRef("Inter", 400)))
         assertEquals(brand.typography, loadBrandKit(writeKit(brand)).brand.typography)
+    }
+
+    @Test
+    fun `typography may name a family that is given besides the bundled ones, with the weights it has`() {
+        val given = bundledFonts().brandFamilies() + FontFamilyInfo("Fable Sans", listOf(400, 700), "kit")
+        val named = goodBrand.copy(typography = Typography(FontRef("fable sans", 700), FontRef("Inter", 400)))
+        val file = writeKit(named)
+        assertEquals(named.typography, loadBrandKit(Files.readString(file), dir, given).brand.typography)
+        // Without the family the same text is refused, and a weight the given family does not have is refused with its weights.
+        val problems = assertFailsWith<InvalidInputException> { loadBrandKit(Files.readString(file), dir) }.problems
+        assertTrue(problems.single().contains("fable sans"))
+        val weight = writeKit(goodBrand.copy(typography = Typography(FontRef("Fable Sans", 500), FontRef("Inter", 400))))
+        val problem = assertFailsWith<InvalidInputException> { loadBrandKit(Files.readString(weight), dir, given) }.problems.single()
+        assertEquals("typography.display weight 500 is not available in Fable Sans; use one of 400, 700", problem)
     }
 
     @Test

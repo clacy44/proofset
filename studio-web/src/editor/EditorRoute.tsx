@@ -8,6 +8,7 @@ import { isApiError } from '../api/http'
 import type { FontFamilyInfo } from '../api/types'
 import { CampaignFrame, useCampaignFrame } from '../app/CampaignFrame'
 import { errorText, problemsOf } from '../shared/errors'
+import { useFontsVersion } from '../shared/fontsVersion'
 import { EMPTY_MATRIX, whenMissing } from '../shared/whenMissing'
 import { Button, Dialog, EmptyState, Spinner, useToast } from '../ui'
 import { useLoad } from '../shared/useLoad'
@@ -53,7 +54,8 @@ function EditorLoader({ creative }: { creative: CreativeRef }) {
   )
   const brandId = frame.view.campaign.brandId
   const brand = useLoad((signal) => getBrand(brandId, { signal }), [brandId])
-  const fonts = useLoad((signal) => whenMissing(listFonts({ signal }), NO_FONTS), [])
+  const fontsVersion = useFontsVersion()
+  const fonts = useLoad((signal) => whenMissing(listFonts({ signal, brandId }), NO_FONTS), [brandId, fontsVersion])
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
 

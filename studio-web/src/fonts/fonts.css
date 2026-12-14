@@ -1,0 +1,94 @@
+/*
+ * The fonts a person adds: each family is set in its own face, with its weight beside it and a quiet Remove at the end.
+ * Every rule starts with .fonts so that it outranks the list rules of the dialogs (.dlg-b ul, .dlg-b li) the list can stand in.
+ */
+.fonts {
+  display: grid;
+  gap: var(--sp-3);
+}
+.fonts .fonts-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 0;
+  background: none;
+}
+.fonts .fonts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  justify-content: normal;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: 0;
+  border-top: 1px solid var(--rule-soft);
+  font: 400 var(--fs-body) / 1.4 var(--f-ui);
+  color: var(--ink);
+}
+.fonts .fonts-row:first-child {
+  border-top: 0;
+}
+.fonts .fonts-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.fonts .fonts-note {
+  font: 400 var(--fs-small) / 1.3 var(--f-ui);
+  color: var(--ink-3);
+  text-align: right;
+}
+.fonts .fonts-row[data-state='missing'] .fonts-note {
+  color: var(--warn);
+}
+.fonts-empty {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  color: var(--ink-3);
+}
+.fonts-add {
+  display: grid;
+  gap: var(--sp-3);
+}
+.fonts-file {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 var(--fs-small) var(--f-mono);
+  color: var(--ink-2);
+}
+.fonts-rights {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-2);
+  max-width: 62ch;
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fonts-rights input {
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+}
+@media (max-width: 520px) {
+  .fonts .fonts-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: var(--sp-2);
+  }
+  .fonts .fonts-note {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: left;
+  }
+  .fonts .fonts-row .linkbtn {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}

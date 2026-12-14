@@ -3,6 +3,7 @@ package io.github.clacy44.creative.studio.brand.store
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
+import io.github.clacy44.creative.pipeline.render.text.FontFamilyInfo
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
@@ -10,6 +11,7 @@ import io.github.clacy44.creative.studio.brand.model.seal
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.foldersHolding
+import io.github.clacy44.creative.studio.workspace.nowIso
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
@@ -128,10 +130,11 @@ class BrandStore(private val ws: Workspace) {
     /**
      * The kit that [brandText] (the brand.json half of a [readPair]) describes, loaded as the pipeline loads one, with
      * the logo and the font decoded through the decode gate. The kit is parsed from the text that was read, so nothing
-     * is written to load it. Waits for the gate without holding a thread (see [ImageGate.decodingOffThread]). Nothing
-     * here holds the pair lock.
+     * is written to load it. The typography may name any family of [families]. Waits for the gate without holding a
+     * thread (see [ImageGate.decodingOffThread]). Nothing here holds the pair lock.
      */
-    suspend fun loadKit(id: String, brandText: String): BrandKit = ImageGate.decodingOffThread { loadBrandKit(brandText, ws.brandDir(id)) }
+    suspend fun loadKit(id: String, brandText: String, families: List<FontFamilyInfo>): BrandKit =
+        ImageGate.decodingOffThread { loadBrandKit(brandText, ws.brandDir(id), families) }
 
     /**
      * The text a brand.json would have for [brand]: what [write] stores, so that a candidate can be checked before it
@@ -164,6 +167,43 @@ class BrandStore(private val ws: Workspace) {
             ),
             inOrder = true
         )
+    }
+
+    /**
+     * Moves the seal of the kit [id] to one more than [recorded], the seal the kit had when the change that moves it was
+     * worked out (its revision stays), so that every approval and review made before counts no more, and gives back
+     * the kit's meta before and after. It moves only while the stored seal is still at or below [recorded]: a seal that
+     * has moved past it since has voided what this move would, so nothing is written and null is given, as it is when
+     * there is no such kit. Called again with the same [recorded], it moves nothing. Call it with the kit's save lock
+     * held.
+     */
+    fun moveSeal(id: String, recorded: Long): Pair<BrandKitMeta, BrandKitMeta>? = consistently {
+        val before = ws.readJson<BrandKitMeta>(kitFile(id))
+
+        if (before == null || before.seal > recorded)
+            null
+        else {
+            val after = before.copy(sealRevision = recorded + 1, updatedAt = nowIso())
+
+            ws.writeAll(listOf(kitFile(id) to ws.encodeJson(after, BrandKitMeta.serializer(), studioPretty)), inOrder = true)
+
+            before to after
+        }
+    }
+
+    /**
+     * Puts the pair [stored] (as [readPair] read it) back, as one step to [consistently]: a kit that had no brand.json
+     * has none again.
+     */
+    fun restore(id: String, stored: StoredKit) = consistently {
+        val text = stored.brandText
+
+        if (text != null)
+            write(id, parseBrand(text), stored.meta)
+        else {
+            ws.delete(brandFile(id))
+            ws.writeJsonAtomic(kitFile(id), stored.meta)
+        }
     }
 
     /**

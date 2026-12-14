@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.api.attachment
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.detailsOf
@@ -17,10 +18,12 @@ import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
 import io.github.clacy44.creative.studio.catalog.model.TemplateInfo
+import io.github.clacy44.creative.studio.font.routes.fontBrandId
 import io.github.clacy44.creative.studio.render.matches
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
@@ -30,6 +33,8 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 /**
@@ -79,6 +84,22 @@ private class ServedFont(
     val etag: String
 )
 
+/**
+ * Answers with [font]: its validator, how long it may be kept ([cacheControl]), and a 304 when the request already has
+ * it.
+ */
+private suspend fun ApplicationCall.respondFont(font: ServedFont, cacheControl: String) {
+    response.header(HttpHeaders.ETag, font.etag)
+    response.header(HttpHeaders.CacheControl, cacheControl)
+
+    val seen = request.headers[HttpHeaders.IfNoneMatch]
+
+    if (seen != null && matches(seen, font.etag))
+        respond(HttpStatusCode.NotModified)
+    else
+        respondBytes(font.bytes, fontFileType)
+}
+
 /** GET /api/templates (with an optional campaignId), /formats, /fonts and /providers, and the custom formats. */
 fun Route.catalogRoutes(app: StudioApp) {
     // Only faces that exist are kept, and the weights are the ones /api/fonts lists, so this stays as small as the
@@ -93,12 +114,18 @@ fun Route.catalogRoutes(app: StudioApp) {
         call.respond(app.catalog.templates() + made)
     }
 
-    get("/fonts") { call.respond(app.catalog.fonts()) }
+    // The bundled families, then the fonts added for the studio, then (with a brandId) those added for that brand kit.
+    get("/fonts") {
+        val brandId = call.fontBrandId(app)
 
-    // The bundled face itself, so a page can draw a brand font choice in that font from the files the renderer draws
-    // with. A weight must be one /api/fonts lists: no nearest weight is chosen, and the kit's own font ("brand") is not
-    // served.
+        call.respond(app.catalog.fonts() + withContext(Dispatchers.IO) { app.fontLibrary.families(brandId) })
+    }
+
+    // The face itself (bundled, or added for the studio, or added for the brand kit named by brandId), so a page can draw a
+    // font choice in that font from the files the renderer draws with. A weight must be one /api/fonts lists: no nearest
+    // weight is chosen, and the kit's own font ("brand") is not served.
     get("/fonts/{family}/{weight}") {
+        val brandId = call.fontBrandId(app)
         val family = call.parameters["family"].orEmpty()
 
         if (family.length > MAX_FONT_FAMILY_LENGTH)
@@ -109,22 +136,21 @@ fun Route.catalogRoutes(app: StudioApp) {
             ?.toInt()
             ?.takeIf { it in 1..1000 }
             ?: throw badRequest("The font weight must be a whole number from 1 to 1000.")
-        val font = servedFonts[family to weight] ?: run {
-            val bytes = app.catalog.fontFile(family, weight) ?: throw notFound("There is no bundled font \"$family\" in weight $weight.")
-
+        val bundled = servedFonts[family to weight] ?: app.catalog.fontFile(family, weight)?.let { bytes ->
             ServedFont(bytes, fontEtag(bytes)).also { servedFonts[family to weight] = it }
         }
 
-        val etag = font.etag
-        call.response.header(HttpHeaders.ETag, etag)
-        call.response.header(HttpHeaders.CacheControl, "public, max-age=86400")
+        if (bundled != null) {
+            call.respondFont(bundled, "public, max-age=86400")
+            return@get
+        }
 
-        val seen = call.request.headers[HttpHeaders.IfNoneMatch]
+        // A font that is removed and added again can have the same address with other bytes, so an added face is never kept.
+        val added = withContext(Dispatchers.IO) { app.fontLibrary.file(brandId, family, weight) }
+            ?: throw notFound("There is no bundled font \"$family\" in weight $weight.")
 
-        if (seen != null && matches(seen, etag))
-            call.respond(HttpStatusCode.NotModified)
-        else
-            call.respondBytes(font.bytes, fontFileType)
+        call.attachment("${added.font.id}.ttf")
+        call.respondFont(ServedFont(added.bytes, fontEtag(added.bytes)), "no-cache")
     }
 
     get("/providers") { call.respond(app.providerService.providers()) }

@@ -30,6 +30,9 @@ import io.github.clacy44.creative.studio.design.layout.okRecorded
 import io.github.clacy44.creative.studio.design.layout.recordedText
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.documentReferencing
+import io.github.clacy44.creative.studio.font.marble
+import io.github.clacy44.creative.studio.font.model.FontScope
+import io.github.clacy44.creative.studio.font.quartz
 import io.github.clacy44.creative.studio.getText
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
@@ -115,6 +118,34 @@ class BrandRoutesTest {
         assertError(client.get("/api/brands/Bad_Id"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/brands/con"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.delete("/api/brands/Bad_Id"), HttpStatusCode.BadRequest, "bad_request")
+    }
+
+    @Test
+    fun `a save may name a font added for the studio or for this kit, and not a font added for another kit`() = testApplication {
+        val app = seededApp(dir)
+        application { studioModule(app) }
+        app.fontLibrary.add(FontScope.Studio, marble())
+        app.fontLibrary.add(FontScope.Kit("larkwell"), quartz())
+
+        val larkwell = client.brandView("larkwell")
+        val named = Typography(FontRef("Quartz", 500), FontRef("marble", 500))
+        val saved = client.saveKit("larkwell", larkwell, larkwell.brand.copy(typography = named))
+        assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
+        assertEquals(named, client.brandView("larkwell").brand.typography, "the kit loads with the fonts it names")
+
+        val migasol = client.brandView("migasol")
+        val foreign = Typography(FontRef("Quartz", 500), FontRef("Marble", 500))
+        val refused = client.saveKit("migasol", migasol, migasol.brand.copy(typography = foreign))
+        val error = assertError(refused, HttpStatusCode.UnprocessableEntity, "invalid")
+        assertEquals(listOf("typography.display family \"Quartz\" is not one of the fonts this brand kit can use; use one of Inter, Outfit, Oswald, Playfair Display, Marble"), problemsOf(error))
+        assertEquals(listOf("typography.display" to ProblemKind.UNKNOWN), issuesOf(error).map { it.field to it.kind })
+
+        val light = Typography(FontRef("Marble", 400), FontRef("Inter", 400))
+        val weight = client.saveKit("migasol", migasol, migasol.brand.copy(typography = light))
+        assertEquals(
+            listOf("typography.display weight 400 is not available in Marble; use one of 500"),
+            problemsOf(assertError(weight, HttpStatusCode.UnprocessableEntity, "invalid"))
+        )
     }
 
     @Test

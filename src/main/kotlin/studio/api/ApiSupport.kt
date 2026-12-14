@@ -1,6 +1,8 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.asset.image.MAX_UPLOAD_BYTES
+import io.github.clacy44.creative.studio.font.model.MAX_FONT_BYTES
+import io.github.clacy44.creative.studio.font.routes.isFontUploadPath
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.ktor.http.ContentDisposition
@@ -11,6 +13,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.request.contentLength
 import io.ktor.server.request.contentType
+import io.ktor.server.request.path
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.header
 import io.ktor.utils.io.discard
@@ -37,9 +40,12 @@ const val MULTIPART_OVERHEAD_BYTES = 1L * 1024 * 1024
 
 fun tooLarge(message: String) = ApiException(HttpStatusCode.PayloadTooLarge, "too_large", message)
 
+/** 413 for a file of more than [limit] bytes, in whole megabytes. */
+fun tooLargeFile(limit: Long) = tooLarge("That file is larger than ${limit / (1024 * 1024)} MB.")
+
 /**
- * A JSON body of more than 2 MB, or a multipart upload of more than 25 MB plus 1 MB for the form around the file,
- * is refused from its declared length before any route reads it (every route under /api gets this). A body that
+ * A JSON body of more than 2 MB, or a multipart upload of more than 25 MB plus 1 MB for the form around the file (for
+ * a font, more than 10 MB plus 1 MB, with the sentence of a font that is too large), is refused from its declared length before any route reads it (every route under /api gets this). A body that
  * declares no length is limited while it is read ([receiveLimitedText], and readLimited for the upload's file part).
  */
 val BodyLimit = createRouteScopedPlugin("BodyLimit") {
@@ -52,7 +58,10 @@ val BodyLimit = createRouteScopedPlugin("BodyLimit") {
 
         val declared = call.request.contentLength() ?: return@onCall
 
-        if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES)
+        if (multipart && isFontUploadPath(call.request.path())) {
+            if (declared > MAX_FONT_BYTES + MULTIPART_OVERHEAD_BYTES)
+                throw tooLargeFile(MAX_FONT_BYTES)
+        } else if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES)
             throw tooLarge("That upload is larger than 25 MB.")
 
         if (!multipart && declared > MAX_JSON_BODY_BYTES)

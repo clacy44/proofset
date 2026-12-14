@@ -869,6 +869,8 @@ export type ApiErrorCode =
   | 'delivery_running'
   | 'confirm_needed'
   | 'delivery_record_unreadable'
+  /** The font routes (studio/font/routes/FontRoutes.kt): see api/fonts.ts. */
+  | 'font_in_use'
 
 export type ProblemKind = 'blank' | 'tooFew' | 'tooMany' | 'tooLong' | 'invalid' | 'reserved' | 'duplicate' | 'unknown'
 
@@ -906,8 +908,10 @@ export interface ApiErrorDetails {
   dependents?: Dependent[]
   /** 409 no_hero_source. */
   productIds?: string[]
-  /** 409 in_use: the campaigns that use the layout. */
+  /** 409 in_use: the campaigns that use the layout. 409 font_in_use: the campaigns whose creatives are drawn in the font. */
   campaignIds?: string[]
+  /** 409 font_in_use: the brand kits whose typography names the font. */
+  brandIds?: string[]
   /** 409 blocking_issues. */
   outcomes?: CheckOutcome[]
   [key: string]: JsonValue | LayoutFailure | Dependent[] | CheckOutcome[] | InputProblem[] | undefined
@@ -1137,11 +1141,38 @@ export interface TemplateInfo {
   familyName?: string
 }
 
+/** Where a font family comes from: the studio's own files, a font a person added to the studio, one added to a brand kit, or the kit's own font file. */
+export type FontSource = 'bundled' | 'studio' | 'kit' | 'brand'
+
 export interface FontFamilyInfo {
   family: string
   weights: number[]
-  /** "bundled" | "brand" */
-  source: string
+  source: FontSource
+}
+
+/** One font a person added, to the studio or to a brand kit; "missing" means its file is gone or changed, so it is listed but not drawn. */
+export interface AddedFont {
+  id: string
+  family: string
+  weight: number
+  italic: boolean
+  sha256: string
+  bytes: number
+  addedAt: string
+  rightsConfirmed: boolean
+  state: 'ready' | 'missing'
+}
+
+/** A brand kit whose current creatives are drawn differently once a font is added: how many of them, so their reviews and approvals are out of date. */
+export interface FontChange {
+  brandId: string
+  name: string
+  creatives: number
+}
+
+/** The studio's answer to an add: the font, and the kits whose creatives it changed (ordered by kit name; absent from a studio that does not say). */
+export interface AddedFontAnswer extends AddedFont {
+  changed?: FontChange[]
 }
 
 // ---------------------------------------------------------------- request and response bodies

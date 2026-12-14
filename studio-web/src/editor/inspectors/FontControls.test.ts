@@ -44,6 +44,18 @@ describe('resolveFamily', () => {
   })
 })
 
+describe('familyOptions with added fonts', () => {
+  it('offers a font added to the studio and one added to the brand kit, beside the bundled ones', () => {
+    const all: FontFamilyInfo[] = [
+      ...fonts,
+      { family: 'Fraunces', weights: [700], source: 'studio' },
+      { family: 'Kit Serif', weights: [400], source: 'kit' }
+    ]
+    const o = familyOptions(all, brand, 'Inter').map((x) => x.value)
+    expect(o).toEqual(['brand:display', 'brand:text', 'Inter', 'Outfit', 'Fraunces', 'Kit Serif'])
+  })
+})
+
 describe('familyOptions', () => {
   it('lists the brand fonts first, named by their family', () => {
     const o = familyOptions(fonts, brand, 'brand:display')

@@ -8,6 +8,7 @@ import io.github.clacy44.creative.pipeline.model.InvalidInputException
 import io.github.clacy44.creative.pipeline.model.ProblemKind
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.StudioHooks
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.revisionConflictOf
@@ -25,6 +26,8 @@ import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.routes.CatalogSources
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
+import io.github.clacy44.creative.studio.font.AddedFonts
+import io.github.clacy44.creative.studio.font.NoAddedFonts
 import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.nowIso
 import java.nio.file.Files
@@ -74,7 +77,9 @@ class BrandKits(
     private val brands: BrandStore,
     private val workspace: Workspace,
     private val campaigns: CampaignStore,
-    private val campaignViews: CampaignViews
+    private val campaignViews: CampaignViews,
+    private val addedFonts: AddedFonts = NoAddedFonts,
+    private val hooks: StudioHooks = StudioHooks()
 ) {
 
     /**
@@ -116,7 +121,7 @@ class BrandKits(
             throw missingDefaultFont()
 
         try {
-            loadBrandKit(brands.brandText(brand), brands.dir(id))
+            loadBrandKit(brands.brandText(brand), brands.dir(id), addedFonts.brandFamilies(id))
         } catch (e: InvalidInputException) {
             // The loader refused the kit: when its issues do not line up with its problems the issues cannot be trusted
             // to be the whole story, so the refusal goes out with the problems rather than letting the save through on
@@ -138,22 +143,57 @@ class BrandKits(
     /**
      * Validates and saves a brand kit: only a candidate that loads is written. A kit that is new and refused leaves no
      * folder behind.
+     *
+     * The check names the fonts the kit may use, and the added fonts can change while it runs (a removal of one is not
+     * held back by the save lock of the kit). So the generation of the added fonts is read before the check and again
+     * after the write: when it has moved the check is made again against the fonts there are now, and a kit that no
+     * longer passes is put back as it was stored (or, for a kit that is new, left to the cleanup below), with the refusal
+     * the first check would have given. This asks the font library for no lock: the order of the locks is described at
+     * [io.github.clacy44.creative.studio.font.FontLibrary].
      */
     internal fun saveBrand(id: String, input: BrandInput, meta: BrandKitMeta, create: Boolean) {
         try {
+            val generation = addedFonts.generation
+            val previous = if (create) null else brands.readPair(id)
             val brand = checkedBrand(
                 id = id,
                 input = input,
                 meta = meta,
                 write = true
             )
+
+            hooks.brandKitChecked()
             brands.write(id, brand, meta)
+
+            if (addedFonts.generation != generation)
+                checkedAgain(id, input, meta, previous)
         } catch (e: Exception) {
             if (create && Files.exists(brands.dir(id)))
                 try {
                     workspace.deleteTree(brands.dir(id))
                 } catch (cleanup: Exception) {
                     e.addSuppressed(cleanup)
+                }
+
+            throw e
+        }
+    }
+
+    /** The check of a save that is written, made again after the added fonts changed; a refusal puts [previous] back. */
+    private fun checkedAgain(id: String, input: BrandInput, meta: BrandKitMeta, previous: BrandStore.StoredKit?) {
+        try {
+            checkedBrand(
+                id = id,
+                input = input,
+                meta = meta,
+                write = true
+            )
+        } catch (e: Exception) {
+            if (previous != null)
+                try {
+                    brands.restore(id, previous)
+                } catch (restoring: Exception) {
+                    e.addSuppressed(restoring)
                 }
 
             throw e

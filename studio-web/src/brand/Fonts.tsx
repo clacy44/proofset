@@ -4,7 +4,8 @@ import { errorText } from '../shared/errors'
 import { Disclosure, GroupedList, Icon, ListRow } from '../ui'
 import { nearest } from '../shared/numbers'
 import { fontName, isBrandFont, weightWord } from './model/fonts'
-import { useFontFaces } from './fontFaces'
+import { useFontFaces, type FontWant } from './fontFaces'
+import { KitFonts } from './KitFonts'
 
 /** The two fonts of a kit, as the person names them: the headlines and the body text. */
 export type FontSlot = 'headlines' | 'body'
@@ -24,6 +25,10 @@ interface FontsProps {
   name: string
   buttonText: string
   fonts: { data?: FontFamilyInfo[]; error?: unknown }
+  /** The kit these fonts are chosen for: its own fonts are drawn under its id, and its font row adds to it. */
+  brandId: string
+  /** A font is being added to the kit: the page counts it as a change on its way. */
+  onBusyChange: (busy: boolean) => void
   problems: Record<string, string>
   /** The font rows that are open. */
   open: readonly FontSlot[]
@@ -31,7 +36,7 @@ interface FontsProps {
   onChange: (next: Typography) => void
 }
 
-type Face = ReturnType<typeof useFontFaces>
+type Face = (family: string, weight: number) => CSSProperties
 
 /** The sample: the kit's name in its headline font, its button text in its body font. It stays above the rows, so it shows each choice as it is made. */
 function Sample({
@@ -157,18 +162,46 @@ function FontChoice({
 }
 
 /** The Fonts group of the kit page: the sample, then one row for each font that opens in place to its choices. */
-export function FontsGroup({ typography, name, buttonText, fonts, problems, open, onToggle, onChange }: FontsProps) {
+export function FontsGroup({
+  typography,
+  name,
+  buttonText,
+  fonts,
+  brandId,
+  onBusyChange,
+  problems,
+  open,
+  onToggle,
+  onChange
+}: FontsProps) {
   const families = fonts.data ?? []
+  /** The kit a family belongs to when the kit added it itself: such a font is told apart from a studio font of the same name. */
+  const ownerOf = (family: string) =>
+    families.find((f) => f.family === family)?.source === 'kit' ? brandId : undefined
+  const want = (family: string, weight: number): FontWant => {
+    const owner = ownerOf(family)
+    return owner ? { family, weight, brandId: owner } : { family, weight }
+  }
   // The faces the open rows draw: each family at the weight it would be chosen at, and every weight of the chosen family.
   const wants = FONT_SLOTS.filter((s) => open.includes(s.slot)).flatMap(({ key }) => {
     const value = typography[key]
     const weights = families.find((f) => f.family === value.family)?.weights ?? [value.weight]
     return [
-      ...families.map((f) => ({ family: f.family, weight: nearest(value.weight, f.weights) })),
-      ...weights.map((w) => ({ family: value.family, weight: w }))
+      ...families.map((f) => want(f.family, nearest(value.weight, f.weights))),
+      ...weights.map((w) => want(value.family, w))
     ]
   })
-  const face = useFontFaces([typography.display, typography.text, ...wants])
+  // Until the families are known, a kit's own font cannot be told from a studio font of the same name: nothing is asked for yet.
+  const faces = useFontFaces(
+    fonts.data
+      ? [
+          want(typography.display.family, typography.display.weight),
+          want(typography.text.family, typography.text.weight),
+          ...wants
+        ]
+      : []
+  )
+  const face: Face = (family, weight) => faces(family, weight, ownerOf(family))
   return (
     <GroupedList header="Fonts">
       <Sample typography={typography} name={name} buttonText={buttonText} face={face} />
@@ -200,6 +233,7 @@ export function FontsGroup({ typography, name, buttonText, fonts, problems, open
           </Disclosure>
         )
       })}
+      <KitFonts brandId={brandId} onBusyChange={onBusyChange} />
     </GroupedList>
   )
 }

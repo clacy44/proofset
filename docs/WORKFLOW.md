@@ -20,7 +20,7 @@ Rounded boxes are a person's decision; square boxes are the program's work.
 1. **Campaigns.** The first screen.
    - "New campaign": "Start from a creative brief" or "Import a brief file" ("Choose a brief file"; asks for a brand kit).
    - Search, filter by "Brand kit" and "Status", duplicate, archive, remove.
-2. **Brand kits.** One page per kit: logos, colors, fonts, languages, "Words to avoid" per language. The first start makes a kit per example brand.
+2. **Brand kits.** One page per kit: logos, colors, fonts, languages, "Words to avoid" per language. The first start makes a kit per example brand. "Add font" on a kit's page adds a TrueType file (.ttf) for that kit; **Settings**, "Fonts" adds one for every kit.
 3. **Asset library.** Every picture, one brand kit at a time: upload by dropping files or "browse your computer", tags, where a picture is used. Upload limit 25 MB (`src/main/kotlin/studio/asset/image/ImageInspect.kt` : `MAX_UPLOAD_BYTES`).
 4. **Creative brief.** The form:
    - Campaign name, Objective, Audience, Market ("Countries and regions", "Languages"), Brand kit, "At least two products" (name and description each).

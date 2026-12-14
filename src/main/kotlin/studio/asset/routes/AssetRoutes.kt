@@ -11,6 +11,7 @@ import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.receiveBodyOr
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.tooLarge
+import io.github.clacy44.creative.studio.api.tooLargeFile
 import io.github.clacy44.creative.studio.asset.AssetAcceptance
 import io.github.clacy44.creative.studio.asset.image.MAX_UPLOAD_BYTES
 import io.github.clacy44.creative.studio.asset.image.displayName
@@ -104,7 +105,7 @@ internal suspend fun readLimited(channel: ByteReadChannel, limit: Long): ByteArr
     val bytes = channel.readBuffer(limit + 1).readByteArray()
 
     if (bytes.size > limit)
-        throw tooLarge("That file is larger than ${limit / (1024 * 1024)} MB.")
+        throw tooLargeFile(limit)
 
     return bytes
 }

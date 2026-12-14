@@ -52,6 +52,10 @@ import io.github.clacy44.creative.studio.document.Propagation
 import io.github.clacy44.creative.studio.document.store.DocumentStore
 import io.github.clacy44.creative.studio.export.Exporter
 import io.github.clacy44.creative.studio.export.store.ExportStore
+import io.github.clacy44.creative.studio.font.FontInUse
+import io.github.clacy44.creative.studio.font.FontLibrary
+import io.github.clacy44.creative.studio.font.FontSettle
+import io.github.clacy44.creative.studio.font.store.FontStore
 import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.store.JobStore
 import io.github.clacy44.creative.studio.keys.KeyStore
@@ -73,6 +77,7 @@ import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.duringStart
 import io.github.clacy44.creative.studio.workspace.fillFromBucket
 import io.github.clacy44.creative.studio.workspace.openWorkspace
+import kotlinx.coroutines.runBlocking
 
 /**
  * The wiring of the running studio: the workspace and its stores and, as later parts add them, the job runner and
@@ -199,6 +204,9 @@ class StudioApp(
     val documents = DocumentStore(workspace)
     val reviews = ReviewStore(workspace)
 
+    /** The fonts people added, for the studio and for each brand kit. */
+    val fontLibrary = FontLibrary(FontStore(workspace), brands)
+
     /** The jobs of the studio as short summaries, kept up to date by every save of the job store. */
     val jobFeed = JobFeed()
     val jobs = JobStore(workspace, onSaved = jobFeed::saved, onRemoved = jobFeed::removed)
@@ -211,7 +219,7 @@ class StudioApp(
 
     // The production part: what draws a brand's creatives, and what builds, saves and pictures them. They read the
     // stores above when called, never while the app is being constructed.
-    val renderContexts = StudioRenderContexts(brands, assets, tokensFor)
+    val renderContexts = StudioRenderContexts(brands, assets, tokensFor, addedFonts = fontLibrary)
 
     /** The gate in front of the shared compute pool, which has the brand kit ready first. */
     val computeGate = ComputeGate(renderContexts, campaigns)
@@ -291,6 +299,17 @@ class StudioApp(
             documentService = documentService,
             locks = workspace
         ).install()
+    }
+
+    /** What taking an added font away, or adding one, does to what the kits and their creatives are drawn with. */
+    val fontInUse = FontInUse(brands, campaigns, documents, renderContexts)
+
+    /** What an added font that changes a kit's drawing does to that kit: its seal moves and the production code is told. */
+    val fontSettle = FontSettle(brands, workspace, hooks)
+
+    init {
+        // A font whose add stopped before it was settled (the studio was closed meanwhile) is settled before any request.
+        runBlocking { fontLibrary.settlePending(fontInUse::changedBy, fontSettle::settle) }
     }
 
     /**
@@ -492,7 +511,9 @@ class StudioApp(
         brands = brands,
         workspace = workspace,
         campaigns = campaigns,
-        campaignViews = campaignViews
+        campaignViews = campaignViews,
+        addedFonts = fontLibrary,
+        hooks = hooks
     )
 
     /** The checks of a campaign before it is saved. */

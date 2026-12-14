@@ -1,6 +1,9 @@
 package io.github.clacy44.creative.pipeline.model
 
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
+import io.github.clacy44.creative.pipeline.render.text.FontFamilyInfo
+import io.github.clacy44.creative.pipeline.render.text.brandFamilies
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import java.awt.Color
 import java.awt.Font
 import java.awt.image.BufferedImage
@@ -28,15 +31,20 @@ class BrandKit(
 /** Loads brand.json and the logo and font beside it. Throws [InvalidInputException] listing every problem. */
 fun loadBrandKit(brandFile: Path): BrandKit =
     // Absolute first: a bare file name has no parent.
-    loadKitText(readInputFile("brand kit", brandFile), brandFile.toAbsolutePath().parent)
+    loadKitText(readInputFile("brand kit", brandFile), brandFile.toAbsolutePath().parent, bundledFonts().brandFamilies())
 
 /**
  * Loads the kit whose brand.json says [brandText], with the logo, the logo variants and the font that it names found
  * under [folder] (the folder brand.json is in). The same load as [loadBrandKit] for a caller that has already read the
  * text (so that what it validates is exactly what it read, and nothing has to be written beside the file to be read
- * again). Throws [InvalidInputException] listing every problem.
+ * again). The typography may name any family of [families] (the bundled ones unless the caller knows more). Throws
+ * [InvalidInputException] listing every problem.
  */
-fun loadBrandKit(brandText: String, folder: Path): BrandKit = loadKitText(brandText, folder.toAbsolutePath())
+fun loadBrandKit(
+    brandText: String,
+    folder: Path,
+    families: List<FontFamilyInfo> = bundledFonts().brandFamilies()
+): BrandKit = loadKitText(brandText, folder.toAbsolutePath(), families)
 
 /** The names brand.json's "logos" may use: every variant except the primary, which is "logo". */
 private val extraLogoNames: Map<String, LogoVariant> =

@@ -318,6 +318,10 @@
   gap: var(--sp-4);
   padding-top: var(--sp-2);
 }
+/* The fonts this kit added: the same list as the studio's, with the first line under an open row keeping a little air. */
+.bk-kitfonts {
+  padding-top: var(--sp-2);
+}
 .bk-opts {
   min-width: 0;
   margin: 0;
