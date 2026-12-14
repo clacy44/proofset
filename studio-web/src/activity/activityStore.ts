@@ -10,6 +10,7 @@
  * No React in this file: the provider wires the real API and timers in, the tests wire fakes.
  */
 import type { ActivityItem, ActivityPage, JobOrigin } from '../api/activityTypes'
+import { onJobAccepted } from '../api/jobAccepted'
 import type { JobEvent } from '../api/types'
 import { foldJob, lastSeq, mergeEvents } from '../jobs/jobView'
 import { announceOf, awayAnnouncement, isActive, type ActivityEntry } from './activityModel'
@@ -61,6 +62,7 @@ export class ActivityStore {
   private readonly clearedHere = new Set<string>()
   private running = false
   private timer: TimerHandle | undefined
+  private stopAccepted: (() => void) | undefined
   private inFlight: Promise<void> | undefined
   private again = false
   private announced = 0
@@ -89,15 +91,19 @@ export class ActivityStore {
 
   // ---------------------------------------------------------------- polling
 
-  /** Starts asking. Safe to call twice (StrictMode runs effects twice in development). */
+  /** Starts asking, and asks again at once whenever the studio accepts a job. Safe to call twice (StrictMode runs effects twice in development). */
   start(): void {
     if (this.running) return
     this.running = true
+    // Any job the page starts is listed within the moment it takes to ask, whichever surface started it and whether or not it said so.
+    this.stopAccepted = onJobAccepted(() => void this.refresh())
     void this.refresh()
   }
 
   stop(): void {
     this.running = false
+    this.stopAccepted?.()
+    this.stopAccepted = undefined
     this.clearTimer()
   }
 

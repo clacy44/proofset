@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { writerLine } from '../design/layoutModel'
 import { providerName } from '../pictures/generateModel'
-import { MenuButton } from '../ui'
+import { cx, MenuButton } from '../ui'
 import type { ProviderOption } from './pickerModel'
 import './pickerButton.css'
 
@@ -14,6 +14,8 @@ export interface ProviderPickerProps {
   onChange: (id: string) => void
   disabled?: boolean
   align?: 'start' | 'end'
+  /** For a narrow place: the provider's name is the first line and the whole model name the second, with no dot between them. */
+  stacked?: boolean
 }
 
 /** A model name with a chance to break after each dot, which a browser does not take on its own; it breaks at hyphens already. */
@@ -31,7 +33,15 @@ const breakable = (model: string) =>
  * When the two do not fit on one line, the provider stands on the first line and the whole model name on the second; a name longer than
  * the button itself breaks only at a hyphen or a dot.
  */
-export function ProviderPicker({ purpose, options, value, onChange, disabled, align = 'start' }: ProviderPickerProps) {
+export function ProviderPicker({
+  purpose,
+  options,
+  value,
+  onChange,
+  disabled,
+  align = 'start',
+  stacked = false
+}: ProviderPickerProps) {
   const current = options.find((o) => o.id === value)
   const line = current ? writerLine(current.id, current.model) : ''
   return (
@@ -50,10 +60,17 @@ export function ProviderPicker({ purpose, options, value, onChange, disabled, al
         onSelect: () => onChange(o.id)
       }))}
     >
-      <span className="pp-line">
+      <span className={cx('pp-line', stacked && 'pp-stacked')}>
         {current?.model ? (
           <>
-            <span className="pp-provider">{providerName(current.id) + ' \u00b7'}</span>
+            <span className="pp-provider">
+              {providerName(current.id)}
+              {stacked ? null : (
+                <span className="pp-dot" aria-hidden="true">
+                  {'\u00b7'}
+                </span>
+              )}
+            </span>
             <span className="pp-model">{breakable(current.model)}</span>
           </>
         ) : (

@@ -101,6 +101,22 @@ describe('the picker', () => {
     expect(out).not.toContain('disabled')
   })
 
+  it('stacks the provider over the whole model name, with no dot, and keeps the same accessible name', () => {
+    const out = html({ stacked: true })
+    expect(out).toContain('<span class="pp-line pp-stacked">')
+    expect(out).toContain('<span class="pp-provider">Gemini</span>')
+    expect(out).toContain('<span class="pp-model">gemini-4-hydrogen</span>')
+    expect(out).not.toContain('pp-dot')
+    expect(out).toContain('aria-label="Gemini \u00b7 gemini-4-hydrogen, writes these designs"')
+  })
+
+  it('keeps the one line with its dot when it is not stacked', () => {
+    const out = html()
+    expect(out).toContain('<span class="pp-line">')
+    expect(out).toContain('pp-dot')
+    expect(out).not.toContain('pp-stacked')
+  })
+
   it('shows the stand-in by its name alone, for a picture', () => {
     const out = html({
       purpose: PICKER_WORDS.picture,
@@ -115,7 +131,9 @@ describe('the picker', () => {
     const model = 'gemini-4-hydrogen-pro-preview-0425-a-name-of-sixty-and-more-characters'
     expect(model.length).toBeGreaterThan(60)
     const out = html({ options: designOptions([{ ...GEMINI_ON, designModel: model }, OPENAI_ON]) })
-    expect(out).toContain('<span class="pp-provider">Gemini \u00b7</span>')
+    expect(out).toContain(
+      '<span class="pp-provider">Gemini<span class="pp-dot" aria-hidden="true">\u00b7</span></span>'
+    )
     expect(out).toContain('<span class="pp-model">' + model + '</span>')
     expect(out).toContain('aria-label="Gemini \u00b7 ' + model + ', writes these designs"')
     expect(out).not.toContain('\u2026')

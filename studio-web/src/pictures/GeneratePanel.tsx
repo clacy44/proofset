@@ -316,6 +316,7 @@ export function GeneratePanel(props: GeneratePanelProps) {
       onChange={setProviderId}
       disabled={running}
       align="end"
+      stacked
     />
   ) : provider ? (
     <MenuButton

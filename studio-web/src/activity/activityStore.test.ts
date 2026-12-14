@@ -1,13 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import type { ActivityItem } from '../api/activityTypes'
+import { jobAccepted } from '../api/jobAccepted'
 import { POLL_ACTIVE_MS, POLL_IDLE_MS } from './activityStore'
-import { flush, setup } from './storeHarness'
+import { flush, setup, stopMade } from './storeHarness'
 import { mkEvent, mkItem } from './testing'
 
 const running = (id: string, events = [] as ReturnType<typeof mkEvent>[], over: object = {}): ActivityItem =>
   mkItem({ job: { id, status: 'running', events, ...over } })
 const ended = (id: string, status: 'succeeded' | 'failed' | 'cancelled' = 'succeeded', seen = false): ActivityItem =>
   mkItem({ job: { id, status, finishedAt: '2026-06-12T10:05:00Z' }, seen })
+
+afterEach(stopMade)
 
 describe('polling', () => {
   it('asks every 2 s while something runs and every 15 s otherwise', async () => {
@@ -234,6 +237,22 @@ describe('what the page tells it', () => {
     expect(t.sent.origin).toEqual([['a', origin]])
     expect(t.loads.length).toBeGreaterThanOrEqual(2)
     expect(t.store.getState().entries[0].item.origin).toEqual(origin)
+  })
+
+  it('asks at once when the studio accepts a job, from any surface, and stops asking when stopped', async () => {
+    const t = setup({ items: [] })
+    t.store.start()
+    await flush()
+    const before = t.loads.length
+    t.next({ items: [running('a')] })
+    jobAccepted()
+    await flush()
+    expect(t.loads.length).toBe(before + 1)
+    expect(t.store.getState().entries.map((e) => e.item.job.id)).toEqual(['a'])
+    t.store.stop()
+    jobAccepted()
+    await flush()
+    expect(t.loads.length).toBe(before + 1)
   })
 
   it('counts watchers', async () => {

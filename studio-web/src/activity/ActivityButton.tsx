@@ -51,6 +51,7 @@ export function ActivityButton() {
 
   useEffect(() => {
     if (!open) return
+    void store?.refresh() // what started since the last answer is in the list the person opens
     panel.current?.querySelector<HTMLElement>('.act-open:not(:disabled)')?.focus()
     const onDown = (e: PointerEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false)
@@ -66,7 +67,7 @@ export function ActivityButton() {
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, store])
 
   if (!store) return null
   return (

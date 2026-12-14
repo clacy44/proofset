@@ -1,6 +1,11 @@
 import type { ActivityPage } from '../api/activityTypes'
 import { ActivityStore, type ActivityDeps } from './activityStore'
 
+/** Every store a test made, so that the test file can stop them all (a started store listens to the page-wide signal of accepted jobs). */
+const made: ActivityStore[] = []
+
+export const stopMade = () => made.splice(0).forEach((s) => s.stop())
+
 /** Fake calls and a timer that fires when the test says so. */
 export function setup(first: ActivityPage = { items: [] }) {
   const queue: (ActivityPage | Error)[] = []
@@ -41,6 +46,7 @@ export function setup(first: ActivityPage = { items: [] }) {
     hidden: () => flags.hidden
   }
   const store = new ActivityStore(deps)
+  made.push(store)
   const next = (page: ActivityPage | Error) => queue.push(page)
   /** The next answer waits until release() is called. */
   const hold = () => {

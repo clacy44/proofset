@@ -510,9 +510,10 @@ describe('a long list, folded for the kind of the setting', () => {
     expect([chosen, expanded]).toEqual([[], 1])
   })
 
-  it('shows every name once expanded: the likely ones first, then the rest in the order listed, with no last row', () => {
+  it('shows every name once expanded: a first row to fold again, the likely ones, then the rest in the order listed', () => {
     expect(labels({}, answer, true)).toEqual([
       'gpt-image-2.5-sunburst',
+      'Only the 2 that fit',
       'gpt-image-1',
       'gpt-image-1-mini',
       'chat-latest',
@@ -521,6 +522,44 @@ describe('a long list, folded for the kind of the setting', () => {
       'tts-1',
       'whisper-1'
     ])
+  })
+
+  it('puts the way back first among the names, keeps the menu open, and hands the focus over both ways', () => {
+    const shown = modelItems(view, {}, answer, 'OpenAI', () => undefined, false)
+    const all = modelItems(view, {}, answer, 'OpenAI', () => undefined, true)
+    const back = all.find((i) => i.label === 'Only the 2 that fit')
+    expect(all.indexOf(back!)).toBe(1)
+    expect(back).toMatchObject({ keepsOpen: true, separatorBefore: true, takesFocusFrom: 'All 7 models' })
+    expect(shown.at(-1)).toMatchObject({ label: 'All 7 models', takesFocusFrom: 'Only the 2 that fit' })
+  })
+
+  it('runs the fold callback, and not the choice, when the way back is chosen', () => {
+    const chosen: (string | null)[] = []
+    let folded = 0
+    const row = modelItems(
+      view,
+      {},
+      answer,
+      'OpenAI',
+      (name) => chosen.push(name),
+      true,
+      () => undefined,
+      () => (folded += 1)
+    ).find((i) => i.keepsOpen)
+    row?.onSelect()
+    expect([chosen, folded]).toEqual([[], 1])
+  })
+
+  it('says "fits" for one name and "fit" for two in the way-back row', () => {
+    const one: ModelListState = { kind: 'listed', models: ['gpt-image-1', 'chat-latest'] }
+    expect(labels({}, one, true)).toContain('Only the 1 that fits')
+    expect(labels({}, one, false)).toContain('All 2 models')
+    expect(labels({}, answer, true)).toContain('Only the 2 that fit')
+  })
+
+  it('offers no way back when nothing was folded away', () => {
+    const all: ModelListState = { kind: 'listed', models: ['gpt-image-1', 'gpt-image-1-mini'] }
+    expect(labels({}, all, true).some((l) => l.startsWith('Only the'))).toBe(false)
   })
 
   it('keeps the name in use and a name chosen on top, whatever they look like', () => {

@@ -117,7 +117,72 @@ const listed = (route) =>
 const refused = (route) =>
   json(route, 409, { error: { code: 'provider_unavailable', message: 'Gemini cannot be asked for its models now.' } })
 
+const folding = (route) =>
+  json(route, 200, {
+    setting: SETTING,
+    provider: 'gemini',
+    outcome: 'listed',
+    models: ['model-a', 'model-b', 'model-default', 'model-tts', 'model-whisper', 'model-image']
+  })
+
+/** The labels of the rows of the open menu, in order. */
+const rowLabels = (menu) => menu.locator('[role^="menuitem"] .mm-label').allTextContents()
+
 try {
+  {
+    const { ctx, page, dialog, trigger } = await open(folding, 300)
+    await trigger.focus()
+    await page.keyboard.press('ArrowDown')
+    const menu = page.getByRole('menu')
+    await menu.waitFor()
+    await menu.getByText(/Asking/).waitFor({ state: 'detached', timeout: 8000 })
+    await page.keyboard.press('End')
+    const short = await rowLabels(menu)
+    check(
+      'the short list ends with the row that shows every name',
+      short.at(-1) === 'All 6 models',
+      JSON.stringify(short)
+    )
+    await page.keyboard.press('Enter')
+    const full = await rowLabels(menu)
+    check(
+      'pressing it keeps the menu open and shows every name',
+      (await menu.isVisible()) && full.includes('model-whisper'),
+      JSON.stringify(full)
+    )
+    const way = full.indexOf('Only the 3 that fit')
+    check(
+      'the full list has the way back as the first row of its names, after the default and the name in use',
+      way === 2 && !full.includes('All 6 models'),
+      JSON.stringify(full)
+    )
+    const onWay = await focused(page)
+    check(
+      'the focus is on the way back row',
+      onWay.inMenu && onWay.label === 'Only the 3 that fit',
+      JSON.stringify(onWay)
+    )
+    await page.keyboard.press('Enter')
+    const back = await rowLabels(menu)
+    check(
+      'pressing it keeps the menu open and shows the short list again',
+      (await menu.isVisible()) && back.join('|') === short.join('|'),
+      JSON.stringify(back)
+    )
+    const onAll = await focused(page)
+    check(
+      'the focus is on the row that shows every name again',
+      onAll.inMenu && onAll.label === 'All 6 models',
+      JSON.stringify(onAll)
+    )
+    await page.keyboard.press('ArrowUp')
+    const up = await focused(page)
+    check('the arrow keys still move through the menu', up.inMenu && up.label !== 'All 6 models', JSON.stringify(up))
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'detached' })
+    check('Escape closes the menu and not the dialog', (await dialog.count()) === 1 && (await dialog.isVisible()))
+    await ctx.close()
+  }
   for (const [how, press, answer] of [
     ['listed', 'ArrowUp', listed],
     ['listed', 'End', listed],

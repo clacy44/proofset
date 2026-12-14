@@ -43,6 +43,8 @@ export interface MenuItem {
   note?: string
   /** Choosing the item runs it but leaves the menu open and the focus in it: for a row that shows more rows. */
   keepsOpen?: boolean
+  /** The label of a row that stays open and is taken away when this one shows: the focus it had goes here, not to the row at its place. */
+  takesFocusFrom?: string
 }
 
 /** The old name of MenuItem. */
@@ -161,7 +163,12 @@ export function MenuButton({
     shown.current = labels
     const el = menu.current
     if (!open || !el || el.contains(document.activeElement)) return
-    const to = refocusIndex(was, focused.current, labels)
+    const to = refocusIndex(
+      was,
+      focused.current,
+      labels,
+      all.map((i) => i.takesFocusFrom)
+    )
     if (to !== undefined) rows.current[to]?.focus()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, JSON.stringify(labels)])

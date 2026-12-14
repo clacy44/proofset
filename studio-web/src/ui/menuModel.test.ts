@@ -142,6 +142,12 @@ describe('where the focus goes when its row goes away', () => {
     expect(refocusIndex(['a', 'b', 'c'], 1, ['x', 'y', 'b', 'c'])).toBe(2)
   })
 
+  it('hands the focus to the row that says it takes over from the row that went, before the row at its place', () => {
+    expect(refocusIndex(['a', 'b', 'More'], 2, ['a', 'Less', 'b'], [undefined, 'More', undefined])).toBe(1)
+    expect(refocusIndex(['a', 'b', 'More'], 2, ['a', 'Less', 'b'], [undefined, 'Other', undefined])).toBe(2)
+    expect(refocusIndex(['a', 'b'], 1, ['a', 'b'], [undefined, 'b'])).toBe(1)
+  })
+
   it('takes the first row when the place is not known, and none when no row is left', () => {
     expect(refocusIndex(asking, -1, ['a', 'b'])).toBe(0)
     expect(refocusIndex(asking, 2, [])).toBeUndefined()

@@ -5,6 +5,7 @@
  * A request that is aborted rejects with the browser's own AbortError, unchanged, so callers can tell
  * "I cancelled it" from "it failed". Every other failure is an ApiError.
  */
+import { jobAccepted } from './jobAccepted'
 import type { ApiErrorCode, ApiErrorDetails, ErrorEnvelope, ExportFormat, PreviewQuery, RenderScale } from './types'
 
 /** A code the server did not send: the connection failed, or the answer was not an envelope. */
@@ -243,6 +244,7 @@ export async function send(
     })
   }
   if (!res.ok) throw await errorFromResponse(res)
+  if (res.status === 202) jobAccepted()
   return res
 }
 

@@ -56,6 +56,7 @@ export const MODELS_WORDS = {
     return matched === 1 ? `${lists} 1 looks like a ${noun} model.` : `${lists} ${matched} look like ${noun} models.`
   },
   allModels: (total: number) => `All ${total} models`,
+  onlyFitting: (fitting: number) => (fitting === 1 ? 'Only the 1 that fits' : `Only the ${fitting} that fit`),
   listedNone: (provider: string) => `${provider} lists no model that fits here.`,
   noKey: (provider: string) => `Save a ${provider} key in Provider keys to list ${provider}'s models.`,
   useDefault: 'Use default',
@@ -292,7 +293,8 @@ export const LIST_IDLE: ModelListState = { kind: 'idle' }
  * says so in its note. `choose` gets a name, or null for the default.
  *
  * The names the provider lists are folded to the ones that look like the setting's kind (looksLike.ts), and a last row, "All N models",
- * shows every name when it is chosen: the likely names first, then the rest in the order listed. The default, the name in use and the
+ * shows every name when it is chosen: the likely names first, then the rest in the order listed, under a first row, "Only the N that
+ * fit", that folds the list again. The menu stays open both ways, and the focus goes to the row that took the place of the one pressed. The default, the name in use and the
  * name chosen are shown at the top whatever they look like. When no listed name looks like the kind, every name is shown.
  */
 export function modelItems(
@@ -302,7 +304,8 @@ export function modelItems(
   provider: string,
   choose: (name: string | null) => void,
   expanded = false,
-  expand: () => void = () => undefined
+  expand: () => void = () => undefined,
+  collapse: () => void = () => undefined
 ): MenuItem[] {
   const names = list.kind === 'listed' ? list.models : []
   const fold = foldModels(names, nameKindOf(view))
@@ -326,6 +329,14 @@ export function modelItems(
       ? chosen
       : undefined
   if (drafted) items.push(item(drafted, drafted, missing(drafted) ? MODELS_WORDS.notListed(provider) : undefined))
+  if (expanded && fold.rest.length > 0)
+    items.push({
+      label: MODELS_WORDS.onlyFitting(fold.shown.length),
+      keepsOpen: true,
+      separatorBefore: true,
+      takesFocusFrom: MODELS_WORDS.allModels(names.length),
+      onSelect: collapse
+    })
   visible
     .filter((name) => name !== view.default && name !== inUse)
     .forEach((name, i) => items.push({ ...item(name, name, undefined), ...(i === 0 ? { separatorBefore: true } : {}) }))
@@ -334,6 +345,7 @@ export function modelItems(
       label: MODELS_WORDS.allModels(names.length),
       keepsOpen: true,
       separatorBefore: true,
+      takesFocusFrom: MODELS_WORDS.onlyFitting(fold.shown.length),
       onSelect: expand
     })
   if (list.kind === 'asking')

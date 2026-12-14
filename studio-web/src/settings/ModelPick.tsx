@@ -42,7 +42,7 @@ export function ModelPick({ view, drafts, list, phase, busy, onChoose, onAsk }: 
   const note = fieldNote(view)
   const failure = fieldFailure(phase, view.setting)
   const line = listLine(view, list, provider)
-  // Whether the menu shows every name the provider lists: chosen with "All N models", kept while the dialog is open.
+  // Whether the menu shows every name the provider lists: chosen with "All N models", left with "Only the N that fit", kept while the dialog is open.
   const [all, setAll] = useState(false)
   return (
     <div className="model-row" data-setting={view.setting}>
@@ -60,7 +60,8 @@ export function ModelPick({ view, drafts, list, phase, busy, onChoose, onAsk }: 
           provider,
           (name) => onChoose(view, name),
           all,
-          () => setAll(true)
+          () => setAll(true),
+          () => setAll(false)
         )}
         onOpen={() => onAsk(view, false)}
       >
