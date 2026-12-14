@@ -53,7 +53,8 @@ internal const val TRANSPARENT_BELOW = 16
  *
  * The answer holds the cut-out, where it stood in the source, and the plate: the source with the product and its shadow
  * taken out and the ground drawn across the gap, row by row. A picture that cannot be cut out is a [CutOutcome.NotCut]
- * with the sentence to show the person.
+ * with the sentence to show the person; that includes a photograph in which more than the allowed share of the outline
+ * ends in a smooth shade of the product ([smoothOutlineShare]), where a pale part of the product went with the ground.
  */
 fun cutOut(image: BufferedImage): CutOutcome {
     val w = image.width
@@ -124,6 +125,10 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val tooShort = box.height < COVERAGE * subject.h * h
 
     if (tooNarrow || tooShort)
+        return CutOutcome.NotCut(EDGE_LOST)
+
+    // On a photograph a pale part of the product can fade into the ground so smoothly that the flood takes it.
+    if (keyHueOf(ground) == null && smoothOutlineShare(rgb, alpha, w, h, ground, limit) > SMOOTH_OUTLINE_MOST)
         return CutOutcome.NotCut(EDGE_LOST)
 
     val trimmed = trimBox(
