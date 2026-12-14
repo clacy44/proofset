@@ -27,6 +27,7 @@ import io.github.clacy44.creative.studio.design.model.LayoutStatus
 import io.github.clacy44.creative.studio.design.model.MadeLayout
 import io.github.clacy44.creative.studio.design.startedProduction
 import io.github.clacy44.creative.studio.design.store.MAX_MADE_LAYOUTS
+import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
@@ -40,10 +41,12 @@ import io.github.clacy44.creative.studio.workspace.S3_BUCKET_SETTING
 import io.github.clacy44.creative.studio.workspace.S3_PREFIX_SETTING
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.github.clacy44.creative.studio.workspace.openWorkspace
+import io.github.clacy44.creative.studio.workspace.replaceFile
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -59,8 +62,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -402,28 +403,35 @@ class LayoutRoomTest {
 
     @Test
     fun `sixteen designs saved at once into a full store remove sixteen different designs, the oldest sixteen, and the count never passes 200`() = runBlocking {
-        val app = app()
+        // Every write and delete of a design holds the layouts lock, so a count of the files taken at the moment a new
+        // design is moved into place is exact; a folder listing taken outside the lock is not one moment of the folder.
+        val layoutsFolder = dir.resolve("workspace").resolve("layouts").toAbsolutePath().normalize()
+        val most = AtomicInteger()
+        val newDesigns = AtomicInteger()
+        val app = layoutApp(dir, answers, move = { from, to ->
+            val name = to.fileName.toString()
+
+            if (to.parent?.toAbsolutePath()?.normalize() == layoutsFolder && name.endsWith(".json") && isMadeLayoutId(name.removeSuffix(".json")) && !Files.exists(to)) {
+                val present = Files.list(layoutsFolder).use { files ->
+                    files.filter { it.fileName.toString().endsWith(".json") && isMadeLayoutId(it.fileName.toString().removeSuffix(".json")) }.count().toInt()
+                }
+                most.accumulateAndGet(present + 1, ::maxOf)
+                newDesigns.incrementAndGet()
+            }
+
+            replaceFile(from, to)
+        })
         repeat(MAX_MADE_LAYOUTS) { n -> app.storeDesign("Old $n", LayoutStatus.REJECTED, designTime(n)) }
         val (accepted, proof) = prepared(app)
-        var most = 0
-        val results = coroutineScope {
-            val watching = launch(Dispatchers.Default) {
-                while (isActive) {
-                    most = maxOf(most, app.layouts.ids().size)
-                    delay(1.milliseconds)
-                }
-            }
-            val saved = (1..16).map { async(Dispatchers.Default) { app.layoutLibrary.saveCandidate(app.layouts.newId(), accepted, proof, LayoutSource.MODEL, provenance()) } }.awaitAll()
-            watching.cancel()
-            saved
-        }
+        val results = (1..16).map { async(Dispatchers.Default) { app.layoutLibrary.saveCandidate(app.layouts.newId(), accepted, proof, LayoutSource.MODEL, provenance()) } }.awaitAll()
         assertTrue(results.all { it != null }, "every one of them found room")
         val removed = results.flatMap { it!!.removed }
         assertEquals(16, removed.size)
         assertEquals(16, removed.map { it.id }.toSet().size, "no design was removed twice")
         assertEquals((0 until 16).map { "Old $it" }.toSet(), removed.map { it.name }.toSet(), "the oldest sixteen went")
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
-        assertTrue(most <= MAX_MADE_LAYOUTS, "the count was never above the limit: $most")
+        assertTrue(most.get() <= MAX_MADE_LAYOUTS, "the count was never above the limit: $most")
+        assertEquals(MAX_MADE_LAYOUTS + 16, newDesigns.get(), "the check saw every new design written, the stored ones and the sixteen saved")
         assertEquals(16, app.layouts.ids().count { app.layouts.peek(it)?.status == LayoutStatus.CANDIDATE })
     }
 

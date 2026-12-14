@@ -30,6 +30,8 @@ import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FAKE_KEY
 import io.github.clacy44.creative.studio.str
+import io.github.clacy44.creative.studio.workspace.Workspace
+import io.github.clacy44.creative.studio.workspace.replaceFile
 import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.HttpClient
 import io.ktor.client.statement.bodyAsText
@@ -361,13 +363,16 @@ fun layoutApp(
     stances: Boolean = false,
     // A studio is on the plain path unless a test says it is not (see [plainPath]); only a test of what a job does with
     // no setting at all asks for the studio's own defaults.
-    pinned: Boolean = true
+    pinned: Boolean = true,
+    // How a finished temporary file replaces its target in the studio's folder; a test that watches the writes replaces it.
+    move: (from: Path, to: Path) -> Unit = ::replaceFile
 ): StudioApp {
     // The scripted answers were written for a request that names no density, so a pinned studio does not stamp the richest one on each
     // candidate ([LAYOUT_DEFAULT_DENSITY_SETTING]) or give one a toned backdrop ([LAYOUT_TONED_BACKDROP_SETTING]); a test that asks for the studio's own defaults has it.
     val settings = (if (pinned) plainPath + (LAYOUT_DEFAULT_DENSITY_SETTING to "off") + (LAYOUT_TONED_BACKDROP_SETTING to "off") else emptyMap()) + (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, examples), settings,
+        workspace = Workspace(dir.resolve(folder), move),
         // recorded before systems (prompt 12 and earlier)
         designSystems = designSystems,
         layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, timeout = timeout, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient()) }
