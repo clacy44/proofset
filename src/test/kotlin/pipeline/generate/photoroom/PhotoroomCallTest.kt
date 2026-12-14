@@ -14,7 +14,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 /** A piece of reply text that no answer or log line may hold. */
 private const val REPLY_MARK = "ZQ81replytextmark"
@@ -173,7 +175,7 @@ class PhotoroomCallTest {
 
     @Test
     fun `a closed port is unreachable`() = runBlocking {
-        val port = ServerSocket(0).use { it.localPort }
+        val port = withContext(Dispatchers.IO) { ServerSocket(0).use { it.localPort } }
 
         val answer = PhotoroomCall("http://127.0.0.1:$port/v1/segment").segment(TEST_KEY, picture)
 

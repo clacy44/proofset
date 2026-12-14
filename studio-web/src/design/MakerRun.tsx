@@ -6,6 +6,7 @@ import { isFinishedStatus } from '../jobs/jobView'
 import { useJobFollower } from '../jobs/useJobFollower'
 import { askedWords, choicesOf } from './choicesModel'
 import { CastLine } from './CastLine'
+import { MendedNotes } from './MendedNotes'
 import { CAST_WORDS, type CastInfo } from './castModel'
 import { LAYOUT_WORDS, slotsFromEvents, slotWords, writerFromEvents, writerLine, type Slot } from './layoutModel'
 
@@ -40,14 +41,7 @@ export function SlotRow({ slot, failedMessage }: { slot: Slot; failedMessage: st
       {slot.cast ? <CastLine cast={slot.cast} className="lm-slot-cast" /> : null}
       {slot.mendedLead || (slot.mended && slot.mended.length > 0) ? (
         <div className="lm-slot-mended" data-mended="">
-          {slot.mendedLead ? <p>{slot.mendedLead}</p> : null}
-          {slot.mended && slot.mended.length > 0 ? (
-            <ul>
-              {slot.mended.map((m, i) => (
-                <li key={i}>{m}</li>
-              ))}
-            </ul>
-          ) : null}
+          <MendedNotes lead={slot.mendedLead} sentences={slot.mended ?? []} shapes={slot.mendShapes} />
         </div>
       ) : null}
       {first ? <p className="lm-slot-why">{first}</p> : null}

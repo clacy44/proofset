@@ -1,0 +1,90 @@
+{
+  "about": "Wire shapes, worded as the studio writes them, for the review of made designs, with many corrections and many notes: the sentences of a layoutMended event with its \"mends\" (the shape each was made in and its kind), and the proof a card carries (sizes and notes). The drive of the design review gives the corrections to a refused slot of the job's events and puts each proof on the made layout of its name; no model is called.",
+  "mends": [
+    {
+      "shape": "wide",
+      "kind": "decorCrossesWords",
+      "sentence": "The wide format leaves out the swath: no corner of the frame keeps it off the words, the button, the logo, the badge and the product."
+    },
+    {
+      "shape": "wide",
+      "kind": "buttonColor",
+      "sentence": "The wide format draws the button in the brand's accent color: the color the plan chose for it is 2.1 to 1 against its ground, under the 3 to 1 a button needs."
+    },
+    {
+      "shape": "wide",
+      "kind": "logoMoved",
+      "sentence": "The wide format moves the logo to the left edge: the plan left it over the picture."
+    },
+    {
+      "shape": "wide",
+      "kind": "windowSize",
+      "sentence": "The wide format sets the headline one step smaller: it did not fit in two lines."
+    },
+    {
+      "shape": "strip",
+      "kind": "bannerFamily",
+      "sentence": "Leaderboard 728x90: columns 5 to 10 hold only color, 40% of the width; put the picture, the words or a shape in them, or make what is next to them larger; the studio drew its own banner for the strip sizes."
+    },
+    {
+      "shape": "strip",
+      "kind": "badgeMoved",
+      "sentence": "The strip drops the badge: a frame under 100 px high has no place for it."
+    },
+    {
+      "shape": "strip",
+      "kind": "riderRemoved",
+      "sentence": "The strip leaves out the eyebrow: this layout has no place for the eyebrow."
+    },
+    {
+      "shape": "skyscraper",
+      "kind": "windowSize",
+      "sentence": "The skyscraper gives the photograph 5 cells, not 4, so that the headline reaches its size."
+    },
+    {
+      "shape": "portrait",
+      "kind": "buttonColor",
+      "sentence": "The portrait moves the button below the words: the plan put it over the product."
+    },
+    {
+      "shape": "tall",
+      "kind": "logoMoved",
+      "sentence": "The story keeps the legal line inside the safe area: the plan set it 40 px from the bottom edge, under the app's own controls."
+    },
+    {
+      "shape": null,
+      "kind": "name",
+      "sentence": "The name had 40 characters; it is cut at a word to \"Grid 3x3: Bold Summer\", which has 21."
+    }
+  ],
+  "proofs": {
+    "Harbor Split": {
+      "sizes": 17,
+      "notes": [
+        "At 12 of 17 sizes the legal line is left out with copy at the limits: not enough room.",
+        "At 3 of 17 sizes the photograph is shown closer, so that the product takes more of its window.",
+        "Leaderboard 728×90 (strip, en, limit copy): eyebrow is left out: this layout has no place for the eyebrow",
+        "Leaderboard 728×90 (strip, en, campaign and limit copy): badge is left out: too small for its words",
+        "Billboard 970×250 (wide, en, campaign copy): The wash is drawn at 36 percent of the swath's color, not 14: at 14 it is 1.10 to 1 against the ground, under the 1.30 to 1 a wash needs.",
+        "Billboard 970×250 (wide, en, limit copy): headline is squeezed: it is set 2 steps smaller than the plan asks",
+        "Wide skyscraper 160×600 (skyscraper, en, limit copy): eyebrow is left out: this layout has no place for the eyebrow",
+        "Half page 300×600 (tall, en, campaign copy): badge is left out: too small for its words",
+        "Story 1080×1920 (tall, en, limit copy): legal is left out: the safe area leaves no room for it",
+        "Square social 1080×1080 (square, en, limit copy): eyebrow is left out: this layout has no place for the eyebrow"
+      ]
+    },
+    "Harbor Wide": {
+      "sizes": 17,
+      "notes": [
+        "Leaderboard 728×90 (strip, en, limit copy): eyebrow is left out: this layout has no place for the eyebrow",
+        "Billboard 970×250 (wide, en, campaign copy): The wash is drawn at 36 percent of the swath's color, not 14: at 14 it is 1.10 to 1 against the ground, under the 1.30 to 1 a wash needs.",
+        "Billboard 970×250 (wide, en, limit copy): headline is squeezed: it is set 2 steps smaller than the plan asks",
+        "Square social 1080×1080 (square, en, campaign copy): badge is left out: too small for its words"
+      ]
+    },
+    "Harbor Tall": {
+      "sizes": 17,
+      "notes": []
+    }
+  }
+}

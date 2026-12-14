@@ -1,0 +1,16 @@
+# The assignment, and where each part is
+
+Each requirement of the assignment, with the screen and code that meet it.
+
+- **Brief with at least two products, a region, an audience, a message:** the **Creative brief** form or **Import a brief file** on Campaigns. Fewer than two products is refused: `src/main/kotlin/pipeline/model/Brief.kt` : `parseBrief`. Examples: `examples/larkwell/brief.json`, `examples/migasol/brief.json`.
+- **Input assets, reused:** **Asset library**; **Product pictures** ("Upload", "Choose from library"). A supplied picture beats a generated one: `src/main/kotlin/pipeline/hero/HeroResolver.kt` : `resolveHero`.
+- **Missing assets from a GenAI image model:** **Product pictures**, "Generate", "Made with" Gemini or OpenAI: `src/main/kotlin/pipeline/generate/gemini/GeminiImageGenerator.kt`, `src/main/kotlin/pipeline/generate/openai/OpenAiImageGenerator.kt`. With no key a placeholder draws a stand-in: `src/main/kotlin/pipeline/generate/placeholder/PlaceholderImageGenerator.kt`.
+- **At least three aspect ratios:** "Sizes to make": 17 presets, 15 chosen by default (`src/main/resources/formats.json`). An export has three ratio folders, 1x1, 9x16, 16x9: `src/main/kotlin/studio/render/ImageEncoding.kt` : `ratioFolder`.
+- **Message in English and localized:** "Languages" and "Copy" on the brief, English first: `src/main/kotlin/pipeline/localize/Messages.kt` : `localizedMessages`. Gemini can write a language, marked until a person checks it: `src/main/kotlin/pipeline/generate/gemini/GeminiTranslator.kt`.
+- **Runs locally:** one Windows program; the server listens on 127.0.0.1 only: `src/main/kotlin/studio/Server.kt` : `LOOPBACK_HOST`. See [BUILD-AND-RUN.md](BUILD-AND-RUN.md).
+- **Outputs by product and aspect ratio:** the **Export** screen; files `<product>/<ratio>/<file>`: `src/main/kotlin/studio/export/Exporter.kt`, `src/main/kotlin/studio/render/ImageEncoding.kt` : `exportRelativePath`.
+- **Storage for generated and transient assets (Azure, AWS or Dropbox):** Amazon S3 when `S3_BUCKET` is named (`src/main/kotlin/pipeline/storage/impl/S3ObjectStore.kt`), else the `workspace` folder in the data folder (`src/main/kotlin/studio/workspace/WorkspaceMirror.kt` : `openWorkspace`). A line at the foot of every screen says where work is saved.
+- **README with how to run, example input and output, design decisions, assumptions, limitations:** [How to run it](../README.md#how-to-run-it), [Example input and output](../README.md#example-input-and-output), [Key design decisions](../README.md#key-design-decisions), [Assumptions and limitations](../README.md#assumptions-and-limitations).
+- **Bonus, brand compliance checks:** **Creative review**: logo, brand colors, contrast, fonts: `src/main/kotlin/pipeline/check/BrandCheck.kt`, `src/main/kotlin/pipeline/check/document/DocumentChecks.kt`.
+- **Bonus, legal content checks:** "Words to avoid" in the brand kit and a required legal line: `src/main/kotlin/pipeline/check/LegalCheck.kt` : `legalCheck`.
+- **Bonus, logging or reporting:** a review per creative, a job history in the **Campaign file** tab, `manifest.json` per export, `delivery.json` (what each export delivered), and the server log: `src/main/kotlin/studio/ServerLog.kt`.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cx } from './cx'
-import { isOutside, placePopover, tipKey, tipName, type TipPlace } from './infoTipModel'
+import { isOutside, onFocusLeave, placePopover, tipKey, tipName, type TipPlace } from './infoTipModel'
 import './infotip.css'
 
 export interface InfoTipProps {
@@ -16,7 +16,7 @@ export interface InfoTipProps {
 /**
  * A quiet round "i" after a label. It opens a small popover with a sentence the person may want once but not every
  * time. It opens on a click or a key press, never on hover alone. Escape closes it and puts the focus back on the
- * button; a click outside or moving the focus away closes it too, and leaves the focus where the click or the Tab put it
+ * button; a click outside or moving the focus away (from the button or from inside the popover) closes it too, and leaves the focus where the click or the Tab put it
  * (a click on the canvas must not pull the focus back to a button, because the editor's Space and arrow keys would
  * then belong to that button). The popover is fixed to the window, so no scrolling panel cuts it. It marks itself
  * data-keeps-focus (see shortcuts.ts), and it takes Escape before the editor does, so the same press does not also
@@ -73,18 +73,15 @@ export function InfoTip({ label, children, className, text }: InfoTipProps) {
       if (!isOutside(e.target instanceof Node ? e.target : null, [button.current, pop.current])) return
       close(false)
     }
-    const onFocusOut = (e: FocusEvent) => {
-      const to = e.relatedTarget
-      if (to instanceof Node && isOutside(to, [button.current, pop.current])) close(false)
-    }
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('pointerdown', onPress, true)
-    button.current?.addEventListener('focusout', onFocusOut)
     const btn = button.current
+    const popover = pop.current
+    const stopWatching = onFocusLeave([btn, popover], [btn, popover], () => close(false))
     return () => {
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('pointerdown', onPress, true)
-      btn?.removeEventListener('focusout', onFocusOut)
+      stopWatching()
     }
   }, [open, close])
 

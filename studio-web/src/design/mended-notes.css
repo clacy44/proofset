@@ -1,0 +1,87 @@
+/*
+ * What the studio corrected in a model's answer: one quiet line (the count, and a chip for each size family), and under the button that opens it the
+ * sentences grouped by family, one row each, with no bullets: the head of a sentence in ink, its reason in the muted color, on a comfortable line.
+ */
+.lm-mended .disc-plain {
+  max-width: 100%;
+  height: auto;
+  padding-block: 4px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  text-align: left;
+}
+/* When the line is scrolled into view, it keeps a few pixels from the edge, so that its chips are not cut by it. */
+.lm-mended .disc-plain {
+  scroll-margin-top: var(--sp-3);
+}
+.lm-mended .disc-secondary {
+  min-width: 0;
+}
+.lm-fams {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lm-fam {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  color: var(--ink-2);
+  font: 500 var(--fs-caption) / 1.7 var(--f-ui);
+}
+.lm-mended .disc-plain:hover .lm-fam {
+  background: var(--sheet);
+}
+.lm-fam i,
+.lm-mend-fam i {
+  color: var(--ink-3);
+  font: 500 var(--fs-micro) var(--f-mono);
+  font-style: normal;
+}
+.lm-mended .disc-body {
+  padding: var(--sp-2) 0 var(--sp-1) 26px;
+}
+.lm-mended .lm-mended-lead {
+  margin: 0 0 var(--sp-3);
+  color: var(--ink-3);
+}
+.lm-mend-groups {
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 68ch;
+}
+.lm-mend-group {
+  display: grid;
+  gap: 2px;
+}
+.lm-mend-fam {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule-soft);
+  color: var(--ink);
+  font: 600 var(--fs-small) / 1.3 var(--f-ui);
+}
+.lm-mend-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lm-mend {
+  display: grid;
+  gap: 1px;
+  padding-block: 7px;
+}
+.lm-mend + .lm-mend {
+  border-top: 1px solid var(--rule-soft);
+}
+.lm-mend-size {
+  color: var(--ink-3);
+  font: 500 var(--fs-caption) var(--f-mono);
+}

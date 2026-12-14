@@ -34,6 +34,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
@@ -146,10 +148,11 @@ class LargestCutoutRoutesTest {
             client.post("/api/assets/${source.id}/cutout/largest").bodyAsText()
         )
 
-        val stored = Files.readString(app.workspace.assetDir(made.id).resolve("asset.json"))
+        val stored = withContext(Dispatchers.IO) { Files.readString(app.workspace.assetDir(made.id).resolve("asset.json")) }
         assertEquals(made, studioJson.decodeFromString(Asset.serializer(), stored))
         assertTrue(Regex("\"pieces\":\\s*1").containsMatchIn(stored), stored)
-        val sourceStored = Files.readString(app.workspace.assetDir(source.id).resolve("asset.json"))
+        val sourceRecord = app.workspace.assetDir(source.id).resolve("asset.json")
+        val sourceStored = withContext(Dispatchers.IO) { Files.readString(sourceRecord) }
         assertTrue(Regex("\"pieces\":\\s*2").containsMatchIn(sourceStored), sourceStored)
         val older = stored.replace(Regex(",\\s*\"pieces\":\\s*1"), "")
         assertTrue("pieces" !in older, older)

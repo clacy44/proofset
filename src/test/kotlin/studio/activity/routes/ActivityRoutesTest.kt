@@ -25,6 +25,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.io.TempDir
@@ -127,7 +129,7 @@ class ActivityRoutesTest {
 
         assertEquals(HttpStatusCode.NoContent, client.postJson("/api/activity/seen", idsBody(job.id)).status)
         assertFalse(client.activityPage().items.single().seen)
-        Thread.sleep(50)
+        withContext(Dispatchers.IO) { Thread.sleep(50) }
         job.release()
         app.finished(job.id)
 
@@ -144,7 +146,7 @@ class ActivityRoutesTest {
         job.awaitEmitted()
         job.release()
         app.finished(job.id)
-        Thread.sleep(50)
+        withContext(Dispatchers.IO) { Thread.sleep(50) }
 
         assertEquals(HttpStatusCode.NoContent, client.postJson("/api/activity/seen", idsBody(job.id)).status)
 

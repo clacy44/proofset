@@ -1,0 +1,46 @@
+# Build, run and first start
+
+Download, build requirements, build commands, the data folder, the first start.
+
+## Download
+
+- Each release on the [Releases page](https://github.com/clacy44/proofset/releases) has `Proofset-<version>-windows-x64.zip`. Unzip anywhere, start `Proofset.exe`.
+- Needs 64-bit Windows with the WebView2 Runtime (in Windows 11). The app carries its own Java; no Node needed.
+- Unsigned: on "Windows protected your PC" choose **More info**, then **Run anyway**.
+
+## Requirements to build
+
+- **Windows, 64-bit.** The window is an SWT shell around Edge WebView2. Older Windows needs the Runtime from Microsoft; the app says so if it cannot start it (`src/main/kotlin/studio/desktop/StudioWindow.kt`).
+- **JDK 21 or newer.** `desktopImage` stops with a message on an older JDK (`build.gradle.kts`: SWT 3.135 needs Java 21). The built app needs no Java.
+- **Java 17 bytecode.** Kotlin compiles to Java 17 bytecode against the Java 17 class library (`build.gradle.kts`: `jvmTarget`, `-Xjdk-release`); run and test on Java 21 or newer. Java 17 measures text differently, so headlines break elsewhere and pinned layouts fail (`src/test/kotlin/pipeline/template/layout/LogoFloorTest.kt`).
+- **CI** (`.github/workflows/test.yml`): `./gradlew test devServerInstall` on every push; `./gradlew slowTest` nightly and on demand, in twelve parts, Windows, Temurin 21. CI builds no app image.
+- **Node 20.19 or newer** for the page (`studio-web/package.json`; CI uses 22). Gradle never runs npm; it stops with the commands to run if the page is missing or older than its source.
+- **Gradle** 9.0.0, from the wrapper.
+
+## Build and start
+
+From the repository root, in PowerShell:
+
+```
+cd studio-web
+npm ci
+npm run build
+cd ..
+.\gradlew.bat proofset
+```
+
+- `proofset` builds the app image and starts it: `build\desktop\image\Proofset\Proofset.exe`. `.\gradlew.bat desktopImage` builds only.
+- The server listens on 127.0.0.1, port 7077 or, if taken, one the system picks.
+- A second start says "Proofset is already running." (`src/main/kotlin/studio/desktop/DesktopMain.kt`).
+
+## The data folder
+
+- `%LOCALAPPDATA%\Proofset`, or the folder of `Proofset.exe --data <folder>`. Nothing is written beside the program (`src/main/kotlin/studio/desktop/DesktopHome.kt`).
+- Holds `.env` (settings), `logs\studio.log` (and `studio.previous.log`), `WebView2`, `proofset.lock` and, with no bucket named, `workspace`.
+
+## First start
+
+- Makes two example campaigns from `examples/`, Summer Refresh (brand kit Larkwell) and Golden Mornings (brand kit MigaSol), with creatives built from the example photographs. No picture is generated, no model called (`src/main/kotlin/studio/production/SeedProduction.kt` : `seedProduction`).
+- The start window says "Preparing the two example campaigns. This happens on the first start only."
+- Campaign cards are marked "Demo content".
+- Closing the window with unsaved changes or a running job asks first.

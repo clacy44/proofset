@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Field, InfoTip, TextArea } from '../ui'
-import { isOutside, placePopover, tipKey, tipName, TIP_EDGE, TIP_GAP } from './infoTipModel'
+import { isOutside, onFocusLeave, placePopover, tipKey, tipName, TIP_EDGE, TIP_GAP } from './infoTipModel'
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el)
 const VIEW = { width: 1000, height: 800 }
@@ -53,6 +53,54 @@ describe('InfoTip: the name and the keys', () => {
     expect(isOutside(pop, [button, pop])).toBe(false)
     expect(isOutside(elsewhere, [null, null])).toBe(true)
     expect(isOutside(null, [button, pop])).toBe(false)
+  })
+})
+
+describe('InfoTip: the focus leaving it', () => {
+  class FakeNode extends EventTarget {
+    contains(other: unknown) {
+      return other === this
+    }
+  }
+  const focusOut = (from: EventTarget, to: unknown) => {
+    const event = Object.assign(new Event('focusout'), { relatedTarget: to })
+    from.dispatchEvent(event)
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('closes when the focus goes from the button or from inside the popover to something outside both', () => {
+    vi.stubGlobal('Node', FakeNode)
+    const button = new FakeNode()
+    const pop = new FakeNode()
+    const elsewhere = new FakeNode()
+    const left = vi.fn()
+    onFocusLeave([button, pop] as unknown as HTMLElement[], [button, pop] as unknown as Node[], left)
+    focusOut(button, elsewhere)
+    expect(left).toHaveBeenCalledTimes(1)
+    focusOut(pop, elsewhere)
+    expect(left).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays open when the focus moves between the button and the popover, or goes nowhere', () => {
+    vi.stubGlobal('Node', FakeNode)
+    const button = new FakeNode()
+    const pop = new FakeNode()
+    const left = vi.fn()
+    onFocusLeave([button, pop] as unknown as HTMLElement[], [button, pop] as unknown as Node[], left)
+    focusOut(button, pop)
+    focusOut(pop, button)
+    focusOut(pop, null)
+    expect(left).not.toHaveBeenCalled()
+  })
+
+  it('stops watching when told to', () => {
+    vi.stubGlobal('Node', FakeNode)
+    const pop = new FakeNode()
+    const left = vi.fn()
+    const stop = onFocusLeave([pop, null] as unknown as HTMLElement[], [pop] as unknown as Node[], left)
+    stop()
+    focusOut(pop, new FakeNode())
+    expect(left).not.toHaveBeenCalled()
   })
 })
 

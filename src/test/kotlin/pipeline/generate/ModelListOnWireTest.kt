@@ -24,11 +24,11 @@ class ModelListOnWireTest {
     private val geminiLast = HttpReply(200, """{"models":[{"name":"models/b","supportedGenerationMethods":["embedContent"]}]}""")
     private val openAiList = HttpReply(200, """{"object":"list","data":[{"id":"gpt-x","object":"model","created":1,"owned_by":"o"}]}""")
 
-    private fun geminiPage(from: Int, next: Boolean): HttpReply {
+    private fun geminiPage(from: Int): HttpReply {
         val models = (from until from + 100).joinToString(",") {
             """{"name":"models/m$it","supportedGenerationMethods":["generateContent"]}"""
         }
-        return HttpReply(200, """{"models":[$models]""" + (if (next) ""","nextPageToken":"t$from"}""" else "}"))
+        return HttpReply(200, """{"models":[$models],"nextPageToken":"t$from"}""")
     }
 
     @Test
@@ -102,7 +102,7 @@ class ModelListOnWireTest {
 
     @Test
     fun `a listing is cut at the most models it reads, and the pages after that are not asked for`() {
-        val gemini = FakeProvider.replying(*(0 until 6).map { geminiPage(it * 100, next = true) }.toTypedArray())
+        val gemini = FakeProvider.replying(*(0 until 6).map { geminiPage(it * 100) }.toTypedArray())
 
         assertEquals(MAX_LISTED_MODELS, runBlocking { listGeminiModels(TEST_KEY, gemini.baseUrl) }.models.size)
         assertEquals(5, gemini.received.size, "five pages of a hundred make five hundred")

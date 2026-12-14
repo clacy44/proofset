@@ -59,8 +59,14 @@ class PlanDigestGoldenTest {
     // rail: every compiled plan carries the headline headroom, the banner picture share, the hugging pill and the
     // virtual frame at once, so each pin is of the merged compiler. Nothing else about a plan changed: the plan files
     // are untouched.
+    // The four plans of the diagonal family (example-plan, decor-diagonal-bands-corners-and-triangle,
+    // decor-framed-print-with-offset-shadow-and-bands and marks-every-word) were pinned again when the family's panel
+    // came to end on the middle line of its stripe (diagonal.json, DiagonalSeamTest). A plan of that family takes its
+    // wide and strip shapes from the family, so the two points of the panel that lie on the stripe moved in those two
+    // shapes of each plan (four numbers a plan) and nothing else did; with the family as it was, every plan here still
+    // compiles to its earlier pin. A stored design of the family is proved again when it is next read (LayoutStore.kt).
     private val pinned = mapOf(
-        "src/main/resources/layouts/example-plan.json" to ("083987684943cc5577fd76c9e9dfd0474735865575254e658b993bb7a73c6390" to "3ab3f12652204142e89cf73b87bd701555084a169d5d87a29d51ba3b28ba0821"),
+        "src/main/resources/layouts/example-plan.json" to ("f26f6d31ed8e32e52cdd0d11eb81fd3e42a149647c177d1196e2c2c40d69e0e5" to "8a0729686398cdb9bff0a574fa268c14930802a44552727ad0ae232501b85589"),
         "src/test/resources/layout-plans/good-arch-and-sun.json" to ("ac0dc9310fde4423eaf2a703a70d12eee6ca0f1cf397fae7009aadfc920dcb55" to "2ff9a3c3b85218e19ab0b079809d22c7506395233ce39ff5c2c45536ac977eeb"),
         "src/test/resources/layout-plans/good-edge-to-edge.json" to ("e7e3069d7756d1e1125faea7c9477b47dd4658dbc096f1f7cf28cae2422dddc2" to "a40082458b94e9960d812d451c54d357083412bebf4ef506833205ac0ec2449a"),
         "src/test/resources/layout-plans/recorded-run-arch-window-three-rows-tall.json" to ("3611c61b11c49d8fff238377e49d11a429a0e9fdbe8341568aa4e9c97241d33d" to "a99bb2b078f2e90d3e7ed7964163e7f664bed25cb12822884085438bd71f5233"),
@@ -76,14 +82,14 @@ class PlanDigestGoldenTest {
         // outlines plan and the framed print were pinned again when a panel of each that drew its line across the
         // product (the line rule, PlanLineRuleTest) was moved or made smaller in the shapes that the rule refused; no
         // other panel or shape changed.
-        "src/test/resources/layout-plans/decor-diagonal-bands-corners-and-triangle.json" to ("69d92a58e19da0c74bab5505f69e0a6eb8659e5a2f86e2f77dca46e4862b3965" to "6c348f9f11b59b19f2d34623c0ef6099a00c8b61efd7509ba50101e4f83c16a9"),
+        "src/test/resources/layout-plans/decor-diagonal-bands-corners-and-triangle.json" to ("b49872d669271a0d5b2afc3dff293e0f18d1ac29c472881fcaa49fb91a321034" to "68174e80dad8cdccc3b1f42dc528731f419d8536096504de8d52e9016af8f260"),
         "src/test/resources/layout-plans/decor-fade-under-words-over-a-tinted-photograph.json" to ("d43eb42b7e0a0b866cc532a4db7e44fb4c0a907f89b83b2ebb52a9ac68fcc0a9" to "d39eb6607f68bdb6e210e762c6d9c5029ac58d8302e62fe17a8b886863a83f8e"),
         "src/test/resources/layout-plans/decor-outlines-and-concentric-arcs-on-a-cream-page.json" to ("f5154de2d8bb99276967e401fa097ca2206a4644c648798612d12ad38d85d69b" to "5c6474cb8263900fec73dcbe499efa19ab7f07cf0402a331fc9aeadc0f84cb62"),
-        "src/test/resources/layout-plans/decor-framed-print-with-offset-shadow-and-bands.json" to ("c52ce3790d5fa0cc91aac7913a150f3d538272c9970eae6d5f2e9d1b39866f3e" to "be028c0fda3c51db4ee65d41a5050aa17cb382369c0709b3e74e6cbe4aa80b06"),
+        "src/test/resources/layout-plans/decor-framed-print-with-offset-shadow-and-bands.json" to ("a0fb63131be43eeccb3838b2c77b3a37f4b109db7d9a8836f4930cbd43d59340" to "3c20982e0861fa3b2bbeb68fa14391f0ab4203d057abe40cbc894a5dd9a192f3"),
         // The plan that uses every texture mark word (leanRight, dots, hatch, ... chevrons; PlanMarksFixtureTest):
         // pinned when it was merged with the padding of words, so that the marks it draws compile to the same bytes
         // from now on.
-        "src/test/resources/layout-plans/marks-every-word.json" to ("70b2d255486cfcf01c57655978d6dc37f32adbb874f70e2fa0819c4e0c355d7a" to "e29c1c16589a482041d9bd248fc3d005c74d7440251fb979e677272b4a22c137"),
+        "src/test/resources/layout-plans/marks-every-word.json" to ("b5a8a35bd0d92f9dac36155eb9f8003347a937849aa4f8419fce75bf1ab7ab22" to "60d4e7d301b43515ffa4f261648cd648c1271385c1dc6309cbf7c07b7a88c37b"),
         "src/test/resources/layout-answers/real-2026-12-06-word-lead.json" to ("9be0c1e63386bfaa3fcdfba8f3012e2d7785e4f000afb426cafe83ec645afd12" to "e946ef8ca3d44b076260e393f7f8b66e921d8424fc89ac9874577c31ec710447")
     )
 

@@ -22,7 +22,9 @@ import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.keys.CapturedLogs
 import io.github.clacy44.creative.studio.obj
+import io.github.clacy44.creative.studio.picture.cutout.EDGE_LOST
 import io.github.clacy44.creative.studio.picture.cutout.NOT_PLAIN
+import io.github.clacy44.creative.studio.picture.cutout.cappedBottlePng
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.production.awaitJob
@@ -61,6 +63,8 @@ import org.junit.jupiter.api.io.TempDir
 /** The campaign whose product's photograph is a scene, which the studio's own cut-out refuses. */
 private const val SCENE_CAMPAIGN = "summer-refresh"
 
+private const val PAYMENT_REQUIRED = 402
+
 /** A key for the Gemini provider of a test, made up like the Photoroom one. */
 private const val GEMINI_TEST_KEY = "5d2a9f10-c3e7-4b68-8a41-0e7f9b6d2c35"
 
@@ -92,7 +96,7 @@ class PhotoroomSeparationTest {
             PhotoroomReply(200, answerPng(photoSize.first, photoSize.second), delayMs = delayMs)
         }.also { stubs += it }
 
-    private fun refusingStub(status: Int): PhotoroomStub = PhotoroomStub { PhotoroomReply(status) }.also { stubs += it }
+    private fun refusingStub(): PhotoroomStub = PhotoroomStub { PhotoroomReply(PAYMENT_REQUIRED) }.also { stubs += it }
 
     private fun sceneAppOf(
         stub: PhotoroomStub,
@@ -207,6 +211,34 @@ class PhotoroomSeparationTest {
     }
 
     @Test
+    fun `a photograph whose pale cap the studio would cut through is refused by the studio and sent to Photoroom`() = testApplication {
+        val stub = stubOf()
+        val app = sceneAppOf(stub)
+        application { studioModule(app) }
+        val hero = heroOf(app)
+        val bottle = app.assets.create(
+            AssetDraft("A bottle with a pale cap", AssetKind.HERO, hero.brandId, hero.campaignId, hero.productId, fileName = "bottle.png"),
+            inspectImage(cappedBottlePng(capStart = 0)),
+            Provenance(origin = AssetOrigin.UPLOADED, createdAt = nowIso())
+        )
+        val campaign = app.campaigns.require(SCENE_CAMPAIGN)
+        val media = campaign.media.getValue(SCENE_PRODUCT).copy(heroAssetId = bottle.id)
+        app.campaigns.write(campaign.copy(media = campaign.media + (SCENE_PRODUCT to media)))
+        photoSize = app.sizeOf(bottle)
+
+        val job = app.awaitJob(client.startScene())
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals("photoroom", job.result("cutBy"))
+        assertEquals(1, stub.received.size)
+        val refused = job.events.first { it.type == "stageFinished" && it.stage == "cutout" }
+        assertTrue(refused.message.contains(EDGE_LOST), refused.message)
+        val cutout = app.assets.require(job.result("productAssetId")!!)
+        assertEquals("photoroom", cutout.provenance.provider)
+        assertEquals(listOf(bottle.id), cutout.provenance.derivedFrom)
+    }
+
+    @Test
     fun `with a picture provider that takes a photograph, the backdrop is drawn from it`() = testApplication {
         val drawer = FakeGenerator(id = "gemini", usesReference = true)
         val stub = stubOf()
@@ -250,7 +282,7 @@ class PhotoroomSeparationTest {
 
     @Test
     fun `a refusal of Photoroom fails the job with its sentence and changes nothing`() = testApplication {
-        val stub = refusingStub(402)
+        val stub = refusingStub()
         val app = sceneAppOf(stub)
         application { studioModule(app) }
         val before = app.assets.all().size

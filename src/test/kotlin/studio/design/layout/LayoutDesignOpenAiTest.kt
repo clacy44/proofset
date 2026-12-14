@@ -27,7 +27,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -136,15 +138,18 @@ class LayoutDesignOpenAiTest {
         assertTrue(calls.first().message.startsWith("OpenAI returned a layout in "), calls.first().message)
 
         val made = job.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content
-        val provenance = studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/$made.json"))).jsonObject
-            .getValue("provenance").jsonObject
+        val provenanceText = withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("layouts/$made.json")) }
+        val provenance = studioJson.parseToJsonElement(provenanceText).jsonObject.getValue("provenance").jsonObject
         assertEquals("openai", provenance.str("provider"))
         assertEquals("gpt-6.2-sol", provenance.str("model"))
         val listed = client.getJson("/api/layouts?campaignId=$GOLDEN").getValue("items").jsonArray.map { it.jsonObject }.single { it.str("id") == made }
         assertEquals("openai", listed.str("provider"))
         assertEquals("gpt-6.2-sol", listed.str("model"))
-        val answer = Files.list(app.workspace.root.resolve("layouts/answers")).use { files -> files.toList() }.first()
-        val file = studioJson.parseToJsonElement(Files.readString(answer)).jsonObject
+        val answerText = withContext(Dispatchers.IO) {
+            val answer = Files.list(app.workspace.root.resolve("layouts/answers")).use { files -> files.toList() }.first()
+            Files.readString(answer)
+        }
+        val file = studioJson.parseToJsonElement(answerText).jsonObject
         assertEquals("openai", file.str("provider"))
         assertEquals("gpt-6.2-sol", file.str("model"))
 

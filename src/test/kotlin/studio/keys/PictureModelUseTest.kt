@@ -51,7 +51,7 @@ class PictureModelUseTest {
                 val service = app(setting to name).providerService
                 val refused = refusal { service.generatorFor(provider) }
 
-                assertEquals(sentenceOf(setting), refused.message, "$setting")
+                assertEquals(sentenceOf(setting), refused.message, setting)
                 assertNull(service.providers()[index].model, "$setting is not listed as a model")
             }
         }
@@ -66,7 +66,7 @@ class PictureModelUseTest {
                 val service = app(setting to name).providerService
                 val refused = refusal { service.generatorFor(provider) }
 
-                assertEquals(sentenceOf(setting), refused.message, "$setting")
+                assertEquals(sentenceOf(setting), refused.message, setting)
                 assertNull(service.providers()[index].model, "$setting is not listed")
             }
         }

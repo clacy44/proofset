@@ -23,6 +23,7 @@ import type {
 import { providerName } from '../pictures/generateModel'
 import type { DesignChoices } from './choicesModel'
 import { castFromEvents, castPending, type CastInfo } from './castModel'
+import { mendShapes } from './mendedModel'
 
 /** The words the page says itself (the studio's own sentences are never in here). */
 export const LAYOUT_WORDS = {
@@ -366,6 +367,8 @@ export interface Slot {
    * the order they came. Absent when nothing was corrected. Kept when the layout is then saved or refused.
    */
   mended?: string[]
+  /** The shape each sentence of [mended] was made in, in the same order, where the server said so (null for the whole design; absent when it said so of none). */
+  mendShapes?: (string | null | undefined)[]
   /** The server's lead of its first layoutMended event of this candidate, without 'Layout N: '. */
   mendedLead?: string
   /** Who chose this design's system and why, when the job was cast; absent otherwise. */
@@ -468,6 +471,9 @@ export function slotsFromEvents(events: readonly JobEvent[], requested: number =
           .trim()
           .replace(/^Layout \d+: /, '')
         lead = lead.charAt(0).toUpperCase() + lead.slice(1)
+        const shapes = mendShapes(d?.mends, said)
+        if (s.mendShapes || shapes.some((shape) => shape !== undefined))
+          s.mendShapes = [...(s.mendShapes ?? (s.mended ?? []).map(() => undefined)), ...shapes]
         s.mended = [...(s.mended ?? []), ...said]
       }
       if (lead) s.mendedLead ??= lead
