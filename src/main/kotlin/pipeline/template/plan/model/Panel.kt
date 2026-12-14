@@ -10,20 +10,22 @@ import kotlinx.serialization.Serializable
  * falls by a fifth of the area's height from one side to the other. circle is the largest true circle that fits in the
  * area, centered in it and filled with the color, so that circles whose areas have the same center sit one inside
  * another (a sun and its halo); ring is the outline of that same circle, a thin line in the color with nothing inside
- * it, and a ring never counts as covering the picture. Neither a circle nor a ring is a plain rectangle, so neither may
- * lie under the words, the legal line or a button's own area. The decoration words (PlanDecor.kt) draw the shapes of a
- * motif at one angle, [DIAGONAL_DEGREES]: bandUp and bandDown are parallelograms across the area, the four corner words
- * are right triangles in a corner of it, and triangle is a triangle with its base along the bottom of the area. None of
- * them is a plain rectangle, so none may lie under the words, the legal line or a button's own area. The four fade
+ * it, and a ring never counts as covering the picture. Neither a circle nor a ring is a plain rectangle, so the words,
+ * the legal line and a button's own area may lie over either: the rules look through it to what lies below it, which
+ * decides as if it were not there, and the built creative decides at every size whether the words can be read there
+ * (WordsGround.kt). The decoration words (PlanDecor.kt) draw the shapes of a motif: bandUp and bandDown are
+ * parallelograms across the area and the four corner words are right triangles in a corner of it, all at one angle,
+ * [DIAGONAL_DEGREES], and triangle is a triangle with its base along the bottom of the area, at the angle the shape of
+ * the area gives it. None of them is a plain rectangle, so they are looked through in the same way. The four fade
  * words draw a rectangle of the color that is solid at the named edge, stays solid to the middle of the area and fades
- * to nothing at the opposite edge; words may lie on its solid half, over the picture, and nowhere else on it.
+ * to nothing at the opposite edge; words may lie on its solid half at full opacity, and nowhere else on it.
  * rectOutline, roundedOutline, triangleOutline, bandUpOutline and bandDownOutline are the thin outline of the shape of
  * the same name with nothing inside it, and arcs are three thin concentric circles centered in the area; like a ring
- * they are lines, never cover the picture and may not lie under the words. leanRight and leanLeft are parallelograms
- * that follow the band rules. dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush are
- * texture marks: the area holds many small shapes (a brush is two or three ragged strokes side by side, leaning at the
- * design's angle) (MarkPatterns.kt), the studio draws only the ones that keep off the words, the button, the badge, the
- * logo's corner and the product, and a mark is never a reason to refuse a plan.
+ * they are lines, never cover the picture and are looked through under the words. leanRight and leanLeft are
+ * parallelograms that follow the band rules. dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and
+ * brush are texture marks: the area holds many small shapes (a brush is two or three ragged strokes side by side,
+ * leaning at the design's angle) (MarkPatterns.kt), the studio draws only the ones that keep off the words, the button,
+ * the badge, the logo's corner and the product, and where a mark lies is never a reason to refuse a plan.
  */
 @Serializable
 enum class PanelShape {

@@ -19,7 +19,7 @@ import kotlin.math.roundToInt
 
 // The texture marks of the plan language: a panel of one of these words stands for many small shapes (dots, hatch
 // lines, rays, chevrons) and not for one. The studio draws only the marks that keep off the words, the button, the
-// badge, the logo's corner and the product, and a mark is never a reason to refuse a plan (PlanRules.kt).
+// badge, the logo's corner and the product, and where a mark lies is never a reason to refuse a plan (PlanRules.kt).
 
 /** The nine texture marks: dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush. */
 internal val MARK_WORDS: Set<PanelShape> = setOf(
