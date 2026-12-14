@@ -54,6 +54,14 @@ java {
 // These options keep HotSpot's own compiler for the tests, the development server and the packaged application; a JDK that has no such option ignores them.
 val hotspotCompiler = listOf("-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UnlockExperimentalVMOptions", "-XX:-UseJVMCICompiler")
 
+// Before JDK 22, G1 cannot collect while a thread is inside a native critical region, which Java2D drawing into a picture enters.
+// An allocation that has waited for such a thread more than GCLockerRetryAllocationCount times (2 by default) then fails with
+// OutOfMemoryError although a collection would have freed room. The studio draws on several threads at once, so its JVMs keep waiting.
+// From JDK 22 on, G1 pins the region and collects around it, so later versions are given nothing (JDK 25 no longer has the option).
+val gcLockerWait =
+    if (JavaVersion.current() < JavaVersion.VERSION_22) listOf("-XX:+UnlockDiagnosticVMOptions", "-XX:GCLockerRetryAllocationCount=100")
+    else emptyList()
+
 tasks.jar {
     // Read back by the health route as the studio's version.
     manifest { attributes("Implementation-Version" to project.version) }
@@ -74,6 +82,7 @@ tasks.withType<Test>().configureEach {
     // out, but in three of the four the allocation forced 3 to 8 full collections, and the largest left 367 MB live. A gigabyte holds that with room to spare.
     maxHeapSize = "1g"
     jvmArgs(hotspotCompiler)
+    jvmArgs(gcLockerWait)
     // No test class depends on another (each makes its own temporary folders), so the classes run in up to four JVMs at once, as many as there are processors:
     // a CI runner with two cores used to get one JVM, which was half of what it could use.
     maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
@@ -207,6 +216,7 @@ val desktopImage by tasks.registering(Exec::class) {
             "--java-options", "-Xmx2g",
             "--java-options", "-Dswt.library.path=\$APPDIR",
             *hotspotCompiler.flatMap { listOf("--java-options", it) }.toTypedArray(),
+            *gcLockerWait.flatMap { listOf("--java-options", it) }.toTypedArray(),
             "--dest", image.get().asFile.path,
         )
     }
@@ -247,6 +257,7 @@ val devServerScripts by tasks.registering(CreateStartScripts::class) {
         "-Djava.awt.headless=true",
         "-Xmx2g",
         *hotspotCompiler.toTypedArray(),
+        *gcLockerWait.toTypedArray(),
         "-Ddev.examples=" + layout.projectDirectory.dir("examples").asFile.invariantSeparatorsPath,
         "-Ddev.web=" + layout.projectDirectory.dir("studio-web/dist").asFile.invariantSeparatorsPath,
     )
