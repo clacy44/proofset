@@ -59,6 +59,11 @@ data class CampaignSummary(
     val status: CampaignStatus,
     val archived: Boolean,
     val seeded: Boolean,
+    /**
+     * The moment of the campaign's latest activity: the latest of the campaign record's own time (moved by the brief,
+     * the product pictures, the design and the archive flag), the newest review or approval of its creatives, and its
+     * newest export.
+     */
     val updatedAt: String,
     val coverKey: String?,
     val counts: Counts

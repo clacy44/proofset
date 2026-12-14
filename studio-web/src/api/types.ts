@@ -941,6 +941,7 @@ export interface CampaignSummary {
   status: CampaignStatus
   archived: boolean
   seeded: boolean
+  /** The moment of the campaign's latest activity: the campaign's own change, the newest review or approval of its creatives, or its newest export, whichever is latest. */
   updatedAt: string
   coverKey?: string
   counts: Counts

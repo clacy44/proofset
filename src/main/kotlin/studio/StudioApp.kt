@@ -199,7 +199,7 @@ class StudioApp(
     val layouts = LayoutStore(workspace)
     val subjects = SubjectStore(workspace)
     val assetUsage = AssetUsage(campaigns, brands, documents, formats)
-    val campaignViews = CampaignViews(brands, documents, reviews, assets)
+    val campaignViews = CampaignViews(brands, documents, reviews, assets, exports)
 
     // The production part: what draws a brand's creatives, and what builds, saves and pictures them. They read the
     // stores above when called, never while the app is being constructed.

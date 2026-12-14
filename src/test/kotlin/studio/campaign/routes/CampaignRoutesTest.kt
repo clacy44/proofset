@@ -25,7 +25,10 @@ import io.github.clacy44.creative.studio.campaign.model.ProductMedia
 import io.github.clacy44.creative.studio.campaign.model.UpdateCampaignRequest
 import io.github.clacy44.creative.studio.campaignJson
 import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.documentReferencing
+import io.github.clacy44.creative.studio.export.model.ExportFormat
+import io.github.clacy44.creative.studio.export.model.ExportRecord
 import io.github.clacy44.creative.studio.getText
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
@@ -919,5 +922,86 @@ class CampaignRoutesTest {
         check(1, "a failure of a key that has a document (an older one) is not a failed cell")
         app.documents.write(c.id, keys[0], documentReferencing("ast_k2m9q4x1c8p7"))
         check(0, "the key was built")
+    }
+
+    // ---- the time a campaign card shows
+
+    private val recordedAt = "2026-12-01T00:00:00Z"
+
+    private fun summaryAt(app: StudioApp, archived: Boolean = false, campaignAt: String = recordedAt): CampaignSummary {
+        val c = app.campaigns.require("summer-refresh").copy(updatedAt = campaignAt, archived = archived)
+        app.campaigns.write(c)
+
+        return app.campaignViews.summary(c)
+    }
+
+    private fun builtKey(app: StudioApp): DocKey {
+        val key = app.campaignViews.expectedKeys(app.campaigns.require("summer-refresh")).first()
+        app.documents.write("summer-refresh", key, documentReferencing("ast_k2m9q4x1c8p7"))
+
+        return key
+    }
+
+    @Test
+    fun `a campaign with no creatives shows its own time`() {
+        val app = seededApp(dir)
+
+        assertEquals(recordedAt, summaryAt(app).updatedAt)
+    }
+
+    @Test
+    fun `a creative that is built and never reviewed leaves the campaign's own time`() {
+        val app = seededApp(dir)
+        builtKey(app)
+
+        assertEquals(recordedAt, summaryAt(app).updatedAt)
+    }
+
+    @Test
+    fun `a review recorded after every save moves the time to the review`() {
+        val app = seededApp(dir)
+        val key = builtKey(app)
+        app.reviews.writeReview("summer-refresh", key, app.reviewOf("summer-refresh", key, Status.PASS).copy(reviewedAt = "2026-12-06T08:30:00.5Z"))
+
+        assertEquals("2026-12-06T08:30:00.500Z", summaryAt(app).updatedAt)
+    }
+
+    @Test
+    fun `an approval recorded after the review moves the time to the approval`() {
+        val app = seededApp(dir)
+        val key = builtKey(app)
+        app.reviews.writeReview("summer-refresh", key, app.reviewOf("summer-refresh", key, Status.PASS).copy(reviewedAt = "2026-12-05T10:00:00Z"))
+        app.reviews.approve("summer-refresh", app.approvalOf("summer-refresh", key).copy(approvedAt = "2026-12-06T11:00:00Z"))
+
+        assertEquals("2026-12-06T11:00:00Z", summaryAt(app).updatedAt)
+    }
+
+    @Test
+    fun `an export made after everything else moves the time to the export`() {
+        val app = seededApp(dir)
+        builtKey(app)
+        app.exports.put(ExportRecord("exp_000000000001", "summer-refresh", "2026-12-07T09:00:00Z", ExportFormat.PNG, emptyList(), "a.zip"))
+
+        assertEquals("2026-12-07T09:00:00Z", summaryAt(app).updatedAt)
+    }
+
+    @Test
+    fun `a campaign change later than every creative keeps the campaign's time`() {
+        val app = seededApp(dir)
+        val key = builtKey(app)
+        app.reviews.writeReview("summer-refresh", key, app.reviewOf("summer-refresh", key, Status.PASS).copy(reviewedAt = "2026-12-05T10:00:00Z"))
+
+        assertEquals("2026-12-09T00:00:00Z", summaryAt(app, campaignAt = "2026-12-09T00:00:00Z").updatedAt)
+    }
+
+    @Test
+    fun `an archived campaign shows the same times as any other`() {
+        val app = seededApp(dir)
+
+        assertEquals(recordedAt, summaryAt(app, archived = true).updatedAt)
+        val key = builtKey(app)
+        app.reviews.writeReview("summer-refresh", key, app.reviewOf("summer-refresh", key, Status.PASS).copy(reviewedAt = "2026-12-05T10:00:00Z"))
+        assertEquals("2026-12-05T10:00:00Z", summaryAt(app, archived = true).updatedAt)
+        assertEquals("2026-12-09T00:00:00Z", summaryAt(app, archived = true, campaignAt = "2026-12-09T00:00:00Z").updatedAt)
     }
 }

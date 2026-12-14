@@ -16,6 +16,7 @@ import io.github.clacy44.creative.studio.campaign.model.HeroState
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.document.store.DocumentStore
+import io.github.clacy44.creative.studio.export.store.ExportStore
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.production.toBrief
@@ -26,6 +27,7 @@ import io.github.clacy44.creative.studio.review.countsFor
 import io.github.clacy44.creative.studio.review.model.Approval
 import io.github.clacy44.creative.studio.review.store.ReviewStore
 import io.github.clacy44.creative.studio.workspace.UnsafePathException
+import java.time.Instant
 
 /**
  * The one rule for a creative that "failed": the template could not lay it out and it has no document to show instead.
@@ -43,7 +45,8 @@ class CampaignViews(
     private val brands: BrandStore,
     private val documents: DocumentStore,
     private val reviews: ReviewStore,
-    private val assets: AssetStore
+    private val assets: AssetStore,
+    private val exports: ExportStore
 ) {
 
     /**
@@ -118,8 +121,13 @@ class CampaignViews(
     /** The counts of [campaign] as they are now (what its status and band are made from). */
     fun counts(campaign: Campaign): Counts = progress(campaign = campaign, problems = emptyList()).counts
 
+    /**
+     * The list entry of [campaign]. Its `updatedAt` is the moment of the campaign's latest activity, not only of its
+     * record: the later of the record's own time, the newest review or approval of its creatives and its newest export
+     * (see [latestActivity]).
+     */
     fun summary(campaign: Campaign): CampaignSummary {
-        val (counts, status) = progress(campaign, briefIssues(campaign))
+        val (counts, status, changedAt) = progress(campaign, briefIssues(campaign))
         val brandName = brands.readBrand(campaign.brandId)?.name ?: campaign.brandId
 
         return CampaignSummary(
@@ -130,11 +138,14 @@ class CampaignViews(
             status = status,
             archived = campaign.archived,
             seeded = campaign.seeded,
-            updatedAt = campaign.updatedAt,
+            updatedAt = latestActivity(campaign.updatedAt, listOfNotNull(changedAt, newestExport(campaign))),
             coverKey = coverKey(campaign),
             counts = counts
         )
     }
+
+    /** When the newest export of [campaign] was made; null when there is none. */
+    private fun newestExport(campaign: Campaign): Instant? = exports.list(campaign.id).mapNotNull { momentOf(it.createdAt) }.maxOrNull()
 
     /**
      * A creative to stand for the campaign in lists: the first square social one that exists, else the first that
@@ -157,10 +168,14 @@ class CampaignViews(
         fallback
     }
 
-    /** The [counts] of a campaign's creatives and the [status] they come to. */
+    /**
+     * The [counts] of a campaign's creatives and the [status] they come to; [changedAt] is the newest review or approval
+     * among them.
+     */
     private data class Progress(
         val counts: Counts,
-        val status: CampaignStatus
+        val status: CampaignStatus,
+        val changedAt: Instant?
     )
 
     private fun progress(campaign: Campaign, problems: List<InputProblem>): Progress {
@@ -196,10 +211,14 @@ class CampaignViews(
             else -> CampaignStatus.IN_PRODUCTION
         }
 
-        return Progress(counts, status)
+        return Progress(counts, status, cells.mapNotNull { it.changedAt }.maxOrNull())
     }
 
-    /** What the expected creative [key] adds to the counts of [campaign]; it reads the document and its review once. */
+    /**
+     * What the expected creative [key] adds to the counts of [campaign]; it reads the document and its review once. Its
+     * change time is the newest of the times its review and its approval were recorded, whether or not they still
+     * count.
+     */
     private fun cellOf(
         campaign: Campaign,
         key: DocKey,
@@ -215,10 +234,13 @@ class CampaignViews(
             return Cell(built = false, failed = isFailedCell(built = false, failure = failure))
 
         val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
-        val review = safely(fallback = null) { reviews.readReview(campaign.id, key) }?.takeIf { it.countsFor(now) }
+        val stored = safely(fallback = null) { reviews.readReview(campaign.id, key) }
+        val review = stored?.takeIf { it.countsFor(now) }
+        val changedAt = listOfNotNull(stored?.let { momentOf(it.reviewedAt) }, approval?.let { momentOf(it.approvedAt) }).maxOrNull()
 
         return Cell(
             built = true,
+            changedAt = changedAt,
             failed = isFailedCell(built = true, failure = failure),
             reviewed = review != null,
             worst = review?.worst,
@@ -233,5 +255,6 @@ private class Cell(
     val failed: Boolean,
     val reviewed: Boolean = false,
     val worst: Status? = null,
-    val approved: Boolean = false
+    val approved: Boolean = false,
+    val changedAt: Instant? = null
 )
