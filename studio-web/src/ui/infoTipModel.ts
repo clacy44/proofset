@@ -53,6 +53,26 @@ export function tipKey(open: boolean, key: string): 'close' | null {
 }
 
 /**
+ * Calls [leave] when the keyboard focus moves from any of [targets] to an element outside [inside]. Focus that goes nowhere (no element
+ * receives it) is not a move: a press elsewhere is told by the press itself. Returns the function that stops watching.
+ */
+export function onFocusLeave(
+  targets: readonly (HTMLElement | null)[],
+  inside: readonly (Node | null)[],
+  leave: () => void
+): () => void {
+  const watch = (e: FocusEvent) => {
+    const to = e.relatedTarget
+    if (to instanceof Node && isOutside(to, inside)) leave()
+  }
+  const watched = targets.filter((t) => t !== null)
+  for (const t of watched) t.addEventListener('focusout', watch)
+  return () => {
+    for (const t of watched) t.removeEventListener('focusout', watch)
+  }
+}
+
+/**
  * Whether a press at `target` is outside the tip. A press inside the button or the popover is not (the button toggles
  * the popover itself).
  */

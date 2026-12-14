@@ -73,6 +73,33 @@ describe('what the studio corrected, in the slots of the job', () => {
     expect(slots.map((s) => s.state)).toEqual(['checking', 'asking', 'asking'])
   })
 
+  it('keeps the shape each sentence was made in, beside the sentences, across the calls', () => {
+    const slots = slotsFromEvents([
+      ...start(),
+      called(1),
+      mended(1, 1, [TALL]),
+      refused(1, false),
+      called(1),
+      mended(1, 2, [PORTRAIT]),
+      saved(1, 'Arch')
+    ])
+    expect(slots[0]!.mendShapes).toEqual(['tall', 'portrait'])
+  })
+
+  it('keeps no shapes when the event said none, and pads the shapes of the first call when only the second said them', () => {
+    const events = [...start(), called(1)]
+    const plain = ev(
+      'layoutMended',
+      'Layout 1: the studio fixed it. ' + TALL,
+      { index: 1, attempt: 1, sentences: [TALL] },
+      'ask'
+    )
+    expect(slotsFromEvents([...events, plain])[0]!.mendShapes).toBeUndefined()
+    const later = slotsFromEvents([...events, plain, called(1), mended(1, 2, [PORTRAIT])])
+    expect(later[0]!.mended).toEqual([TALL, PORTRAIT])
+    expect(later[0]!.mendShapes).toEqual([undefined, 'portrait'])
+  })
+
   it('keeps the sentences when the layout is then saved (the event names its layout id), and the slot is ready', () => {
     const slots = slotsFromEvents([...start(), called(2), mended(2, 1, [SIZE], 'made-2'), saved(2, 'Door')])
     expect(slotWords(slots[1]!.state)).toBe('Ready')

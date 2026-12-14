@@ -208,7 +208,7 @@ export function CandidateCard({
       <div className="lm-meta">
         <h5 className="lm-name">{layout.name}</h5>
         {layout.idea || layout.proof.sizes > 0 || layout.proof.notes.length > 0 ? (
-          <InfoTip label={layout.name}>
+          <InfoTip label={layout.name} className="lm-proof-tip">
             {layout.idea ? <span className="lm-idea">{layout.idea}</span> : null}
             <ProofNotes proof={layout.proof} />
           </InfoTip>
@@ -220,6 +220,7 @@ export function CandidateCard({
           <>
             {' \u00b7 '}
             <InfoTip
+              className="lm-proof-tip"
               label={plural(layout.proof.sizes, 'size') + ' checked'}
               text={plural(layout.proof.sizes, 'size') + ' checked'}
             >

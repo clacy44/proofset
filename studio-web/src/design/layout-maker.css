@@ -123,7 +123,6 @@
 .lm-slot-mended p {
   margin: 0;
 }
-.lm-slot-mended ul,
 .lm-slot-more ul {
   margin: 0;
   padding-left: 18px;
@@ -299,7 +298,7 @@
   color: var(--ink-3);
   font: 400 var(--fs-small) / 1.3 var(--f-ui);
 }
-/* What the check found at the design's sizes, in the popover of its card: a plain heading and one sentence to a line. */
+/* The idea of a design stands first in its information popover, with what the check found under a hairline. */
 .lm-idea {
   display: block;
 }
@@ -307,35 +306,6 @@
   margin-top: var(--sp-3);
   padding-top: var(--sp-3);
   border-top: 1px solid var(--rule-soft);
-}
-.lm-proof {
-  display: grid;
-  gap: var(--sp-2);
-  min-width: 0;
-}
-.lm-proof-h {
-  color: var(--ink);
-  font-weight: 600;
-  letter-spacing: 0.005em;
-}
-.lm-proof-list {
-  display: grid;
-  max-height: min(260px, 45vh);
-  margin-inline: calc(var(--sp-1) * -1);
-  padding-inline: var(--sp-1);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.lm-proof-note {
-  display: block;
-  padding-block: var(--sp-1);
-  overflow-wrap: anywhere;
-}
-.lm-proof-note + .lm-proof-note {
-  border-top: 1px solid var(--rule-soft);
-}
-.lm-proof-none {
-  color: var(--ink-3);
 }
 .lm-actions {
   display: flex;

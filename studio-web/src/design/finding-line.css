@@ -1,0 +1,12 @@
+/* A sentence cut at its first colon: what it says, and under it why. */
+.lm-fnd-head,
+.lm-fnd-why {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.lm-fnd-head {
+  color: var(--ink);
+}
+.lm-fnd-why {
+  color: var(--ink-3);
+}
