@@ -2,6 +2,7 @@ package io.github.clacy44.creative.studio.desktop
 
 import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
+import io.github.clacy44.creative.pipeline.generate.photoroom.PHOTOROOM_KEY_SETTING
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.PrintStream
@@ -157,5 +158,5 @@ val desktopLog: Logger by lazy { LoggerFactory.getLogger("desktop") }
 fun startLine(home: DesktopHome, settings: Map<String, String>): String {
     fun state(name: String) = if (settings[name].isNullOrBlank()) "not set" else "set"
 
-    return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, $OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}."
+    return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, $OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}, $PHOTOROOM_KEY_SETTING ${state(PHOTOROOM_KEY_SETTING)}."
 }

@@ -154,7 +154,7 @@ describe('the key routes', () => {
     }
   })
 
-  it('names the two providers in the order the dialog shows them', () => {
-    expect(KEY_PROVIDERS).toEqual(['gemini', 'openai'])
+  it('names the three providers in the order the dialog shows them', () => {
+    expect(KEY_PROVIDERS).toEqual(['gemini', 'openai', 'photoroom'])
   })
 })

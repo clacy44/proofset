@@ -628,7 +628,7 @@ export interface AssetFile {
 export interface Provenance {
   origin: AssetOrigin
   derivedFrom: string[]
-  /** "gemini" | "openai" | "placeholder" */
+  /** "gemini" | "openai" | "photoroom" | "placeholder" */
   provider?: string
   model?: string
   /** The full prompt sent. */
@@ -675,7 +675,7 @@ export interface Asset {
   updatedAt: string
 }
 
-export type JobKind = 'generateHero' | 'produce' | 'export' | 'designLayout' | 'deliver'
+export type JobKind = 'generateHero' | 'produce' | 'export' | 'designLayout' | 'deliver' | 'separate'
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
 
 export interface JobEvent {
@@ -826,6 +826,11 @@ export type ApiErrorCode =
   | 'no_hero_source'
   | 'cannot_cut_out'
   | 'already_separate'
+  | 'stand_in'
+  | 'already_cut_out'
+  | 'already_separating'
+  | 'photoroom_limit'
+  | 'photoroom_failed'
   | 'no_hero'
   | 'not_separate'
   | 'provider_unavailable'

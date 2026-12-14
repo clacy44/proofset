@@ -81,7 +81,8 @@ private fun ApplicationCall.provider(): ProviderKey {
     val found = providerKeyOf(parameters["provider"].orEmpty())
 
     if (found == null) {
-        val names = ProviderKey.entries.joinToString(" and ") { it.id }
+        val ids = ProviderKey.entries.map { it.id }
+        val names = ids.dropLast(1).joinToString(", ") + " and " + ids.last()
         throw notFound("There is no such provider. Keys can be set for $names.")
     }
 

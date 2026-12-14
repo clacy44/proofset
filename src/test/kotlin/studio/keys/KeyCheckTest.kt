@@ -52,6 +52,38 @@ class KeyCheckTest {
         assertEquals("OpenAI accepted this key. The check asked OpenAI which models the key can use; nothing was made.", openai.sentence)
     }
 
+    private fun photoroom(status: Int, body: String) = check(ProviderKey.PHOTOROOM) { key, _ -> probeOf(key, HttpReply(status, body)) }
+
+    @Test
+    fun `an account read is an accepted key for Photoroom, with the images left in its sentence`() {
+        val many = photoroom(200, """{"images":{"available":83,"subscription":100},"plan":"basic"}""")
+        assertEquals(KeyCheckOutcome.ACCEPTED, many.outcome)
+        assertEquals("Photoroom accepted this key. The account has 83 images left; the check read the account and used none.", many.sentence)
+        assertEquals("photoroom", many.provider)
+        assertEquals(
+            "Photoroom accepted this key. The account has 1 image left; the check read the account and used none.",
+            photoroom(200, """{"images":{"available":1}}""").sentence
+        )
+        assertEquals(
+            "Photoroom accepted this key. It did not say how many images are left; the check read the account and used none.",
+            photoroom(200, """{"balance":{},"plan":"enterprise"}""").sentence
+        )
+        assertEquals(KeyCheckOutcome.UNANSWERED, photoroom(200, "[]").outcome)
+    }
+
+    @Test
+    fun `a Photoroom refusal says the account may be empty, and a 401 and a 403 are the refusals`() {
+        val refused = photoroom(401, """{"error":{"message":"Unauthorized"}}""")
+        assertEquals(KeyCheckOutcome.REFUSED, refused.outcome)
+        assertEquals(
+            "Photoroom refused this key. It is saved: replace it or remove it. Photoroom also answers this way when the account has no images left.",
+            refused.sentence
+        )
+        assertEquals(KeyCheckOutcome.REFUSED, photoroom(403, "").outcome)
+        assertEquals(KeyCheckOutcome.UNANSWERED, photoroom(402, """{"type":"payment-error"}""").outcome)
+        assertEquals("Photoroom answered HTTP 402, so this check could not tell whether the key works. It is saved.", photoroom(402, """{"type":"payment-error"}""").sentence)
+    }
+
     @Test
     fun `a 200 that is not the expected list, or has none, is not read and does not count as accepted`() {
         for (body in listOf("", "not json", "[]", """{"models": "none"}""", """{"data": []}""")) {

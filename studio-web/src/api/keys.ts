@@ -9,10 +9,10 @@
 import { type RequestOptions, isApiError, request, seg } from './http'
 
 /** The providers a key can be set for. */
-export type KeyProvider = 'gemini' | 'openai'
+export type KeyProvider = 'gemini' | 'openai' | 'photoroom'
 
 /** The providers in the order the dialog shows them. */
-export const KEY_PROVIDERS: readonly KeyProvider[] = ['gemini', 'openai']
+export const KEY_PROVIDERS: readonly KeyProvider[] = ['gemini', 'openai', 'photoroom']
 
 /** Where the studio reads a provider's key from: nowhere, its settings file, or the environment variable of the process. */
 export type KeySource = 'none' | 'file' | 'environment'
@@ -20,7 +20,7 @@ export type KeySource = 'none' | 'file' | 'environment'
 /** One provider's key as the studio reports it. It says whether a key is set and where it comes from, never what it is. */
 export interface ProviderKeyView {
   provider: KeyProvider
-  /** The provider as a person says it: "Gemini", "OpenAI". */
+  /** The provider as a person says it: "Gemini", "OpenAI", "Photoroom". */
   name: string
   /** The setting that holds the key: "GEMINI_API_KEY". */
   setting: string

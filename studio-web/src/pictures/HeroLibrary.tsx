@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cutOutAsset } from '../api/assets'
+import { isApiError } from '../api/http'
 import type { Asset } from '../api/types'
 import { errorText } from '../shared/errors'
 import { Button, ConfirmSheet, EmptyState, GroupedList, ListRow, Notice, Spinner, StatusBadge } from '../ui'
@@ -19,7 +20,9 @@ import {
   WELL_NAMES,
   type Well
 } from './heroModel'
+import { PhotoroomCutOutButton, PhotoroomCutOutLine } from './PhotoroomCutOut'
 import { useHeroChoice } from './useHeroChoice'
+import { usePhotoroomCutOut } from './usePhotoroomCutOut'
 import './hero-library.css'
 
 export interface HeroLibraryProps {
@@ -45,12 +48,21 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
     [brandId, q]
   )
   const [current, setCurrent] = useState(currentAssetId)
+  const photoroom = usePhotoroomCutOut()
+  /** The photograph the studio could not cut out itself: the one "Cut out with Photoroom" would send. */
+  const [refused, setRefused] = useState<Asset>()
   // A photograph is cut out before it is the product; the cut-out is a picture of the library from then on.
   const cutOut = async (asset: Asset): Promise<Asset> => {
     if (isCutOut(asset)) return asset
-    const made = await cutOutAsset(asset.id)
-    rememberAsset(made)
-    return made
+    setRefused(undefined)
+    try {
+      const made = await cutOutAsset(asset.id)
+      rememberAsset(made)
+      return made
+    } catch (e) {
+      if (isApiError(e) && e.code === 'cannot_cut_out') setRefused(asset)
+      throw e
+    }
   }
   const choice = useHeroChoice({
     campaignId,
@@ -83,6 +95,8 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
 
   const use = async (asset: Asset): Promise<void> => {
     choice.clear()
+    photoroom.clear()
+    setRefused(undefined)
     setTried(asset.id)
     if (isStandIn(asset)) setStandIn(asset)
     else if (await choice.use(asset)) setTried(undefined)
@@ -108,6 +122,16 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
       setUploading(undefined)
     }
   }
+
+  /** The photograph the studio refused is sent to Photoroom, and the cut-out it answers is used as the product exactly as an uploaded cut-out is. */
+  const cutOutWithPhotoroom = async () => {
+    if (!refused) return
+    const made = await photoroom.run(refused.id)
+    if (!made) return
+    setRefused(undefined)
+    void choice.use(made)
+  }
+  const offer = well === 'product' && refused !== undefined && choice.problem !== undefined
 
   const row = (a: Asset) => {
     const inUse = a.id === current
@@ -185,11 +209,30 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
       ) : null}
       <div ref={problem}>
         {choice.problem ? (
-          <Notice tone="hold" title={'Not used as the ' + WELL_NAMES[well].toLowerCase()}>
+          <Notice
+            tone="hold"
+            title={'Not used as the ' + WELL_NAMES[well].toLowerCase()}
+            action={
+              offer ? (
+                <PhotoroomCutOutButton
+                  state={photoroom.readiness.state}
+                  busy={photoroom.busy}
+                  disabled={choice.busy !== undefined}
+                  onClick={() => void cutOutWithPhotoroom()}
+                />
+              ) : undefined
+            }
+          >
             {choice.problem}
           </Notice>
         ) : null}
       </div>
+      {offer ? <PhotoroomCutOutLine state={photoroom.readiness.state} className="hl-note" /> : null}
+      {photoroom.error ? (
+        <p className="hint hint-error" role="alert">
+          {photoroom.error}
+        </p>
+      ) : null}
       {choice.outcome ? (
         <Notice
           tone="note"
@@ -211,6 +254,7 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
           ) : null}
         </Notice>
       ) : null}
+      {photoroom.warning ? <p className="hl-note">{photoroom.warning}</p> : null}
 
       {list.loading && !list.data ? (
         <div className="hl-wait">

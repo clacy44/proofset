@@ -120,7 +120,11 @@ class KeyRoutesTest {
         val openai = view.keyOf("openai")
         assertEquals("environment", openai.str("source"))
         assertFalse(openai["editable"]!!.jsonPrimitive.boolean)
-        assertEquals(listOf("gemini", "openai"), view.getValue("keys").jsonArray.map { it.jsonObject.str("provider") })
+        assertEquals(listOf("gemini", "openai", "photoroom"), view.getValue("keys").jsonArray.map { it.jsonObject.str("provider") })
+        val photoroom = view.keyOf("photoroom")
+        assertEquals("PHOTOROOM_API_KEY", photoroom.str("setting"))
+        assertEquals("Photoroom", photoroom.str("name"))
+        assertFalse(photoroom["configured"]!!.jsonPrimitive.boolean)
     }
 
     @Test
@@ -193,7 +197,7 @@ class KeyRoutesTest {
                 val text = answer.bodyAsText()
                 assertEquals(HttpStatusCode.NotFound, answer.status, text)
                 assertEquals(
-                    "There is no such provider. Keys can be set for gemini and openai.",
+                    "There is no such provider. Keys can be set for gemini, openai and photoroom.",
                     text.obj()["error"]!!.jsonObject.str("message")
                 )
                 assertFalse(text.contains(segment) && segment.length > 8, "the name is not repeated")

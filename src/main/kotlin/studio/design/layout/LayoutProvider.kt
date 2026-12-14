@@ -49,8 +49,12 @@ fun layoutThinkingNote(setting: String = LAYOUT_THINKING_SETTING): String {
 /** What is wrong with the provider setting, in a sentence. */
 fun layoutProviderNote(): String = "The setting $LAYOUT_PROVIDER_SETTING must be gemini or openai."
 
+/** The providers that can write and look at designs: the ones whose keys are for models, not for cutting a product out. */
+val DESIGN_PROVIDERS: List<ProviderKey> = listOf(ProviderKey.GEMINI, ProviderKey.OPENAI)
+
 /** The provider a design request names, or 400 when it names one that cannot write designs. */
-fun designProviderOf(value: String): ProviderKey = providerKeyOf(value) ?: throw badRequest("The \"provider\" of a design must be gemini or openai.")
+fun designProviderOf(value: String): ProviderKey =
+    providerKeyOf(value)?.takeIf { it in DESIGN_PROVIDERS } ?: throw badRequest("The \"provider\" of a design must be gemini or openai.")
 
 /**
  * The provider as a person reads it, from the id a writer, a looker or a locator reports: "Gemini", "OpenAI"; an id the

@@ -141,7 +141,7 @@ class Activity(
 
     /** The name of the product a picture job is for; none for any other job, or when the product is not in the brief. */
     private fun subjectOf(job: Job, campaign: Campaign?): String? {
-        if (job.kind != JobKind.GENERATE_HERO)
+        if (job.kind != JobKind.GENERATE_HERO && job.kind != JobKind.SEPARATE)
             return null
 
         val productId = (job.request["productId"] as? JsonPrimitive)?.contentOrNull

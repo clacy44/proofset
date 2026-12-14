@@ -202,6 +202,12 @@ describe('events', () => {
     expect(stageLabel('resolveHeroes')).toBe('Getting the product pictures')
     expect(stageLabel('composeAndCheck')).toBe('Creating and checking the creatives')
     expect(stageLabel('uploadFiles')).toBe('Upload files')
+    expect(['cutout', 'photoroom', 'backdrop', 'layers'].map(stageLabel)).toEqual([
+      'Cutting out the product',
+      'Asking Photoroom',
+      'Making the backdrop',
+      'Setting the two layers'
+    ])
     expect(['generate', 'import', 'review', 'seed'].map(stageLabel)).toEqual([
       'Making the pictures',
       'Saving the creatives',

@@ -7,17 +7,19 @@ import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.slug
 import io.github.clacy44.creative.studio.asset.model.Asset
-import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.SeparatedProduct
-import io.github.clacy44.creative.studio.asset.routes.MAX_ASSET_NAME
-import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
+import io.github.clacy44.creative.studio.picture.cutout.ALREADY_SEPARATE
 import io.github.clacy44.creative.studio.picture.cutout.CutOutcome
+import io.github.clacy44.creative.studio.picture.cutout.NO_PHOTOGRAPH
 import io.github.clacy44.creative.studio.picture.cutout.cutOutOriginal
 import io.github.clacy44.creative.studio.picture.cutout.cutoutPicture
 import io.github.clacy44.creative.studio.picture.cutout.derivedProvenance
+import io.github.clacy44.creative.studio.picture.cutout.libraryCutoutDraft
+import io.github.clacy44.creative.studio.picture.cutout.plateDraft
 import io.github.clacy44.creative.studio.picture.cutout.platePicture
+import io.github.clacy44.creative.studio.picture.cutout.productCutoutDraft
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respond
@@ -25,8 +27,6 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-private const val CUT_OUT_SUFFIX = " cut-out"
 
 private const val NO_BACKDROP = "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph with its background."
 
@@ -46,15 +46,7 @@ fun Route.pictureRoutes(app: StudioApp) {
     post("/assets/{assetId}/cutout") {
         val source = app.assets.require(call.assetId())
         val made = withContext(Dispatchers.IO) { keyed(app, source) }
-        val draft = AssetDraft(
-            name = namedAfter(source.name),
-            kind = AssetKind.CUTOUT,
-            brandId = source.brandId,
-            campaignId = source.campaignId,
-            productId = source.productId,
-            fileName = fileBase(source) + "-cutout.png",
-            cutout = made.facts
-        )
+        val draft = libraryCutoutDraft(source, made.facts)
         val asset = withContext(Dispatchers.IO) {
             val image = made.cutoutPicture()
             val provenance = derivedProvenance(source, "Background removed from \"${source.name}\".")
@@ -75,30 +67,15 @@ fun Route.pictureRoutes(app: StudioApp) {
             val media = campaign.media[productId] ?: ProductMedia()
 
             if (media.productAssetId != null && media.backdropAssetId != null)
-                throw conflict("already_separate", "This product is already shown as a product and a backdrop.")
+                throw conflict("already_separate", ALREADY_SEPARATE)
 
             val chosen = media.heroAssetId?.let { app.assets.require(it) }
-            val hero = chosen ?: throw conflict("no_hero", "This product has no photograph to separate yet.")
+            val hero = chosen ?: throw conflict("no_hero", NO_PHOTOGRAPH)
             val made = withContext(Dispatchers.IO) { keyed(app, hero) }
             val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) } ?: throw cannotCutOut(NO_BACKDROP)
 
-            val cutoutDraft = AssetDraft(
-                name = "${product.name} alone".take(MAX_ASSET_NAME),
-                kind = AssetKind.CUTOUT,
-                brandId = campaign.brandId,
-                campaignId = campaign.id,
-                productId = product.id,
-                fileName = fileBase(hero) + "-cutout.png",
-                cutout = made.facts
-            )
-            val plateDraft = AssetDraft(
-                name = "${product.name} backdrop (from ${hero.name})".take(MAX_ASSET_NAME),
-                kind = AssetKind.BACKGROUND,
-                brandId = campaign.brandId,
-                campaignId = campaign.id,
-                productId = product.id,
-                fileName = fileBase(hero) + "-backdrop." + plate.extension
-            )
+            val cutoutDraft = productCutoutDraft(campaign, product, hero, made.facts)
+            val backdropDraft = plateDraft(campaign, product, hero, plate)
 
             var cutout: Asset? = null
             var backdrop: Asset? = null
@@ -111,7 +88,7 @@ fun Route.pictureRoutes(app: StudioApp) {
                 }
                 backdrop = withContext(Dispatchers.IO) {
                     val provenance = derivedProvenance(hero, "The product taken out of \"${hero.name}\"; the ground drawn across the gap.")
-                    app.assets.create(plateDraft, plate, provenance)
+                    app.assets.create(backdropDraft, plate, provenance)
                 }
                 before = campaign
 
@@ -146,9 +123,3 @@ private fun keyed(app: StudioApp, source: Asset): CutOutcome.CutOut {
         is CutOutcome.NotCut -> throw cannotCutOut(outcome.sentence)
     }
 }
-
-/** [name] with [CUT_OUT_SUFFIX], at most [MAX_ASSET_NAME] characters: the name gives way, never the suffix. */
-private fun namedAfter(name: String): String = name.take(MAX_ASSET_NAME - CUT_OUT_SUFFIX.length) + CUT_OUT_SUFFIX
-
-/** The file name of [asset] without its extension. */
-private fun fileBase(asset: Asset): String = asset.file.name.substringBeforeLast('.', asset.file.name)

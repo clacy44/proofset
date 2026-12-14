@@ -41,9 +41,9 @@ private const val GROUND_MARGIN = 8
 private const val GROUND_LEAST = 12
 private const val GROUND_MOST = 36
 private const val COVERAGE = 0.9
-private const val TRIM_ALPHA = 0.02
-private const val TRANSPARENT_SHARE = 0.01
-private const val TRANSPARENT_BELOW = 16
+internal const val TRIM_ALPHA = 0.02
+internal const val TRANSPARENT_SHARE = 0.01
+internal const val TRANSPARENT_BELOW = 16
 
 /**
  * Removes the plain ground a product photograph stands on. The product must be one thing, whole, on one plain color

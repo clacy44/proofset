@@ -105,6 +105,10 @@ export const wellOpen = (well: Well, media: ProductMedia | undefined): boolean =
 export const isPlainBackdrop = (asset: Pick<Asset, 'kind' | 'provenance' | 'file'>): boolean =>
   asset.kind === 'background' && asset.provenance.origin === 'derived' && asset.file.name === 'plain-backdrop.png'
 
+/** How a cut-out came to be: made by Photoroom, or cut from a photograph by the studio itself. */
+const cutOutOrigin = (asset: Pick<Asset, 'provenance'>): string =>
+  asset.provenance.provider === 'photoroom' ? 'Cut out by Photoroom' : 'Cut from a photo'
+
 /**
  * How a picture came to be, in a few words, from what the studio stored: who generated it, that it was uploaded, that it was cut from a
  * photograph. Undefined when the stored origin says nothing a person needs.
@@ -120,7 +124,7 @@ export function pictureOrigin(asset: Pick<Asset, 'kind' | 'provenance' | 'cutout
       return 'From the example content'
     case 'derived':
     case 'edited':
-      return asset.cutout ? 'Cut from a photo' : asset.kind === 'background' ? 'Made from a photo' : undefined
+      return asset.cutout ? cutOutOrigin(asset) : asset.kind === 'background' ? 'Made from a photo' : undefined
     default:
       return undefined
   }

@@ -68,6 +68,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -267,6 +268,32 @@ class HeroGeneration(
         val plan = plan(campaignId, request)
         val asJson = studioJson.encodeToJsonElement(GenerateHeroRequest.serializer(), request) as JsonObject
         return jobRunner.submit(JobKind.GENERATE_HERO, campaignId, asJson) { jobContext -> generate(jobContext, plan) }
+    }
+
+    /**
+     * Asks [provider] for one backdrop drawn from the photograph [photoId] of [productId] (the same setting with the
+     * product taken away) inside [jobContext]'s job, and answers the id of the candidate it saved. Every check of a
+     * generation still applies: a complete brief, the brand, and a provider that takes a photograph.
+     */
+    internal suspend fun backdropFromPhoto(
+        jobContext: JobContext,
+        campaignId: String,
+        productId: String,
+        photoId: String,
+        provider: String,
+        shape: AspectRatio
+    ): String {
+        val request = GenerateHeroRequest(
+            productId = productId,
+            shape = shape.label,
+            count = 1,
+            provider = provider,
+            referenceAssetId = photoId,
+            purpose = Purpose.BACKGROUND.word
+        )
+        val made = generate(jobContext, plan(campaignId, request))
+
+        return ((made["assetIds"] as JsonArray).first() as JsonPrimitive).content
     }
 
     private suspend fun plan(campaignId: String, request: GenerateHeroRequest): GenerationPlan {

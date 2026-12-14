@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.keys
 
+import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.pipeline.generate.ListedModel
 import io.github.clacy44.creative.pipeline.generate.ModelListing
 import io.github.clacy44.creative.pipeline.generate.gemini.listGeminiModels
@@ -8,10 +9,14 @@ import io.github.clacy44.creative.pipeline.generate.openai.listOpenAiModels
 /** The generation method the Gemini listing names for the models that answer the studio's calls. */
 private const val GENERATE_CONTENT = "generateContent"
 
-/** The real lister: one listing request to the provider of [key], with the key [value]. */
+/**
+ * The real lister: one listing request to the provider of [key], with the key [value]. Photoroom has no models to choose
+ * from and no model setting names it, so it is never asked and its listing is empty.
+ */
 suspend fun listProviderModels(key: ProviderKey, value: String): ModelListing = when (key) {
     ProviderKey.GEMINI -> listGeminiModels(value)
     ProviderKey.OPENAI -> listOpenAiModels(value)
+    ProviderKey.PHOTOROOM -> ModelListing(KeyReply(0))
 }
 
 /**

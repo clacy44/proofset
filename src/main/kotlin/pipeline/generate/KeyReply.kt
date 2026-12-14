@@ -14,12 +14,14 @@ private val codeWord = Regex("[A-Za-z_]{3,40}")
 
 /**
  * What a provider said to a key check, with nothing else of its reply: the HTTP [status] (0 when there was no reply),
- * its [codeWord] for a refusal when it gave one in letters and underscores only, and whether a 200 [listed] the models.
+ * its [codeWord] for a refusal when it gave one in letters and underscores only, whether a 200 [listed] the models, and
+ * how many images the account has left when the provider says so ([imagesLeft]).
  */
 class KeyReply(
     val status: Int,
     val codeWord: String? = null,
-    val listed: Boolean = false
+    val listed: Boolean = false,
+    val imagesLeft: Int? = null
 ) {
 
     val noReply: Boolean get() = status == 0

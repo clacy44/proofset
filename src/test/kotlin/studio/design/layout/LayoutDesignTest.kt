@@ -1195,6 +1195,10 @@ class LayoutDesignTest {
             assertError(generate("{\"provider\":\"placeholder\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
         )
         assertEquals(
+            "The \"provider\" of a design must be gemini or openai.",
+            assertError(generate("{\"provider\":\"photoroom\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
+        )
+        assertEquals(
             "Not available: set OPENAI_API_KEY in the .env file and restart the studio.",
             assertError(generate("{\"provider\":\"openai\"}"), HttpStatusCode.Conflict, "provider_unavailable").str("message")
         )

@@ -15,7 +15,7 @@ export const SETTINGS_WORDS = {
   title: 'Settings',
   keysHeading: 'Provider keys',
   intro:
-    "Proofset sends these keys to Gemini and OpenAI when it makes designs, pictures and translations. A key you save is kept in Proofset's settings file on this computer and is never shown again, not even in part.",
+    "Proofset sends each key only to its own provider: Gemini and OpenAI when it makes designs, pictures and translations, Photoroom when you ask it to cut a product out. A key you save is kept in Proofset's settings file on this computer and is never shown again, not even in part.",
   fieldHelp: 'Paste the key. It goes to Proofset on this computer once and is not shown again.',
   save: 'Save and check',
   check: 'Check',
@@ -84,7 +84,9 @@ export const fieldLabel = (view: Pick<ProviderKeyView, 'name'>): string => view.
 
 const USAGE: Record<KeyProvider, string> = {
   gemini: 'Designs, translations and pictures made with Gemini use this key.',
-  openai: 'Pictures made with OpenAI use this key.'
+  openai: 'Pictures made with OpenAI use this key.',
+  photoroom:
+    'Cut-outs made with Photoroom use this key; each uses one image of the Photoroom account, and Check uses none.'
 }
 
 /** What the key is used for, in one sentence. */
@@ -124,6 +126,12 @@ export const checkOffered = (view: ProviderKeyView): boolean => {
 /** Replace and Remove are offered for a key kept in the settings file that can be changed here. */
 export const changeOffered = (kind: SectionKind): boolean => kind === 'saved' || kind === 'unusable'
 
+const STOPS: Record<KeyProvider, string> = {
+  gemini: 'Designs, translations and pictures made with Gemini stop until a key is added again.',
+  openai: 'Pictures made with OpenAI stop until a key is added again.',
+  photoroom: 'Cut-outs with Photoroom stop until a key is added again.'
+}
+
 /** The confirmation before a key is removed. */
 export function removeSheet(view: Pick<ProviderKeyView, 'name' | 'provider'>): {
   title: string
@@ -131,13 +139,9 @@ export function removeSheet(view: Pick<ProviderKeyView, 'name' | 'provider'>): {
   confirm: string
   keep: string
 } {
-  const stops =
-    view.provider === 'gemini'
-      ? 'Designs, translations and pictures made with Gemini stop until a key is added again.'
-      : 'Pictures made with OpenAI stop until a key is added again.'
   return {
     title: 'Remove the ' + view.name + ' key?',
-    body: stops + ' Jobs that are running now finish with the key they started with.',
+    body: STOPS[view.provider] + ' Jobs that are running now finish with the key they started with.',
     confirm: 'Remove key',
     keep: 'Keep it'
   }

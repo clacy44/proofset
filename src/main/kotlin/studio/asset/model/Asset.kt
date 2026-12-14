@@ -23,7 +23,7 @@ data class Asset(
 
 /**
  * The asset's file is a trimmed cut-out; [x], [y] are its top-left corner in the canvas it was cut from; [ground] is
- * "#RRGGBB" of the color removed, or null when the source was already transparent.
+ * "#RRGGBB" of the color removed, or null when the source was already transparent or a service removed its background.
  */
 @Serializable
 data class CutoutFacts(
@@ -80,7 +80,7 @@ enum class AssetOrigin {
 data class Provenance(
     val origin: AssetOrigin,
     val derivedFrom: List<String> = emptyList(), // asset ids (reference photo, source of a duplicate)
-    val provider: String? = null, // "gemini" | "openai" | "placeholder"
+    val provider: String? = null, // "gemini" | "openai" | "placeholder" | "photoroom"
     val model: String? = null,
     val prompt: String? = null, // the full prompt sent
     val creativePrompt: String? = null, // the editable part of it, so "Regenerate" can start from it

@@ -16,6 +16,7 @@ import {
   liveLine,
   removeSheet,
   sectionKind,
+  SETTINGS_WORDS,
   shownCheck,
   statusBadge,
   statusWord,
@@ -24,7 +25,16 @@ import {
   withView,
   type Phase
 } from './settingsModel'
-import { ACCEPTED, fromEnvironment, fromEnvironmentUnusable, GEMINI, OPENAI, REFUSED, saved } from './testing'
+import {
+  ACCEPTED,
+  fromEnvironment,
+  fromEnvironmentUnusable,
+  GEMINI,
+  OPENAI,
+  PHOTOROOM,
+  REFUSED,
+  saved
+} from './testing'
 
 describe('what the dialog says about a key', () => {
   it('words the status from where the key stands, never from whether it works', () => {
@@ -49,9 +59,18 @@ describe('what the dialog says about a key', () => {
     ).toEqual(['draft', 'approved', 'blocked', 'inReview', 'archived'])
   })
 
+  it('says where each key goes, in one sentence at the top of the keys', () => {
+    expect(SETTINGS_WORDS.intro).toBe(
+      "Proofset sends each key only to its own provider: Gemini and OpenAI when it makes designs, pictures and translations, Photoroom when you ask it to cut a product out. A key you save is kept in Proofset's settings file on this computer and is never shown again, not even in part."
+    )
+  })
+
   it('says what each key is used for', () => {
     expect(usageLine('gemini')).toBe('Designs, translations and pictures made with Gemini use this key.')
     expect(usageLine('openai')).toBe('Pictures made with OpenAI use this key.')
+    expect(usageLine('photoroom')).toBe(
+      'Cut-outs made with Photoroom use this key; each uses one image of the Photoroom account, and Check uses none.'
+    )
   })
 
   it('names the variable of a key that comes from the environment, and a file that also holds one', () => {
@@ -60,6 +79,9 @@ describe('what the dialog says about a key', () => {
     )
     expect(fileAlsoLine(OPENAI)).toBe(
       'The settings file also holds an OpenAI key, which is not used while the variable is set.'
+    )
+    expect(fileAlsoLine(PHOTOROOM)).toBe(
+      'The settings file also holds a Photoroom key, which is not used while the variable is set.'
     )
   })
 
@@ -115,6 +137,10 @@ describe('what the dialog says about a key', () => {
     expect(removeSheet(OPENAI).body).toBe(
       'Pictures made with OpenAI stop until a key is added again. Jobs that are running now finish with the key they started with.'
     )
+    expect(removeSheet(PHOTOROOM).body).toBe(
+      'Cut-outs with Photoroom stop until a key is added again. Jobs that are running now finish with the key they started with.'
+    )
+    expect(removeSheet(PHOTOROOM).title).toBe('Remove the Photoroom key?')
   })
 })
 

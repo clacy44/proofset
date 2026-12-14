@@ -16,6 +16,13 @@ export const GEMINI: ProviderKeyView = {
 
 export const OPENAI: ProviderKeyView = { ...GEMINI, provider: 'openai', name: 'OpenAI', setting: 'OPENAI_API_KEY' }
 
+export const PHOTOROOM: ProviderKeyView = {
+  ...GEMINI,
+  provider: 'photoroom',
+  name: 'Photoroom',
+  setting: 'PHOTOROOM_API_KEY'
+}
+
 /** A key kept in the settings file that can be sent. */
 export const saved = (v: ProviderKeyView, version = 2): ProviderKeyView => ({
   ...v,

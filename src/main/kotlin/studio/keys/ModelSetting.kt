@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_THINKING_LEVEL
 import io.github.clacy44.creative.pipeline.generate.gemini.isModelId
 import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_IMAGE_MODEL
 import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_LAYOUT_MODEL
+import io.github.clacy44.creative.studio.design.layout.DESIGN_PROVIDERS
 import io.github.clacy44.creative.studio.design.layout.LAYOUT_LOOK_SETTING
 import io.github.clacy44.creative.studio.design.layout.LAYOUT_MODEL_SETTING
 import io.github.clacy44.creative.studio.design.layout.LAYOUT_PROVIDER_SETTING
@@ -44,7 +45,7 @@ enum class ModelSetting(
     val choices: List<String>?
 ) {
 
-    WRITER(LAYOUT_PROVIDER_SETTING, null, ProviderKey.GEMINI.id, ProviderKey.entries.map { it.id }),
+    WRITER(LAYOUT_PROVIDER_SETTING, null, ProviderKey.GEMINI.id, DESIGN_PROVIDERS.map { it.id }),
     LOOK(LAYOUT_LOOK_SETTING, null, "on", listOf("on", "record", "off")),
     GEMINI_LANGUAGE(LAYOUT_MODEL_SETTING, ProviderKey.GEMINI, DEFAULT_GEMINI_LAYOUT_MODEL, null),
     GEMINI_THINKING(LAYOUT_THINKING_SETTING, ProviderKey.GEMINI, DEFAULT_LAYOUT_THINKING, LAYOUT_THINKING_LEVELS),

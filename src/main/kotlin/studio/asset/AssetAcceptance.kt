@@ -1,27 +1,18 @@
 package io.github.clacy44.creative.studio.asset
 
-import io.github.clacy44.creative.pipeline.model.Product
-import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.studio.StudioHooks
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.requireSlug
-import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.AcceptAssetRequest
 import io.github.clacy44.creative.studio.asset.model.AcceptRole
 import io.github.clacy44.creative.studio.asset.model.Asset
-import io.github.clacy44.creative.studio.asset.model.AssetKind
-import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.model.AssetStatus
-import io.github.clacy44.creative.studio.asset.model.Provenance
-import io.github.clacy44.creative.studio.asset.routes.MAX_ASSET_NAME
-import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
 import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
-import io.github.clacy44.creative.studio.render.encodePng
 import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.github.clacy44.creative.studio.workspace.nowIso
 import kotlinx.coroutines.Dispatchers
@@ -112,7 +103,7 @@ class AssetAcceptance(
             )
             AcceptRole.PRODUCT -> {
                 val existing = current.backdropAssetId?.takeIf { assets.get(it) != null }
-                val backdrop = existing ?: withContext(Dispatchers.IO) { plainBackdrop(campaign, product, asset) }
+                val backdrop = existing ?: withContext(Dispatchers.IO) { assets.createPlainBackdrop(renderContexts, campaign, product, asset) }
                     .also { plain = it }
                     .id
                 current.copy(productAssetId = asset.id, backdropAssetId = backdrop)
@@ -135,31 +126,5 @@ class AssetAcceptance(
             plain?.let { assets.delete(it.id) }
             throw e
         }
-    }
-
-    /**
-     * A 64 x 64 picture of the brand's surface color, filed as a background of [product]: what the product stands on
-     * until a person chooses a backdrop.
-     */
-    private suspend fun plainBackdrop(campaign: Campaign, product: Product, cutout: Asset): Asset {
-        val color = resolveColor("brand:surface", renderContexts.forBrand(campaign.brandId).tokens)
-        val image = plainBackdropImage(color)
-        val hex = "#%02X%02X%02X".format(color.red, color.green, color.blue)
-        val draft = AssetDraft(
-            name = "${product.name} plain backdrop".take(MAX_ASSET_NAME),
-            kind = AssetKind.BACKGROUND,
-            brandId = campaign.brandId,
-            campaignId = campaign.id,
-            productId = product.id,
-            fileName = "plain-backdrop.png"
-        )
-        val provenance = Provenance(
-            origin = AssetOrigin.DERIVED,
-            derivedFrom = listOf(cutout.id),
-            note = "A plain backdrop in $hex, made when the product was first shown alone.",
-            createdAt = nowIso()
-        )
-
-        return assets.create(draft, inspectImage(encodePng(image)), provenance)
     }
 }

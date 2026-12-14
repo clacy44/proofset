@@ -15,6 +15,7 @@ import io.github.clacy44.creative.studio.job.routes.jobRoutes
 import io.github.clacy44.creative.studio.keys.routes.keyRoutes
 import io.github.clacy44.creative.studio.keys.routes.modelRoutes
 import io.github.clacy44.creative.studio.picture.routes.generationRoutes
+import io.github.clacy44.creative.studio.picture.routes.photoroomRoutes
 import io.github.clacy44.creative.studio.picture.routes.pictureRoutes
 import io.github.clacy44.creative.studio.render.routes.previewRoutes
 import io.github.clacy44.creative.studio.render.routes.renderRoutes
@@ -48,6 +49,7 @@ fun Route.installRoutes(app: StudioApp) {
         brandRoutes(app)
         assetRoutes(app)
         pictureRoutes(app)
+        photoroomRoutes(app)
         catalogRoutes(app)
         documentRoutes(app)
         renderRoutes(app)

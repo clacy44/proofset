@@ -90,6 +90,11 @@ const STAGE_LABELS: Record<string, string> = {
   package: 'Packing the ZIP',
   // The studio's own stages of a production and of a generation.
   generate: 'Making the pictures',
+  // The stages of a separation with Photoroom.
+  cutout: 'Cutting out the product',
+  photoroom: 'Asking Photoroom',
+  backdrop: 'Making the backdrop',
+  layers: 'Setting the two layers',
   import: 'Saving the creatives',
   review: 'Reviewing the creatives',
   seed: 'Preparing the demo content',

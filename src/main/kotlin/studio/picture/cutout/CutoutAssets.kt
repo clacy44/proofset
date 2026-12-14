@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.picture.cutout
 
+import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.asset.image.InspectedImage
@@ -10,6 +11,7 @@ import io.github.clacy44.creative.studio.asset.model.Provenance
 import io.github.clacy44.creative.studio.render.encodeJpeg
 import io.github.clacy44.creative.studio.render.encodePng
 import io.github.clacy44.creative.studio.workspace.nowIso
+import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
@@ -18,11 +20,23 @@ import javax.imageio.ImageIO
  * [ImageGate], whose permit bounds the memory of both, so call it on the IO dispatcher.
  */
 fun cutOutOriginal(bytes: ByteArray): CutOutcome {
-    val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
     val outcome = ImageGate.decoding { ImageIO.read(ByteArrayInputStream(bytes))?.let { cutOut(it) } }
 
-    return outcome ?: throw invalid(unreadable, listOf(unreadable))
+    return outcome ?: throw unreadablePicture()
 }
+
+/** 422 invalid: the picture cannot be decoded. */
+private fun unreadablePicture(): ApiException {
+    val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
+
+    return invalid(unreadable, listOf(unreadable))
+}
+
+/**
+ * The picture held in [bytes], or 422 invalid when it cannot be decoded. It decodes the whole picture, so call it on the
+ * IO dispatcher inside the [ImageGate], whose permit bounds the memory of decoding.
+ */
+internal fun readPicture(bytes: ByteArray): BufferedImage = ImageIO.read(ByteArrayInputStream(bytes)) ?: throw unreadablePicture()
 
 /**
  * Where a picture made from [source] says it came from: a derived picture of the source; but made from a generated

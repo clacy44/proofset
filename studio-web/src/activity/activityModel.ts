@@ -57,6 +57,8 @@ export function runningWord(item: ActivityItem): string {
       return 'Exporting'
     case 'deliver':
       return 'Delivering'
+    case 'separate':
+      return 'Separating the product'
     case 'generateHero': {
       const purpose = purposeOf(job)
       return purpose === 'product'
@@ -81,6 +83,8 @@ function kindNoun(job: Job): string {
       return 'Export'
     case 'deliver':
       return 'Delivery'
+    case 'separate':
+      return 'Separation'
     case 'generateHero':
       return capitalized(PURPOSE_NOUNS[purposeOf(job)].many)
   }
@@ -107,6 +111,8 @@ export function titleOf(item: ActivityItem): string {
       return 'Export ready'
     case 'deliver':
       return 'Delivered'
+    case 'separate':
+      return 'Product separated'
   }
 }
 
@@ -116,7 +122,7 @@ export function contextOf(item: ActivityItem): string {
   if (name === undefined) return 'This campaign was deleted'
   const job = item.job
   if (job.kind === 'designLayout') return jobLabel(job) + MIDDLE_DOT + name
-  if (job.kind === 'generateHero' && item.subject) return item.subject + MIDDLE_DOT + name
+  if ((job.kind === 'generateHero' || job.kind === 'separate') && item.subject) return item.subject + MIDDLE_DOT + name
   return name
 }
 
@@ -169,6 +175,7 @@ export function actionOf(item: ActivityItem): string {
     case 'designLayout':
       return madeCount(job) > 0 ? 'Show designs' : 'Open'
     case 'generateHero':
+    case 'separate':
       return 'Show pictures'
     case 'export':
       return 'Show export'
@@ -215,6 +222,8 @@ function derivedOrigin(job: Job): JobOrigin | { path: string } {
     case 'export':
     case 'deliver':
       return { surface: 'exportPage', path: exportPath(c) }
+    case 'separate':
+      return { path: picturesPath(c) }
     case 'generateHero': {
       const purpose = purposeOf(job)
       const productId = job.request.productId

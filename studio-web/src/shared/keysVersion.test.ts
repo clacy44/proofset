@@ -32,6 +32,7 @@ describe('every screen that reads the providers', () => {
       /listProviders\(\{ signal \}\), \[keys\]\)[\s\S]*listProviders\(\{ signal \}\)\), \[i\.writer === undefined, keys\]\)/
     ],
     ['../pictures/GeneratePanel.tsx', /listProviders\(\{ signal \}\), \[keys\]\)/],
+    ['../pictures/usePhotoroom.ts', /listProviders\(\{ signal \}\), \[keys\]\)/],
     ['../design/MatrixDesign.tsx', /getCampaignDesign\(campaignId, \{ signal \}\), \[[^\]]*, keys\]\)/],
     ['../campaign-page/creatives/useCreateProduction.ts', /listProviders\(\{ signal \}\), \[keys\]\)/]
   ]

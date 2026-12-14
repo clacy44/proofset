@@ -8,7 +8,7 @@ import { documentCount } from './generateModel'
 export type SplitResult =
   | { kind: 'refused'; productId: string; message: string }
   | { kind: 'failed'; productId: string; message: string }
-  | { kind: 'done'; productId: string; creatives: number | undefined }
+  | { kind: 'done'; productId: string; creatives: number | undefined; line?: string }
 
 /**
  * Splitting a product's flat picture into a product picture and a backdrop, the call the editor makes. One split runs at a time, so a second press
@@ -43,5 +43,12 @@ export function useSplit(campaignId: string, onChanged: () => void) {
     }
   }
 
-  return { busy, result, split: (productId: string) => void split(productId), clear: () => setResult(undefined) }
+  return {
+    busy,
+    result,
+    split: (productId: string) => void split(productId),
+    /** Shows a result the caller made (a separation by a job), as the notice of a split. */
+    show: setResult,
+    clear: () => setResult(undefined)
+  }
 }

@@ -2,6 +2,7 @@ package io.github.clacy44.creative.studio.keys
 
 import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
+import io.github.clacy44.creative.pipeline.generate.photoroom.PHOTOROOM_KEY_SETTING
 
 /**
  * The providers whose keys the settings can hold: [id] names one in the routes, [label] in sentences, [setting] in the
@@ -15,6 +16,7 @@ enum class ProviderKey(
 
     GEMINI("gemini", "Gemini", GEMINI_KEY_SETTING),
     OPENAI("openai", "OpenAI", OPENAI_KEY_SETTING),
+    PHOTOROOM("photoroom", "Photoroom", PHOTOROOM_KEY_SETTING),
 }
 
 /** The provider called [id] in a route, or null when there is none. */

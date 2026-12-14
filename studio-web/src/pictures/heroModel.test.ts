@@ -222,6 +222,11 @@ describe('how a picture came to be', () => {
     expect(pictureOrigin({ kind: 'background', provenance: provenance('generated') })).toBe('Generated')
     expect(pictureOrigin({ kind: 'packshot', provenance: provenance('uploaded') })).toBe('Uploaded')
     expect(pictureOrigin({ kind: 'cutout', provenance: provenance('derived'), cutout })).toBe('Cut from a photo')
+    const byPhotoroom = provenance('derived', { provider: 'photoroom' })
+    expect(pictureOrigin({ kind: 'cutout', provenance: byPhotoroom, cutout })).toBe('Cut out by Photoroom')
+    expect(pictureOrigin({ kind: 'cutout', provenance: provenance('edited', { provider: 'photoroom' }), cutout })).toBe(
+      'Cut out by Photoroom'
+    )
     expect(pictureOrigin({ kind: 'background', provenance: provenance('derived') })).toBe('Made from a photo')
     expect(pictureOrigin({ kind: 'lifestyle', provenance: provenance('derived') })).toBeUndefined()
   })

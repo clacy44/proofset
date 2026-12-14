@@ -50,6 +50,12 @@ fun notFound(message: String) = ApiException(HttpStatusCode.NotFound, "not_found
 fun cannotCutOut(sentence: String) = ApiException(HttpStatusCode.UnprocessableEntity, "cannot_cut_out", sentence)
 
 /**
+ * 502 photoroom_failed: Photoroom could not cut a picture out, or its answer could not be used; [sentence] says why and
+ * whether an image of the account was used.
+ */
+fun photoroomFailed(sentence: String) = ApiException(HttpStatusCode.BadGateway, "photoroom_failed", sentence)
+
+/**
  * 409 with one of the codes: conflict, revision_conflict, asset_in_use, brand_in_use, blocking_issues,
  * not_reviewed, ...
  */

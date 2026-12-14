@@ -35,7 +35,7 @@ data class ProviderKeyView(
     val version: Int
 )
 
-/** GET /api/settings/keys: one view for each provider whose key can be set, in the order gemini, openai. */
+/** GET /api/settings/keys: one view for each provider whose key can be set, in the order gemini, openai, photoroom. */
 @Serializable
 data class KeySettingsView(val keys: List<ProviderKeyView>)
 

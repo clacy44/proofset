@@ -130,6 +130,7 @@ class DesktopHomeTest {
         assertTrue(home.data.toString() in line, line)
         assertTrue("GEMINI_API_KEY set" in line, line)
         assertTrue("OPENAI_API_KEY not set" in line, line)
+        assertTrue("PHOTOROOM_API_KEY not set" in line, line)
         assertFalse("synthetic-key-value-1" in line, line)
     }
 }

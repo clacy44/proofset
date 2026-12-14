@@ -39,6 +39,7 @@ describe('what a running job is called', () => {
     expect(word({ kind: 'generateHero', request: { purpose: 'background' } })).toBe('Making backdrops')
     expect(word({ kind: 'export' })).toBe('Exporting')
     expect(word({ kind: 'deliver' })).toBe('Delivering')
+    expect(word({ kind: 'separate' })).toBe('Separating the product')
   })
 })
 
@@ -75,6 +76,14 @@ describe('the title, the action and the sentence of an ended job', () => {
     expect(made('product', 2)).toBe('2 product pictures ready')
     expect(made('background', 0)).toBe('No backdrops made')
     expect(actionOf(row(done({ kind: 'generateHero' })))).toBe('Show pictures')
+  })
+  it('names a separation, and shows its pictures', () => {
+    const item = row(done({ kind: 'separate', result: { cutBy: 'studio' } }))
+    expect(titleOf(item)).toBe('Product separated')
+    expect(actionOf(item)).toBe('Show pictures')
+    expect(titleOf(row({ ...failed('It broke.'), kind: 'separate' }))).toBe('Separation stopped')
+    expect(actionOf(row({ ...failed('It broke.'), kind: 'separate' }))).toBe('Open')
+    expect(titleOf(row({ status: 'cancelled' as const, kind: 'separate' }))).toBe('Separation cancelled')
   })
   it('names an export', () => {
     const item = row(done({ kind: 'export' }))
@@ -141,6 +150,9 @@ describe('the context line', () => {
       'Larkwell Tonic \u00b7 Summer Refresh'
     )
     expect(contextOf(mkItem({ job: { kind: 'generateHero' } }))).toBe('Summer Refresh')
+    expect(contextOf(mkItem({ job: { kind: 'separate' }, subject: 'Larkwell Tonic' }))).toBe(
+      'Larkwell Tonic \u00b7 Summer Refresh'
+    )
   })
   it('says so when the campaign is gone', () => {
     expect(contextOf(mkItem({ campaignName: undefined }))).toBe('This campaign was deleted')
@@ -180,6 +192,7 @@ describe('where a notice takes the person', () => {
     expect(at({ kind: 'designLayout' })?.state?.resumeJob.surface).toBe('matrixDesign')
     expect(at({ kind: 'export' })?.path).toBe('/campaigns/c1/export')
     expect(at({ kind: 'deliver' })?.path).toBe('/campaigns/c1/export')
+    expect(at({ kind: 'separate', request: { productId: 'tonic' } })).toEqual({ path: '/campaigns/c1/generate' })
     const backdrop = at({ kind: 'generateHero', request: { purpose: 'background', productId: 'tonic' } })
     expect(backdrop?.path).toBe('/campaigns/c1/generate?product=tonic&well=backdrop')
     expect(backdrop?.state?.resumeJob).toEqual({

@@ -17,6 +17,7 @@ import io.github.clacy44.creative.pipeline.generate.gemini.isModelId
 import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_IMAGE_MODEL
 import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_LAYOUT_MODEL
 import io.github.clacy44.creative.pipeline.generate.openai.openAiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.photoroom.PHOTOROOM_KEY_SETTING
 import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.api.conflict
@@ -224,7 +225,7 @@ class ProviderService(
      * these.
      */
     override fun secretValues(): List<String> {
-        val atStart = listOf(GEMINI_KEY_SETTING, OPENAI_KEY_SETTING).mapNotNull { settings[it] }
+        val atStart = listOf(GEMINI_KEY_SETTING, OPENAI_KEY_SETTING, PHOTOROOM_KEY_SETTING).mapNotNull { settings[it] }
         val held = keyStore?.held().orEmpty()
 
         return (atStart + held)

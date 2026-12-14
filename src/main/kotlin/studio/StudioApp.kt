@@ -8,6 +8,7 @@ import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.generate.chooseGenerator
 import io.github.clacy44.creative.pipeline.generate.gemini.geminiLayoutWriter
 import io.github.clacy44.creative.pipeline.generate.openai.openAiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomCall
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.brandTokens
@@ -57,6 +58,8 @@ import io.github.clacy44.creative.studio.keys.KeyStore
 import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.redactConfigured
 import io.github.clacy44.creative.studio.picture.HeroGeneration
+import io.github.clacy44.creative.studio.picture.photoroom.PhotoroomCutout
+import io.github.clacy44.creative.studio.picture.photoroom.PhotoroomSeparation
 import io.github.clacy44.creative.studio.production.PipelineRunner
 import io.github.clacy44.creative.studio.production.ProductionImport
 import io.github.clacy44.creative.studio.render.ComputeGate
@@ -135,7 +138,12 @@ class StudioApp(
      * The one place the delivery webhook is called from; tests replace it with one whose limits are short and whose waits
      * between tries are recorded.
      */
-    val webhookCall: WebhookCall = WebhookCall()
+    val webhookCall: WebhookCall = WebhookCall(),
+    /**
+     * The one place a photograph is sent to Photoroom from; tests replace it with one that points at a server of this
+     * machine.
+     */
+    val photoroomCall: PhotoroomCall = PhotoroomCall()
 ) {
 
     /** The studio's version: the jar manifest's, or "dev" when run from classes. */
@@ -457,6 +465,22 @@ class StudioApp(
 
     /** N hero image candidates from a provider, as a job. */
     val heroGeneration = HeroGeneration(campaigns, brands, assets, jobRunner, providerService)
+
+    /** Cuts a picture out with Photoroom, only when a person asks. */
+    val photoroomCutout = PhotoroomCutout(assets, providerService, photoroomCall)
+
+    /** Separates a product's flat photograph in one job, with Photoroom only when the studio's own cut-out is refused. */
+    val photoroomSeparation = PhotoroomSeparation(
+        campaigns = campaigns,
+        assets = assets,
+        jobRunner = jobRunner,
+        providerService = providerService,
+        heroGeneration = heroGeneration,
+        photoroom = photoroomCutout,
+        renderContexts = renderContexts,
+        hooks = hooks,
+        locks = workspace
+    )
 
     /** The checks and writes of a brand kit save. */
     val brandKits = BrandKits(

@@ -25,6 +25,7 @@ import io.github.clacy44.creative.pipeline.generate.SubjectNotFound
 import io.github.clacy44.creative.pipeline.generate.TEST_KEY
 import io.github.clacy44.creative.pipeline.generate.gemini.probeGeminiKey
 import io.github.clacy44.creative.pipeline.generate.openai.probeOpenAiKey
+import io.github.clacy44.creative.pipeline.generate.photoroom.probePhotoroomKey
 import io.github.clacy44.creative.pipeline.translate.TranslationRequest
 import io.github.clacy44.creative.pipeline.translate.TranslationResult
 import io.github.clacy44.creative.pipeline.translate.Translator
@@ -152,6 +153,7 @@ fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatch
     when (key) {
         ProviderKey.GEMINI -> probeGeminiKey(TEST_KEY, provider.baseUrl)
         ProviderKey.OPENAI -> probeOpenAiKey(TEST_KEY, provider.baseUrl + "/v1")
+        ProviderKey.PHOTOROOM -> probePhotoroomKey(TEST_KEY, provider.baseUrl + "/v2/account")
     }
 }
 

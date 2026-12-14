@@ -391,7 +391,8 @@ export const JOB_KIND_LABELS: Record<JobKind, string> = {
   produce: 'Creatives created',
   export: 'Export',
   designLayout: 'Redesign',
-  deliver: 'Delivery'
+  deliver: 'Delivery',
+  separate: 'Separation'
 }
 
 /** A production under way, and one that ended with nothing to report: the action it was, never "created". */

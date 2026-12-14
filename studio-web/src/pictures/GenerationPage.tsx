@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { listJobs } from '../api/jobs'
 import { urls } from '../api/http'
-import type { Asset, JobSummary, ProductMedia } from '../api/types'
+import type { Asset, Job, JobSummary, ProductMedia } from '../api/types'
 import { CampaignFrame, stepPath, useCampaignFrame } from '../app/CampaignFrame'
 import { dayAndTime, plural } from '../shared/text'
 import { whenMissing } from '../shared/whenMissing'
@@ -48,6 +48,10 @@ import {
 } from './heroModel'
 import { HeroSheet } from './HeroSheet'
 import { JobProgress } from '../jobs/JobProgress'
+import { PhotoroomSeparateButton, PhotoroomSeparateLine } from './PhotoroomSeparate'
+import { PHOTOROOM_WORDS, separateStartable } from './photoroomModel'
+import { usePhotoroom, type PhotoroomReadiness } from './usePhotoroom'
+import { separatedNotice, separating, usePhotoroomSeparation, type PhotoroomSeparation } from './usePhotoroomSeparation'
 import { useSplit, type SplitResult } from './useSplit'
 import './generation.css'
 
@@ -217,14 +221,35 @@ interface ProductBlockProps {
   splitting: string | undefined
   split: SplitResult | undefined
   onSplit: (productId: string) => void
+  /** Whether a photograph can be sent to Photoroom, and the separations of this campaign's products with it. */
+  photoroom: PhotoroomReadiness
+  separation: PhotoroomSeparation
+  onSeparated: (productId: string, job: Job) => void
 }
 
-/** What a split that did not work says, under the flat picture: the studio's own sentence, and that nothing changed. */
-function SplitWhy({ split }: { split: Exclude<SplitResult, { kind: 'done' }> }) {
+/**
+ * What a split that did not work says, under the flat picture: the studio's own sentence, and that nothing changed. When the studio refused to cut
+ * the product out itself, the notice offers the way through Photoroom, with the line that says where the photograph would go.
+ */
+function SplitWhy({
+  split,
+  offer
+}: {
+  split: Exclude<SplitResult, { kind: 'done' }>
+  offer?: { button: ReactNode; line: ReactNode }
+}) {
+  const refused = split.kind === 'refused'
   return (
-    <Notice tone="hold" title={split.kind === 'refused' ? CANNOT_SEPARATE : SPLIT_FAILED_TITLE}>
-      {split.message}
-    </Notice>
+    <>
+      <Notice
+        tone="hold"
+        title={refused ? CANNOT_SEPARATE : SPLIT_FAILED_TITLE}
+        action={refused ? offer?.button : undefined}
+      >
+        {split.message}
+      </Notice>
+      {refused ? offer?.line : null}
+    </>
   )
 }
 
@@ -241,7 +266,10 @@ function ProductBlock({
   onOpen,
   splitting,
   split,
-  onSplit
+  onSplit,
+  photoroom,
+  separation,
+  onSeparated
 }: ProductBlockProps) {
   const set = pictureSetOf(media)
   const reference = useAssetsById([media?.referenceAssetId]).get(media?.referenceAssetId ?? '')
@@ -253,6 +281,11 @@ function ProductBlock({
   const flat = set === 'flat' ? assets.get(media?.heroAssetId ?? '') : undefined
   const layers = layersLine(media)
   const mine = split?.productId === productId ? split : undefined
+  const standIn = !!flat && isStandIn(flat)
+  const card = separation.cards[productId]
+  const startError = separation.error?.productId === productId && !card ? separation.error.message : undefined
+  const starting = separation.starting === productId
+  const photoroomBusy = splitting !== undefined || separation.starting !== undefined || separating(card)
   const focusedFor = useRef<SplitResult | undefined>(undefined)
   useEffect(() => {
     if (mine?.kind !== 'done' || set !== 'layers' || focusedFor.current === mine) return
@@ -290,7 +323,7 @@ function ProductBlock({
       </header>
       {mine?.kind === 'done' && set === 'layers' ? (
         <Notice tone="note" icon="check" title={SPLIT_DONE_TITLE}>
-          {reviewAgainLine(mine.creatives)}
+          {[mine.line, reviewAgainLine(mine.creatives)].filter(Boolean).join(' ')}
         </Notice>
       ) : null}
       {set === 'flat' ? (
@@ -301,7 +334,7 @@ function ProductBlock({
           <div className="pb-flat-text">
             <span className="pw-line">
               <b>{FLAT_TITLE}</b>
-              {flat && isStandIn(flat) ? <StatusBadge status="warning" label="Stand-in" /> : null}
+              {standIn ? <StatusBadge status="warning" label="Stand-in" /> : null}
             </span>
             <p>{FLAT_NOTE}</p>
             <div className="pw-actions">
@@ -310,16 +343,23 @@ function ProductBlock({
                 size="sm"
                 icon="layers"
                 loading={splitting === productId}
-                disabled={splitting !== undefined}
+                disabled={photoroomBusy}
                 onClick={() => onSplit(productId)}
               >
                 Split into two layers
               </Button>
+              <PhotoroomSeparateButton
+                state={photoroom.state}
+                standIn={standIn}
+                busy={starting}
+                disabled={photoroomBusy}
+                onClick={() => separation.start(productId)}
+              />
               <Button
                 variant="secondary"
                 size="sm"
                 data-well-focus={wellKey(productId, 'product')}
-                disabled={splitting === productId}
+                disabled={splitting === productId || starting || separating(card)}
                 onClick={() => open('product')}
               >
                 Make the product picture
@@ -328,13 +368,57 @@ function ProductBlock({
                 variant="secondary"
                 size="sm"
                 data-well-focus={wellKey(productId, 'backdrop')}
-                disabled={splitting === productId}
+                disabled={splitting === productId || starting || separating(card)}
                 onClick={() => open('backdrop')}
               >
                 Make a backdrop
               </Button>
             </div>
-            {mine && mine.kind !== 'done' ? <SplitWhy split={mine} /> : null}
+            <PhotoroomSeparateLine state={photoroom.state} backdropBy={photoroom.backdropBy} standIn={standIn} />
+            {card ? (
+              <JobProgress
+                key={card.jobId}
+                jobId={card.jobId}
+                title={PHOTOROOM_WORDS.separatingPrefix + name}
+                endedTitle={PHOTOROOM_WORDS.separated}
+                cancellable={false}
+                variant="card"
+                onFinished={(job) => onSeparated(productId, job)}
+                onDismiss={() => separation.dismiss(productId)}
+              />
+            ) : null}
+            {startError ? (
+              <Notice tone="hold" title={PHOTOROOM_WORDS.notSeparated}>
+                {startError}
+              </Notice>
+            ) : null}
+            {mine && mine.kind !== 'done' ? (
+              <SplitWhy
+                split={mine}
+                offer={
+                  separateStartable(photoroom.state, standIn)
+                    ? {
+                        button: (
+                          <PhotoroomSeparateButton
+                            state={photoroom.state}
+                            standIn={standIn}
+                            busy={starting}
+                            disabled={photoroomBusy}
+                            onClick={() => separation.start(productId)}
+                          />
+                        ),
+                        line: (
+                          <PhotoroomSeparateLine
+                            state={photoroom.state}
+                            backdropBy={photoroom.backdropBy}
+                            standIn={standIn}
+                          />
+                        )
+                      }
+                    : undefined
+                }
+              />
+            ) : null}
           </div>
         </div>
       ) : (
@@ -403,10 +487,23 @@ function PicturesScreen() {
 
   const jobs = useLoad((signal) => whenMissing(listJobs(campaignId, { signal }), []), [campaignId])
   const [round, setRound] = useState(0)
-  const splitter = useSplit(campaignId, () => {
+  const changed = () => {
     reload()
     setRound((n) => n + 1)
-  })
+  }
+  const splitter = useSplit(campaignId, changed)
+  const photoroom = usePhotoroom()
+  const separation = usePhotoroomSeparation(campaignId, jobs.data, jobs.reload)
+  // A separation job ended: the card keeps its sentence when it failed, and a success is told in the notice of the split.
+  const separated = async (productId: string, job: Job) => {
+    separation.finish(productId)
+    jobs.reload()
+    const done = await separatedNotice(job)
+    if (!done) return
+    splitter.show(done)
+    separation.dismiss(productId)
+    changed()
+  }
   const [allJobs, setAllJobs] = useState(false)
   const waiting = useLoad(
     (signal) => loadAllAssets({ brandId: campaign.brandId, campaignId, status: 'candidate' }, signal),
@@ -497,6 +594,9 @@ function PicturesScreen() {
               splitting={splitter.busy}
               split={splitter.result}
               onSplit={splitter.split}
+              photoroom={photoroom}
+              separation={separation}
+              onSeparated={(id, job) => void separated(id, job)}
             />
           ))}
         </div>

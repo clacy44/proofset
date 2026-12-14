@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { KEY_PROVIDERS } from '../api/keys'
 import { SettingsDialog } from './SettingsDialog'
 import { KeySectionView, type KeySectionViewProps } from './KeySection'
 import {
@@ -9,6 +10,7 @@ import {
   fromEnvironmentUnusable,
   GEMINI,
   OPENAI,
+  PHOTOROOM,
   REFUSED,
   saved,
   UNREACHED
@@ -120,6 +122,26 @@ describe('each section, from what the studio reports', () => {
   })
 })
 
+describe('the three provider keys', () => {
+  const views = [PHOTOROOM, GEMINI, OPENAI]
+  const ordered = KEY_PROVIDERS.map((p) => views.find((v) => v.provider === p)!)
+  const out = ordered.map((v) => html(v)).join('')
+
+  it('are three sections, Gemini then OpenAI then Photoroom', () => {
+    expect(out.match(/class="key-sec/g)).toHaveLength(3)
+    const at = ['Gemini API key', 'OpenAI API key', 'Photoroom API key'].map((label) => out.indexOf(label))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
+
+  it('show the Photoroom key as not set up, with what it is used for', () => {
+    const photoroom = html(PHOTOROOM)
+    expect(photoroom).toContain('Not set up')
+    expect(photoroom).toContain('Photoroom API key')
+    expect(photoroom).toContain('each uses one image of the Photoroom account, and Check uses none.')
+  })
+})
+
 describe('the line under the buttons', () => {
   const v = saved(GEMINI, 3)
   const live = (phase: Phase, view = v) => /<p class="key-live[^"]*"[^>]*>(.*?)<\/p>/.exec(html(view, { phase }))
@@ -201,6 +223,7 @@ describe('the dialog', () => {
     expect(out).toContain(
       'A key you save is kept in Proofset&#x27;s settings file on this computer and is never shown again, not even in part.'
     )
+    expect(out).toContain('Photoroom when you ask it to cut a product out.')
     expect(out).toContain('Reading the settings')
     expect(out).toContain('>Close<')
   })
