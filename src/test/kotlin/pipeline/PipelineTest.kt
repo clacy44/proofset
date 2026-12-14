@@ -63,6 +63,20 @@ private fun png(size: Int): ByteArray {
     return bytes.toByteArray()
 }
 
+/** A picture with detail to lose: its left half is one color and its right half another, so it is not a flat fill. */
+private fun detailedPng(size: Int): ByteArray {
+    val picture = BufferedImage(size, size, BufferedImage.TYPE_INT_RGB)
+
+    for (x in 0 until size)
+        for (y in 0 until size)
+            picture.setRGB(x, y, if (x < size / 2) 0x203040 else 0xE0D0C0)
+
+    val bytes = ByteArrayOutputStream()
+    ImageIO.write(picture, "png", bytes)
+
+    return bytes.toByteArray()
+}
+
 /**
  * Counts its calls, so a test can see how often the pipeline paid for an image, and keeps each prompt with the
  * reference it came with; it fails for any prompt containing [failFor].
@@ -370,7 +384,7 @@ class PipelineTest {
 
     @Test
     fun `a small supplied hero is judged where it is drawn, with a warning where its window enlarges it a lot and none where it does not`() {
-        assets.write("$CITRUS/hero.png", png(100))
+        assets.write("$CITRUS/hero.png", detailedPng(100))
         val formats = builtInFormats().filter { it.id in setOf("social-square", "story", "leaderboard", "mobile-banner") }
         val report = run(generator = FakeGenerator(), formats = formats)
         // The run no longer measures the hero against a fixed output size; each creative's own check does.
