@@ -103,7 +103,7 @@ describe('the title, the action and the sentence of an ended job', () => {
   it('says "<kind> stopped" with the first sentence of the error, and "Open"', () => {
     const stopped = (job: object) => titleOf(row({ ...failed('It broke.'), ...job }))
     expect(stopped({ kind: 'produce' })).toBe('Creating creatives stopped')
-    expect(stopped({ kind: 'designLayout' })).toBe('Redesign stopped')
+    expect(stopped({ kind: 'designLayout' })).toBe('New designs stopped')
     expect(stopped({ kind: 'designLayout', request: { fromLayoutId: 'x' } })).toBe('Revision stopped')
     expect(stopped({ kind: 'generateHero', request: { purpose: 'background' } })).toBe('Backdrops stopped')
     expect(stopped({ kind: 'generateHero', request: { purpose: 'product' } })).toBe('Product pictures stopped')
@@ -142,7 +142,7 @@ describe('the title, the action and the sentence of an ended job', () => {
 describe('the context line', () => {
   it('is the campaign, with the kind of design or the product before it', () => {
     expect(contextOf(mkItem({ job: { kind: 'produce' } }))).toBe('Summer Refresh')
-    expect(contextOf(mkItem({ job: { kind: 'designLayout' } }))).toBe('Redesign \u00b7 Summer Refresh')
+    expect(contextOf(mkItem({ job: { kind: 'designLayout' } }))).toBe('New designs \u00b7 Summer Refresh')
     expect(contextOf(mkItem({ job: { kind: 'designLayout', request: { fromLayoutId: 'x' } } }))).toBe(
       'Revise \u00b7 Summer Refresh'
     )

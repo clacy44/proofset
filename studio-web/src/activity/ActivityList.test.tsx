@@ -78,7 +78,7 @@ describe('the list', () => {
     const s = html([ready, stopped])
     expect(s).toContain('aria-label="Export ready, Summer Refresh. Show export"')
     expect(s).toContain('Finished in 0:40')
-    expect(s).toContain('aria-label="Redesign stopped, Redesign \u00b7 Summer Refresh. Open"')
+    expect(s).toContain('aria-label="New designs stopped, New designs \u00b7 Summer Refresh. Open"')
     expect(s).toContain('The model refused.')
   })
   it('marks a job not seen yet with a dot, and not one that was', () => {

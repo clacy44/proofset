@@ -16,6 +16,7 @@ import {
   SHOTS,
   api,
   check,
+  clearActivity,
   finish,
   openBrowser,
   showAllStandard,
@@ -48,7 +49,11 @@ const tile = () => page.locator('#bf-new-layout')
 const BAD = /\b(layouts?|templates?)\b/i
 
 async function openPart() {
-  if ((await part().getAttribute('aria-expanded')) !== 'true') await part().click()
+  if ((await part().getAttribute('aria-expanded')) !== 'true') {
+    // The notices of jobs that ended while nobody looked stand over the bottom of the page and would catch the press.
+    await clearActivity()
+    await part().click()
+  }
   await settle(450)
 }
 async function openBrief(id, query = '') {
@@ -461,7 +466,7 @@ try {
       (await page.locator('.mx-design-other').textContent()) === 'Other designs'
   )
   check(
-    'with no key the row draws no Redesign or Revise, and nothing in it overflows at 1440',
+    'with no key the row draws no New designs or Revise this design, and nothing in it overflows at 1440',
     (await page.locator('#mx-redesign').count()) === 0 &&
       (await page.locator('.mx-design').evaluate((el) => el.scrollWidth <= el.clientWidth)) === true
   )
@@ -675,8 +680,8 @@ try {
     await row.innerText()
   )
   check(
-    '(stubbed) Redesign and Revise are there, and so is the way to the other designs',
-    (await page.locator('#mx-redesign').textContent())?.trim() === 'Redesign' &&
+    '(stubbed) New designs and Revise this design are there, and so is the way to the other designs',
+    (await page.locator('#mx-redesign').textContent())?.trim() === 'New designs' &&
       (await row.getByRole('button', { name: 'Revise this design' }).count()) === 1 &&
       (await row.locator('.mx-design-other').count()) === 1
   )
@@ -684,8 +689,8 @@ try {
   await page.keyboard.press('Enter')
   await page.waitForSelector('dialog[open] .lm', { timeout: 5000 })
   check(
-    '(stubbed) Redesign opens the maker in a dialog titled "Redesign", with one way to use a design: "Use for campaign"',
-    (await page.locator('dialog[open] h3').first().textContent()) === 'Redesign' &&
+    '(stubbed) New designs opens the maker in a dialog titled "New designs", with one way to use a design: "Use for campaign"',
+    (await page.locator('dialog[open] h3').first().textContent()) === 'New designs' &&
       (await page.locator('dialog[open] .lm').count()) === 1,
     await page.locator('dialog[open] h3').first().textContent()
   )
@@ -693,10 +698,30 @@ try {
   await page.keyboard.press('Escape')
   await settle(300)
   check(
-    '(stubbed) Escape closes it and the focus goes back to Redesign',
+    '(stubbed) Escape closes it and the focus goes back to New designs',
     (await page.locator('dialog[open]').count()) === 0 &&
       (await page.evaluate(() => document.activeElement?.id)) === 'mx-redesign'
   )
+  const reviseBtn = row.getByRole('button', { name: 'Revise this design', exact: true })
+  await reviseBtn.click()
+  await page.waitForSelector('dialog[open] .lm', { timeout: 5000 })
+  const titleNow = async () => ((await page.locator('dialog[open] h3').first().textContent()) ?? '').trim()
+  check(
+    '(stubbed) Revise this design opens the maker titled "Revise Orbit Glow"',
+    (await titleNow()) === 'Revise Orbit Glow',
+    await titleNow()
+  )
+  await page.keyboard.press('Escape')
+  await settle(300)
+  await page.locator('#mx-redesign').click()
+  await page.waitForSelector('dialog[open] .lm', { timeout: 5000 })
+  check(
+    '(stubbed) and New designs after it opens the maker asking for new designs, titled "New designs", with no revision left',
+    (await titleNow()) === 'New designs' && (await page.locator('dialog[open] .lm-rev').count()) === 0,
+    await titleNow()
+  )
+  await page.keyboard.press('Escape')
+  await settle(300)
   check(
     '(stubbed) the row wraps and never scrolls sideways at 1440',
     (await row.evaluate((el) => el.scrollWidth <= el.clientWidth)) === true

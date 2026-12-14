@@ -14,7 +14,16 @@ import { useLoad } from '../shared/useLoad'
 import { LayoutMaker, type MakerCreative, type UseAction } from './LayoutMaker'
 import { MakerDialog } from './MakerDialog'
 import { layoutProblem } from './layoutProblem'
-import { campaignSheet, campaignUsedNotice, LAYOUT_WORDS, previewScale, type MakerAvailability } from './layoutModel'
+import {
+  campaignSheet,
+  campaignUsedNotice,
+  LAYOUT_WORDS,
+  makerDialogTitle,
+  newDesignsTip,
+  previewScale,
+  reviseOff,
+  type MakerAvailability
+} from './layoutModel'
 import { campaignCandidates } from './templateCatalog'
 import { useMakerAvailability } from './useMakerAvailability'
 import { useRemoveLayout } from './useRemoveLayout'
@@ -46,7 +55,7 @@ export interface EditorLayoutsInput {
 
 export interface EditorLayouts {
   available: MakerAvailability
-  /** The "Redesign" button, with its reason when it is off. */
+  /** The "New designs" button, with its reason when it is off. */
   button: ReactNode
   /** The studio's reason, in a line under the header; null when designs can be asked for. */
   why: ReactNode
@@ -54,6 +63,8 @@ export interface EditorLayouts {
   dialog: ReactNode
   /** Opens the maker with this design to revise. */
   revise: (t: TemplateInfo) => void
+  /** Why a design cannot be revised now (the studio's reason, else that designs are being made); undefined when it can be. */
+  reviseOff: { reason: string } | undefined
   /** Asks before removing this design. */
   remove: (t: TemplateInfo) => void
   /** How many designs wait to be used or rejected (0 until that is known). */
@@ -63,7 +74,7 @@ export interface EditorLayouts {
 }
 
 /**
- * The design maker of the editor: a "Redesign" button for the inspector's Design section, and the same maker the brief has in a dialog.
+ * The design maker of the editor: a "New designs" button for the inspector's Design section, and the same maker the brief has in a dialog.
  * Candidates are drawn on this creative first (then the campaign's other sizes), a "Current" card stands first for comparison, and each
  * candidate can be used here (this creative only) or for the campaign (behind a sheet with the studio's own numbers). The maker stays
  * mounted while the dialog is closed, so designs being made are still followed, and the button says so.
@@ -78,6 +89,8 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
   const [mounted, setMounted] = useState(false)
   const [working, setWorking] = useState(false)
   const [revise, setRevise] = useState<{ layoutId: string; name: string; n: number }>()
+  // The design the maker is revising now (it can be left for new designs inside the dialog), for the dialog's title.
+  const [revisingName, setRevisingName] = useState<string>()
   // A design was removed: once the list has been read again, the focus goes where the person can go on (the card that was open, else the button that asks for a new one).
   const [removed, setRemoved] = useState<string>()
   const remover = useRemoveLayout((gone) => {
@@ -115,6 +128,13 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
     setMounted(true)
     setOpen(true)
   }, [])
+  // "New designs": with no job running the maker asks for new designs, whatever it was set to revise before.
+  const [fresh, setFresh] = useState(0)
+  const askNew = useCallback(() => {
+    if (!working) setRevisingName(undefined)
+    setFresh((n) => n + 1)
+    openMaker()
+  }, [working, openMaker])
   const close = useCallback(() => setOpen(false), [])
   // A notice or a row of the activity list brings the person back to the designs of this creative: the maker opens and shows that job.
   const resumeJobId = useDesignResume(openMaker)
@@ -181,6 +201,7 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
   const reviseThis = useCallback((t: TemplateInfo) => {
     setMounted(true)
     setOpen(true)
+    setRevisingName(t.name)
     setRevise((r) => ({ layoutId: t.id, name: t.name, n: (r?.n ?? 0) + 1 }))
   }, [])
 
@@ -193,10 +214,10 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
       variant="secondary"
       icon="spark"
       disabled={off}
-      title={available.ready ? undefined : available.note}
+      title={newDesignsTip(available, working, open)}
       aria-expanded={off ? undefined : open}
       aria-busy={working || undefined}
-      onClick={openMaker}
+      onClick={askNew}
     >
       {working && !open ? 'Working\u2026' : LAYOUT_WORDS.tile}
     </Button>
@@ -207,7 +228,13 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
   const dialog = (
     <>
       {mounted ? (
-        <MakerDialog open={open} titleId={titleId} returnTo={NEW_LAYOUT_ID} onClose={close}>
+        <MakerDialog
+          open={open}
+          titleId={titleId}
+          returnTo={NEW_LAYOUT_ID}
+          title={makerDialogTitle(revisingName)}
+          onClose={close}
+        >
           <LayoutMaker
             id={makerId}
             bare
@@ -228,6 +255,8 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
             onUsed={close}
             creative={creative}
             revise={revise}
+            fresh={fresh}
+            onRevising={setRevisingName}
             onClose={close}
             onWorking={setWorking}
             origin={{ surface: 'editorDesign', path: editorPath(ref.campaignId, ref) }}
@@ -244,6 +273,7 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
     why,
     dialog,
     revise: reviseThis,
+    reviseOff: reviseOff(available, working),
     remove: remover.ask,
     candidates: waiting.data?.items.length ?? 0,
     review: openMaker

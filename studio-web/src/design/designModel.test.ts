@@ -84,8 +84,8 @@ describe('where a design comes from', () => {
 })
 
 describe("the maker's name in the brief", () => {
-  it('is "Redesign" when the design the campaign has saved is a made one, "Design now" otherwise', () => {
-    expect(tileLabel(made('m'))).toBe('Redesign')
+  it('is "New designs" when the design the campaign has saved is a made one, "Design now" otherwise', () => {
+    expect(tileLabel(made('m'))).toBe('New designs')
     expect(tileLabel(std('diagonal'))).toBe('Design now')
     expect(tileLabel(undefined)).toBe('Design now')
   })

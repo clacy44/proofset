@@ -34,9 +34,9 @@ describe('the notices', () => {
   it('say what finished, for which campaign, and give one action', () => {
     const s = view([ended('d', { kind: 'designLayout', result: { layoutIds: ['a', 'b', 'c'] } })])
     expect(s).toContain('3 designs ready')
-    expect(s).toContain('Redesign \u00b7 Summer Refresh')
+    expect(s).toContain('New designs \u00b7 Summer Refresh')
     expect(s).not.toContain('Finished in') // the time is in the list only
-    expect(s).toContain('title="Redesign \u00b7 Summer Refresh"')
+    expect(s).toContain('title="New designs \u00b7 Summer Refresh"')
     expect(s).toContain('>Show designs<')
     expect(s).toContain('aria-label="Dismiss"')
     expect(s.match(/<button/g)).toHaveLength(2) // the action and the dismiss

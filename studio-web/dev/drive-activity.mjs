@@ -345,9 +345,10 @@ try {
     '(stubbed) a design job that ended unseen raises one notice with its words and its one action, the pill reads "1 ready", and the window title counts it',
     (await notices().count()) === 1 &&
       (await text('.act-notice .act-title')) === '3 designs ready' &&
-      (await text('.act-notice .act-ctx')) === 'Redesign' + MIDDOT + 'Summer Refresh' &&
+      (await text('.act-notice .act-ctx')) === 'New designs' + MIDDOT + 'Summer Refresh' &&
       !(await text('.act-notice')).includes('Finished in') && // the time is in the list only (checked there)
-      (await page.locator('.act-notice .act-ctx').getAttribute('title')) === 'Redesign' + MIDDOT + 'Summer Refresh' &&
+      (await page.locator('.act-notice .act-ctx').getAttribute('title')) ===
+        'New designs' + MIDDOT + 'Summer Refresh' &&
       (await notices().getByRole('button').allTextContents()).join('|') === 'Show designs|' &&
       (await text('.act-pill')) === '1 ready' &&
       (await pillLabel()) === 'Activity: 1 ready' &&

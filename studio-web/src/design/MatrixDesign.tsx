@@ -15,7 +15,7 @@ import { byParts, canRevise, designNote, listedOf, nextReasonNote, nextWords, pr
 import { LayoutMaker, type UseAction } from './LayoutMaker'
 import { MakerDialog } from './MakerDialog'
 import { providerName } from '../pictures/generateModel'
-import { campaignSheet, LAYOUT_WORDS } from './layoutModel'
+import { campaignSheet, LAYOUT_WORDS, makerDialogTitle, reviseOff, rowNewDesignsTip } from './layoutModel'
 import { campaignCandidates, forgetTemplates } from './templateCatalog'
 import { useMakerAvailability } from './useMakerAvailability'
 import { briefPath, campaignPath } from '../shared/paths'
@@ -58,6 +58,8 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
   const [mounted, setMounted] = useState(false)
   const [working, setWorking] = useState(false)
   const [revise, setRevise] = useState<{ layoutId: string; name: string; n: number }>()
+  // The design the maker is revising now, for the dialog's title.
+  const [revisingName, setRevisingName] = useState<string>()
 
   // Coming back while designs are still being made: the maker is mounted (closed), follows the job, and the button says so.
   useEffect(() => {
@@ -82,6 +84,13 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
     setMounted(true)
     setOpen(true)
   }, [])
+  // "New designs": with no job running the maker asks for new designs, whatever it was set to revise before.
+  const [fresh, setFresh] = useState(0)
+  const askNew = useCallback(() => {
+    if (!working) setRevisingName(undefined)
+    setFresh((n) => n + 1)
+    openMaker()
+  }, [working, openMaker])
   const close = useCallback(() => setOpen(false), [])
   // A notice or a row of the activity list brings the person back to the designs: the maker opens and shows that job.
   const resumeJobId = useMakerResume('matrixDesign', openMaker)
@@ -119,14 +128,16 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
   const current = d ? listedOf(d.current) : undefined
   const by = current ? byParts(current) : undefined
   const next = d ? nextWords(d, available.ready ? providerName(available.provider) || undefined : undefined) : undefined
-  // Asked for only where it can be: with no key the buttons are not drawn at all (the row says why in the studio's own words); an open brief says so on them.
+  // Asked for only where it can be: with no key the buttons are not drawn at all (the row says why in the studio's own words); an open brief is said as the tooltip of the button for new designs, which is off then.
   const canUse = available.ready || (!available.ready && available.reason === LAYOUT_WORDS.finishBrief) || working
   const off = !available.ready && !working
   const reason = available.ready ? undefined : available.reason || undefined
+  const noRevise = reviseOff(available, working)
   const reviseThis = () => {
     if (!d) return
     setMounted(true)
     setOpen(true)
+    setRevisingName(d.current.name)
     setRevise((r) => ({ layoutId: d.current.templateId, name: d.current.name, n: (r?.n ?? 0) + 1 }))
   }
 
@@ -163,13 +174,13 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
             </span>
             <span className="mx-design-actions">
               {canUse ? (
-                <Button id={REDESIGN_ID} size="sm" variant="secondary" icon="spark" disabled={off} title={reason} aria-busy={working || undefined} onClick={openMaker}>
+                <Button id={REDESIGN_ID} size="sm" variant="secondary" icon="spark" disabled={off} title={rowNewDesignsTip(available, working, open)} aria-busy={working || undefined} onClick={askNew}>
                   {working && !open ? 'Working\u2026' : LAYOUT_WORDS.tile}
                 </Button>
               ) : null}
               {canUse && canRevise(current) ? (
-                <Button size="sm" variant="secondary" aria-label="Revise this design" disabled={off} title={reason} onClick={reviseThis}>
-                  {LAYOUT_WORDS.revise}
+                <Button size="sm" variant="secondary" disabled={noRevise !== undefined} title={noRevise ? noRevise.reason || undefined : LAYOUT_WORDS.reviseThisTitle} onClick={reviseThis}>
+                  {LAYOUT_WORDS.reviseThis}
                 </Button>
               ) : null}
               {candidates > 0 ? (
@@ -191,7 +202,7 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
         </p>
       ) : null}
       {mounted ? (
-        <MakerDialog open={open} titleId={titleId} returnTo={REDESIGN_ID} onClose={close} className="mx-maker">
+        <MakerDialog open={open} titleId={titleId} returnTo={REDESIGN_ID} title={makerDialogTitle(revisingName)} onClose={close} className="mx-maker">
           <LayoutMaker
             id={makerId}
             bare
@@ -210,6 +221,8 @@ export function MatrixDesign({ campaign, briefOpen, formats, productId, locale, 
             onAccepted={() => forgetTemplates(campaignId)}
             onUsed={close}
             revise={revise}
+            fresh={fresh}
+            onRevising={setRevisingName}
             origin={{ surface: 'matrixDesign', path: campaignPath(campaignId) }}
             resumeJobId={resumeJobId}
             onClose={close}

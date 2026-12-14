@@ -72,13 +72,13 @@ export function runningWord(item: ActivityItem): string {
 
 const capitalized = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** The kind of work as a noun, for "stopped" and "cancelled": "Creating creatives", "Redesign", "Revision", "Backdrops", "Export". */
+/** The kind of work as a noun, for "stopped" and "cancelled": "Creating creatives", "New designs", "Revision", "Backdrops", "Export". */
 function kindNoun(job: Job): string {
   switch (job.kind) {
     case 'produce':
       return 'Creating creatives'
     case 'designLayout':
-      return isRevision(job) ? 'Revision' : 'Redesign'
+      return isRevision(job) ? 'Revision' : 'New designs'
     case 'export':
       return 'Export'
     case 'deliver':

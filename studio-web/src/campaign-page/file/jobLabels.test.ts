@@ -14,13 +14,13 @@ describe('jobLabel', () => {
     expect(jobLabel({ kind: 'export', request: {} })).toBe('Export')
   })
 
-  it('calls the maker\'s job "Redesign", and "Revise" when it started from a design a person named', () => {
-    expect(jobLabel({ kind: 'designLayout', request: { count: 3 } })).toBe('Redesign')
-    expect(jobLabel({ kind: 'designLayout', request: {} })).toBe('Redesign')
+  it('calls the maker\'s job "New designs", and "Revise" when it started from a design a person named', () => {
+    expect(jobLabel({ kind: 'designLayout', request: { count: 3 } })).toBe('New designs')
+    expect(jobLabel({ kind: 'designLayout', request: {} })).toBe('New designs')
     expect(
       jobLabel({ kind: 'designLayout', request: { count: 1, fromLayoutId: 'made-abc', direction: 'Bigger' } })
     ).toBe('Revise')
-    expect(jobLabel({ kind: 'designLayout', request: { fromLayoutId: '' } })).toBe('Redesign')
+    expect(jobLabel({ kind: 'designLayout', request: { fromLayoutId: '' } })).toBe('New designs')
   })
 
   it('says "No creatives created" when the studio counted none, whatever else it counted', () => {

@@ -31,7 +31,7 @@ Rounded boxes are a person's decision; square boxes are the program's work.
    - "Split into two layers" cuts a picture holding product and backdrop; "Make a backdrop" makes one alone.
    - A placeholder picture asks "Use a stand-in?" first.
 6. **Design.** The Creatives tab shows the design in use and who made it.
-   - "Design now" (or "Redesign") asks the model for designs. "Standard designs" lists the twelve always present (`src/main/kotlin/pipeline/template/Templates.kt` : `builtInTemplateIds`); the picker shows two rows, the rest behind "Show all 12 standard designs".
+   - "Design now" (or "New designs", once a model design exists) asks the model for designs; "Revise this design" asks for one change to the current one. "Standard designs" lists the twelve always present (`src/main/kotlin/pipeline/template/Templates.kt` : `builtInTemplateIds`); the picker shows two rows, the rest behind "Show all 12 standard designs".
    - A made design has a menu: "Revise", "Remove". Its About panel and the count beside it ("17 sizes checked") list what the size check found, one sentence per line: builder notes where a size changed, such as an item left out or a logo drawn without its plate.
    - The model designs only in the `ai` design mode. A new campaign is `ai` only while Gemini is usable, else `standard` (`studio-web/src/design/designModel.ts` : `designModeOf`).
 7. **Create creatives.** One job; the card shows each step and can cancel.

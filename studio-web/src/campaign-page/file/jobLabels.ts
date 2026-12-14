@@ -14,7 +14,7 @@ export function jobLabel(
 ): string {
   // A revision starts from a design a person named; a fresh ask does not.
   if (j.kind === 'designLayout')
-    return typeof j.request.fromLayoutId === 'string' && j.request.fromLayoutId.length > 0 ? 'Revise' : 'Redesign'
+    return typeof j.request.fromLayoutId === 'string' && j.request.fromLayoutId.length > 0 ? 'Revise' : 'New designs'
   if (j.kind === 'produce') {
     const built = typeof j.result?.built === 'number' ? j.result.built : undefined
     return built !== undefined && built > 0

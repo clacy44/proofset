@@ -9,7 +9,15 @@ import { LayoutMaker, type UseAction } from './LayoutMaker'
 import { OtherBrands } from './OtherBrands'
 import { checkedValue, hasRadio, isMade, tileLabel, writerState, type Lead, type Writer } from './designModel'
 import { briefPath } from '../shared/paths'
-import { designerWords, LAYOUT_WORDS, layoutPreviewUrl, layoutWriterName, squarestFormat } from './layoutModel'
+import {
+  designerWords,
+  LAYOUT_WORDS,
+  layoutPreviewUrl,
+  layoutWriterName,
+  newDesignsTip,
+  reviseOff,
+  squarestFormat
+} from './layoutModel'
 import { useMakerAvailability } from './useMakerAvailability'
 import { useMakerResume } from './useMakerResume'
 import { useRemoveLayout } from './useRemoveLayout'
@@ -114,7 +122,7 @@ export interface LayoutStepProps {
   onShowStandard: (on: boolean) => void
   /** "Let <provider> design": the model designs again; the saved design stays as it is. */
   onLetModel: () => void
-  /** The design the campaign has saved (not the one being picked): "Redesign" names the maker when it is a made one. */
+  /** The design the campaign has saved (not the one being picked): "New designs" names the maker when it is a made one. */
   saved?: TemplateInfo
   brand: BrandView | undefined
   /** A design was chosen: a made one means the model's design is used, a standard one means a standard design. */
@@ -188,8 +196,11 @@ export function LayoutStep({
     }
   }, [campaignId])
 
+  // Pressing the tile to open the maker asks for new designs (with no job running a revision left from before is dropped).
+  const [fresh, setFresh] = useState(0)
   const toggle = () => {
     setMounted(true)
+    if (!open) setFresh((n) => n + 1)
     setOpen((o) => !o)
   }
   const close = useCallback(() => {
@@ -262,7 +273,13 @@ export function LayoutStep({
           label,
           disabled: !available.ready && !open,
           note: open ? undefined : note,
-          tip: available.ready ? undefined : available.note,
+          tip: open
+            ? undefined
+            : available.ready
+              ? working || (saved && isMade(saved))
+                ? newDesignsTip(available, working, open)
+                : undefined
+              : available.note,
           open,
           controls: makerId,
           onPress: toggle
@@ -270,7 +287,7 @@ export function LayoutStep({
         madeActions={
           campaign
             ? {
-                reviseOff: available.ready ? undefined : { reason: available.reason, note: available.note },
+                reviseOff: reviseOff(available, working),
                 onRevise: askRevise,
                 onRemove: remover.ask
               }
@@ -305,6 +322,7 @@ export function LayoutStep({
           actions={actions}
           campaignRevision={campaign.revision}
           revise={revise}
+          fresh={fresh}
           origin={{ surface: 'briefDesign', path: briefPath(campaign.id, 'design') }}
           resumeJobId={resumeJobId}
           onClose={close}

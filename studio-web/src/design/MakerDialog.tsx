@@ -8,6 +8,7 @@ export function MakerDialog({
   titleId,
   returnTo,
   onClose,
+  title = LAYOUT_WORDS.tile,
   className,
   children
 }: {
@@ -15,11 +16,13 @@ export function MakerDialog({
   titleId: string
   /** The id of the button that opens it: the focus goes back there once it is closed. */ returnTo: string
   onClose: () => void
+  /** What the dialog is called: the maker's own name ("New designs") unless the caller says otherwise. */
+  title?: string
   /** Added to the dialog's box: the matrix says where it is. */ className?: string
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  /** What had the focus when the dialog opened (Redesign, Revise or the review link): the focus goes back to it. */
+  /** What had the focus when the dialog opened (New designs, Revise this design or the review link): the focus goes back to it. */
   const opener = useRef<HTMLElement | null>(null)
   useEffect(() => {
     const el = ref.current
@@ -58,7 +61,7 @@ export function MakerDialog({
     >
       <div className={cx('dlg-box', 'ed-maker-box', className)}>
         <header className="ed-maker-head">
-          <h3 id={titleId}>{LAYOUT_WORDS.tile}</h3>
+          <h3 id={titleId}>{title}</h3>
           <Button size="sm" variant="secondary" onClick={onClose}>
             Close
           </Button>

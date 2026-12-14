@@ -37,7 +37,7 @@ function MadePicture({ url, by }: { url: string | undefined; by: string }) {
   )
 }
 
-/** The trailing tile ("Design now", or "Redesign" when the campaign has a made design): asks for designs to be written. Disabled with its reason when it cannot be asked for. */
+/** The trailing tile ("Design now", or "New designs" when the campaign has a made design): asks for designs to be written. Disabled with its reason when it cannot be asked for. */
 export interface NewLayoutTile {
   /** Its name: the caller says which of the two it is. */
   label: string

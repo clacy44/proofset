@@ -390,7 +390,7 @@ export const JOB_KIND_LABELS: Record<JobKind, string> = {
   generateHero: 'Product pictures',
   produce: 'Creatives created',
   export: 'Export',
-  designLayout: 'Redesign',
+  designLayout: 'New designs',
   deliver: 'Delivery',
   separate: 'Separation'
 }

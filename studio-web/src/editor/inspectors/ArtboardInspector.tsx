@@ -232,7 +232,7 @@ export function ArtboardInspector() {
       menu={
         isMade(t)
           ? {
-              reviseOff: layouts.available.ready ? undefined : { reason: layouts.available.reason },
+              reviseOff: layouts.reviseOff,
               revisable: canRevise(t),
               onRevise: () => layouts.revise(t),
               onRemove: () => layouts.remove(t)
@@ -279,12 +279,11 @@ export function ArtboardInspector() {
               <Button
                 size="sm"
                 variant="secondary"
-                aria-label="Revise this design"
-                disabled={!layouts.available.ready}
-                title={layouts.available.ready ? undefined : layouts.available.reason || undefined}
+                disabled={layouts.reviseOff !== undefined}
+                title={layouts.reviseOff ? layouts.reviseOff.reason || undefined : LAYOUT_WORDS.reviseThisTitle}
                 onClick={() => layouts.revise(current)}
               >
-                {LAYOUT_WORDS.revise}
+                {LAYOUT_WORDS.reviseThis}
               </Button>
             </div>
           ) : null}

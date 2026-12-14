@@ -3,6 +3,12 @@ import { ApiError } from '../api/http'
 import type { Format, Job, JobEvent, ProviderInfo } from '../api/types'
 import {
   actionWords,
+  makerDialogTitle,
+  newDesignsTip,
+  rowNewDesignsTip,
+  reviseOff,
+  revisionAfterNew,
+  revisionName,
   campaignSheet,
   campaignUsedNotice,
   countFromEvents,
@@ -777,8 +783,13 @@ describe('the words of the layout actions', () => {
   })
 
   it('names the maker and the section in design words', () => {
-    expect(LAYOUT_WORDS.tile).toBe('Redesign')
+    expect(LAYOUT_WORDS.tile).toBe('New designs')
     expect(LAYOUT_WORDS.designNow).toBe('Design now')
+    expect(LAYOUT_WORDS.newDesignsTitle).toBe('Ask for 3 new designs.')
+    expect(LAYOUT_WORDS.reviseThis).toBe('Revise this design')
+    expect(LAYOUT_WORDS.reviseThisTitle).toBe('Ask for one change to this design.')
+    expect(LAYOUT_WORDS.followTitle).toBe('Designs are being made. Open to follow them.')
+    expect(LAYOUT_WORDS.beingMade).toBe('Designs are being made. Wait until they are ready.')
     expect(LAYOUT_WORDS.make).toBe('Make 3 designs')
     expect(LAYOUT_WORDS.added).toBe('Design added.')
     expect(LAYOUT_WORDS.rejected).toBe('Design rejected.')
@@ -807,5 +818,58 @@ describe('campaignUsedNotice: what the editor says once the campaign has the lay
     expect(campaignUsedNotice('Harbor', false)).toBe(
       'The campaign uses Harbor now. This creative has a design of its own, so it stays as it was.'
     )
+  })
+})
+
+describe('what the maker dialog is called', () => {
+  it('is "New designs", or "Revise <name>" for the design being revised, and the brief\'s own word when it has one', () => {
+    expect(makerDialogTitle(undefined)).toBe('New designs')
+    expect(makerDialogTitle('Charcoal and Copper')).toBe('Revise Charcoal and Copper')
+    expect(makerDialogTitle(undefined, LAYOUT_WORDS.designNow)).toBe('Design now')
+  })
+
+  it('comes from the job while one runs, and from the mode the maker is in when none does', () => {
+    expect(revisionName(true, 'Orbit', undefined)).toBe('Orbit')
+    expect(revisionName(true, undefined, 'Orbit')).toBeUndefined()
+    expect(revisionName(false, 'Orbit', undefined)).toBeUndefined()
+    expect(revisionName(false, 'Orbit', 'Arch')).toBe('Arch')
+  })
+
+  it('drops a revision left from before when new designs are asked for, unless a job runs', () => {
+    const revising = { layoutId: 'made-1', name: 'Orbit' }
+    expect(revisionAfterNew(revising, false)).toBeUndefined()
+    expect(revisionAfterNew(revising, true)).toBe(revising)
+    expect(revisionAfterNew(undefined, false)).toBeUndefined()
+  })
+})
+
+describe('when a design can be revised, and what the button for new designs says', () => {
+  const ready = { ready: true as const }
+  const off = { ready: false as const, reason: 'Needs a Gemini key', note: 'Add a key.' }
+
+  it('cannot be revised while designs are being made, and says why', () => {
+    expect(reviseOff(ready, false)).toBeUndefined()
+    expect(reviseOff(ready, true)).toEqual({ reason: 'Designs are being made. Wait until they are ready.' })
+  })
+
+  it("keeps the studio's reason when it is off for another reason too", () => {
+    expect(reviseOff(off, false)).toEqual({ reason: 'Needs a Gemini key', note: 'Add a key.' })
+    expect(reviseOff(off, true)).toEqual({ reason: 'Needs a Gemini key', note: 'Add a key.' })
+  })
+
+  it("says what it asks for, how to follow designs being made, or the studio's note when it is off", () => {
+    expect(newDesignsTip(ready, false, false)).toBe('Ask for 3 new designs.')
+    expect(newDesignsTip(ready, true, false)).toBe('Designs are being made. Open to follow them.')
+    expect(newDesignsTip(ready, true, true)).toBe('Ask for 3 new designs.')
+    expect(newDesignsTip(off, false, false)).toBe('Add a key.')
+  })
+
+  it('says in the creatives row why it is off, even where the studio gave no note', () => {
+    const open = { ready: false as const, reason: 'Finish the brief first' }
+    expect(rowNewDesignsTip(open, false, false)).toBe('Finish the brief first')
+    expect(rowNewDesignsTip(off, false, false)).toBe('Needs a Gemini key')
+    expect(rowNewDesignsTip({ ready: false, reason: '' }, false, false)).toBeUndefined()
+    expect(rowNewDesignsTip(ready, false, false)).toBe('Ask for 3 new designs.')
+    expect(rowNewDesignsTip(open, true, false)).toBe('Designs are being made. Open to follow them.')
   })
 })

@@ -55,7 +55,7 @@ export function madeBy(t: Listed): string {
 }
 
 /**
- * The maker's name in the brief: "Redesign" when the design the campaign has saved is a made one (there is something to start from),
+ * The maker's name in the brief: "New designs" when the design the campaign has saved is a made one (there is something to start from),
  * "Design now" otherwise. The saved choice, not the one being picked: it does not change while a person looks at the cards.
  */
 export const tileLabel = (saved: Pick<TemplateInfo, 'source'> | undefined): string =>

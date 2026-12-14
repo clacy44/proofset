@@ -25,10 +25,22 @@ import type { DesignChoices } from './choicesModel'
 import { castFromEvents, castPending, type CastInfo } from './castModel'
 import { mendShapes } from './mendedModel'
 
+/** How many layouts one press asks for. */
+export const LAYOUT_COUNT = 3
+
 /** The words the page says itself (the studio's own sentences are never in here). */
 export const LAYOUT_WORDS = {
-  /** The maker's name where a design exists already (the editor, and the brief once a made design is the campaign's). */
-  tile: 'Redesign',
+  /** The maker's name (the button, the tile in the brief once a made design is the campaign's, and the dialog) where designs are asked for. */
+  tile: 'New designs',
+  /** What the tooltip of the button for three new designs says. */
+  newDesignsTitle: 'Ask for ' + LAYOUT_COUNT + ' new designs.',
+  /** The tooltip while designs are being made and the button reads "Working…". */
+  followTitle: 'Designs are being made. Open to follow them.',
+  /** Why designs cannot be revised while others are being made. */
+  beingMade: 'Designs are being made. Wait until they are ready.',
+  /** The button for one change to the current design, and what its tooltip says. */
+  reviseThis: 'Revise this design',
+  reviseThisTitle: 'Ask for one change to this design.',
   /** The maker's name in the brief before any made design is the campaign's. */
   designNow: 'Design now',
   /** The button: the maker always asks for LAYOUT_COUNT. */
@@ -100,9 +112,6 @@ export const LAYOUT_WORDS = {
   otherDesigns: 'Other designs',
   nextStandard: 'Standard design next'
 } as const
-
-/** How many layouts one press asks for. */
-export const LAYOUT_COUNT = 3
 
 /** A revision makes one layout from one layout. */
 export const REVISION_COUNT = 1
@@ -528,6 +537,43 @@ export function outcomeOf(
   const refusedFinal = events.some((e) => e.type === 'layoutRefused' && e.data?.final === true)
   return refusedFinal ? { kind: 'nonePassed' } : { kind: 'failed', message: str(job.error) }
 }
+
+/** The title of a maker dialog: the maker's own name ("New designs") while it asks for new designs, and "Revise <name>" while it revises one. */
+export const makerDialogTitle = (revisingName: string | undefined, asking: string = LAYOUT_WORDS.tile): string =>
+  revisingName === undefined ? asking : LAYOUT_WORDS.revise + ' ' + revisingName
+
+/**
+ * The design a maker's title names: while a job runs it is the design that job revises (undefined for a job that makes new designs),
+ * and when no job runs it is the design the maker is set to revise.
+ */
+export const revisionName = (
+  running: boolean,
+  ofJob: string | undefined,
+  ofMode: string | undefined
+): string | undefined => (running ? ofJob : ofMode)
+
+/** What a press of "New designs" leaves of a revision set before: nothing, unless a job runs (the maker then shows that job). */
+export const revisionAfterNew = (revising: Revision | undefined, running: boolean): Revision | undefined =>
+  running ? revising : undefined
+
+/** Why a design cannot be revised now (the studio's own reason, else that designs are being made); undefined when it can be. */
+export const reviseOff = (
+  available: MakerAvailability,
+  working: boolean
+): { reason: string; note?: string } | undefined => {
+  if (!available.ready) return { reason: available.reason, note: available.note }
+  return working ? { reason: LAYOUT_WORDS.beingMade } : undefined
+}
+
+/** The tooltip of the button for new designs: the studio's note when it is off, how to follow the designs being made, else what it asks for. */
+export const newDesignsTip = (available: MakerAvailability, working: boolean, open: boolean): string | undefined => {
+  if (!available.ready && !working) return available.note
+  return working && !open ? LAYOUT_WORDS.followTitle : LAYOUT_WORDS.newDesignsTitle
+}
+
+/** The tooltip of the button for new designs in the creatives row: the reason it is off (an open brief, say), else what `newDesignsTip` says. */
+export const rowNewDesignsTip = (available: MakerAvailability, working: boolean, open: boolean): string | undefined =>
+  !available.ready && !working ? available.reason || undefined : newDesignsTip(available, working, open)
 
 /** The button's words: it only says "Try again" where asking again can succeed; for a revision the ask itself says "Revise". */
 export function actionWords(last: Outcome | Refusal | undefined, revising?: Revision): string {

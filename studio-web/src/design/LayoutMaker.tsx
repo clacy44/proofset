@@ -18,11 +18,14 @@ import {
   LAYOUT_WORDS,
   layoutPreviewUrl,
   layoutIdsOf,
+  makerDialogTitle,
   outcomeOf,
   previewFormats,
   previewLayout,
   refusalOf,
   requestedOf,
+  revisionAfterNew,
+  revisionName,
   sourceWords,
   type CampaignSheet,
   type Outcome,
@@ -42,7 +45,7 @@ import { CastLine } from './CastLine'
 import { ProofNotes } from './ProofNotes'
 import { castFromView, type CastInfo } from './castModel'
 import { firstMadeCard } from './resumeFocus'
-import { forgetCandidates, forgetTemplates } from './templateCatalog'
+import { campaignTemplates, forgetCandidates, forgetTemplates } from './templateCatalog'
 import { plural } from '../shared/text'
 import './layout-maker.css'
 
@@ -73,7 +76,7 @@ export interface LayoutMakerProps {
   campaignId: string
   /** The id of the maker's element (the tile that opens it names it in aria-controls). */
   id: string
-  /** The maker's name: the tile's word ("Design now" or "Redesign"); "Redesign" where there is none. */
+  /** The maker's name: the tile's word ("Design now" or "New designs"); "New designs" where there is none. */
   title?: string
   open: boolean
   /** The campaign's chosen sizes: three of them are drawn for each candidate. */
@@ -104,6 +107,10 @@ export interface LayoutMakerProps {
   creative?: MakerCreative
   /** Asked from outside (a made layout's menu): the maker takes this layout to revise, and the cursor goes to its one line. */
   revise?: { layoutId: string; name: string; n: number }
+  /** Pressed "New designs" (a count that rises on each press): with no job running the maker leaves a revision and asks for new designs; with one running it shows that job. */
+  fresh?: number
+  /** Told which layout the maker is revising now (its name; the running job's, else the one it is set to revise), and undefined while it makes new designs: a dialog around it can say so in its title. */
+  onRevising?: (name: string | undefined) => void
   /** Inside a dialog that has its own title and Close: no heading, frame or margin of its own. */
   bare?: boolean
   /** Where the maker was opened from: a layout asked for here is registered with the activity layer, so a notice or a row of its list can bring the person back. */
@@ -342,7 +349,9 @@ export function LayoutMaker({
   campaignRevision,
   creative,
   revise,
+  fresh,
   bare,
+  onRevising,
   origin,
   resumeJobId,
   onClose,
@@ -354,11 +363,18 @@ export function LayoutMaker({
   const [direction, setDirection] = useState('')
   const [choices, setChoices] = useDesignChoices(campaignId)
   const choicesTable = useLayoutChoices()
-  const [revising, setRevising] = useState<Revision>()
+  const [revising, setRevising] = useState<Revision | undefined>(() =>
+    revise ? { layoutId: revise.layoutId, name: revise.name } : undefined
+  )
   const writers = useWriter()
   /** The provider a person picked for the next request; it is not kept after the maker closes. */
   const [picked, setPicked] = useState<string>()
-  const [run, setRun] = useState<{ jobId: string; ended: boolean; requested: number }>()
+  const [run, setRun] = useState<{
+    jobId: string
+    ended: boolean
+    requested: number
+    from?: { layoutId: string; name?: string }
+  }>()
   const [starting, setStarting] = useState(false)
   const [last, setLast] = useState<Last>()
   const [said, setSaid] = useState('')
@@ -382,11 +398,30 @@ export function LayoutMaker({
   const follow = (job: { id: string; request: JsonObject }) => {
     setChoices(choicesOf(job.request))
     setKnown(false)
-    setRun({ jobId: job.id, ended: false, requested: requestedOf(job) })
+    const fromId = job.request.fromLayoutId
+    setRun({
+      jobId: job.id,
+      ended: false,
+      requested: requestedOf(job),
+      from: typeof fromId === 'string' && fromId.length > 0 ? { layoutId: fromId } : undefined
+    })
   }
 
   const listed = useLoad((signal) => listLayouts({ campaignId, status: 'candidate' }, { signal }), [campaignId])
   const items = useMemo(() => (listed.data?.items ?? []).filter((l) => !gone.has(l.id)), [listed.data, gone])
+  // A job followed after a reload or from Activity names the design it revises by id only: the lists of designs say its name.
+  const catalog = useLoad(() => campaignTemplates(campaignId), [campaignId])
+  const fromId = running ? run.from?.layoutId : undefined
+  const fromName = running
+    ? (run.from?.name ??
+      items.find((l) => l.id === fromId)?.name ??
+      catalog.data?.find((t) => t.id === fromId)?.name ??
+      (fromId ? 'this design' : undefined))
+    : undefined
+  // What the dialog is called follows what the maker is doing: the job that runs, else the mode it is in.
+  const doing = revisionName(running, fromName, revising?.name)
+  const heading = makerDialogTitle(doing, title)
+  useEffect(() => onRevising?.(doing), [onRevising, doing])
   const carded = useMemo(() => new Set([...items.map((l) => l.id), ...gone]), [items, gone])
   const shown = useMemo(
     () => (creative ? creativeFirst(formats, creative.format) : previewFormats(formats)),
@@ -436,7 +471,19 @@ export function LayoutMaker({
   }, [open, field])
 
   // A layout to revise, asked for from outside: the line asks what should change, and the cursor goes there.
-  const asked = useRef<number | undefined>(undefined)
+  // "New designs" was pressed: with no job running a revision left from before is dropped, and the maker asks for new designs.
+  const freshSeen = useRef(fresh)
+  useEffect(() => {
+    if (fresh === undefined || freshSeen.current === fresh) return
+    freshSeen.current = fresh
+    if (revisionAfterNew(revising, running) === revising) return
+    setRevising(undefined)
+    setDirection('')
+    setLast(undefined)
+    setAfter(undefined)
+  }, [fresh, revising, running])
+
+  const asked = useRef<number | undefined>(revise?.n)
   useEffect(() => {
     if (!revise || asked.current === revise.n) return
     asked.current = revise.n
@@ -487,7 +534,12 @@ export function LayoutMaker({
       const out = await designLayouts(campaignId, generateBody(direction, source, choices, choice?.id))
       if (origin) activity?.started(out.jobId, origin)
       setKnown(false)
-      setRun({ jobId: out.jobId, ended: false, requested: countOf(source) })
+      setRun({
+        jobId: out.jobId,
+        ended: false,
+        requested: countOf(source),
+        from: source ? { layoutId: source.layoutId, name: source.name } : undefined
+      })
       setFocusNext('cancel')
     } catch (e) {
       const refusal = refusalOf(e)
@@ -696,14 +748,14 @@ export function LayoutMaker({
       ref={root}
       className={cx('lm', bare && 'lm-bare')}
       hidden={!open}
-      aria-label={title}
+      aria-label={heading}
       data-running={running || undefined}
       data-revising={revising ? '' : undefined}
       onKeyDown={onKey}
     >
       {bare ? null : (
         <header className="lm-head">
-          <h4>{title}</h4>
+          <h4>{heading}</h4>
           <Button size="sm" variant="quiet" onClick={onClose}>
             Close
           </Button>

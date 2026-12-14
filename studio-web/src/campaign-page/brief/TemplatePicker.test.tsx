@@ -100,7 +100,7 @@ describe('the design picker', () => {
   })
 
   it('keeps the tile out of the radio group, so the group holds only designs', () => {
-    const out = html({ newTile: tile({ open: true, label: 'Redesign' }) })
+    const out = html({ newTile: tile({ open: true, label: 'New designs' }) })
     const group = out.slice(out.indexOf('role="radiogroup"'), out.indexOf('id="bf-new-layout"'))
     expect(group.match(/role="radio"/g)).toHaveLength(3)
     expect(out).toContain('aria-expanded="true"')

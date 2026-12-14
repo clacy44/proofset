@@ -16,7 +16,7 @@
  * are both driven. The recorded events of one job keep their sequence numbers rising from 1 (a later scenario continues an earlier
  * one), as the real stream does.
  *
- * The second half is the editor's maker and the actions on a made layout: "Redesign" in the editor (disabled with the studio's
+ * The second half is the editor's maker and the actions on a made layout: "New designs" in the editor (disabled with the studio's
  * reason, then open), the "Current" card, "Use here" and "Use for campaign" on candidates the studio drew from imported plans, the
  * refusal of the step after an accept (stubbed), Revise (the job and the live event stream are stubbed; the studio's own refusals
  * are not), Remove for real (the studio's in_use refusal, then a removal), and the picker at 2320 wide.
@@ -30,6 +30,7 @@ import {
   SHOTS,
   api,
   check,
+  clearActivity,
   finish,
   openBrowser,
   showAllStandard,
@@ -213,6 +214,8 @@ try {
   )
 
   // ---------------------------------------------------------------- 1. no key: the tile says so (the studio's own list, nothing stubbed)
+  // The notices of jobs that ended while nobody looked stand over the bottom of the page and would catch the presses below.
+  await clearActivity()
   await openStep(SEEDED_ID)
   const radios = page.locator('.bf-tpl-group [role="radio"]')
   const tile = page.locator('#bf-new-layout')
@@ -286,7 +289,7 @@ try {
     "a plan with a key the format does not know is refused with the studio's sentence",
     refusedKey.status === 422 &&
       refusedKey.json.error.details.problems[0] ===
-        'Not valid layout data: the top level has the key "layout", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners.',
+        'Not valid layout data: the top level has the key "layout", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners, angle.',
     JSON.stringify(refusedKey.json).slice(0, 220)
   )
   check(
@@ -744,7 +747,11 @@ try {
   const cards = await page.locator('.lm-card').evaluateAll((els) =>
     els.map((c) => ({
       name: c.querySelector('.lm-name')?.textContent,
-      from: c.querySelector('.lm-from')?.textContent,
+      from: (() => {
+        const f = c.querySelector('.lm-from')?.cloneNode(true)
+        f?.querySelector('.infotip-pop')?.remove()
+        return f?.textContent
+      })(),
       imgs: [...c.querySelectorAll('img')].map((i) => ({ w: i.naturalWidth, src: i.getAttribute('src') })),
       buttons: [...c.querySelectorAll('.lm-actions button')].map((b) => b.textContent.trim())
     }))
@@ -793,14 +800,15 @@ try {
       .slice(0, 5)
   })
   S('nothing in the maker reaches past its edge, including the 32-letter name', fit.length === 0, JSON.stringify(fit))
-  const idea = page.locator('.lm-card').first().locator('.infotip-btn')
+  const idea = page.locator('.lm-card').first().locator('.infotip-btn:not(.infotip-txt)')
   await idea.click()
   S(
     'the layout\'s idea is behind a small "i", by click or key, and Escape closes it',
-    ((await page.locator('.lm-card').first().locator('.infotip-pop').textContent()) ?? '').startsWith(
+    ((await page.locator('.lm-card').first().locator('.infotip-pop').first().textContent()) ?? '').startsWith(
       'The same split window'
     ) &&
-      (await page.keyboard.press('Escape'), await page.locator('.lm-card').first().locator('.infotip-pop').isHidden())
+      (await page.keyboard.press('Escape'),
+      await page.locator('.lm-card').first().locator('.infotip-pop').first().isHidden())
   )
   await shot('candidates')
 
@@ -1031,7 +1039,7 @@ try {
   await shot('editor-list-long-name', { scroll: null, second: false })
   await unstub5()
 
-  // ---------------------------------------------------------------- 7. the maker in the editor: "Redesign" in the Design section
+  // ---------------------------------------------------------------- 7. the maker in the editor: "New designs" in the Design section
   const named = (name) => ({ ...GOOD, name })
   const accept = (id) => A('POST', '/api/layouts/' + id + '/accept')
   const edUrl = (id, fmt = 'social-square') => BASE + '/campaigns/' + id + '/editor/hot-cake-mix/' + fmt + '/en'
@@ -1086,8 +1094,8 @@ try {
   // no key (the studio's own answer): the button is off with the studio's reason, and so is Revise in a made layout's menu
   await openEditor(EDC)
   check(
-    'the editor offers "Redesign" in the section whose title is exactly "Design"',
-    ((await edBtn.textContent()) ?? '').trim() === 'Redesign' &&
+    'the editor offers "New designs" in the section whose title is exactly "Design"',
+    ((await edBtn.textContent()) ?? '').trim() === 'New designs' &&
       (await page
         .locator('.ed-sec-head', { has: page.getByRole('heading', { name: 'Design', exact: true }) })
         .locator('#ed-new-layout')
@@ -1150,8 +1158,8 @@ try {
   await page.keyboard.press('Enter')
   await dlg.waitFor()
   S(
-    'the button opens the maker in a dialog titled "Redesign", and the cursor is in the one line',
-    ((await page.locator('dialog[open] h3').first().textContent()) ?? '') === 'Redesign' &&
+    'the button opens the maker in a dialog titled "New designs", and the cursor is in the one line',
+    ((await page.locator('dialog[open] h3').first().textContent()) ?? '') === 'New designs' &&
       (await page.locator('.ed-maker-box .field input').evaluate((el) => el === document.activeElement))
   )
   S(
@@ -1237,8 +1245,8 @@ try {
     { timeout: 8000 }
   )
   S(
-    'Cancel stops it: the dialog says "Cancelled." and the button is "Redesign" again',
-    jobE.st.cancelled === 1 && ((await edBtn.textContent()) ?? '').trim() === 'Redesign'
+    'Cancel stops it: the dialog says "Cancelled." and the button is "New designs" again',
+    jobE.st.cancelled === 1 && ((await edBtn.textContent()) ?? '').trim() === 'New designs'
   )
   await jobE.off()
   await page.keyboard.press('Escape')
@@ -1345,7 +1353,7 @@ try {
       ).includes('Design changed. Undo history cleared.')
   )
   S(
-    'the focus is back on "Redesign"',
+    'the focus is back on "New designs"',
     await edBtn.evaluate((el) => el === document.activeElement),
     JSON.stringify(await active())
   )
@@ -1355,6 +1363,43 @@ try {
       (await page.locator('.ed-layout[data-template="' + c1.json.id + '"][data-current]').count()) === 1 &&
       (await page.locator('.ed-layout-cell').count()) === (await madeHeld(EDC))
   )
+  // what the dialog is called follows what the maker is doing: the design being revised, or new designs
+  const closeDlg = () => dlg.locator('.ed-maker-head').getByRole('button', { name: 'Close', exact: true }).click()
+  const dlgTitle = async () => ((await page.locator('dialog[open] h3').first().textContent()) ?? '').trim()
+  await page.getByRole('button', { name: 'Revise this design', exact: true }).click()
+  await dlg.waitFor()
+  S(
+    '"Revise this design" opens the maker titled "Revise Harbor Tall"',
+    (await dlgTitle()) === 'Revise Harbor Tall',
+    await dlgTitle()
+  )
+  await closeDlg()
+  await edBtn.click()
+  await dlg.waitFor()
+  S(
+    'then "New designs" opens it asking for new designs: the title is "New designs" and no revision is left',
+    (await dlgTitle()) === 'New designs' && (await dlg.locator('.lm-rev').count()) === 0,
+    await dlgTitle()
+  )
+  await closeDlg()
+  await page.getByRole('button', { name: 'More for Harbor Tall' }).focus()
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.mm-item')
+  await page.keyboard.press('Enter')
+  await dlg.waitFor()
+  S(
+    '"Revise" in the menu of its card opens the maker titled "Revise Harbor Tall"',
+    (await dlgTitle()) === 'Revise Harbor Tall',
+    await dlgTitle()
+  )
+  await dlg.locator('.lm-rev').getByRole('button', { name: 'Cancel', exact: true }).click()
+  await settle(300)
+  S(
+    'and the Cancel of the revision brings the title back to "New designs"',
+    (await dlgTitle()) === 'New designs',
+    await dlgTitle()
+  )
+  await closeDlg()
   await edShot('editor-after-use-here', { wide: true })
 
   // accept ok, next step refused (stubbed): the layout stays accepted, the studio's sentence is shown, nothing else changed
@@ -1539,7 +1584,7 @@ try {
       (await page.locator('.toast', { hasText: 'Design changed' }).count()) === 0
   )
   S(
-    'the dialog closed and the focus is on "Redesign"',
+    'the dialog closed and the focus is on "New designs"',
     !(await dlgOpen()) && (await edBtn.evaluate((el) => el === document.activeElement)),
     JSON.stringify(await active())
   )
@@ -1589,7 +1634,7 @@ try {
     portraitNow.origin.templateId
   )
   S(
-    'the dialog closed, the focus is on "Redesign", the list names the new current layout, and the undo history is cleared',
+    'the dialog closed, the focus is on "New designs", the list names the new current layout, and the undo history is cleared',
     !(await dlgOpen()) &&
       (await edBtn.evaluate((el) => el === document.activeElement)) &&
       (await page.locator('.ed-layout[data-template="' + c5.json.id + '"][data-current]').count()) === 1 &&
@@ -1685,7 +1730,7 @@ try {
     (await page.locator('.toast').allTextContents()).join(' ').includes('Design removed.')
   )
   S(
-    'after the removal the focus is not lost: it is on "Redesign" (the current layout\'s card is a disabled button)',
+    'after the removal the focus is not lost: it is on "New designs" (the current layout\'s card is a disabled button)',
     await page.evaluate(() => {
       const a = document.activeElement
       return (
@@ -1917,6 +1962,12 @@ try {
       (await page.locator('.lm:visible .field input').evaluate((el) => el === document.activeElement)) &&
       (await tile.getAttribute('aria-expanded')) === 'true'
   )
+  const briefHeading = async () => ((await page.locator('.lm:visible .lm-head h4').textContent()) ?? '').trim()
+  S(
+    'the maker\'s heading says "Revise Harbor Split" while it revises that layout',
+    (await briefHeading()) === 'Revise Harbor Split',
+    await briefHeading()
+  )
   const jobW = await stubJob(RV, r1.json.id)
   jobW.set('revising', 'running')
   await page.locator('.lm:visible .field input').fill('Picture on the left')
@@ -1928,10 +1979,24 @@ try {
       JSON.stringify({ count: 1, fromLayoutId: r1.json.id, direction: 'Picture on the left' }),
     JSON.stringify(jobW.st.posted)
   )
+  // After a reload the maker is in no revision mode: a heading that names the design can only have been taken from the running job
+  await openStep(RV)
+  await tile.click()
+  await page.waitForSelector('.lm-slot')
+  S(
+    'after a reload the heading of the running revision names the design it revises, read from the job',
+    (await briefHeading()) === 'Revise Harbor Split' && (await page.locator('.lm-rev').count()) === 0,
+    await briefHeading()
+  )
   await page.getByRole('button', { name: 'Cancel', exact: true }).first().click()
   await page.waitForFunction(() => /Cancelled\./.test(document.querySelector('.lm')?.textContent ?? ''), null, {
     timeout: 8000
   })
+  S(
+    "once the job stops the heading is the tile's own word again",
+    (await briefHeading()) === ((await tile.locator('b').textContent()) ?? '').trim(),
+    await briefHeading()
+  )
   await jobW.off()
   await unstubV()
 
