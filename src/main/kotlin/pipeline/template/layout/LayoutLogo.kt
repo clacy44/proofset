@@ -653,7 +653,7 @@ private fun LayoutBuilder.plateBox(logo: Box, neighbors: List<Box>, product: Box
         right = min(padX, frame.width - logo.x - logo.width),
         bottom = min(padY, frame.height - logo.y - logo.height)
     )
-    val gap = plateWordsGap(min(frame.width, frame.height).toDouble())
+    val gap = plateWordsGap(min(frame.width, frame.height))
 
     for (other in neighbors)
         cutBack(reach, logo, other, max(PLATE_CLEARANCE, gap))

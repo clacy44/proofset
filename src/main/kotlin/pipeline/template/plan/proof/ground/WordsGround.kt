@@ -189,7 +189,7 @@ private fun textWords(layer: Layer.Text, context: RenderContext): LaidWords {
     val lines = metrics.lineWidths.indices
         .filter { metrics.lineWidths[it] > 0.0 }
         // A line on a plate is judged by the plate's own rule (HeadlineAccent.kt), not against the ground behind the plate.
-        .filter { !(it == accentAt && layer.accent?.plate != null) }
+        .filter { !(it == accentAt && layer.accent.plate != null) }
         .flatMap { i ->
             val line = Box(
                 x = lefts[i],

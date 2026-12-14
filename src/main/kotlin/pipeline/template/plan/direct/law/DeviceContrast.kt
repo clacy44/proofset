@@ -102,7 +102,7 @@ internal fun Resolved.contrasted(campaign: DirectionCampaign, notes: MutableList
         val judged = floor != null && (direction.arrangement == Arrangement.SPLIT || rider.kind in paintKinds)
         val own = colors[drawn.color]
 
-        if (!judged || floor == null || own == null || contrastRatio(drawnOver(own, drawn.opacity, groundColor), groundColor) >= floor) {
+        if (!judged || own == null || contrastRatio(drawnOver(own, drawn.opacity, groundColor), groundColor) >= floor) {
             riders += rider
             continue
         }
