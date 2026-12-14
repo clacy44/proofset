@@ -12,6 +12,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+private const val EXIF_MARKER = "Exif"
+
 class SentPictureTest {
     private fun colored(width: Int, height: Int, type: Int = BufferedImage.TYPE_INT_RGB): BufferedImage {
         val image = BufferedImage(width, height, type)
@@ -23,7 +25,7 @@ class SentPictureTest {
         return image
     }
 
-    private fun contains(bytes: ByteArray, text: String): Boolean = String(bytes, Charsets.ISO_8859_1).contains(text)
+    private fun contains(bytes: ByteArray): Boolean = String(bytes, Charsets.ISO_8859_1).contains(EXIF_MARKER)
 
     @Test
     fun `a picture within both limits is sent at its own size`() {
@@ -58,7 +60,7 @@ class SentPictureTest {
 
         assertEquals(0xFF.toByte(), sent[0])
         assertEquals(0xD8.toByte(), sent[1])
-        assertTrue(!contains(sent, "Exif"), "the JPEG carries no Exif block")
+        assertTrue(!contains(sent), "the JPEG carries no Exif block")
         val decoded = assertNotNull(ImageIO.read(ByteArrayInputStream(sent)))
         assertEquals(300, decoded.width)
         assertEquals(200, decoded.height)

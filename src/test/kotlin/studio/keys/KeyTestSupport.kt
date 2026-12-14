@@ -160,7 +160,7 @@ fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatch
 /**
  * A studio over a key store on its own settings file, whose provider factories never build a real client: each records
  * the key it was given in [recorder] and returns a fake. probe is the store's scripted check, and [probed] holds
- * every (provider, key) it was asked about; [lister] is its scripted listing of models (a few made-up names by default,
+ * every (provider, key) it was asked about; lister is its scripted listing of models (a few made-up names by default,
  * and none when null), and [KeyedStudio.listed] holds every (provider, key) it was asked to list. Nothing here reaches a
  * provider.
  */

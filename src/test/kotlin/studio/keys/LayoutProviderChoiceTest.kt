@@ -7,8 +7,6 @@ import io.github.clacy44.creative.pipeline.generate.LayoutWriter
 import io.github.clacy44.creative.pipeline.generate.LookClean
 import io.github.clacy44.creative.pipeline.generate.LookResult
 import io.github.clacy44.creative.pipeline.generate.PromptPicture
-import io.github.clacy44.creative.pipeline.generate.SubjectLocator
-import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig

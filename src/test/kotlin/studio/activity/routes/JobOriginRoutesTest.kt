@@ -15,6 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.io.TempDir
 
 class JobOriginRoutesTest {
@@ -128,7 +130,9 @@ class JobOriginRoutesTest {
 
         val workspace = dir.resolve("workspace")
         assertTrue(Files.isRegularFile(workspace.resolve("activity").resolve("marks.json")))
-        val names = Files.list(workspace.resolve("jobs")).use { files -> files.map { it.fileName.toString() }.toList() }
+        val names = withContext(Dispatchers.IO) {
+            Files.list(workspace.resolve("jobs")).use { files -> files.map { it.fileName.toString() }.toList() }
+        }
         assertEquals(listOf("${job.id}.json"), names)
     }
 }

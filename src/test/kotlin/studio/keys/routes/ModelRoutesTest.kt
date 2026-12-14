@@ -43,6 +43,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
@@ -131,7 +133,8 @@ class ModelRoutesTest {
         assertEquals("gemini-test-2", view.settingOf("GEMINI_LAYOUT_MODEL").str("effective"))
         assertEquals("high", view.settingOf("GEMINI_LAYOUT_THINKING").str("value"))
         assertEquals("file", view.settingOf("GEMINI_LAYOUT_THINKING").str("source"))
-        assertEquals(original + "GEMINI_LAYOUT_MODEL=gemini-test-2\r\nGEMINI_LAYOUT_THINKING=high\r\n", Files.readString(settings))
+        val settingsText = withContext(Dispatchers.IO) { Files.readString(settings) }
+        assertEquals(original + "GEMINI_LAYOUT_MODEL=gemini-test-2\r\nGEMINI_LAYOUT_THINKING=high\r\n", settingsText)
 
         val later = studio.app.providerService.layoutWriterFor()
 
@@ -150,13 +153,14 @@ class ModelRoutesTest {
 
         client.putJson("/api/settings/models", changes("GEMINI_IMAGE_MODEL" to "gemini-pic-9")).ok()
         assertTrue(client.get("/api/providers").bodyAsText().contains("\"id\":\"gemini\",\"available\":true,\"usesReference\":true,\"model\":\"gemini-pic-9\""))
-        assertTrue(Files.readString(settings).contains("GEMINI_IMAGE_MODEL=gemini-pic-9\n"))
+        val written = withContext(Dispatchers.IO) { Files.readString(settings) }
+        assertTrue(written.contains("GEMINI_IMAGE_MODEL=gemini-pic-9\n"))
 
         val reset = client.putJson("/api/settings/models", changes("GEMINI_IMAGE_MODEL" to null)).ok().settingOf("GEMINI_IMAGE_MODEL")
 
         assertEquals("none", reset.str("source"))
         assertEquals(DEFAULT_GEMINI_IMAGE_MODEL, reset.str("effective"))
-        assertEquals("GEMINI_API_KEY=$KEY_ONE\n", Files.readString(settings))
+        assertEquals("GEMINI_API_KEY=$KEY_ONE\n", withContext(Dispatchers.IO) { Files.readString(settings) })
         assertTrue(client.get("/api/providers").bodyAsText().contains("\"model\":\"$DEFAULT_GEMINI_IMAGE_MODEL\""))
         assertEquals("none", client.get("/api/settings/models").ok().settingOf("GEMINI_IMAGE_MODEL").str("source"))
     }

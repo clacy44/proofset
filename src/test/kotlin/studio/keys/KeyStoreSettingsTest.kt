@@ -10,7 +10,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.io.TempDir
 
@@ -39,7 +41,7 @@ class KeyStoreSettingsTest {
 
         assertEquals(
             "# my settings\r\nGEMINI_API_KEY=$KEY_ONE\r\nOTHER = 1\r\nGEMINI_LAYOUT_MODEL=gemini-test-2\r\nGEMINI_LAYOUT_THINKING=high\r\n",
-            Files.readString(file)
+            withContext(Dispatchers.IO) { Files.readString(file) }
         )
         assertEquals("gemini-test-2", store.current()["GEMINI_LAYOUT_MODEL"])
         assertEquals("high", store.current()["GEMINI_LAYOUT_THINKING"])
@@ -53,7 +55,7 @@ class KeyStoreSettingsTest {
 
         store.saveSettings(mapOf("GEMINI_LAYOUT_MODEL" to null))
 
-        assertEquals("A=1\nGEMINI_LAYOUT_THINKING=high\n", Files.readString(file))
+        assertEquals("A=1\nGEMINI_LAYOUT_THINKING=high\n", withContext(Dispatchers.IO) { Files.readString(file) })
         assertNull(store.current()["GEMINI_LAYOUT_MODEL"])
         assertEquals("high", store.current()["GEMINI_LAYOUT_THINKING"])
     }

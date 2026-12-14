@@ -61,6 +61,8 @@ import org.junit.jupiter.api.io.TempDir
 /** The campaign whose product's photograph is a scene, which the studio's own cut-out refuses. */
 private const val SCENE_CAMPAIGN = "summer-refresh"
 
+private const val PAYMENT_REQUIRED = 402
+
 /** A key for the Gemini provider of a test, made up like the Photoroom one. */
 private const val GEMINI_TEST_KEY = "5d2a9f10-c3e7-4b68-8a41-0e7f9b6d2c35"
 
@@ -92,7 +94,7 @@ class PhotoroomSeparationTest {
             PhotoroomReply(200, answerPng(photoSize.first, photoSize.second), delayMs = delayMs)
         }.also { stubs += it }
 
-    private fun refusingStub(status: Int): PhotoroomStub = PhotoroomStub { PhotoroomReply(status) }.also { stubs += it }
+    private fun refusingStub(): PhotoroomStub = PhotoroomStub { PhotoroomReply(PAYMENT_REQUIRED) }.also { stubs += it }
 
     private fun sceneAppOf(
         stub: PhotoroomStub,
@@ -250,7 +252,7 @@ class PhotoroomSeparationTest {
 
     @Test
     fun `a refusal of Photoroom fails the job with its sentence and changes nothing`() = testApplication {
-        val stub = refusingStub(402)
+        val stub = refusingStub()
         val app = sceneAppOf(stub)
         application { studioModule(app) }
         val before = app.assets.all().size
