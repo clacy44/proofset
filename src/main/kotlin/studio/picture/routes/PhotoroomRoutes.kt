@@ -17,10 +17,13 @@ private const val PHOTOROOM_REFUSAL = "A photograph can be sent to Photoroom onl
 /**
  * The routes that send a photograph to Photoroom, each only when a person asks: cutting one library picture out (POST
  * /api/assets/{assetId}/cutout/photoroom, which makes a new asset and never changes the source file, and is 409 while a send
- * of the same picture is under way) and separating a product's flat photograph in one job (POST
- * /api/campaigns/{campaignId}/products/{productId}/separate/photoroom, which answers 202 with the job to watch). Each sends a
- * photograph to an outside service and may use a paid image, so both sit behind the guard of the key routes ([KeyRouteGuard]):
- * every answer is "Cache-Control: no-store", no request has a query string, and a request must come from the studio's own page.
+ * of the same picture is under way), separating a product's flat photograph in one job (POST
+ * /api/campaigns/{campaignId}/products/{productId}/separate/photoroom, which answers 202 with the job to watch) and cutting out
+ * again a product the studio already separated (POST
+ * /api/campaigns/{campaignId}/products/{productId}/separate/photoroom/again, which skips the studio's own attempt, replaces both
+ * layers in one save and answers 202 with the job to watch). Each sends a photograph to an outside service and may use a paid
+ * image, so all three sit behind the guard of the key routes ([KeyRouteGuard]): every answer is "Cache-Control: no-store", no
+ * request has a query string, and a request must come from the studio's own page.
  */
 fun Route.photoroomRoutes(app: StudioApp) {
     route("/assets/{assetId}/cutout/photoroom") {
@@ -39,6 +42,16 @@ fun Route.photoroomRoutes(app: StudioApp) {
 
         post {
             val job = app.photoroomSeparation.start(call.slug("campaignId"), call.slug("productId"))
+
+            call.respond(HttpStatusCode.Accepted, JobStarted(job.id))
+        }
+    }
+
+    route("/campaigns/{campaignId}/products/{productId}/separate/photoroom/again") {
+        install(KeyRouteGuard) { refusal = PHOTOROOM_REFUSAL }
+
+        post {
+            val job = app.photoroomSeparation.start(call.slug("campaignId"), call.slug("productId"), again = true)
 
             call.respond(HttpStatusCode.Accepted, JobStarted(job.id))
         }

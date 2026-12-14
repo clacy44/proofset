@@ -27,6 +27,8 @@ const purposeOf = (job: Job): GeneratePurpose => {
   return p === 'product' || p === 'background' ? p : 'hero'
 }
 
+const isCutOutAgain = (job: Job): boolean => job.kind === 'separate' && job.request.again === true
+
 const isRevision = (job: Job): boolean =>
   job.kind === 'designLayout' && typeof job.request.fromLayoutId === 'string' && job.request.fromLayoutId.length > 0
 
@@ -58,7 +60,7 @@ export function runningWord(item: ActivityItem): string {
     case 'deliver':
       return 'Delivering'
     case 'separate':
-      return 'Separating the product'
+      return isCutOutAgain(job) ? 'Cutting the product out again' : 'Separating the product'
     case 'generateHero': {
       const purpose = purposeOf(job)
       return purpose === 'product'
@@ -84,7 +86,7 @@ function kindNoun(job: Job): string {
     case 'deliver':
       return 'Delivery'
     case 'separate':
-      return 'Separation'
+      return isCutOutAgain(job) ? 'Cut-out' : 'Separation'
     case 'generateHero':
       return capitalized(PURPOSE_NOUNS[purposeOf(job)].many)
   }
@@ -112,7 +114,7 @@ export function titleOf(item: ActivityItem): string {
     case 'deliver':
       return 'Delivered'
     case 'separate':
-      return 'Product separated'
+      return isCutOutAgain(job) ? 'Product cut out again' : 'Product separated'
   }
 }
 

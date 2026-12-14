@@ -39,8 +39,11 @@ internal const val STUDIO_CUT_SENTENCE = "Proofset cut the product out itself; n
 /** The start of the stage that sets the two layers. */
 internal const val LAYERS_START_SENTENCE = "Setting the product picture and the backdrop."
 
-/** The event that says the layers are set and the creatives are being made again. */
+/** The event that says the layers are set and the creatives that use them were made again. */
 internal const val LAYERS_SET_SENTENCE = "The product picture and the backdrop are set; the creatives are made again with them."
+
+/** The event that says the layers are set when no creative was made again: the brief is not complete, or no creative exists yet. */
+internal const val LAYERS_SET_ONLY_SENTENCE = "The product picture and the backdrop are set."
 
 /** The start of the backdrop stage. */
 internal const val BACKDROP_START_SENTENCE = "Making the backdrop."
@@ -79,8 +82,7 @@ internal fun photoroomAnsweredSentence(ms: Long) = "Photoroom answered in $ms ms
 internal fun drawnSentence(label: String) = "$label drew the backdrop from the photograph, with the product taken away."
 
 /** The end of the backdrop stage when [label] cannot take a photograph. */
-internal fun descriptionOnlySentence(label: String) =
-    "$label makes pictures from a description only and cannot take the photograph, so the backdrop is a plain color for now."
+internal fun descriptionOnlySentence(label: String) = "$label makes pictures from a description only and cannot take the photograph, so the backdrop is a plain color for now."
 
 /** The warning when [label] could not draw the backdrop, for the [reason] it gave. */
 internal fun drawFailedSentence(label: String, reason: String): String {

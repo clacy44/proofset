@@ -8,7 +8,7 @@ import { documentCount } from './generateModel'
 export type SplitResult =
   | { kind: 'refused'; productId: string; message: string }
   | { kind: 'failed'; productId: string; message: string }
-  | { kind: 'done'; productId: string; creatives: number | undefined; line?: string }
+  | { kind: 'done'; productId: string; creatives: number | undefined; line?: string; title?: string }
 
 /**
  * Splitting a product's flat picture into a product picture and a backdrop, the call the editor makes. One split runs at a time, so a second press

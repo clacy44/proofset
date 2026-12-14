@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cutOutWithPhotoroom, separateWithPhotoroom } from './photoroom'
+import { cutOutAgainWithPhotoroom, cutOutWithPhotoroom, separateWithPhotoroom } from './photoroom'
 import { ApiError } from './http'
 import { json, stubFetch } from './testing'
 
@@ -26,8 +26,26 @@ describe('the Photoroom requests', () => {
     expect(calls[0]!.init.body).toBeUndefined()
   })
 
+  it('sends one POST with no body to cut a separated product out again, and answers the job', async () => {
+    const calls = stubFetch(() => json(202, { jobId: 'job_abcdefghijkl' }))
+    expect(await cutOutAgainWithPhotoroom('c', 'p')).toEqual({ jobId: 'job_abcdefghijkl' })
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.url).toBe('/api/campaigns/c/products/p/separate/photoroom/again')
+    expect(calls[0]!.init.method).toBe('POST')
+    expect(calls[0]!.init.body).toBeUndefined()
+    expect((calls[0]!.init.headers as Record<string, string>)['X-Studio-Request']).toBe('1')
+  })
+
   it('keeps the codes of the refusals, whatever the status says', async () => {
-    const codes = ['already_separating', 'stand_in', 'already_cut_out', 'photoroom_limit', 'photoroom_failed']
+    const codes = [
+      'already_separating',
+      'not_separate',
+      'not_studio_cut',
+      'stand_in',
+      'already_cut_out',
+      'photoroom_limit',
+      'photoroom_failed'
+    ]
     for (const code of codes) {
       stubFetch(() =>
         json(code === 'photoroom_failed' ? 502 : 409, { error: { code, message: 'Said by the studio.' } })

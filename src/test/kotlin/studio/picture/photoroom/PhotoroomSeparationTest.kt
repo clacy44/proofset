@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.photoroom.PHOTOROOM_KEY_SETTING
+import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomCall
 import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomReply
 import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomStub
 import io.github.clacy44.creative.studio.GOLDEN
@@ -13,21 +14,28 @@ import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.model.AssetStatus
+import io.github.clacy44.creative.studio.asset.model.CutoutFacts
 import io.github.clacy44.creative.studio.asset.model.Provenance
 import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.assertError
+import io.github.clacy44.creative.studio.campaign.model.ProductMedia
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
+import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.studio.keys.CapturedLogs
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.picture.cutout.EDGE_LOST
 import io.github.clacy44.creative.studio.picture.cutout.NOT_PLAIN
 import io.github.clacy44.creative.studio.picture.cutout.cappedBottlePng
 import io.github.clacy44.creative.studio.pngBytes
+import io.github.clacy44.creative.studio.reviewOf
+import io.github.clacy44.creative.studio.approvalOf
 import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.production.awaitJob
+import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.production.field
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
@@ -51,6 +59,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -64,6 +73,12 @@ import org.junit.jupiter.api.io.TempDir
 private const val SCENE_CAMPAIGN = "summer-refresh"
 
 private const val PAYMENT_REQUIRED = 402
+
+/** The product of the first campaign whose photograph the studio cuts out itself. */
+private const val CAKE_PRODUCT = "hot-cake-mix"
+
+/** The creative of the cake product that the tests of the rebuild look at. */
+private const val CAKE_CREATIVE = "hot-cake-mix/social-square/en"
 
 /** A key for the Gemini provider of a test, made up like the Photoroom one. */
 private const val GEMINI_TEST_KEY = "5d2a9f10-c3e7-4b68-8a41-0e7f9b6d2c35"
@@ -118,6 +133,56 @@ class PhotoroomSeparationTest {
 
     private suspend fun HttpClient.separate(campaignId: String, productId: String): HttpResponse =
         post("/api/campaigns/$campaignId/products/$productId/separate/photoroom")
+
+    private suspend fun HttpClient.again(campaignId: String, productId: String): HttpResponse =
+        post("/api/campaigns/$campaignId/products/$productId/separate/photoroom/again")
+
+    /** Starts the cut-out again of the cake product, which the studio separated first. */
+    private suspend fun HttpClient.startAgain(): String {
+        val response = again(GOLDEN, CAKE_PRODUCT)
+        assertEquals(HttpStatusCode.Accepted, response.status, response.bodyAsText())
+
+        return response.bodyAsText().obj().getValue("jobId").jsonPrimitive.content
+    }
+
+    /** Separates the cake product with the studio's own route, which sends nothing anywhere; the media it saved. */
+    private suspend fun HttpClient.separateByStudio(app: StudioApp): ProductMedia {
+        val response = post("/api/campaigns/$GOLDEN/products/$CAKE_PRODUCT/separate")
+        assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+
+        return app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT)
+    }
+
+    /** A studio whose cake product is one photograph again, and whose Photoroom stub answers for that photograph's size. */
+    private fun cakeAppOf(
+        stub: PhotoroomStub,
+        settings: Map<String, String> = photoroomOnly,
+        make: (GeneratorName) -> ImageGenerator = { FakeGenerator(id = it.flag) }
+    ): StudioApp {
+        val app = photoroomApp(dir, stub, settings, make, examples = examplesFolder)
+        app.unsplit()
+        photoSize = app.sizeOf(cakeHeroOf(app))
+
+        return app
+    }
+
+    private fun cakeHeroOf(app: StudioApp): Asset {
+        val media = app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT)
+
+        return app.assets.require(media.heroAssetId!!)
+    }
+
+    /** Sets the cake product's pictures to two other assets, as a person would while a job works; the media it set. */
+    private fun plantCakePictures(app: StudioApp): ProductMedia {
+        val campaign = app.campaigns.require(GOLDEN)
+        val media = campaign.media.getValue(CAKE_PRODUCT)
+        val taken = setOf(media.heroAssetId, media.productAssetId, media.backdropAssetId)
+        val planted = app.assets.all().filter { it.id !in taken }.take(2).map { it.id }
+        val moved = media.copy(productAssetId = planted[0], backdropAssetId = planted[1])
+        app.campaigns.write(campaign.copy(media = campaign.media + (CAKE_PRODUCT to moved)))
+
+        return moved
+    }
 
     private suspend fun HttpClient.startScene(): String {
         val response = separate(SCENE_CAMPAIGN, SCENE_PRODUCT)
@@ -423,10 +488,7 @@ class PhotoroomSeparationTest {
         val job = app.awaitJob(client.startScene())
 
         assertEquals(JobStatus.FAILED, job.status)
-        assertEquals(
-            "Photoroom cut the picture out, but the studio could not save the cut-out, so it was not kept. The request used one Photoroom image.",
-            job.error
-        )
+        assertEquals("Photoroom cut the picture out, but the studio could not save the cut-out, so it was not kept. The request used one Photoroom image.", job.error)
         assertEquals(1, stub.received.size)
         assertEquals(before, app.assets.all().size)
         assertFalse(logs.text.contains("the disk said no"), "the text of the failure is not logged")
@@ -650,6 +712,402 @@ class PhotoroomSeparationTest {
             "The creative brief is not complete yet, so the backdrop is a plain color for now.",
             job.events.first { it.type == "stageFinished" && it.stage == "backdrop" }.message
         )
+    }
+
+    @Test
+    fun `nothing is sent until a person asks to cut a separated photograph out again, and then one picture is sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        val hero = cakeHeroOf(app)
+        val studioMade = client.separateByStudio(app)
+        val before = app.campaigns.require(GOLDEN)
+
+        assertEquals(0, stub.received.size, "the studio's own separation sends nothing")
+        val job = app.awaitJob(client.startAgain())
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals("photoroom", job.result("cutBy"))
+        assertEquals(1, stub.received.size)
+        assertNull(job.result("reused"))
+        assertTrue(job.events.none { it.stage == "cutout" }, "the studio does not try its own cut-out again")
+        val media = app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT)
+        val cutout = app.assets.require(media.productAssetId!!)
+        assertEquals("photoroom", cutout.provenance.provider)
+        assertEquals(listOf(hero.id), cutout.provenance.derivedFrom)
+        assertEquals(job.result("productAssetId"), media.productAssetId)
+        assertEquals("plain", job.result("backdrop"))
+        assertEquals(job.result("backdropAssetId"), media.backdropAssetId)
+        assertEquals("plain-backdrop.png", app.assets.require(media.backdropAssetId!!).file.name)
+        assertEquals(hero.id, media.heroAssetId)
+        assertTrue(studioMade.productAssetId != media.productAssetId && studioMade.backdropAssetId != media.backdropAssetId)
+        assertEquals(AssetStatus.ACTIVE, app.assets.require(studioMade.productAssetId!!).status)
+        assertEquals(AssetStatus.ACTIVE, app.assets.require(studioMade.backdropAssetId!!).status)
+        assertEquals(before.revision + 1, app.campaigns.require(GOLDEN).revision)
+    }
+
+    @Test
+    fun `a second request while the first one runs sends nothing, and the picture is sent once`() = testApplication {
+        val stub = stubOf(delayMs = 700)
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        client.separateByStudio(app)
+
+        val first = client.startAgain()
+
+        while (stub.received.isEmpty())
+            delay(10.milliseconds)
+
+        val refused = assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "already_separating")
+        val job = app.awaitJob(first)
+
+        assertEquals(ALREADY_SEPARATING_SENTENCE, refused.getValue("message").jsonPrimitive.content)
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(1, stub.received.size)
+    }
+
+    @Test
+    fun `a cut-out kept when the save failed is used by the next request, and nothing is sent again`() = testApplication {
+        lateinit var app: StudioApp
+        val planting = AtomicBoolean(true)
+        val stub = stubOf { if (planting.get()) plantCakePictures(app) }
+        app = cakeAppOf(stub)
+        application { studioModule(app) }
+        val studioMade = client.separateByStudio(app)
+
+        val first = app.awaitJob(client.startAgain())
+
+        assertEquals(JobStatus.FAILED, first.status)
+        assertEquals(PICTURES_CHANGED_SENTENCE, first.error)
+        val kept = app.assets.all().single { it.kind == AssetKind.CUTOUT && it.provenance.provider == "photoroom" }
+        planting.set(false)
+        app.campaigns.write(app.campaigns.require(GOLDEN).let { it.copy(media = it.media + (CAKE_PRODUCT to studioMade)) })
+
+        val second = app.awaitJob(client.startAgain())
+
+        assertEquals(JobStatus.SUCCEEDED, second.status, second.error)
+        assertEquals(1, stub.received.size)
+        assertEquals("true", second.result("reused"))
+        assertEquals(kept.id, second.result("productAssetId"))
+        assertEquals(kept.id, app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT).productAssetId)
+        assertTrue(second.events.none { it.type == "providerCall" }, "nothing was sent, so no call is reported")
+        assertEquals(1, app.assets.all().count { it.kind == AssetKind.CUTOUT && it.provenance.provider == "photoroom" })
+    }
+
+    @Test
+    fun `a request to cut out again is refused with nothing sent when the product is not separated by the studio`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+
+        val notSeparate = assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "not_separate")
+        assertEquals(NOT_SEPARATE_SENTENCE, notSeparate.getValue("message").jsonPrimitive.content)
+        assertError(client.again(GOLDEN, "no-such-product"), HttpStatusCode.NotFound, "not_found")
+        assertError(client.again("no-such-campaign", CAKE_PRODUCT), HttpStatusCode.NotFound, "not_found")
+        client.separateByStudio(app)
+        val job = app.awaitJob(client.startAgain())
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(1, stub.received.size)
+
+        val notStudio = assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "not_studio_cut")
+        assertEquals(NOT_STUDIO_CUT_SENTENCE, notStudio.getValue("message").jsonPrimitive.content)
+        assertError(client.separate(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "already_separate")
+        assertEquals(1, stub.received.size)
+    }
+
+    @Test
+    fun `a generated photograph is not cut out again, and nothing is sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        val studioMade = client.separateByStudio(app)
+        val hero = cakeHeroOf(app)
+        app.assets.modify(hero.id) { it.copy(provenance = it.provenance.copy(origin = AssetOrigin.GENERATED)) }
+
+        val refused = assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "generated_photograph")
+
+        assertEquals(GENERATED_PHOTOGRAPH_SENTENCE, refused.getValue("message").jsonPrimitive.content)
+        assertEquals(emptyList(), app.jobRunner.active(GOLDEN))
+        assertEquals(0, stub.received.size)
+        assertEquals(studioMade, app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT))
+    }
+
+    @Test
+    fun `a request to cut out again without a key is refused before a job is queued, and nothing is sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub, emptyMap())
+        application { studioModule(app) }
+        client.separateByStudio(app)
+
+        assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "provider_unavailable")
+
+        assertEquals(emptyList(), app.jobRunner.active(GOLDEN))
+        assertEquals(0, stub.received.size)
+    }
+
+    @Test
+    fun `a picture that is not the studio's cut of the photograph is refused with nothing sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        val studioMade = client.separateByStudio(app)
+        val moved = plantCakePictures(app)
+        assertTrue(moved.productAssetId != studioMade.productAssetId)
+
+        assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "not_studio_cut")
+
+        assertEquals(emptyList(), app.jobRunner.active(GOLDEN))
+        assertEquals(0, stub.received.size)
+    }
+
+    @Test
+    fun `cutting out again with a picture provider draws the new backdrop, and the studio's plate stays`() = testApplication {
+        val drawer = FakeGenerator(id = "gemini", usesReference = true)
+        val stub = stubOf()
+        val app = cakeAppOf(stub, photoroomAndGemini) { if (it == GeneratorName.GEMINI) drawer else FakeGenerator(id = it.flag) }
+        application { studioModule(app) }
+        val studioMade = client.separateByStudio(app)
+
+        val job = app.awaitJob(client.startAgain())
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals("generated", job.result("backdrop"))
+        assertEquals("gemini", job.result("backdropBy"))
+        assertEquals(listOf(true), drawer.references.toList())
+        val media = app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT)
+        assertEquals(job.result("backdropAssetId"), media.backdropAssetId)
+        assertTrue(media.backdropAssetId != studioMade.backdropAssetId, "the studio's plate is not the backdrop any more")
+        assertEquals(AssetOrigin.GENERATED, app.assets.require(media.backdropAssetId!!).provenance.origin)
+        assertEquals(AssetStatus.ACTIVE, app.assets.require(studioMade.backdropAssetId!!).status)
+    }
+
+    @Test
+    fun `a refusal of Photoroom when cutting out again leaves both studio pictures as they were and makes nothing`() = testApplication {
+        val stub = refusingStub()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        val studioMade = client.separateByStudio(app)
+        val saved = app.campaigns.require(GOLDEN)
+        val assetCount = app.assets.all().size
+
+        val job = app.awaitJob(client.startAgain())
+
+        assertEquals(JobStatus.FAILED, job.status)
+        assertEquals("Photoroom says this account has no images left, so nothing was cut out. An error uses no Photoroom image.", job.error)
+        assertEquals(1, stub.received.size)
+        assertEquals(assetCount, app.assets.all().size)
+        assertEquals(saved, app.campaigns.require(GOLDEN))
+        assertEquals(studioMade, app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT))
+    }
+
+    @Test
+    fun `pictures that changed while the request waited are not sent, and the job says nothing was sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        client.separateByStudio(app)
+        val release = CompletableDeferred<Unit>()
+        val blockers = (0 until 2).map { app.jobRunner.submit(JobKind.PRODUCE, "block$it", buildJsonObject {}) { release.await(); null } }
+
+        val jobId = client.startAgain()
+        val moved = plantCakePictures(app)
+        release.complete(Unit)
+        blockers.forEach { app.awaitJob(it.id) }
+        val job = app.awaitJob(jobId)
+
+        assertEquals(JobStatus.FAILED, job.status)
+        assertEquals(PICTURES_CHANGED_EARLY_SENTENCE, job.error)
+        assertEquals(0, stub.received.size)
+        assertEquals(moved, app.campaigns.require(GOLDEN).media.getValue(CAKE_PRODUCT))
+    }
+
+    private fun separationWith(app: StudioApp, stub: PhotoroomStub, sending: MutableSet<String>): PhotoroomSeparation =
+        PhotoroomSeparation(
+            campaigns = app.campaigns,
+            assets = app.assets,
+            jobRunner = app.jobRunner,
+            providerService = app.providerService,
+            heroGeneration = app.heroGeneration,
+            photoroom = PhotoroomCutout(app.assets, app.providerService, PhotoroomCall(stub.segmentUrl, 5.seconds), sending),
+            renderContexts = app.renderContexts,
+            hooks = app.hooks,
+            locks = app.workspace,
+            assetUsage = app.assetUsage
+        )
+
+    /** A cut-out that Photoroom made from [hero] in an earlier send, as the library keeps it. */
+    private fun keptCutOutOf(app: StudioApp, hero: Asset): Asset = app.assets.create(
+        AssetDraft(
+            "A kept cut-out",
+            AssetKind.CUTOUT,
+            hero.brandId,
+            hero.campaignId,
+            hero.productId,
+            fileName = "kept.png",
+            cutout = CutoutFacts(canvasWidth = 100, canvasHeight = 100, x = 0, y = 0)
+        ),
+        inspectImage(answerPng(40, 40)),
+        Provenance(origin = AssetOrigin.DERIVED, derivedFrom = listOf(hero.id), provider = "photoroom", createdAt = nowIso())
+    )
+
+    /** A set of the pictures being sent whose first add finds that a send of the picture saved its cut-out and let go. */
+    private fun guardThatFindsKept(app: StudioApp, hero: Asset, planted: MutableList<Asset>): MutableSet<String> {
+        val inner = ConcurrentHashMap.newKeySet<String>()
+
+        return object : MutableSet<String> by inner {
+            override fun add(element: String): Boolean {
+                if (planted.isEmpty())
+                    planted += keptCutOutOf(app, hero)
+
+                return inner.add(element)
+            }
+        }
+    }
+
+    @Test
+    fun `a cut-out saved just before the guard is taken is used by a cut-out again, and nothing is sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        client.separateByStudio(app)
+        val planted = mutableListOf<Asset>()
+        val separation = separationWith(app, stub, guardThatFindsKept(app, cakeHeroOf(app), planted))
+
+        val job = app.awaitJob(separation.start(GOLDEN, CAKE_PRODUCT, again = true).id)
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals("true", job.result("reused"))
+        assertEquals(planted.single().id, job.result("productAssetId"))
+        assertEquals(0, stub.received.size)
+        assertTrue(job.events.none { it.type == "providerCall" }, "nothing was sent, so no call is reported")
+        assertEquals(REUSED_SENTENCE, job.events.first { it.type == "stageFinished" && it.stage == "photoroom" }.message)
+    }
+
+    @Test
+    fun `a cut-out saved just before the guard is taken is used by the first separation too, and nothing is sent`() = testApplication {
+        val stub = stubOf()
+        val app = sceneAppOf(stub)
+        application { studioModule(app) }
+        val planted = mutableListOf<Asset>()
+        val separation = separationWith(app, stub, guardThatFindsKept(app, heroOf(app), planted))
+
+        val job = app.awaitJob(separation.start(SCENE_CAMPAIGN, SCENE_PRODUCT).id)
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals("true", job.result("reused"))
+        assertEquals(planted.single().id, job.result("productAssetId"))
+        assertEquals(0, stub.received.size)
+        assertTrue(job.events.none { it.type == "providerCall" })
+    }
+
+    @Test
+    fun `the first separation says the creatives were made again only when they were`() =
+        testApplication {
+            val stub = stubOf()
+            val app = cakeAppOf(stub)
+            application { studioModule(app) }
+
+            client.builtCreative()
+
+            val rebuilt = app.awaitJob(client.separate(GOLDEN, CAKE_PRODUCT).bodyAsText().obj().getValue("jobId").jsonPrimitive.content)
+
+            assertEquals(JobStatus.SUCCEEDED, rebuilt.status, rebuilt.error)
+            assertEquals(LAYERS_SET_SENTENCE, rebuilt.events.first { it.type == "stageFinished" && it.stage == "layers" }.message)
+
+            app.unsplit()
+            val campaign = app.campaigns.require(GOLDEN)
+            app.campaigns.write(campaign.copy(brief = campaign.brief.copy(message = "")))
+
+            val left = app.awaitJob(client.separate(GOLDEN, CAKE_PRODUCT).bodyAsText().obj().getValue("jobId").jsonPrimitive.content)
+
+            assertEquals(JobStatus.SUCCEEDED, left.status, left.error)
+            assertEquals(LAYERS_SET_ONLY_SENTENCE, left.events.first { it.type == "stageFinished" && it.stage == "layers" }.message)
+        }
+
+    /** Builds the creative of the cake product that the tests look at, and answers its key. */
+    private suspend fun HttpClient.builtCreative(): DocKey {
+        val key = DocKey.parse(CAKE_CREATIVE)!!
+        assertEquals(HttpStatusCode.OK, build(GOLDEN, listOf(key.toString())).status)
+
+        return key
+    }
+
+    private fun StudioApp.approveCreative(key: DocKey) {
+        reviews.writeReview(GOLDEN, key, reviewOf(GOLDEN, key, Status.PASS))
+        reviews.approve(GOLDEN, approvalOf(GOLDEN, key))
+    }
+
+    @Test
+    fun `a cut-out again with a complete brief makes the creatives again, and the approval stops counting`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        client.separateByStudio(app)
+        val key = client.builtCreative()
+        val before = app.documents.read(GOLDEN, key)!!
+        app.approveCreative(key)
+        assertEquals(1, app.campaignViews.counts(app.campaigns.require(GOLDEN)).approved, "control: the creative is approved")
+
+        val job = app.awaitJob(client.startAgain())
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(before.revision + 1, app.documents.read(GOLDEN, key)!!.revision)
+        assertEquals(0, app.campaignViews.counts(app.campaigns.require(GOLDEN)).approved)
+        assertEquals(LAYERS_SET_SENTENCE, job.events.first { it.type == "stageFinished" && it.stage == "layers" }.message)
+    }
+
+    @Test
+    fun `a cut-out again with a brief that is not complete leaves the creatives and their approval alone`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        client.separateByStudio(app)
+        val key = client.builtCreative()
+        val before = app.documents.read(GOLDEN, key)!!
+        app.approveCreative(key)
+        val campaign = app.campaigns.require(GOLDEN)
+        app.campaigns.write(campaign.copy(brief = campaign.brief.copy(message = "")))
+
+        val job = app.awaitJob(client.startAgain())
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(before.revision, app.documents.read(GOLDEN, key)!!.revision)
+        assertEquals(1, app.campaignViews.counts(app.campaigns.require(GOLDEN)).approved)
+        assertEquals(LAYERS_SET_ONLY_SENTENCE, job.events.first { it.type == "stageFinished" && it.stage == "layers" }.message)
+    }
+
+    @Test
+    fun `a stand-in photograph is refused on the cut-out again route with nothing sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        client.separateByStudio(app)
+        app.assets.modify(cakeHeroOf(app).id) { it.copy(provenance = it.provenance.copy(placeholder = true)) }
+
+        val refused = assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "stand_in")
+
+        assertEquals(PHOTOROOM_STAND_IN_SENTENCE, refused.getValue("message").jsonPrimitive.content)
+        assertEquals(emptyList(), app.jobRunner.active(GOLDEN))
+        assertEquals(0, stub.received.size)
+    }
+
+    @Test
+    fun `a product with no photograph is refused on the cut-out again route, and nothing was sent`() = testApplication {
+        val stub = stubOf()
+        val app = cakeAppOf(stub)
+        application { studioModule(app) }
+        client.separateByStudio(app)
+        val campaign = app.campaigns.require(GOLDEN)
+        val media = campaign.media.getValue(CAKE_PRODUCT).copy(heroAssetId = null)
+        app.campaigns.write(campaign.copy(media = campaign.media + (CAKE_PRODUCT to media)))
+
+        val refused = assertError(client.again(GOLDEN, CAKE_PRODUCT), HttpStatusCode.Conflict, "no_hero")
+
+        assertEquals(
+            "This product has no photograph to separate yet. Nothing was sent to Photoroom.",
+            refused.getValue("message").jsonPrimitive.content
+        )
+        assertEquals(0, stub.received.size)
     }
 
     @Test

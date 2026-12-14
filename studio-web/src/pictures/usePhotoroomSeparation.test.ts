@@ -58,6 +58,40 @@ describe('starting a separation with Photoroom', () => {
   })
 })
 
+describe('cutting a separated product out again with Photoroom', () => {
+  it('sends one POST to the again route and tells the screen the job', async () => {
+    const calls = stubFetch(() => json(202, { jobId: 'job_abcdefghijkl' }))
+    const { told, it } = sink()
+    await separationStarter('c1', it)('p1', true)
+    expect(calls.map((c) => [c.init.method, c.url])).toEqual([
+      ['POST', '/api/campaigns/c1/products/p1/separate/photoroom/again']
+    ])
+    expect(told).toEqual(['starting p1', 'started p1 job_abcdefghijkl', 'starting undefined'])
+  })
+
+  it('sends nothing for a second request while the first is on its way', async () => {
+    const calls = stubFetch(() => json(202, { jobId: 'job_abcdefghijkl' }))
+    const start = separationStarter('c1', sink().it)
+    await Promise.all([start('p1', true), start('p1', true), start('p2', true), start('p1')])
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.url).toBe('/api/campaigns/c1/products/p1/separate/photoroom/again')
+  })
+
+  it('gives the studio sentence of a refusal, and sends nothing else', async () => {
+    const calls = stubFetch(() =>
+      json(409, { error: { code: 'not_studio_cut', message: 'The product picture is not the cut-out Proofset made.' } })
+    )
+    const { told, it } = sink()
+    await separationStarter('c1', it)('p1', true)
+    expect(told).toEqual([
+      'starting p1',
+      'failed p1 The product picture is not the cut-out Proofset made.',
+      'starting undefined'
+    ])
+    expect(calls).toHaveLength(1)
+  })
+})
+
 describe('the notice of a separation that succeeded', () => {
   const result = { productAssetId: 'ast_p', backdropAssetId: 'ast_b', cutBy: 'photoroom', backdrop: 'plain' }
   const finished = (over: object) =>
@@ -72,6 +106,24 @@ describe('the notice of a separation that succeeded', () => {
       line: 'Cut out by Photoroom. The backdrop is a plain color for now.'
     })
     expect(calls.map((c) => c.url)).toEqual(['/api/assets/ast_p/usage'])
+  })
+
+  it('has the title of a cut-out again only when the job was one', async () => {
+    stubFetch(() => json(200, []))
+    expect(await separatedNotice(finished({}))).not.toHaveProperty('title')
+    expect(await separatedNotice(finished({ request: { productId: 'p1', again: true } }))).toMatchObject({
+      title: 'Cut out again with Photoroom'
+    })
+  })
+
+  it('says a kept cut-out was used, and that nothing was sent', async () => {
+    stubFetch(() => json(200, []))
+    const done = await separatedNotice(
+      finished({ request: { productId: 'p1', again: true }, result: { ...result, reused: true } })
+    )
+    expect(done?.line).toBe(
+      "Photoroom's earlier cut-out of this photograph is used, so nothing was sent to Photoroom and no Photoroom image was used. The backdrop is a plain color for now."
+    )
   })
 
   it('still says it when the usage cannot be read', async () => {

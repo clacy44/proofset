@@ -479,7 +479,8 @@ class StudioApp(
         photoroom = photoroomCutout,
         renderContexts = renderContexts,
         hooks = hooks,
-        locks = workspace
+        locks = workspace,
+        assetUsage = assetUsage
     )
 
     /** The checks and writes of a brand kit save. */

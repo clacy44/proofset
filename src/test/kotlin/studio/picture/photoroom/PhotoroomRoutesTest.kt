@@ -309,10 +309,7 @@ class PhotoroomRoutesTest {
 
         val error = assertError(client.post("/api/assets/${scene.id}/cutout/photoroom"), HttpStatusCode.BadGateway, "photoroom_failed")
 
-        assertEquals(
-            "Photoroom cut the picture out, but the studio could not save the cut-out, so it was not kept. The request used one Photoroom image.",
-            error.getValue("message").jsonPrimitive.content
-        )
+        assertEquals("Photoroom cut the picture out, but the studio could not save the cut-out, so it was not kept. The request used one Photoroom image.", error.getValue("message").jsonPrimitive.content)
         assertEquals(1, stub.received.size)
         assertEquals(before, app.assets.all().size)
         assertFalse(logs.text.contains("the disk said no"), "the text of the failure is not logged")
@@ -320,7 +317,7 @@ class PhotoroomRoutesTest {
     }
 
     @Test
-    fun `both Photoroom routes refuse a request that another page could have made, and send nothing`() = testApplication {
+    fun `every Photoroom route refuses a request that another page could have made, and send nothing`() = testApplication {
         val stub = cutting()
         val app = photoroomApp(dir, stub)
         val scene = app.photographOf()
@@ -328,7 +325,8 @@ class PhotoroomRoutesTest {
         application { studioModule(app) }
         val urls = listOf(
             "/api/assets/${scene.id}/cutout/photoroom",
-            "/api/campaigns/$SCENE_CAMPAIGN/products/${scene.productId}/separate/photoroom"
+            "/api/campaigns/$SCENE_CAMPAIGN/products/${scene.productId}/separate/photoroom",
+            "/api/campaigns/$SCENE_CAMPAIGN/products/${scene.productId}/separate/photoroom/again"
         )
         val before = app.assets.all().size
 
@@ -373,6 +371,14 @@ class PhotoroomRoutesTest {
         assertEquals(HttpStatusCode.Accepted, separate.status, separate.bodyAsText())
         assertEquals("no-store", separate.headers[HttpHeaders.CacheControl])
         app.jobRunner.active(SCENE_CAMPAIGN).forEach { app.awaitJob(it.id) }
+
+        val again = client.post("/api/campaigns/$SCENE_CAMPAIGN/products/${scene.productId}/separate/photoroom/again") {
+            header(HttpHeaders.Origin, "http://localhost")
+            header("Sec-Fetch-Site", "same-origin")
+        }
+
+        assertError(again, HttpStatusCode.Conflict, "not_studio_cut")
+        assertEquals("no-store", again.headers[HttpHeaders.CacheControl])
     }
 
     @Test

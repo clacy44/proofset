@@ -85,6 +85,18 @@ describe('the title, the action and the sentence of an ended job', () => {
     expect(actionOf(row({ ...failed('It broke.'), kind: 'separate' }))).toBe('Open')
     expect(titleOf(row({ status: 'cancelled' as const, kind: 'separate' }))).toBe('Separation cancelled')
   })
+  it('tells a cut-out again from a first separation by the flag of the job', () => {
+    const again = { kind: 'separate' as const, request: { productId: 'p1', again: true } }
+    const word = (job: object) => runningWord(mkItem({ job }))
+    expect(word(again)).toBe('Cutting the product out again')
+    expect(titleOf(row(done({ ...again, result: { cutBy: 'photoroom' } })))).toBe('Product cut out again')
+    expect(titleOf(row({ ...failed('It broke.'), ...again }))).toBe('Cut-out stopped')
+    expect(titleOf(row({ status: 'cancelled' as const, ...again }))).toBe('Cut-out cancelled')
+    expect(word({ kind: 'separate', request: { productId: 'p1', again: false } })).toBe('Separating the product')
+    expect(titleOf(row({ ...failed('It broke.'), kind: 'separate', request: { productId: 'p1' } }))).toBe(
+      'Separation stopped'
+    )
+  })
   it('names an export', () => {
     const item = row(done({ kind: 'export' }))
     expect(titleOf(item)).toBe('Export ready')

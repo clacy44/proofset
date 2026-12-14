@@ -55,11 +55,10 @@ private const val FITTING_MARGIN = 0.95
 class PhotoroomCutout(
     private val assets: AssetStore,
     private val providerService: ProviderService,
-    private val call: PhotoroomCall
+    private val call: PhotoroomCall,
+    /** The ids of the pictures that are being sent to Photoroom now; a test may pass its own to watch the guard. */
+    internal val sending: MutableSet<String> = ConcurrentHashMap.newKeySet()
 ) {
-
-    /** The ids of the pictures that are being sent to Photoroom now. */
-    private val sending: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /**
      * Runs [block], which sends [source] to Photoroom and saves what comes back, unless a send of the same picture is under way

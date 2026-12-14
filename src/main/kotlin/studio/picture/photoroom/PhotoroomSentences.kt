@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.generate.photoroom.PHOTOROOM_CALL_TIM
 import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomAnswer
 import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomOutcome
 import io.github.clacy44.creative.studio.picture.cutout.MaskProblem
+import io.github.clacy44.creative.studio.picture.cutout.NO_PHOTOGRAPH
 
 /** 409 stand_in: a stand-in pattern is not a photograph, so it is not sent. */
 const val PHOTOROOM_STAND_IN_SENTENCE = "This picture is a stand-in pattern, not a photograph, so it is not sent to Photoroom."
@@ -19,6 +20,18 @@ const val PHOTOROOM_ALREADY_CUTTING_SENTENCE = "A cut-out of this picture is alr
 
 /** 409 already_separating: a job of this product is already running. */
 const val ALREADY_SEPARATING_SENTENCE = "This product is already being separated."
+
+/** 409 not_separate: a cut-out cannot be made again for a product that has no product picture and backdrop of the studio's yet. */
+const val NOT_SEPARATE_SENTENCE = "This product has no cut-out and backdrop of Proofset's yet, so there is nothing to cut out again. Nothing was sent to Photoroom."
+
+/** 409 not_studio_cut: the product picture is not the cut-out the studio made from the product's photograph. */
+const val NOT_STUDIO_CUT_SENTENCE = "The product picture is not the cut-out Proofset made from this photograph, so it is not cut out again. Nothing was sent to Photoroom."
+
+/** 409 no_hero on the again route: the product has no photograph, and nothing was sent. */
+internal const val NO_PHOTOGRAPH_AGAIN_SENTENCE = "$NO_PHOTOGRAPH Nothing was sent to Photoroom."
+
+/** 409 generated_photograph: a generated photograph is not cut out again with Photoroom. */
+const val GENERATED_PHOTOGRAPH_SENTENCE = "This photograph was generated, so it is not cut out again with Photoroom; generate the product picture again instead. Nothing was sent to Photoroom."
 
 /** What the end of every sentence about a refusal says: Photoroom charges nothing for an error. */
 private const val NO_IMAGE_USED = "An error uses no Photoroom image."

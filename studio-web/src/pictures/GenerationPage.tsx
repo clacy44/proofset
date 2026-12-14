@@ -48,9 +48,10 @@ import {
 } from './heroModel'
 import { HeroSheet } from './HeroSheet'
 import { JobProgress } from '../jobs/JobProgress'
+import { PhotoroomAgain } from './PhotoroomAgain'
 import { PhotoroomSeparateButton, PhotoroomSeparateLine } from './PhotoroomSeparate'
 import { ProductPieces } from './ProductPieces'
-import { PHOTOROOM_WORDS, separateStartable } from './photoroomModel'
+import { cutOutAgainOffered, PHOTOROOM_WORDS, separateStartable, separationTitles } from './photoroomModel'
 import { usePhotoroom, type PhotoroomReadiness } from './usePhotoroom'
 import { separatedNotice, separating, usePhotoroomSeparation, type PhotoroomSeparation } from './usePhotoroomSeparation'
 import { useSplit, type SplitResult } from './useSplit'
@@ -275,12 +276,12 @@ function ProductBlock({
 }: ProductBlockProps) {
   const set = pictureSetOf(media)
   const reference = useAssetsById([media?.referenceAssetId]).get(media?.referenceAssetId ?? '')
-  const assets = useAssetsById([
-    media?.productAssetId,
-    media?.backdropAssetId,
-    set === 'flat' ? media?.heroAssetId : undefined
-  ])
+  const assets = useAssetsById([media?.productAssetId, media?.backdropAssetId, media?.heroAssetId])
   const flat = set === 'flat' ? assets.get(media?.heroAssetId ?? '') : undefined
+  const hero = assets.get(media?.heroAssetId ?? '')
+  const again =
+    set === 'layers' &&
+    cutOutAgainOffered(media, assets.get(media?.productAssetId ?? '') ?? undefined, hero ?? undefined)
   const layers = layersLine(media)
   const mine = split?.productId === productId ? split : undefined
   const standIn = !!flat && isStandIn(flat)
@@ -324,7 +325,7 @@ function ProductBlock({
         {layers ? <span className="pb-layers">{layers}</span> : null}
       </header>
       {mine?.kind === 'done' && set === 'layers' ? (
-        <Notice tone="note" icon="check" title={SPLIT_DONE_TITLE}>
+        <Notice tone="note" icon="check" title={mine.title ?? SPLIT_DONE_TITLE}>
           {[mine.line, reviewAgainLine(mine.creatives)].filter(Boolean).join(' ')}
         </Notice>
       ) : null}
@@ -389,8 +390,7 @@ function ProductBlock({
               <JobProgress
                 key={card.jobId}
                 jobId={card.jobId}
-                title={PHOTOROOM_WORDS.separatingPrefix + name}
-                endedTitle={PHOTOROOM_WORDS.separated}
+                {...separationTitles(card.again, name)}
                 cancellable={false}
                 variant="card"
                 onFinished={(job) => onSeparated(productId, job)}
@@ -443,6 +443,34 @@ function ProductBlock({
           <span className="pb-join" aria-hidden="true" />
         </div>
       )}
+      {again ? (
+        <PhotoroomAgain
+          state={photoroom.state}
+          read={photoroom.read}
+          backdropBy={photoroom.backdropBy}
+          briefProblems={briefProblems}
+          busy={starting}
+          disabled={photoroomBusy}
+          onClick={() => separation.start(productId, true)}
+          onRetry={photoroom.retry}
+        />
+      ) : null}
+      {set === 'layers' && card ? (
+        <JobProgress
+          key={card.jobId}
+          jobId={card.jobId}
+          {...separationTitles(card.again, name)}
+          cancellable={false}
+          variant="card"
+          onFinished={(job) => onSeparated(productId, job)}
+          onDismiss={() => separation.dismiss(productId)}
+        />
+      ) : null}
+      {set === 'layers' && startError ? (
+        <Notice tone="hold" title={PHOTOROOM_WORDS.notCutAgain}>
+          {startError}
+        </Notice>
+      ) : null}
     </section>
   )
 }

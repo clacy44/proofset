@@ -836,6 +836,8 @@ export type ApiErrorCode =
   | 'photoroom_failed'
   | 'no_hero'
   | 'not_separate'
+  | 'not_studio_cut'
+  | 'generated_photograph'
   | 'provider_unavailable'
   | 'layout_limit'
   | 'layout_refused'

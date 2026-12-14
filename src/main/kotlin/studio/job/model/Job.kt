@@ -16,7 +16,7 @@ data class Job(
     val finishedAt: String? = null,
     val events: List<JobEvent> = emptyList(),
     // GENERATE_HERO {"assetIds"}; PRODUCE {"runId","built","failed"}; EXPORT {"exportId"}; DELIVER {"delivered","held"};
-    // SEPARATE {"productAssetId","backdropAssetId","cutBy","backdrop","backdropBy"?}
+    // SEPARATE {"productAssetId","backdropAssetId","cutBy","backdrop","backdropBy"?,"reused"?}
     val result: JsonObject? = null,
     val error: String? = null
 )

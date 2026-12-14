@@ -1,8 +1,9 @@
 /**
  * The studio API: Photoroom, the outside service that removes a photograph's background. A photograph leaves this computer
- * only through the two requests here, each sent on one click. Cutting one picture out sends that picture to Photoroom as asked,
+ * only through the three requests here, each sent on one click. Cutting one picture out sends that picture to Photoroom as asked,
  * with no cut-out of the studio's own tried first; separating a product's photograph tries the studio's own cut-out first and
- * sends the photograph to Photoroom only when the studio refuses.
+ * sends the photograph to Photoroom only when the studio refuses; cutting a separated product out again sends the photograph to
+ * Photoroom as asked, with no cut-out of the studio's own tried first.
  */
 import type { Asset, JobStarted } from './types'
 import { type RequestOptions, request, seg } from './http'
@@ -23,6 +24,8 @@ export interface SeparationResult {
   backdrop: 'photo' | 'generated' | 'plain'
   /** The provider that drew the backdrop; present only when it was generated. */
   backdropBy?: string
+  /** Photoroom's cut-out of this photograph from an earlier request was used, so nothing was sent this time. Present only when true. */
+  reused?: boolean
 }
 
 /**
@@ -42,6 +45,20 @@ export const separateWithPhotoroom = (campaignId: string, productId: string, o?:
   request<JobStarted>(
     'POST',
     '/api/campaigns/' + seg(campaignId) + '/products/' + seg(productId) + '/separate/photoroom',
+    undefined,
+    o
+  )
+
+/**
+ * Cuts a separated product out again with Photoroom, in one job: the photograph is sent to Photoroom with no cut-out of the studio's
+ * own tried first, then the backdrop, then both layers replaced in one save; the studio's own pictures stay in the library. A cut-out
+ * Photoroom made earlier from the same photograph is used without sending anything. Answers the job (202). 404 not_found; 409
+ * not_separate, not_studio_cut, generated_photograph, no_hero, provider_unavailable, stand_in or already_separating.
+ */
+export const cutOutAgainWithPhotoroom = (campaignId: string, productId: string, o?: RequestOptions) =>
+  request<JobStarted>(
+    'POST',
+    '/api/campaigns/' + seg(campaignId) + '/products/' + seg(productId) + '/separate/photoroom/again',
     undefined,
     o
   )

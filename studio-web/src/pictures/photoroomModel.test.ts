@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { mkJob } from '../activity/testing'
-import type { ProviderInfo } from '../api/types'
+import type { Asset, JsonObject, Provenance, ProviderInfo } from '../api/types'
 import { GEMINI, OPENAI, PHOTOROOM, saved } from '../settings/testing'
 import {
   backdropDrawer,
+  cutOutAgainOffered,
+  cutOutAgainLine,
+  cutOutAgainStartable,
   cutOutLine,
   destinationsRead,
   PHOTOROOM_WORDS,
@@ -13,7 +16,9 @@ import {
   separateLine,
   separateStartable,
   separationLine,
-  separationResultOf
+  separationResultOf,
+  separationTitles,
+  studioCutOf
 } from './photoroomModel'
 
 const provider = (over: Partial<ProviderInfo>): ProviderInfo => ({
@@ -228,5 +233,230 @@ describe('the separations that run', () => {
       { productId: 'p2', jobId: 's2' }
     ])
     expect(runningSeparations(undefined)).toEqual([])
+  })
+})
+
+describe('the line under Cut out again with Photoroom', () => {
+  const sends = 'Sends this photograph from this computer to Photoroom and uses one image of the Photoroom account.'
+  const replaced = "Proofset's cut-out and backdrop are replaced"
+  const kept = 'The old cut-out and backdrop stay in the library'
+  const creatives = ', and the creatives are made again and need review again.'
+
+  it('says what is sent, who draws the new backdrop, and what stays, in three sentences', () => {
+    expect(cutOutAgainLine('ready', 'Gemini', 'known')).toBe(
+      [
+        sends,
+        replaced + ', and the photograph goes on to Gemini to draw the backdrop without the product.',
+        kept + creatives
+      ].join(' ')
+    )
+  })
+
+  it('says the backdrop is a plain color when the brief is not complete, whatever provider is set up', () => {
+    expect(cutOutAgainLine('ready', 'Gemini', 'known', 2)).toBe(
+      [
+        sends,
+        replaced + '; the backdrop is then a plain color, because the creative brief is not complete yet.',
+        kept + '.'
+      ].join(' ')
+    )
+  })
+
+  it('says the backdrop is a plain color when no provider takes a photograph', () => {
+    expect(cutOutAgainLine('ready', undefined, 'known')).toBe(
+      [sends, replaced + '; the backdrop is then a plain color.', kept + creatives].join(' ')
+    )
+  })
+
+  it('has nothing to say when no key is saved, and keeps the usual words for the other states', () => {
+    expect(cutOutAgainLine('notSetUp', 'Gemini', 'known')).toBeUndefined()
+    expect(cutOutAgainLine('notSetUp', undefined, 'reading')).toBeUndefined()
+    expect(cutOutAgainLine('unusable', 'Gemini', 'known')).toBe(PHOTOROOM_WORDS.unusable)
+    expect(cutOutAgainLine('unusable', undefined, 'failed')).toBe(PHOTOROOM_WORDS.unusable)
+    expect(cutOutAgainLine('ready', 'Gemini', 'reading')).toBe(PHOTOROOM_WORDS.keysNotRead)
+    expect(cutOutAgainLine('ready', undefined, 'failed')).toBe(PHOTOROOM_WORDS.keysNotReadable)
+  })
+
+  it('can be pressed only with a usable key and every place the photograph goes read', () => {
+    expect(cutOutAgainStartable('ready', 'known')).toBe(true)
+    expect(cutOutAgainStartable('ready', 'reading')).toBe(false)
+    expect(cutOutAgainStartable('ready', 'failed')).toBe(false)
+    expect(cutOutAgainStartable('unknown', 'known')).toBe(false)
+    expect(cutOutAgainStartable('unusable', 'known')).toBe(false)
+    expect(cutOutAgainStartable('notSetUp', 'known')).toBe(false)
+  })
+
+  it('names the button and the titles of its job', () => {
+    expect(PHOTOROOM_WORDS.cutOutAgain).toBe('Cut out again with Photoroom')
+    expect(PHOTOROOM_WORDS.cutOutAgainPrefix + 'Pancake mix').toBe('Cutting out again Pancake mix')
+    expect(PHOTOROOM_WORDS.cutOutAgainDone).toBe('Cut out again with Photoroom')
+    expect(PHOTOROOM_WORDS.notCutAgain).toBe('Not cut out again')
+  })
+})
+
+describe('whether a product picture is the studio cut-out of the photograph', () => {
+  const stamp = '2026-01-01T00:00:00Z'
+  const made = (id: string, over: Partial<Asset>): Asset =>
+    ({
+      id,
+      name: id,
+      kind: 'cutout',
+      cutout: { canvasWidth: 10, canvasHeight: 10, x: 0, y: 0, ground: '#336699', pieces: 1 },
+      provenance: { origin: 'derived', derivedFrom: [], placeholder: false, createdAt: stamp },
+      ...over
+    }) as Asset
+  const uploaded = made('ast_photo', {
+    kind: 'hero',
+    cutout: undefined,
+    provenance: { origin: 'uploaded', derivedFrom: [], placeholder: false, createdAt: stamp }
+  })
+  const drawn = made('ast_drawn', {
+    kind: 'hero',
+    cutout: undefined,
+    provenance: {
+      origin: 'generated',
+      derivedFrom: ['ast_ref'],
+      prompt: 'A bottle.',
+      provider: 'gemini',
+      placeholder: false,
+      createdAt: stamp
+    }
+  })
+
+  it('is true for the studio cut-out of an uploaded photograph', () => {
+    const cut = made('ast_cut', {
+      provenance: { origin: 'derived', derivedFrom: ['ast_photo'], placeholder: false, createdAt: stamp }
+    })
+    expect(studioCutOf(cut, uploaded)).toBe(true)
+  })
+
+  it('is true for the studio cut-out of a generated photograph, which keeps its provenance', () => {
+    const cut = made('ast_cut', { provenance: { ...drawn.provenance, note: 'Background removed.' } })
+    expect(studioCutOf(cut, drawn)).toBe(true)
+  })
+
+  it('is false for a cut-out of Photoroom, which took no ground off', () => {
+    const noGround = { canvasWidth: 10, canvasHeight: 10, x: 0, y: 0, pieces: 1 }
+    const photoroom: Provenance = {
+      origin: 'derived',
+      derivedFrom: ['ast_photo'],
+      provider: 'photoroom',
+      placeholder: false,
+      createdAt: stamp
+    }
+    expect(studioCutOf(made('ast_cut', { provenance: photoroom, cutout: noGround }), uploaded)).toBe(false)
+    expect(studioCutOf(made('ast_cut', { provenance: drawn.provenance, cutout: noGround }), drawn)).toBe(false)
+  })
+
+  it('is false for a picture that is no cut-out, a cut of another photograph, a cut of a cut-out, or when something is not loaded', () => {
+    const cut = made('ast_cut', {
+      provenance: { origin: 'derived', derivedFrom: ['ast_photo'], placeholder: false, createdAt: stamp }
+    })
+    const aloneOfDrawn = made('ast_alone', { kind: 'hero', provenance: drawn.provenance })
+    expect(studioCutOf(aloneOfDrawn, drawn)).toBe(false)
+    expect(studioCutOf(cut, made('ast_other', { kind: 'hero', provenance: uploaded.provenance }))).toBe(false)
+    const largest = made('ast_largest', {
+      provenance: { origin: 'derived', derivedFrom: ['ast_cut'], placeholder: false, createdAt: stamp }
+    })
+    expect(studioCutOf(largest, uploaded)).toBe(false)
+    expect(studioCutOf(undefined, uploaded)).toBe(false)
+    expect(studioCutOf(cut, undefined)).toBe(false)
+  })
+})
+
+describe('what a separation that used a kept cut-out says', () => {
+  const made = { productAssetId: 'ast_p', backdropAssetId: 'ast_b' }
+
+  it('reads reused from the result only when it is true', () => {
+    const result = { ...made, cutBy: 'photoroom', backdrop: 'plain' }
+    expect(separationResultOf({ ...result, reused: true })).toEqual({ ...result, reused: true })
+    expect(separationResultOf({ ...result, reused: false })).toEqual(result)
+    expect(separationResultOf({ ...result, reused: 'yes' })).toEqual(result)
+  })
+
+  it('says nothing was sent to Photoroom and no Photoroom image was used', () => {
+    expect(separationLine({ ...made, cutBy: 'photoroom', backdrop: 'plain', reused: true })).toBe(
+      "Photoroom's earlier cut-out of this photograph is used, so nothing was sent to Photoroom and no Photoroom image was used. The backdrop is a plain color for now."
+    )
+  })
+
+  it('still says who drew the backdrop, because that provider was sent the photograph', () => {
+    const line = separationLine({
+      ...made,
+      cutBy: 'photoroom',
+      backdrop: 'generated',
+      backdropBy: 'gemini',
+      reused: true
+    })
+    expect(line).toBe(
+      "Photoroom's earlier cut-out of this photograph is used, so nothing was sent to Photoroom and no Photoroom image was used. Gemini drew the backdrop."
+    )
+  })
+})
+
+describe('whether Cut out again with Photoroom is offered', () => {
+  const stamp = '2026-01-01T00:00:00Z'
+  const asset = (id: string, over: Partial<Asset>): Asset =>
+    ({
+      id,
+      name: id,
+      kind: 'hero',
+      provenance: { origin: 'uploaded', derivedFrom: [], placeholder: false, createdAt: stamp },
+      ...over
+    }) as Asset
+  const photo = asset('ast_photo', {})
+  const cut = asset('ast_cut', {
+    kind: 'cutout',
+    cutout: { canvasWidth: 10, canvasHeight: 10, x: 0, y: 0, ground: '#336699', pieces: 1 },
+    provenance: { origin: 'derived', derivedFrom: ['ast_photo'], placeholder: false, createdAt: stamp }
+  })
+  const both = { heroAssetId: 'ast_photo', productAssetId: 'ast_cut', backdropAssetId: 'ast_plate' }
+
+  it('is offered for the studio cut-out of an uploaded photograph with both pictures set', () => {
+    expect(cutOutAgainOffered(both, cut, photo)).toBe(true)
+  })
+
+  it('is not offered while the product has no backdrop, or no product picture', () => {
+    expect(cutOutAgainOffered({ ...both, backdropAssetId: undefined }, cut, photo)).toBe(false)
+    expect(cutOutAgainOffered({ ...both, productAssetId: undefined }, cut, photo)).toBe(false)
+    expect(cutOutAgainOffered(undefined, cut, photo)).toBe(false)
+  })
+
+  it('is not offered for a generated photograph, even when its cut-out looks like the studio cut', () => {
+    const drawn = asset('ast_drawn', {
+      provenance: { origin: 'generated', derivedFrom: [], prompt: 'A bottle.', placeholder: false, createdAt: stamp }
+    })
+    const ofDrawn = { ...cut, provenance: { ...drawn.provenance, note: 'Background removed.' } }
+    expect(studioCutOf(ofDrawn, drawn)).toBe(true)
+    expect(cutOutAgainOffered({ ...both, heroAssetId: 'ast_drawn' }, ofDrawn, drawn)).toBe(false)
+  })
+
+  it('is not offered for a stand-in, for a picture that is not loaded, or for another picture than the studio cut', () => {
+    const standIn = asset('ast_photo', { provenance: { ...photo.provenance, placeholder: true } })
+    expect(cutOutAgainOffered(both, cut, standIn)).toBe(false)
+    expect(cutOutAgainOffered(both, undefined, photo)).toBe(false)
+    expect(cutOutAgainOffered(both, cut, undefined)).toBe(false)
+    expect(cutOutAgainOffered(both, { ...cut, cutout: undefined }, photo)).toBe(false)
+  })
+})
+
+describe('the separations that run say which of them cut a product out again', () => {
+  it('carries the flag of the job, and nothing for any other job', () => {
+    const job = (id: string, request: JsonObject) => mkJob({ id, kind: 'separate', status: 'running', request })
+    expect(runningSeparations([job('j1', { productId: 'p1', again: true }), job('j2', { productId: 'p2' })])).toEqual([
+      { productId: 'p1', jobId: 'j1', again: true },
+      { productId: 'p2', jobId: 'j2' }
+    ])
+  })
+})
+
+describe('the titles of a separation card', () => {
+  it('follow the job: a cut-out again has its own, any other job the usual ones', () => {
+    expect(separationTitles(true, 'Pancake mix')).toEqual({
+      title: 'Cutting out again Pancake mix',
+      endedTitle: 'Cut out again with Photoroom'
+    })
+    expect(separationTitles(false, 'Pancake mix')).toEqual({ title: 'Separating Pancake mix', endedTitle: 'Separated' })
+    expect(separationTitles(undefined, 'Pancake mix')).toEqual(separationTitles(false, 'Pancake mix'))
   })
 })

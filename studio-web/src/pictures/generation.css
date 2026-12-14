@@ -284,6 +284,19 @@ button.pw:hover .pw-change {
   justify-content: flex-start;
   margin-top: var(--sp-1);
 }
+/* "Cut out again with Photoroom" under the two wells: a quiet button and one line, as the flat picture's controls are. */
+.pb-again {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-1);
+}
+.pb-again p {
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
 .pw-art-flat img {
   object-fit: contain;
 }
