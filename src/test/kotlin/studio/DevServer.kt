@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.studio
 
 import io.github.clacy44.creative.pipeline.generate.silenceSdkLogs
+import io.github.clacy44.creative.pipeline.render.text.useJniFontLayout
 import io.github.clacy44.creative.studio.workspace.seed.SeedException
 import java.nio.file.Path
 import kotlin.system.exitProcess
@@ -82,6 +83,7 @@ fun startServer(app: StudioApp) {
  * directory and from the environment.
  */
 fun main(args: Array<String>) {
+    useJniFontLayout()
     silenceSdkLogs()
 
     if (args.any { it == "--help" || it == "-h" }) {

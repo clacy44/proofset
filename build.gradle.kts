@@ -58,9 +58,13 @@ val hotspotCompiler = listOf("-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UnlockExp
 // An allocation that has waited for such a thread more than GCLockerRetryAllocationCount times (2 by default) then fails with
 // OutOfMemoryError although a collection would have freed room. The studio draws on several threads at once, so its JVMs keep waiting.
 // From JDK 22 on, G1 pins the region and collects around it, so later versions are given nothing (JDK 25 no longer has the option).
-val gcLockerWait =
-    if (JavaVersion.current() < JavaVersion.VERSION_22) listOf("-XX:+UnlockDiagnosticVMOptions", "-XX:GCLockerRetryAllocationCount=100")
-    else emptyList()
+val gcLockerWaitBefore22 = listOf("-XX:+UnlockDiagnosticVMOptions", "-XX:GCLockerRetryAllocationCount=100")
+val gcLockerWait = if (JavaVersion.current() < JavaVersion.VERSION_22) gcLockerWaitBefore22 else emptyList()
+
+// Since Java 22 the JDK shapes text through HarfBuzz over the foreign-function API, which calls back into the JVM from native code.
+// A collection can unload the class such a call targets, and the next call ends the JVM (JDK-8337753). This option selects the JNI path,
+// which has no such call. Every JVM this build starts to run or test the app gets it, the image's launcher too; the mains set it as well.
+val jniFontLayout = "-Dsun.font.layout.ffm=false"
 
 tasks.jar {
     // Read back by the health route as the studio's version.
@@ -83,6 +87,7 @@ tasks.withType<Test>().configureEach {
     maxHeapSize = "1g"
     jvmArgs(hotspotCompiler)
     jvmArgs(gcLockerWait)
+    jvmArgs(jniFontLayout)
     // No test class depends on another (each makes its own temporary folders), so the classes run in up to four JVMs at once, as many as there are processors:
     // a CI runner with two cores used to get one JVM, which was half of what it could use.
     maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
@@ -93,6 +98,11 @@ tasks.withType<Test>().configureEach {
 
 tasks.test {
     useJUnitPlatform { excludeTags("slow") }
+}
+
+// The application's run tasks (the icon writer below, and any a later change adds) start their JVMs the same way.
+tasks.withType<JavaExec>().configureEach {
+    jvmArgs(jniFontLayout)
 }
 
 val slowTest by tasks.registering(Test::class) {
@@ -182,8 +192,11 @@ val desktopApp by tasks.registering(Sync::class) {
     }
 }
 
+// The Java the application image bundles; the build stops when no JDK of this version is installed.
+val imageJavaVersion = 21
+
 val desktopImage by tasks.registering(Exec::class) {
-    description = "Windows only: packages the application with its own Java runtime into build/desktop/image/Proofset/Proofset.exe."
+    description = "Windows only: packages the application with its own Java $imageJavaVersion runtime into build/desktop/image/Proofset/Proofset.exe."
     group = "desktop"
     dependsOn(desktopApp, desktopIcon)
     val image = desktopDir.map { it.dir("image") }
@@ -191,20 +204,29 @@ val desktopImage by tasks.registering(Exec::class) {
     val icon = desktopDir.map { it.file("proofset.ico") }
     val mainJar = tasks.jar.flatMap { it.archiveFileName }
     val version = project.version.toString()
+    // jpackage bundles the runtime of the JDK it belongs to, so the JDK that builds the image is the one the toolchain finds for Java 21,
+    // whichever JDK runs Gradle (SWT 3.135 is built for Java 21). The image's runtime is always that version, so it always gets the option
+    // that waits for the garbage collector. The provider is read only when the task runs, so that other tasks never look for it.
+    val imageJdk = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(imageJavaVersion) }
     doFirst {
         if (!System.getProperty("os.name").startsWith("Windows")) {
             throw GradleException("desktopImage builds a Windows application and can only run on Windows.")
         }
-        if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
-            throw GradleException("desktopImage needs JDK 21 or later (SWT 3.135 is built for Java 21); this build runs on " + JavaVersion.current() + ".")
+
+        val jdkHome = try {
+            imageJdk.get().metadata.installationPath.asFile
+        } catch (e: Exception) {
+            logger.info("Gradle's toolchain lookup for Java $imageJavaVersion failed", e)
+            throw GradleException("desktopImage bundles Java $imageJavaVersion and Gradle found no Java $imageJavaVersion JDK: install one, or tell Gradle where it is, and run this task again.")
         }
+
         try {
             delete(image)
         } catch (e: Exception) {
             throw GradleException("The old image in ${image.get().asFile} cannot be removed. If Proofset is still running, close it and run this task again.", e)
         }
         commandLine(
-            File(System.getProperty("java.home"), "bin/jpackage").path,
+            File(jdkHome, "bin/jpackage").path,
             "--type", "app-image",
             "--name", "Proofset",
             "--app-version", version,
@@ -215,8 +237,9 @@ val desktopImage by tasks.registering(Exec::class) {
             "--java-options", "-Djava.awt.headless=true",
             "--java-options", "-Xmx2g",
             "--java-options", "-Dswt.library.path=\$APPDIR",
+            "--java-options", jniFontLayout,
             *hotspotCompiler.flatMap { listOf("--java-options", it) }.toTypedArray(),
-            *gcLockerWait.flatMap { listOf("--java-options", it) }.toTypedArray(),
+            *gcLockerWaitBefore22.flatMap { listOf("--java-options", it) }.toTypedArray(),
             "--dest", image.get().asFile.path,
         )
     }
@@ -256,6 +279,7 @@ val devServerScripts by tasks.registering(CreateStartScripts::class) {
     defaultJvmOpts = listOf(
         "-Djava.awt.headless=true",
         "-Xmx2g",
+        jniFontLayout,
         *hotspotCompiler.toTypedArray(),
         *gcLockerWait.toTypedArray(),
         "-Ddev.examples=" + layout.projectDirectory.dir("examples").asFile.invariantSeparatorsPath,

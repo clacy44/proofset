@@ -11,7 +11,8 @@ Download, build requirements, build commands, the data folder, the first start.
 ## Requirements to build
 
 - **Windows, 64-bit.** The window is an SWT shell around Edge WebView2. Older Windows needs the Runtime from Microsoft; the app says so if it cannot start it (`src/main/kotlin/studio/desktop/StudioWindow.kt`).
-- **JDK 21 or newer.** `desktopImage` stops with a message on an older JDK (`build.gradle.kts`: SWT 3.135 needs Java 21). The built app needs no Java.
+- **JDK 21 or newer** to run Gradle. `desktopImage` builds the image with a Java 21 JDK that Gradle's toolchain finds, whichever JDK runs Gradle, so the image always bundles Java 21; with no Java 21 JDK installed it stops with a message (`build.gradle.kts` : `imageJavaVersion`). The built app needs no Java.
+- **Font layout.** The app and every JVM the build starts to run or test the app set `sun.font.layout.ffm=false`, so text is shaped through JNI and not the foreign-function API (`src/main/kotlin/pipeline/render/text/JniFontLayout.kt` : `useJniFontLayout`; `build.gradle.kts` : `jniFontLayout`).
 - **Java 17 bytecode.** Kotlin compiles to Java 17 bytecode against the Java 17 class library (`build.gradle.kts`: `jvmTarget`, `-Xjdk-release`); run and test on Java 21 or newer. Java 17 measures text differently, so headlines break elsewhere and pinned layouts fail (`src/test/kotlin/pipeline/template/layout/LogoFloorTest.kt`).
 - **CI** (`.github/workflows/test.yml`): `./gradlew test devServerInstall` on every push; `./gradlew slowTest` nightly and on demand, in twelve parts, Windows, Temurin 21. CI builds no app image.
 - **Node 20.19 or newer** for the page (`studio-web/package.json`; CI uses 22). Gradle never runs npm; it stops with the commands to run if the page is missing or older than its source.

@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.studio.desktop
 
 import io.github.clacy44.creative.pipeline.generate.silenceSdkLogs
+import io.github.clacy44.creative.pipeline.render.text.useJniFontLayout
 import io.github.clacy44.creative.pipeline.utils.settingsFrom
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
@@ -162,6 +163,7 @@ private fun refuse(message: String, exitCode: Int): Nothing {
 }
 
 fun main(args: Array<String>) {
+    useJniFontLayout()
     silenceSdkLogs()
 
     val parsed = try {

@@ -5,6 +5,7 @@ Known limits of the studio, grouped by area. Each item names the file that holds
 ## Platform and scope
 
 - **Windows only.** SWT window, WebView2, jpackage image (`build.gradle.kts` : `desktopImage` stops elsewhere). Engine and server are plain Kotlin.
+- **Java 21 in the image.** The image bundles Java 21 (the toolchain's, not the JDK that runs Gradle; `build.gradle.kts` : `imageJavaVersion`), and the app turns the foreign-function font layout off (`sun.font.layout.ffm=false`; `build.gradle.kts` : `jniFontLayout`).
 - **No accounts.** One person per machine; the server serves whoever can run a program on it (`src/main/kotlin/studio/api/RequestGuard.kt`).
 - **Eight jobs at most.** The ninth gets 429 `busy` (`src/main/kotlin/studio/job/JobRunner.kt` : `MAX_ACTIVE_JOBS`). A delivery is a job and holds one of the 2 running places while it waits (`maxConcurrent`). Finished exports, jobs and pictures are unlimited.
 - **Storage.** S3 and a local folder only; not Azure Blob Storage or Dropbox.
