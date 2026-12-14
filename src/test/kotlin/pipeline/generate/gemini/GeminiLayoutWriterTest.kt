@@ -159,9 +159,7 @@ class GeminiLayoutWriterTest {
             Json.parseToJsonElement(body).jsonObject.getValue("input").jsonArray.size,
             "each request holds the text and the picture"
         )
-        assertFalse(
-            "schema" in Json.parseToJsonElement(script.bodies[1]).jsonObject.getValue("response_format").jsonObject.keys
-        )
+        assertFalse("schema" in Json.parseToJsonElement(script.bodies[1]).jsonObject.getValue("response_format").jsonObject.keys)
     }
 
     @Test
@@ -544,9 +542,7 @@ class GeminiLayoutWriterTest {
         // Another writer has not had the schema refused.
         val other = Script(reply("{}"))
         write(other)
-        assertTrue(
-            "schema" in Json.parseToJsonElement(other.bodies.single()).jsonObject.getValue("response_format").jsonObject
-        )
+        assertTrue("schema" in Json.parseToJsonElement(other.bodies.single()).jsonObject.getValue("response_format").jsonObject)
     }
 
     private fun withUsage(usage: String, status: String = "completed") =

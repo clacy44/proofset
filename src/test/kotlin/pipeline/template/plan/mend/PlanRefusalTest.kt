@@ -138,9 +138,7 @@ class PlanRefusalTest {
                 .single()
                 .startsWith("Not valid layout data: ")
         )
-        assertTrue(
-            refusal(example.with("type" to JsonPrimitive("glass"))).single().startsWith("Not valid layout data: ")
-        )
+        assertTrue(refusal(example.with("type" to JsonPrimitive("glass"))).single().startsWith("Not valid layout data: "))
         assertTrue(
             refusal(example.inShape("square") { it.with("background" to JsonPrimitive("#FF0000")) })
                 .single()

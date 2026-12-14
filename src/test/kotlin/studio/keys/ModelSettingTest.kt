@@ -76,10 +76,7 @@ class ModelSettingTest {
 
         assertNull(shown.value)
         assertNull(shown.effective)
-        assertEquals(
-            "GEMINI_LAYOUT_THINKING is set to a word that is not low, medium, high or xhigh, so Gemini cannot write designs until an effort is chosen here.",
-            shown.problem
-        )
+        assertEquals("GEMINI_LAYOUT_THINKING is set to a word that is not low, medium, high or xhigh, so Gemini cannot write designs until an effort is chosen here.", shown.problem)
     }
 
     @Test
@@ -88,10 +85,7 @@ class ModelSettingTest {
 
         assertNull(shown.value)
         assertNull(shown.effective)
-        assertEquals(
-            "OPENAI_LAYOUT_MODEL is set to something that is not a model name, so this model is not asked until the name is replaced or reset.",
-            shown.problem
-        )
+        assertEquals("OPENAI_LAYOUT_MODEL is set to something that is not a model name, so this model is not asked until the name is replaced or reset.", shown.problem)
     }
 
     @Test
@@ -100,10 +94,7 @@ class ModelSettingTest {
 
         assertNull(shown.value)
         assertNull(shown.effective)
-        assertEquals(
-            "GEMINI_IMAGE_MODEL is set to something that is not a model name, so this picture model is not used until the name is replaced or reset.",
-            shown.problem
-        )
+        assertEquals("GEMINI_IMAGE_MODEL is set to something that is not a model name, so this picture model is not used until the name is replaced or reset.", shown.problem)
     }
 
     @Test

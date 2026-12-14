@@ -16,9 +16,7 @@ internal fun imageResolution(input: CheckInput): List<CheckOutcome> {
     val pictures = input.shown.filterIsInstance<Layer.Image>()
 
     if (pictures.isEmpty())
-        return listOf(
-            notChecked("image_resolution", "The creative has no picture to measure, so resolution was not checked.")
-        )
+        return listOf(notChecked("image_resolution", "The creative has no picture to measure, so resolution was not checked."))
 
     return pictures
         .flatMap { imageResolutionOf(input, it) }
@@ -41,6 +39,7 @@ private fun imageResolutionOf(input: CheckInput, layer: Layer.Image): List<Check
         ImageFit.COVER -> max(layer.width / iw, layer.height / ih) * layer.crop.zoom.coerceAtLeast(1.0)
         ImageFit.CONTAIN -> min(layer.width / iw, layer.height / ih)
     }
+
     val measured = "${enlargement.format(decimals = 2)}x"
 
     // A picture of one flat color has no detail to lose, so enlarging it never makes it look soft. The picture is scanned

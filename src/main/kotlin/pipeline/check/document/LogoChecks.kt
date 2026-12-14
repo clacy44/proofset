@@ -41,8 +41,7 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
         else CheckOutcome(
             check = "logo_min_size",
             status = Status.WARNING,
-            message = "The logo is ${drawn.height.format()} px tall and should be at least ${limit.format()} px: " +
-                "make it larger.",
+            message = "The logo is ${drawn.height.format()} px tall and should be at least ${limit.format()} px: make it larger.",
             layerId = layer.id,
             measured = "${drawn.height.format()} px",
             limit = "${limit.format()} px"
@@ -108,6 +107,7 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
     var green = 0L
     var blue = 0L
     var count = 0
+
     for (pixel in pixels) {
         if (pixel ushr 24 == 0)
             continue

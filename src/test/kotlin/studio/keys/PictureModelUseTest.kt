@@ -29,8 +29,7 @@ class PictureModelUseTest {
         keys + mapOf(*settings)
     )
 
-    private fun sentenceOf(setting: String) =
-        "The setting $setting is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
+    private fun sentenceOf(setting: String) = "The setting $setting is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
 
     private fun refusal(block: () -> Unit): ApiException {
         val failure = assertFailsWith<ApiException> { block() }
@@ -39,10 +38,7 @@ class PictureModelUseTest {
         return failure
     }
 
-    private val cases = listOf(
-        Triple(GeneratorName.GEMINI, "GEMINI_IMAGE_MODEL", 0),
-        Triple(GeneratorName.OPENAI, "OPENAI_IMAGE_MODEL", 1)
-    )
+    private val cases = listOf(Triple(GeneratorName.GEMINI, "GEMINI_IMAGE_MODEL", 0), Triple(GeneratorName.OPENAI, "OPENAI_IMAGE_MODEL", 1))
 
     @Test
     fun `a picture model that is not a model name is refused where the generator is made, for both providers`() {

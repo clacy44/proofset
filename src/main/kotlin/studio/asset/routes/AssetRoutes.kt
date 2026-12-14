@@ -219,9 +219,7 @@ fun Route.assetRoutes(app: StudioApp) {
                 sort = when (val raw = params["sort"]) {
                     null, "newest" -> AssetSort.NEWEST
                     "name" -> AssetSort.NAME
-                    else -> throw badRequest(
-                        "The \"sort\" parameter must be newest or name, but is \"${raw.take(20)}\"."
-                    )
+                    else -> throw badRequest("The \"sort\" parameter must be newest or name, but is \"${raw.take(20)}\".")
                 },
                 cursor = params["cursor"],
                 limit = limit

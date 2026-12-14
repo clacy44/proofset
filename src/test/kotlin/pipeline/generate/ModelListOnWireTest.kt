@@ -17,10 +17,7 @@ private const val KEY_HEADER = "x-goog-api-key"
  * with the key in the provider's header and nowhere else, no body, and the pages of the provider's own list.
  */
 class ModelListOnWireTest {
-    private val geminiFirst = HttpReply(
-        200,
-        """{"models":[{"name":"models/a","supportedGenerationMethods":["generateContent"],"thinking":true}],"nextPageToken":"t"}"""
-    )
+    private val geminiFirst = HttpReply(200, """{"models":[{"name":"models/a","supportedGenerationMethods":["generateContent"],"thinking":true}],"nextPageToken":"t"}""")
     private val geminiLast = HttpReply(200, """{"models":[{"name":"models/b","supportedGenerationMethods":["embedContent"]}]}""")
     private val openAiList = HttpReply(200, """{"object":"list","data":[{"id":"gpt-x","object":"model","created":1,"owned_by":"o"}]}""")
 

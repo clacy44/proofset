@@ -320,9 +320,7 @@ class SplitMediaTest {
 
         val response = client.putJson(
             "/api/campaigns/$SUMMER",
-            studioJson.encodeToString(
-                UpdateCampaignRequest(current.revision, current.copy(media = current.media + (CITRUS to four)))
-            )
+            studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(media = current.media + (CITRUS to four))))
         )
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         assertEquals(four, app.campaigns.require(SUMMER).media.getValue(CITRUS))
@@ -401,9 +399,7 @@ class SplitMediaTest {
         val hot = campaign.media.getValue(HOT_CAKE_MIX)
         // The photograph stays chosen, as it does after the product is separated: the split is what the creatives show.
         app.campaigns.write(
-            campaign.copy(
-                media = campaign.media + (HOT_CAKE_MIX to hot.copy(productAssetId = cutout.id, backdropAssetId = scene))
-            )
+            campaign.copy(media = campaign.media + (HOT_CAKE_MIX to hot.copy(productAssetId = cutout.id, backdropAssetId = scene)))
         )
         val locator = AskedLocator()
 
@@ -489,9 +485,7 @@ class SplitMediaTest {
 
         // The control: the same product with its split taken away is asked for, once.
         val unsplit = app.campaigns.require(SUMMER)
-        app.campaigns.write(
-            unsplit.copy(media = unsplit.media + (CITRUS to kept.copy(productAssetId = null, backdropAssetId = null)))
-        )
+        app.campaigns.write(unsplit.copy(media = unsplit.media + (CITRUS to kept.copy(productAssetId = null, backdropAssetId = null))))
         val control = app.awaitJob(produce().bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, control.status, control.error)
         assertEquals(1, generator.calls.get(), "a product with no picture at all is asked for")

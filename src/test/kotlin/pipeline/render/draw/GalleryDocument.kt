@@ -625,9 +625,7 @@ internal fun galleryDocument(): CreativeDocument {
         Triple(1790.0, 0.0, "brand:accent"),
         Triple(1850.0, 70.0, "brand:secondary")
     ).forEach { (cx, dy, color) ->
-        layers += shapeLayer(id("member"), ShapeKind.ELLIPSE, cx, y + dy, 140.0, 140.0, solid(color)).copy(
-            groupId = "gallery-group"
-        )
+        layers += shapeLayer(id("member"), ShapeKind.ELLIPSE, cx, y + dy, 140.0, 140.0, solid(color)).copy(groupId = "gallery-group")
     }
     caption(1700.0, y + 250.0, 420.0, "group of 3, group opacity 0.5")
     layers += ctaLayer(

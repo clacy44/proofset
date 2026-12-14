@@ -237,9 +237,7 @@ class LayoutReproofTest {
         assertTrue(found is LayoutLookup.Unreadable)
         assertEquals(staleLayoutProblem(refusal.problems.first()), found.problem)
         assertTrue(
-            found.problem.startsWith(
-                "the design was made by an earlier version of the studio and no longer passes its checks: "
-            ),
+            found.problem.startsWith("the design was made by an earlier version of the studio and no longer passes its checks: "),
             found.problem
         )
         assertTrue(found.problem.endsWith(". Make it again"), found.problem)

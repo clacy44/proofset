@@ -269,9 +269,7 @@ class HeroGenerationTest {
     fun `the placeholder makes one picture however many are asked for, and the candidate says it is a stand-in`() = testApplication {
         val app = providerApp(dir, keys = false) { error("never built") }
         application { studioModule(app) }
-        val job = app.awaitJob(
-            client.start(request(provider = "placeholder", count = 3)).bodyAsText().obj().str("jobId")
-        )
+        val job = app.awaitJob(client.start(request(provider = "placeholder", count = 3)).bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val saved = job.events.filter { it.type == "candidateSaved" }
         assertEquals(1, saved.size)
@@ -329,9 +327,7 @@ class HeroGenerationTest {
         assertError(client.get("/api/campaigns/$GOLDEN/prompt?shape=1:1"), HttpStatusCode.BadRequest, "bad_request")
 
         val job = app.awaitJob(
-            client.start(request(count = 1, extra = ",\"creativePrompt\":\"Only this scene.\"")).bodyAsText().obj().str(
-                "jobId"
-            )
+            client.start(request(count = 1, extra = ",\"creativePrompt\":\"Only this scene.\"")).bodyAsText().obj().str("jobId")
         )
         val prompt = app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!).provenance.prompt!!
         // This provider takes a reference and no photograph is chosen, so the brand's logo goes with the prompt, which
@@ -413,9 +409,7 @@ class HeroGenerationTest {
         )
         val reference = c.media.getValue("hot-cake-mix").referenceAssetId!!
         val job = app.awaitJob(
-            client.start(request(count = 1, extra = ",\"referenceAssetId\":\"$reference\"")).bodyAsText().obj().str(
-                "jobId"
-            )
+            client.start(request(count = 1, extra = ",\"referenceAssetId\":\"$reference\"")).bodyAsText().obj().str("jobId")
         )
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertContentEquals(
@@ -579,9 +573,7 @@ class HeroGenerationTest {
         val app = providerApp(dir, keys = false) { error("never built") }
         application { studioModule(app) }
         val job = app.awaitJob(
-            client.start(request(provider = "placeholder", count = 2, extra = withBackdrop)).bodyAsText().obj().str(
-                "jobId"
-            )
+            client.start(request(provider = "placeholder", count = 2, extra = withBackdrop)).bodyAsText().obj().str("jobId")
         )
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val asset = app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!)
@@ -596,9 +588,7 @@ class HeroGenerationTest {
         val plain = app.awaitJob(client.start(request(count = 1)).bodyAsText().obj().str("jobId"))
         assertFalse(plain.request.containsKey("purpose"), "recorded as it always was: ${plain.request}")
         assertEquals(setOf("productId", "shape", "count", "provider"), plain.request.keys)
-        val explicit = app.awaitJob(
-            client.start(request(count = 1, extra = ",\"purpose\":\"hero\"")).bodyAsText().obj().str("jobId")
-        )
+        val explicit = app.awaitJob(client.start(request(count = 1, extra = ",\"purpose\":\"hero\"")).bodyAsText().obj().str("jobId"))
 
         for (job in listOf(plain, explicit)) {
             assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -636,9 +626,7 @@ class HeroGenerationTest {
 
         for (provider in listOf("openai", "placeholder")) {
             val error = assertError(
-                client.start(
-                    request(provider = provider, extra = "$withBackdrop,\"referenceAssetId\":\"$reference\"")
-                ),
+                client.start(request(provider = provider, extra = "$withBackdrop,\"referenceAssetId\":\"$reference\"")),
                 HttpStatusCode.BadRequest,
                 "bad_request"
             )
@@ -651,9 +639,7 @@ class HeroGenerationTest {
         assertTrue(app.jobs.forCampaign(GOLDEN).isEmpty())
         // A provider that takes a reference makes the backdrop from the photograph: the same setting with the product
         // taken away.
-        val fromPhoto = client.start(
-            request(provider = "gemini", count = 1, extra = "$withBackdrop,\"referenceAssetId\":\"$reference\"")
-        )
+        val fromPhoto = client.start(request(provider = "gemini", count = 1, extra = "$withBackdrop,\"referenceAssetId\":\"$reference\""))
         assertEquals(HttpStatusCode.Accepted, fromPhoto.status, fromPhoto.bodyAsText())
         val job = app.awaitJob(fromPhoto.bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -810,9 +796,7 @@ class HeroGenerationTest {
         application { studioModule(app) }
 
         suspend fun made(shape: String): Asset {
-            val job = app.awaitJob(
-                client.start(request(count = 1, shape = shape, extra = withProduct)).bodyAsText().obj().str("jobId")
-            )
+            val job = app.awaitJob(client.start(request(count = 1, shape = shape, extra = withProduct)).bodyAsText().obj().str("jobId"))
             assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
             return app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!)
         }

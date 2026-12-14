@@ -767,9 +767,7 @@ class PipelineTest {
         assertTrue(
             report.creatives.none { c -> c.outcomes.any { it.check == "missing_image" && it.status != Status.PASS } }
         )
-        val doc = decodeDocument(
-            Files.readString(dir.resolve("output/summer-refresh/${report.creatives.first().document}"))
-        )
+        val doc = decodeDocument(Files.readString(dir.resolve("output/summer-refresh/${report.creatives.first().document}")))
         assertEquals(
             "asset-${report.creatives.first().product}",
             (doc.layers.single { it.id == "hero" } as Layer.Image).asset

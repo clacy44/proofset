@@ -120,9 +120,7 @@ class SystemPromptTest {
         assertTrue("a \"diagonal\" layout with the words on accent in the \"script\" type set in the \"flash-script\" system" in text, text)
         assertEquals(1, Regex("in the \"flash-script\" system").findAll(text).count(), "named once, for the candidate that carries it")
         val plainOthers = pack.map { it.copy(system = null) }
-        assertFalse(
-            "system\"" in planUserPrompt(brief(plainOthers.first(), plainOthers)).substringAfter("The other candidates")
-        )
+        assertFalse("system\"" in planUserPrompt(brief(plainOthers.first(), plainOthers)).substringAfter("The other candidates"))
     }
 
     @Test

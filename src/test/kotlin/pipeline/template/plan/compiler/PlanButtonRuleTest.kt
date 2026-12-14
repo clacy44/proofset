@@ -66,9 +66,7 @@ class PlanButtonRuleTest {
     @Test
     fun `a primary button on an ink ground, for a brand whose primary and ink are one color, is refused with the color it is and what it lies on`() {
         assertEquals(
-            listOf(
-                "square button (Square social 1080x1080): the button is primary, which for this brand is the same color as the ground under it; give the button another color or move it"
-            ),
+            listOf("square button (Square social 1080x1080): the button is primary, which for this brand is the same color as the ground under it; give the button another color or move it"),
             squareButtons(squareOnInk(FillRole.PRIMARY))
         )
     }
@@ -97,9 +95,7 @@ class PlanButtonRuleTest {
             )
         })
         assertEquals(
-            listOf(
-                "square button (Square social 1080x1080): the button is primary, which for this brand is the same color as panel 1 under it; give the button another color or move it"
-            ),
+            listOf("square button (Square social 1080x1080): the button is primary, which for this brand is the same color as panel 1 under it; give the button another color or move it"),
             squareButtons(onPanel)
         )
     }

@@ -335,9 +335,7 @@ class TemplatesTest {
     private fun archWith(change: (ClassLayout) -> ClassLayout): Template {
         val base = builtInTemplate("arch")!!
 
-        return base.copy(
-            layouts = base.layouts + (AspectClass.SQUARE to change(base.layouts.getValue(AspectClass.SQUARE)))
-        )
+        return base.copy(layouts = base.layouts + (AspectClass.SQUARE to change(base.layouts.getValue(AspectClass.SQUARE))))
     }
 
     @Test

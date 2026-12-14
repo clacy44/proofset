@@ -75,9 +75,7 @@ class SystemSpecTest {
         val red = checkNotNull(systemPlan("red-geometric"))
         val plan = red.copy(
             layouts = red.layouts.copy(
-                portrait = red.layouts.portrait.copy(
-                    picture = red.layouts.portrait.picture!!.copy(tone = PictureTone.TINTED)
-                )
+                portrait = red.layouts.portrait.copy(picture = red.layouts.portrait.picture!!.copy(tone = PictureTone.TINTED))
             )
         )
         assertEquals(PictureTone.NONE, systemSpec("mixed", plan).tone)

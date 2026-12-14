@@ -79,9 +79,7 @@ class ThreeLanguagesTest {
             put("formatIds", strings(formats))
             put("provider", "placeholder")
         }
-        val job = app.awaitJob(
-            postJson("/api/campaigns/$summer/produce", body.toString()).bodyAsText().obj().str("jobId")
-        )
+        val job = app.awaitJob(postJson("/api/campaigns/$summer/produce", body.toString()).bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
     }
 

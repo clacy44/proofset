@@ -114,6 +114,7 @@ private class AnnouncingWriter(
     private val inner: LayoutWriter,
     private val onModel: () -> Unit
 ) : LayoutWriter by inner {
+
     override val model: String
         get() {
             onModel()

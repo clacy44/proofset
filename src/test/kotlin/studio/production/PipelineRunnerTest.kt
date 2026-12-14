@@ -248,9 +248,7 @@ class PipelineRunnerTest {
         application { studioModule(app) }
         val c = app.campaigns.require(summer)
         app.campaigns.write(c.copy(copy = c.copy.mapValues { (_, v) -> v.copy(cta = "Free shipping today") }))
-        val job = app.awaitJob(
-            client.produce(summer, "{$twoFormats,\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId")
-        )
+        val job = app.awaitJob(client.produce(summer, "{$twoFormats,\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.FAILED, job.status)
         assertTrue(job.error!!.contains("free", ignoreCase = true) && job.error.contains("stopped"), job.error)
         assertTrue(job.events.any { it.type == "legalFlag" })

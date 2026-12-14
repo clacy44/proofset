@@ -129,9 +129,7 @@ class SceneLocationTest {
             "{\"plan\":" + recordedText("good-split-window") + "}"
         ).bodyAsText().obj().str("id")
 
-        return app.awaitJob(
-            startLayouts(campaign, "{\"count\":1,\"fromLayoutId\":\"$source\",\"direction\":\"another composition\"}")
-        )
+        return app.awaitJob(startLayouts(campaign, "{\"count\":1,\"fromLayoutId\":\"$source\",\"direction\":\"another composition\"}"))
     }
 
     private fun Job.locateCalls() = events("providerCall").filter { it.data?.get("kind")?.jsonPrimitive?.content == "locate" }
@@ -289,9 +287,7 @@ class SceneLocationTest {
         )
         val can = studioJson.parseToJsonElement(
             withContext(Dispatchers.IO) {
-                Files.readString(
-                    app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[0].bytes) + ".json")
-                )
+                Files.readString(app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[0].bytes) + ".json"))
             }
         ).jsonObject
         assertEquals(setOf("outcome", "box", "provider", "model", "date"), can.keys)
@@ -300,9 +296,7 @@ class SceneLocationTest {
         assertEquals("gemini", can.str("provider"))
         val bar = studioJson.parseToJsonElement(
             withContext(Dispatchers.IO) {
-                Files.readString(
-                    app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[1].bytes) + ".json")
-                )
+                Files.readString(app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[1].bytes) + ".json"))
             }
         ).jsonObject
         assertEquals(setOf("outcome", "provider", "model", "date"), bar.keys)

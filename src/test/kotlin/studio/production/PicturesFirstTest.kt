@@ -51,9 +51,7 @@ private class Look(
 
 private fun Produced.look(): Look {
     val block = job.designBlock()
-    val picture = checkNotNull(
-        ((app.layouts.lookup(block.str("templateId")) as LayoutLookup.Found).accepted.plan.layouts.portrait.picture)
-    )
+    val picture = checkNotNull(((app.layouts.lookup(block.str("templateId")) as LayoutLookup.Found).accepted.plan.layouts.portrait.picture))
 
     return Look(
         job.events("layoutRefused").map { Triple(it.number("index"), it.data!!.str("stage"), it.problems()) }.sortedBy { it.first },
@@ -304,9 +302,7 @@ class PicturesFirstTest {
         ).job
         assertEquals(JobStatus.FAILED, flagged.status)
         assertTrue(
-            flagged.error!!.startsWith(
-                "The run was stopped before anything was made: the copy contains prohibited words, "
-            ),
+            flagged.error!!.startsWith("The run was stopped before anything was made: the copy contains prohibited words, "),
             flagged.error
         )
         assertEquals(0, generator.calls.get())

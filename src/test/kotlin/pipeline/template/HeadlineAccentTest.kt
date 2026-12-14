@@ -51,9 +51,7 @@ private fun Template.withAccent(line: AccentLine, ground: String? = null): Templ
         layout.copy(stacks = layout.stacks.map { stack ->
             stack.copy(items = stack.items.map { item ->
                 if (item.slot != "headline") item
-                else item.copy(
-                    style = item.style.copy(accent = AccentSpec(line, candidates, ground ?: groundOf(item.style.color)))
-                )
+                else item.copy(style = item.style.copy(accent = AccentSpec(line, candidates, ground ?: groundOf(item.style.color))))
             })
         })
     }

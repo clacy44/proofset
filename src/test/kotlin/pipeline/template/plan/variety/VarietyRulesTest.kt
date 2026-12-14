@@ -68,9 +68,7 @@ class VarietyRulesTest {
     @Test
     fun `a picture on the right where the stance asks for the left is told, with how to move it`() {
         assertEquals(
-            listOf(
-                "square layout: this candidate's picture is on the left of the words (its position); the answer puts it on the right of the words; put the picture window in the left columns and the text area beside it on the right."
-            ),
+            listOf("square layout: this candidate's picture is on the left of the words (its position); the answer puts it on the right of the words; put the picture window in the left columns and the text area beside it on the right."),
             placeProblems(right, asking(right, PicturePlace.LEFT))
         )
     }
@@ -129,9 +127,7 @@ class VarietyRulesTest {
         val concept = first.copy(motif = PlanMotif.BANDS)
 
         assertEquals(
-            listOf(
-                "square motif: this candidate's motif is bands; the layout has none of its panels; add one of ${wordsOfMotif(PlanMotif.BANDS).joinToString(", ")} where it can cross the picture's edge."
-            ),
+            listOf("square motif: this candidate's motif is bands; the layout has none of its panels; add one of ${wordsOfMotif(PlanMotif.BANDS).joinToString(", ")} where it can cross the picture's edge."),
             motifPresenceProblems(plan, concept)
         )
     }

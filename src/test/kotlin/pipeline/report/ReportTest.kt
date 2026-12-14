@@ -97,9 +97,7 @@ class ReportTest {
     @Test
     fun `report json carries heroFromReference for every creative`() {
         val first = sampleReport().creatives.first()
-        val report = sampleReport().copy(
-            creatives = listOf(first.copy(heroFromReference = true), sampleReport().creatives.last())
-        )
+        val report = sampleReport().copy(creatives = listOf(first.copy(heroFromReference = true), sampleReport().creatives.last()))
         val json = reportJson(report)
         assertEquals(1, Regex("\"heroFromReference\": true").findAll(json).count())
         assertEquals(1, Regex("\"heroFromReference\": false").findAll(json).count())

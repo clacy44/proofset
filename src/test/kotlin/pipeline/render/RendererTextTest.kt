@@ -190,9 +190,7 @@ class RendererTextTest {
 
     @Test
     fun `a derived palette follows D2 when brand_json gives no colors`() {
-        val kit = loadBrandKit(
-            Path.of("examples/larkwell/brand.json")
-        )
+        val kit = loadBrandKit(Path.of("examples/larkwell/brand.json"))
         val plain = BrandKit(
             kit.brand.copy(colors = null, typography = null),
             kit.logo,

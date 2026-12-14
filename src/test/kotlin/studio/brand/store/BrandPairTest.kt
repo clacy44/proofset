@@ -137,9 +137,7 @@ class BrandPairTest {
 
             pause.release.countDown()
             saving.get(30, TimeUnit.SECONDS)
-            assertTrue(
-                viewing.get(30, TimeUnit.SECONDS) in setOf(oldName to before.revision, brand.name to meta.revision)
-            )
+            assertTrue(viewing.get(30, TimeUnit.SECONDS) in setOf(oldName to before.revision, brand.name to meta.revision))
         } finally {
             pause.release.countDown()
             pool.shutdownNow()

@@ -59,9 +59,7 @@ class MessagesTest {
 
     @Test
     fun `an English market with translations for two other languages gives English and both`() {
-        val messages = localizedMessages(
-            brief("en-US", linkedMapOf("es-MX" to "Refresca tu día", "fr-FR" to "Rafraichis ton jour"))
-        )
+        val messages = localizedMessages(brief("en-US", linkedMapOf("es-MX" to "Refresca tu día", "fr-FR" to "Rafraichis ton jour")))
         assertEquals(listOf("en", "es-MX", "fr-FR"), messages.keys.toList())
     }
 

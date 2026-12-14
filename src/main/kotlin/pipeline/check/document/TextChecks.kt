@@ -65,6 +65,7 @@ internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
             return@mapNotNull null
 
         val status = if (offArtboard) Status.BLOCKING else Status.WARNING
+
         val message = if (offArtboard) {
             "The text of ${label(layer)} runs off the artboard: shorten it or make the text smaller."
         } else {
@@ -115,8 +116,7 @@ internal fun copySpacing(input: CheckInput): List<CheckOutcome> {
                 val message = if (overlap) {
                     "${label(lower)} overlaps ${label(upper)}: move them apart, shorten the text or make it smaller."
                 } else {
-                    "${label(lower)} is only ${spacing.gap.format()} px from ${label(upper)}, closer than the " +
-                        "${spacing.needed.format()} px the layout keeps between copy: move them apart."
+                    "${label(lower)} is only ${spacing.gap.format()} px from ${label(upper)}, closer than the ${spacing.needed.format()} px the layout keeps between copy: move them apart."
                 }
 
                 val measured = if (overlap) {
@@ -178,14 +178,13 @@ internal fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome?
 
     val size = m.text?.fontSize ?: return null
 
-    if (behind == null) {
+    if (behind == null)
         return CheckOutcome(
             check = "text_contrast",
             status = Status.WARNING,
             message = "There are no background pixels under ${label(layer)} to measure its contrast against: move it onto the artboard.",
             layerId = layer.id
         )
-    }
 
     val needed = neededContrast(size, weight)
     val ratio = contrastRatio(resolveColor(foreground, tokens), behind)

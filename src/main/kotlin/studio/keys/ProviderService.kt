@@ -285,8 +285,7 @@ class ProviderService(
      * The model that [provider] would write designs with if a request chose it, whether or not [layoutProvider] names it:
      * its setting or its default, when it is [available] and the name can go into a request; null otherwise.
      */
-    fun designModelFor(provider: ProviderKey, available: Boolean): String? =
-        configuredModel(provider).takeIf { available && isModelId(it) }
+    fun designModelFor(provider: ProviderKey, available: Boolean): String? = configuredModel(provider).takeIf { available && isModelId(it) }
 
     /** [designModelFor] with the availability of [provider] read from the provider list, as [layoutModelId] reads it. */
     private fun designModelOf(provider: ProviderKey): String? =
@@ -434,8 +433,7 @@ private fun pictureSettingOf(provider: ProviderKey) =
     if (provider == ProviderKey.OPENAI) OPENAI_IMAGE_MODEL_SETTING else GEMINI_IMAGE_MODEL_SETTING
 
 /** Why a model cannot be used when the setting called [setting] holds what is not a model name; it never quotes the value. */
-private fun notModelNameNote(setting: String) =
-    "The setting $setting is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
+private fun notModelNameNote(setting: String) = "The setting $setting is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
 
 private fun modelSettingOf(provider: ProviderKey) =
     if (provider == ProviderKey.OPENAI) OPENAI_LAYOUT_MODEL_SETTING else LAYOUT_MODEL_SETTING

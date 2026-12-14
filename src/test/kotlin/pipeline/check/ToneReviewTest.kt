@@ -19,9 +19,7 @@ class ToneReviewTest {
         doc(
             480, 320,
             imageLayer("hero", "redblue", 0.0, 0.0, 480.0, 320.0, tone = tone).copy(slot = "hero"),
-            textLayer("headline", "Good mornings", 20.0, 20.0, 160.0, 30.0, 14.0, color = "#FFFFFF").copy(
-                slot = "headline"
-            )
+            textLayer("headline", "Good mornings", 20.0, 20.0, 160.0, 30.0, 14.0, color = "#FFFFFF").copy(slot = "headline")
         ),
         migasolContext(fixtureImages), migasolKit
     ).of("text_contrast").single()

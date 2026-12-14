@@ -142,9 +142,7 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        return PlanResult.Refused(
-            listOf("compile: the plan could not be turned into a template (${e.message ?: e::class.simpleName})")
-        )
+        return PlanResult.Refused(listOf("compile: the plan could not be turned into a template (${e.message ?: e::class.simpleName})"))
     }
 
     val problems = templateProblems(template)

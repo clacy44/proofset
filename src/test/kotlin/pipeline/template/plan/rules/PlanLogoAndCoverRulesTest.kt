@@ -37,9 +37,7 @@ class PlanLogoAndCoverRulesTest {
     fun `a text area that ends in the last row of the bottom logo is refused with the cells the logo takes`() {
         val sentences = logoSentences(problems { it.copy(text = it.text.copy(area = Area(0, 3, 5, 9)), logo = PlanLogo(LogoCorner.BOTTOM_LEFT, LogoSize.LARGE)) })
         assertEquals(
-            listOf(
-                "square text area and logo: the logo reaches the last row of the area, so the words would have no room under it; the bottom left logo at large size takes x 0 to 4 and y 9 to 11; move the area off those cells or down past them, or move the logo"
-            ),
+            listOf("square text area and logo: the logo reaches the last row of the area, so the words would have no room under it; the bottom left logo at large size takes x 0 to 4 and y 9 to 11; move the area off those cells or down past them, or move the logo"),
             sentences
         )
     }
@@ -48,9 +46,7 @@ class PlanLogoAndCoverRulesTest {
     fun `a button area of its own that ends in the last row of the logo is refused, and a button that sits in the text column is not`() {
         val base = problems { it.copy(logo = PlanLogo(LogoCorner.TOP_RIGHT, LogoSize.REGULAR), badge = null, button = it.button.copy(area = Area(9, 0, 3, 1))) }
         assertEquals(
-            listOf(
-                "square button area and logo: the logo reaches the last row of the area, so the words would have no room under it; the top right logo at regular size takes x 7 to 11 and y 0 to 2; move the area off those cells or down past them, or move the logo"
-            ),
+            listOf("square button area and logo: the logo reaches the last row of the area, so the words would have no room under it; the top right logo at regular size takes x 7 to 11 and y 0 to 2; move the area off those cells or down past them, or move the logo"),
             logoSentences(base)
         )
         assertEquals(
@@ -129,9 +125,7 @@ class PlanLogoAndCoverRulesTest {
 
     @Test
     fun `the instructions say which panels count as covering the picture`() {
-        assertTrue(
-            "with opacity $MIN_COVER_OPACITY or more may cover at most $MAX_PICTURE_COVER percent" in planSystemPrompt()
-        )
+        assertTrue("with opacity $MIN_COVER_OPACITY or more may cover at most $MAX_PICTURE_COVER percent" in planSystemPrompt())
     }
 
     // The idea.

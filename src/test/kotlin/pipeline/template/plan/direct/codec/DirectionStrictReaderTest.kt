@@ -74,9 +74,7 @@ class DirectionStrictReaderTest {
 
     @Test
     fun `null is read for the keys that may be null, and refused for the others`() {
-        val nulls = direction(
-            "{\"seam\":null,\"badge\":null,\"system\":null,\"style\":null,\"density\":null,\"photo\":{\"strip\":null},\"riders\":[{\"kind\":\"echo\",\"color\":\"ink\",\"side\":null,\"opacity\":null}]}"
-        )
+        val nulls = direction("{\"seam\":null,\"badge\":null,\"system\":null,\"style\":null,\"density\":null,\"photo\":{\"strip\":null},\"riders\":[{\"kind\":\"echo\",\"color\":\"ink\",\"side\":null,\"opacity\":null}]}")
         assertIs<PlanResult.Ok<DirectedAnswer>>(decodeDirected(nulls))
         assertEquals(
             listOf("Not valid layout data: $.direction.ground must be one of the words primary, secondary, accent, surface, ink, not null."),

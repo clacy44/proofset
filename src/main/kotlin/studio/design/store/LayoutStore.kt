@@ -318,14 +318,10 @@ class LayoutStore(private val ws: Workspace) {
 
             Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
         } catch (_: IOException) {
-            return Read(
-                LayoutLookup.Unreadable(id = id, name = null, problem = "the file cannot be opened", layout = null)
-            )
+            return Read(LayoutLookup.Unreadable(id = id, name = null, problem = "the file cannot be opened", layout = null))
         }
 
-        val notLayout = Read(
-            LayoutLookup.Unreadable(id = id, name = null, problem = "the file is not a layout file", layout = null)
-        )
+        val notLayout = Read(LayoutLookup.Unreadable(id = id, name = null, problem = "the file is not a layout file", layout = null))
 
         if (jsonNestingExceeds(text, MAX_FILE_NESTING))
             return notLayout

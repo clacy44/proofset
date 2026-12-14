@@ -67,9 +67,7 @@ class LayoutPictureRulesTest {
     lateinit var dir: Path
 
     private fun answerFile(app: StudioApp, job: Job, index: Int): JsonObject =
-        studioJson.parseToJsonElement(
-            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-$index-1.json"))
-        ).jsonObject
+        studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-$index-1.json"))).jsonObject
 
     private fun answerText(file: String): String = Json
         .parseToJsonElement(recordedAnswer(file))
@@ -201,9 +199,7 @@ class LayoutPictureRulesTest {
             put("area", buildJsonObject { put("x", 0); put("y", y); put("w", 12); put("h", h) })
         }
         val panels = JsonArray(skyscraper.getValue("panels").jsonArray + over)
-        JsonObject(
-            plan + ("layouts" to JsonObject(layouts + ("skyscraper" to JsonObject(skyscraper + ("panels" to panels)))))
-        ).toString()
+        JsonObject(plan + ("layouts" to JsonObject(layouts + ("skyscraper" to JsonObject(skyscraper + ("panels" to panels)))))).toString()
     }
 
     @Test

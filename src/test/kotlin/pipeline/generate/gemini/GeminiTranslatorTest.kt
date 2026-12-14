@@ -198,13 +198,7 @@ class GeminiTranslatorTest {
     @Test
     fun `a refusal is the model's sentence with its link removed`() {
         val declined = assertIs<TranslationResult.Declined>(
-            translate(
-                Script(
-                    reply(
-                        """{"refusal": "I will not write a medical claim, see https://example.com/policy for why."}"""
-                    )
-                )
-            )
+            translate(Script(reply("""{"refusal": "I will not write a medical claim, see https://example.com/policy for why."}""")))
         )
         assertEquals("I will not write a medical claim, see [link removed] for why.", declined.reason)
     }
@@ -212,11 +206,7 @@ class GeminiTranslatorTest {
     @Test
     fun `an answer cut off, empty, or not in shape is unusable and says so, with the counts of the call`() {
         val cut = assertIs<TranslationResult.Unusable>(
-            translate(
-                Script(
-                    reply("""{"headline": "Hola""", status = "incomplete", usage = """{"total_output_tokens": 8192}""")
-                )
-            )
+            translate(Script(reply("""{"headline": "Hola""", status = "incomplete", usage = """{"total_output_tokens": 8192}""")))
         )
         assertEquals("The answer was cut off before its end.", cut.sentence)
         assertEquals(8192L, cut.facts.outputTokens)

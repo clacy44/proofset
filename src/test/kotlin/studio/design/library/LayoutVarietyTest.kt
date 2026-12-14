@@ -101,9 +101,7 @@ class LayoutVarietyTest {
     )
 
     private fun answerFile(app: StudioApp, job: Job): JsonObject =
-        studioJson.parseToJsonElement(
-            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json"))
-        ).jsonObject
+        studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json"))).jsonObject
 
     @Test
     fun `an answer whose only fault is a product under the size floor is enlarged by the studio, judged again and saved with no second request, and the job says so`() = testApplication {

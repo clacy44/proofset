@@ -129,9 +129,7 @@ class GeminiSubjectLocatorTest {
     @Test
     fun `white space in the name or description is one space and an empty description leaves no gap`() {
         assertTrue(
-            locatePrompt("Can\nOne", "A  can\r\nof water.").startsWith(
-                "The photograph may show this product: Can One. A can of water. Find"
-            )
+            locatePrompt("Can\nOne", "A  can\r\nof water.").startsWith("The photograph may show this product: Can One. A can of water. Find")
         )
         assertTrue(locatePrompt("Can", "  ").startsWith("The photograph may show this product: Can. Find"))
     }
@@ -258,13 +256,9 @@ class GeminiSubjectLocatorTest {
     @Test
     fun `an answer with no text is unusable, and one that is cut off is unusable with its status word`() {
         assertIs<SubjectUnusable>(locate(Script(HttpReply(200, """{"status":"completed","steps":[]}"""))))
-        val cut = assertIs<SubjectUnusable>(
-            locate(Script(reply("""{"found":true,"box_2d":[0,0,50""", status = "incomplete")))
-        )
+        val cut = assertIs<SubjectUnusable>(locate(Script(reply("""{"found":true,"box_2d":[0,0,50""", status = "incomplete"))))
         assertEquals("incomplete", cut.facts.status)
-        assertIs<SubjectUnusable>(
-            locate(Script(reply("""{"found":true,"box_2d":[100,100,500,500]}""", status = "requires_continuation")))
-        )
+        assertIs<SubjectUnusable>(locate(Script(reply("""{"found":true,"box_2d":[100,100,500,500]}""", status = "requires_continuation"))))
         assertEquals(
             "Gemini returned status failed",
             assertIs<SubjectFailed>(locate(Script(reply("{}", status = "failed")))).sentence
@@ -462,12 +456,7 @@ class GeminiSubjectLocatorTest {
         val (nameInLayout, descriptionInLayout) = quoted.drop(1).map { Json.decodeFromString<String>(it) }
         assertEquals(MAX_PROMPT_VALUE, nameInLayout.length)
         assertEquals(MAX_PROMPT_VALUE, descriptionInLayout.length)
-        assertTrue(
-            sent.startsWith(
-                "The photograph may show this product: $nameInLayout. $descriptionInLayout Find the product itself"
-            ),
-            sent.take(700)
-        )
+        assertTrue(sent.startsWith("The photograph may show this product: $nameInLayout. $descriptionInLayout Find the product itself"), sent.take(700))
         assertFalse("the end." in sent, "nothing of the description past the cut is sent")
         assertFalse(name.trim() in sent)
     }

@@ -67,9 +67,7 @@ class ReviewServiceTest {
         // The campaign has no legal line in Spanish, so the creative draws the brand's default one, which has a word
         // the kit prohibits there.
         val campaign = app.campaigns.require(GOLDEN)
-        app.campaigns.write(
-            campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null)))
-        )
+        app.campaigns.write(campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null))))
         val brand = app.brands.readBrand("migasol")!!
         app.brands.write("migasol", brand.copy(adCopy = brand.adCopy + ("es-MX" to AdCopy(cta = "Compra ahora", legal = "Oferta gratis mientras duren las existencias."))), app.brands.readMeta("migasol")!!)
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
@@ -86,9 +84,7 @@ class ReviewServiceTest {
         val app = realApp(dir)
         application { studioModule(app) }
         val campaign = app.campaigns.require(GOLDEN)
-        app.campaigns.write(
-            campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null)))
-        )
+        app.campaigns.write(campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null))))
         val brand = app.brands.readBrand("migasol")!!
         app.brands.write("migasol", brand.copy(adCopy = brand.adCopy + ("es-MX" to AdCopy(cta = "Compra ahora", legal = "Oferta gratis mientras duren las existencias."))), app.brands.readMeta("migasol")!!)
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
@@ -171,9 +167,7 @@ class ReviewServiceTest {
         val newRevision = edited.document().long("revision")
         assertEquals(revision + 1, newRevision)
         val old = client.getJson("$SQUARE_ES_PATH/review")
-        assertEquals(revision, old.long("revision")); assertTrue(
-            old.getValue("stale").jsonPrimitive.content.toBoolean()
-        )
+        assertEquals(revision, old.long("revision")); assertTrue(old.getValue("stale").jsonPrimitive.content.toBoolean())
         val cell = client.cell()
         assertTrue(
             cell["worst"] == null || cell["worst"]!!.jsonPrimitive.content == "null",

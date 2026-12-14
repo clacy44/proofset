@@ -196,9 +196,7 @@ class LayoutRoutesTest {
         )
         assertEquals(
             "That layout was rejected. Make a new one.",
-            assertError(client.postJson("/api/layouts/$id/accept", ""), HttpStatusCode.Conflict, "conflict").str(
-                "message"
-            )
+            assertError(client.postJson("/api/layouts/$id/accept", ""), HttpStatusCode.Conflict, "conflict").str("message")
         )
         assertEquals(HttpStatusCode.NoContent, client.delete("/api/layouts/$id").status)
         assertEquals(emptyList(), files(app))
@@ -343,9 +341,7 @@ class LayoutRoutesTest {
 
         // Damaged: not JSON at all.
         withContext(Dispatchers.IO) { Files.writeString(file, "{ this is not json") }
-        assertTrue(
-            client.getJson("/api/layouts").getValue("items").jsonArray.single().jsonObject.containsKey("problem")
-        )
+        assertTrue(client.getJson("/api/layouts").getValue("items").jsonArray.single().jsonObject.containsKey("problem"))
         assertEquals(HttpStatusCode.UnprocessableEntity, client.postJson("/api/layouts/$id/accept", "").status)
 
         // Put back as it was, it reads again.
@@ -908,9 +904,7 @@ class LayoutRoutesTest {
         )
         assertEquals(
             before.templateId,
-            client.getJson(SQUARE_ES_PATH).getValue("document").jsonObject.getValue("origin").jsonObject.str(
-                "templateId"
-            ),
+            client.getJson(SQUARE_ES_PATH).getValue("document").jsonObject.getValue("origin").jsonObject.str("templateId"),
             "the creative was not changed"
         )
 

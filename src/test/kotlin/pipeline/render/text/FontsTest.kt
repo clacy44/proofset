@@ -87,9 +87,7 @@ class FontsTest {
 
     @Test
     fun `a brand without typography registers its own font as the family brand`() {
-        val kit = loadBrandKit(
-            Path.of("examples/larkwell/brand.json")
-        )
+        val kit = loadBrandKit(Path.of("examples/larkwell/brand.json"))
         val plain = BrandKit(kit.brand.copy(typography = null), kit.logo, kit.font, kit.textColor, kit.accentColor)
         val tokens = brandTokens(plain)
         val registry = bundledFonts()

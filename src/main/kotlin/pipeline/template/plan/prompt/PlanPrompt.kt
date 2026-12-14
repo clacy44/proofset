@@ -366,13 +366,9 @@ private fun StringBuilder.appendComposition() {
 
 /** Composition: the layers, the decoration and the colors by role. */
 private fun StringBuilder.appendLayeringAdvice() {
-    appendLine(
-        "- Compose in layers, as a designer would: the background; two to five decorative shapes in the brand's colors behind the picture, at the edges and in the corners, built from the words of your motif; the picture in its window; the words on one calm color; and a badge, which may overlap the edge of the picture."
-    )
+    appendLine("- Compose in layers, as a designer would: the background; two to five decorative shapes in the brand's colors behind the picture, at the edges and in the corners, built from the words of your motif; the picture in its window; the words on one calm color; and a badge, which may overlap the edge of the picture.")
     appendLine("- Give every shape except the skyscraper at least one panel that carries no words and is there only to decorate.")
-    appendLine(
-        "- Decorate like a finished campaign, not a wireframe: repeat your motif two or three times at different sizes and in two colors, let round shapes (circles, rings, arcs) run off the edges of the artboard and bands or triangles off a corner, and let one pass behind the picture's window so that the layers overlap."
-    )
+    appendLine("- Decorate like a finished campaign, not a wireframe: repeat your motif two or three times at different sizes and in two colors, let round shapes (circles, rings, arcs) run off the edges of the artboard and bands or triangles off a corner, and let one pass behind the picture's window so that the layers overlap.")
     appendLine("- The product is the hero: in every shape it is the largest thing after the headline. Keep panels, the badge and the logo off it.")
     appendLine(
         "- Leave no leftovers. " +
@@ -384,9 +380,7 @@ private fun StringBuilder.appendLayeringAdvice() {
             "It never crosses the product. " +
             "An angular outline (triangleOutline, bandUpOutline, bandDownOutline, rectOutline, roundedOutline) is never cut in two by the picture's window or by the badge, showing on both sides of it: stand it clear of both, run it off the artboard, or let it show on one side only, as a frame offset behind the picture does."
     )
-    appendLine(
-        "- Give the picture a shape: an arch or ellipse window when it stands on a plain background, standing on an edge or running off one; a rectangle when it runs to two or more edges of the artboard."
-    )
+    appendLine("- Give the picture a shape: an arch or ellipse window when it stands on a plain background, standing on an edge or running off one; a rectangle when it runs to two or more edges of the artboard.")
     appendLine(
         "- Use the brand's colors by role: surface or primary for the large calm areas, accent for one or two small bright things (a shape of your motif, the button, the badge), or for the ground of the words when YOUR CONCEPT puts them on accent; secondary for decoration only. " +
             "An ellipse of the same color at opacity 25 to 40 around a solid one reads as a glow."
@@ -577,13 +571,9 @@ private fun StringBuilder.appendPicture(note: PlanPictureNote) {
     val size = if (note.width != null && note.height != null) "${note.width}x${note.height}" else null
 
     when {
-        note.overLimit -> appendLine(
-            "Product ${note.product} has a photograph; the studio sends and measures the first $MAX_PROMPT_PICTURES only."
-        )
+        note.overLimit -> appendLine("Product ${note.product} has a photograph; the studio sends and measures the first $MAX_PROMPT_PICTURES only.")
         size == null -> appendLine("Product ${note.product} has no photograph yet.")
-        note.attached != null -> appendLine(
-            "picture ${note.attached}, attached as image ${note.attached}: product ${note.product}'s photograph, $size."
-        )
+        note.attached != null -> appendLine("picture ${note.attached}, attached as image ${note.attached}: product ${note.product}'s photograph, $size.")
         else -> appendLine("product ${note.product}'s photograph, $size (not attached).")
     }
 

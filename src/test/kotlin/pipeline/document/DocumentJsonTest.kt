@@ -168,9 +168,7 @@ class DocumentJsonTest {
 
     @Test
     fun `a rebuild takes the squeezed list from the fresh document, as it takes dropped`() {
-        val fresh = doc(text()).copy(
-            origin = Origin("arch", "skyscraper", "p", "es-MX", squeezed = listOf(SqueezedSlot("cta", 9.7, 10.2)))
-        )
+        val fresh = doc(text()).copy(origin = Origin("arch", "skyscraper", "p", "es-MX", squeezed = listOf(SqueezedSlot("cta", 9.7, 10.2))))
         val current = doc(text()).copy(origin = Origin("arch", "skyscraper", "p", "es-MX"))
         assertEquals(fresh.origin, mergeRebuild(fresh, current).origin)
         assertEquals(emptyList(), mergeRebuild(current, fresh).origin!!.squeezed)

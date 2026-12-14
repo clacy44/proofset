@@ -29,9 +29,7 @@ class RendererAccentTest {
     private val words = "Make mornings golden"
 
     private fun layer(width: Double, accent: TextAccent?, stroke: Stroke? = null): Layer.Text =
-        textLayer("headline", words, 20.0, 20.0, width, 420.0, 64.0, weight = 800, stroke = stroke).copy(
-            accent = accent
-        )
+        textLayer("headline", words, 20.0, 20.0, width, 420.0, 64.0, weight = 800, stroke = stroke).copy(accent = accent)
 
     private fun render(layer: Layer.Text): RenderedDocument =
         renderDocument(doc((layer.x + layer.width + 20).toInt(), 480, layer, background = "#FFFFFF"), migasolContext())

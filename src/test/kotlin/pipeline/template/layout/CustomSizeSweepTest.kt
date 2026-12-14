@@ -126,9 +126,7 @@ class CustomSizeSweepTest {
             emptyList<String>(),
             formatProblems(customFormat(16, 4096)) + formatProblems(customFormat(4096, 16))
         )
-        assertTrue(
-            formatProblems(customFormat(15, 100)).isNotEmpty() && formatProblems(customFormat(100, 4097)).isNotEmpty()
-        )
+        assertTrue(formatProblems(customFormat(15, 100)).isNotEmpty() && formatProblems(customFormat(100, 4097)).isNotEmpty())
         assertTrue(sweepSizes.size > 300, "sizes in the sweep: ${sweepSizes.size}")
 
         for (needed in namedSizes)

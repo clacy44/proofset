@@ -136,9 +136,7 @@ class StandInMemoryTest {
         assertFalse(opened.assets.get(ordinary.id)!!.provenance.placeholder, "an ordinary picture is left as it is")
         assertEquals(duplicate.updatedAt, opened.assets.get(duplicate.id)!!.updatedAt, "a correction is not an edit")
         // On disk too, and the memory is kept: the same bytes are a stand-in once every flagged copy is gone.
-        val onDisk = studioJson.decodeFromString<Asset>(
-            Files.readString(opened.workspace.resolve("assets", duplicate.id, "asset.json"))
-        )
+        val onDisk = studioJson.decodeFromString<Asset>(Files.readString(opened.workspace.resolve("assets", duplicate.id, "asset.json")))
         assertTrue(onDisk.provenance.placeholder)
         listOf(original.id, duplicate.id).forEach { opened.assets.delete(it) }
         val again = opened.assets.create(draft("again"), inspectImage(bytes), made())
@@ -170,9 +168,7 @@ class StandInMemoryTest {
         app.assets.delete(original.id)
         val opened = realApp(dir)
         assertTrue(opened.assets.all().none { it.provenance.placeholder })
-        assertTrue(
-            Files.readString(opened.workspace.resolve("assets", "standins.json")).contains(inspectImage(bytes).sha256)
-        )
+        assertTrue(Files.readString(opened.workspace.resolve("assets", "standins.json")).contains(inspectImage(bytes).sha256))
         val again = opened.assets.create(draft("again"), inspectImage(bytes), made())
         assertTrue(opened.assets.get(again.id)!!.provenance.placeholder, "remembered across a restart")
     }

@@ -322,9 +322,7 @@ class PlanCompilerTest {
     @Test
     fun `a plan that was not checked is refused with a sentence and never throws`() {
         val onSecondary = basePlan.copy(
-            layouts = basePlan.layouts.copy(
-                square = basePlan.layouts.square.copy(background = Role.SECONDARY, panels = emptyList())
-            )
+            layouts = basePlan.layouts.copy(square = basePlan.layouts.square.copy(background = Role.SECONDARY, panels = emptyList()))
         )
         val refused = assertIs<PlanResult.Refused>(compilePlan(onSecondary, "made-test"))
         assertEquals("square text area: the background behind it is secondary, which has no text color; use primary, accent, surface or ink", refused.problems.first())

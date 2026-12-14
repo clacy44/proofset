@@ -330,9 +330,7 @@ class DocumentChecksTest {
         vararg layers: Layer,
         legalRequired: Boolean = false
     ): List<CheckOutcome> =
-        checks(
-            on("#000000", *layers).copy(origin = Origin("diagonal", "social-square", "p", "en", legalRequired = legalRequired))
-        )
+        checks(on("#000000", *layers).copy(origin = Origin("diagonal", "social-square", "p", "en", legalRequired = legalRequired)))
             .of("required_content")
 
     @Test
@@ -444,6 +442,7 @@ class DocumentChecksTest {
                 else -> seedImages.image(ref)
             }
         }
+
         fun outcomesOf(asset: String, factor: Double): List<CheckOutcome> {
             val pack = pictures.image(asset)!!
             val picture = imageLayer("hero", asset, 0.0, 0.0, pack.width * factor, pack.height * factor)

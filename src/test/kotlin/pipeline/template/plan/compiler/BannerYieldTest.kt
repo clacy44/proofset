@@ -44,9 +44,7 @@ class BannerYieldTest {
     private val everywhere = panel(Area(0, 0, 12, 12))
 
     private fun template(wide: List<Panel>, strip: List<Panel> = wide): Template =
-        compiled(
-            checkNotNull(builtInPlan("arch")).copy(banners = PlanBanners(BannerDevices(wide), BannerDevices(strip)))
-        )
+        compiled(checkNotNull(builtInPlan("arch")).copy(banners = PlanBanners(BannerDevices(wide), BannerDevices(strip))))
 
     private fun build(template: Template, size: Int, split: Boolean) = assertIs<BuildResult.Built>(
         buildDocument(
@@ -172,9 +170,7 @@ class BannerYieldTest {
         assertTrue(without.isNotEmpty(), "positive control: the plan has panels in the square")
         assertEquals(
             without,
-            panels(
-                plan.copy(banners = PlanBanners(BannerDevices(listOf(everywhere)), BannerDevices(listOf(everywhere))))
-            ),
+            panels(plan.copy(banners = PlanBanners(BannerDevices(listOf(everywhere)), BannerDevices(listOf(everywhere))))),
             "the banner devices change nothing in the square"
         )
     }

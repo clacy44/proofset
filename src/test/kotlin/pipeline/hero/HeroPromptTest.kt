@@ -77,9 +77,7 @@ class HeroPromptTest {
             audience = "Active adults aged 25 to 40 who buy on-the-go drinks and snacks",
             products = listOf(citrus)
         )
-        val citrusBrand = brand.copy(
-            imageStyle = "bright natural light, clean background, premium product photography"
-        )
+        val citrusBrand = brand.copy(imageStyle = "bright natural light, clean background, premium product photography")
         assertEquals(
             "A product photograph of Citrus Sparkling Water: Lightly sparkling water with lemon and lime, in a slim can. " +
                 "Style: bright natural light, clean background, premium product photography. " +
@@ -100,13 +98,9 @@ class HeroPromptTest {
 
     @Test
     fun `a custom template is used and its placeholders are filled`() {
-        val custom = brand.copy(
-            promptTemplate = "Moody shot of {product} ({description}), {style}, aimed at {audience}, {region}."
-        )
+        val custom = brand.copy(promptTemplate = "Moody shot of {product} ({description}), {style}, aimed at {audience}, {region}.")
         assertTrue(
-            heroPrompt(product, brief, custom, AspectRatio.SQUARE).startsWith(
-                "Moody shot of Citrus Sparkling Water (Lightly sparkling water in a slim can), bright natural light, aimed at Active adults aged 25 to 40, Mexico. "
-            )
+            heroPrompt(product, brief, custom, AspectRatio.SQUARE).startsWith("Moody shot of Citrus Sparkling Water (Lightly sparkling water in a slim can), bright natural light, aimed at Active adults aged 25 to 40, Mexico. ")
         )
     }
 
@@ -225,9 +219,7 @@ class HeroPromptTest {
     @Test
     fun `a lower-case image style is given a capital letter at the start of the backdrop creative part`() {
         assertTrue(
-            backdropCreative(product, brief, brand.copy(imageStyle = "soft studio light")).startsWith(
-                "Soft studio light. A backdrop"
-            )
+            backdropCreative(product, brief, brand.copy(imageStyle = "soft studio light")).startsWith("Soft studio light. A backdrop")
         )
     }
 

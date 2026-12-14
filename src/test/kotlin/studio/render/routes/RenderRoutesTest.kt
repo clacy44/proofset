@@ -133,9 +133,7 @@ class RenderRoutesTest {
         val png = client.get("$SQUARE_ES_PATH/download")
         assertEquals(HttpStatusCode.OK, png.status)
         assertTrue(
-            png.headers["Content-Disposition"]!!.contains(
-                "migasol-golden-mornings_hot-cake-mix_social-square_1080x1080_es-MX.png"
-            ),
+            png.headers["Content-Disposition"]!!.contains("migasol-golden-mornings_hot-cake-mix_social-square_1080x1080_es-MX.png"),
             png.headers["Content-Disposition"]
         )
         assertEquals("nosniff", png.headers["X-Content-Type-Options"])
@@ -261,9 +259,7 @@ class RenderRoutesTest {
             "not_found"
         )
         // Nothing was saved by looking.
-        assertTrue(
-            client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").toString().contains("\"exists\":false")
-        )
+        assertTrue(client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").toString().contains("\"exists\":false"))
     }
 
     @Test
@@ -276,11 +272,7 @@ class RenderRoutesTest {
         assertEquals(HttpStatusCode.NoContent, client.deleteOk(SQUARE_ES_PATH).status)
         val c = app.campaigns.require(GOLDEN)
         app.campaigns.write(
-            c.copy(
-                brief = c.brief.copy(
-                    translations = c.brief.translations + ("es-MX" to "Un titular completamente distinto de antes")
-                )
-            )
+            c.copy(brief = c.brief.copy(translations = c.brief.translations + ("es-MX" to "Un titular completamente distinto de antes")))
         )
         val view = client.builtSquare()
         assertEquals(1L, view.document().long("revision"), "revision 1 again, as before")

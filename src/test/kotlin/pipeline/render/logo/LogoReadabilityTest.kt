@@ -178,9 +178,7 @@ class LogoReadabilityTest {
     @Test
     fun `a hidden panel is not a ground`() {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#102030"))
-        val hidden = shapeLayer("panel", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#FFFFFF")).copy(
-            visible = false
-        )
+        val hidden = shapeLayer("panel", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#FFFFFF")).copy(visible = false)
         assertEquals(
             listOf(Color(0x10, 0x20, 0x30)),
             flatGroundsUnder(listOf(page, hidden), Box(20.0, 20.0, 100.0, 40.0), tokens)

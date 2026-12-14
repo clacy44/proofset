@@ -432,12 +432,8 @@ class LayoutLibrary internal constructor(
 
         try {
             when {
-                !exists { campaigns.exists(campaignId) } -> return@runBlocking stale(
-                    "the campaign it was made for no longer exists"
-                )
-                !exists { brands.exists(brandId) } -> return@runBlocking stale(
-                    "the brand kit it was made for no longer exists"
-                )
+                !exists { campaigns.exists(campaignId) } -> return@runBlocking stale("the campaign it was made for no longer exists")
+                !exists { brands.exists(brandId) } -> return@runBlocking stale("the brand kit it was made for no longer exists")
             }
 
             if (holdsKey(layout.plan.toString(), secretSource.secretValues()))

@@ -111,16 +111,12 @@ class SystemSignatureTest {
         )
         val oneShape = red.plan.copy(
             layouts = red.plan.layouts.copy(
-                landscape = red.plan.layouts.landscape.copy(
-                    picture = red.plan.layouts.landscape.picture!!.copy(tone = PictureTone.NONE)
-                )
+                landscape = red.plan.layouts.landscape.copy(picture = red.plan.layouts.landscape.picture!!.copy(tone = PictureTone.NONE))
             )
         )
         assertEquals(1, red.problems(oneShape).size, "the tone of one shape lacking is enough")
         assertEquals(
-            listOf(
-                "system red-geometric: this candidate is the \"red-geometric\" system and the answer is missing the type set, the photograph tone and its devices; write \"typeSet\": \"caps\", give the picture \"tone\": \"$tone\" in square, portrait and landscape, and use $need of $devices there, as in the system's plan."
-            ),
+            listOf("system red-geometric: this candidate is the \"red-geometric\" system and the answer is missing the type set, the photograph tone and its devices; write \"typeSet\": \"caps\", give the picture \"tone\": \"$tone\" in square, portrait and landscape, and use $need of $devices there, as in the system's plan."),
             red.problems(red.plan.copy(typeSet = TypeSet.POSTER).toned(PictureTone.NONE).without(red.devices))
         )
         assertEquals(
@@ -157,9 +153,7 @@ class SystemSignatureTest {
         )
         fun panels(words: List<PanelShape>) = words.map { Panel(it, Area(0, 0, 1, 1), Role.ACCENT, 100, false) }
         val all = red.plan.everyShape { it.copy(panels = panels(drawn)) }
-        val plan = all.copy(
-            layouts = all.layouts.with(AspectClass.SKYSCRAPER, all.layouts.skyscraper.copy(panels = panels(skyscraper)))
-        )
+        val plan = all.copy(layouts = all.layouts.with(AspectClass.SKYSCRAPER, all.layouts.skyscraper.copy(panels = panels(skyscraper))))
         return systemProblems(plan, conceptOf(red), listOf(spec))
     }
 
@@ -176,9 +170,7 @@ class SystemSignatureTest {
             problemsWith(four, listOf(PanelShape.LEAN_RIGHT, PanelShape.CHEVRONS)),
             "two of four are"
         )
-        assertTrue(
-            "use 2 of leanRight, leanLeft, triangleOutline, chevrons" in problemsWith(four, emptyList()).single()
-        )
+        assertTrue("use 2 of leanRight, leanLeft, triangleOutline, chevrons" in problemsWith(four, emptyList()).single())
         val three = four.take(3)
         assertEquals(1, problemsWith(three, listOf(PanelShape.LEAN_LEFT)).size, "one of three is not enough")
         assertEquals(

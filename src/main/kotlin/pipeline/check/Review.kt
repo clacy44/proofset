@@ -227,7 +227,7 @@ private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<Chec
 
     return generated.flatMap { layer ->
         buildList {
-            if (layer.asset in facts.generatedFromReference) {
+            if (layer.asset in facts.generatedFromReference)
                 add(
                     CheckOutcome(
                         check = "product_fidelity",
@@ -236,7 +236,6 @@ private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<Chec
                         layerId = layer.id
                     )
                 )
-            }
 
             add(
                 CheckOutcome(

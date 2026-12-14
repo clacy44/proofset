@@ -53,9 +53,7 @@ class MachineTranslatedReviewTest {
 
     private fun StudioApp.mark(vararg fields: String, locale: String = "es-MX") {
         val c = campaigns.require(GOLDEN)
-        campaigns.write(
-            c.copy(copy = c.copy + (locale to c.copy.getValue(locale).copy(machineTranslated = fields.toList())))
-        )
+        campaigns.write(c.copy(copy = c.copy + (locale to c.copy.getValue(locale).copy(machineTranslated = fields.toList()))))
     }
 
     @Test

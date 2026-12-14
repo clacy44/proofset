@@ -223,9 +223,7 @@ class PlanSliverRuleTest {
         val artboard = doc(
             200,
             200,
-            shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 200.0, 200.0, fill = solid("#112233")).copy(
-                slot = "background"
-            )
+            shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 200.0, 200.0, fill = solid("#112233")).copy(slot = "background")
         )
         assertEquals(emptyList(), cutMeasures(artboard, AspectClass.SQUARE, "test"))
         val line = shapeLayer(

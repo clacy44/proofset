@@ -74,9 +74,7 @@ class ClientGoneTest {
                         HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/campaigns/$GOLDEN/generations"))
                             .header("X-Studio-Request", "1").header("Content-Type", "application/json")
                             .POST(
-                                HttpRequest.BodyPublishers.ofString(
-                                    "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}"
-                                )
+                                HttpRequest.BodyPublishers.ofString("{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}")
                             ).build(),
                         HttpResponse.BodyHandlers.ofString()
                     )
@@ -127,24 +125,10 @@ class ClientGoneTest {
     fun `only a closed or reset connection counts as a client that went away, and a failure of the server's own still ends in an ERROR line`() {
         val closed = ClosedByteChannelException(null)
         assertTrue(clientWentAway(closed))
-        assertTrue(
-            clientWentAway(
-                ChannelWriteException(exception = closed)
-            )
-        )
-        assertTrue(
-            clientWentAway(
-                RuntimeException("wrapped", ClosedChannelException())
-            )
-        )
-        assertTrue(
-            clientWentAway(
-                IOException("An existing connection was forcibly closed by the remote host")
-            )
-        )
-        assertTrue(
-            !clientWentAway(IOException("cannot read the picture"))
-        )
+        assertTrue(clientWentAway(ChannelWriteException(exception = closed)))
+        assertTrue(clientWentAway(RuntimeException("wrapped", ClosedChannelException())))
+        assertTrue(clientWentAway(IOException("An existing connection was forcibly closed by the remote host")))
+        assertTrue(!clientWentAway(IOException("cannot read the picture")))
         assertTrue(!clientWentAway(IllegalStateException("a bug")))
 
         val appender = ListAppender<ILoggingEvent>().also { it.start() }

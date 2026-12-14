@@ -109,10 +109,7 @@ class KeyCheckTest {
     fun `a Photoroom refusal says the account may be empty, and a 401 and a 403 are the refusals`() {
         val refused = photoroom(401, """{"error":{"message":"Unauthorized"}}""")
         assertEquals(KeyCheckOutcome.REFUSED, refused.outcome)
-        assertEquals(
-            "Photoroom refused this key. It is saved: replace it or remove it. Photoroom also answers this way when the account has no images left.",
-            refused.sentence
-        )
+        assertEquals("Photoroom refused this key. It is saved: replace it or remove it. Photoroom also answers this way when the account has no images left.", refused.sentence)
         assertEquals(KeyCheckOutcome.REFUSED, photoroom(403, "").outcome)
         assertEquals(KeyCheckOutcome.UNANSWERED, photoroom(402, """{"type":"payment-error"}""").outcome)
         assertEquals("Photoroom answered HTTP 402, so this check could not tell whether the key works. It is saved.", photoroom(402, """{"type":"payment-error"}""").sentence)

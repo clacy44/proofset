@@ -130,19 +130,13 @@ private fun panelUnder(at: String, number: Int, panel: Panel, area: Area): Under
 
     return when {
         !covers ->
-            Under.Problem(
-                "$at: panel $number crosses it; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort"
-            )
+            Under.Problem("$at: panel $number crosses it; the panel must cover all of the area or none of it: widen it to hold the whole area, or slide it along its edge until it clears the area; leave it out only as a last resort")
         panel.opacity != MAX_OPACITY ->
             Under.Problem("$at: panel $number behind it is see-through; use opacity $MAX_OPACITY there")
         panel.color == Role.SECONDARY ->
-            Under.Problem(
-                "$at: panel $number behind it is secondary, which has no text color; use primary, accent, surface or ink"
-            )
+            Under.Problem("$at: panel $number behind it is secondary, which has no text color; use primary, accent, surface or ink")
         !panel.holdsInSolidHalf(area) ->
-            Under.Problem(
-                "$at: it sits on the fading half of panel $number; keep it in the half nearest the fade's solid edge, or make the fade larger"
-            )
+            Under.Problem("$at: it sits on the fading half of panel $number; keep it in the half nearest the fade's solid edge, or make the fade larger")
         else -> Under.Color(panel.color)
     }
 }
@@ -228,13 +222,9 @@ private fun straddleProblems(where: String, layout: ShapeLayout, area: Area?): L
             listOf("$where button: it straddles the picture, and this shape has none; write straddle false")
         }
         !area.shares(picture) ->
-            listOf(
-                "$where button: it straddles the picture and lies wholly on the ground; move its area so that it shares cells with the picture"
-            )
+            listOf("$where button: it straddles the picture and lies wholly on the ground; move its area so that it shares cells with the picture")
         picture.containsWhole(area) ->
-            listOf(
-                "$where button: it straddles the picture and lies wholly inside it; move its area so that part of it lies beyond the picture's edge"
-            )
+            listOf("$where button: it straddles the picture and lies wholly inside it; move its area so that part of it lies beyond the picture's edge")
         else -> emptyList()
     }
 }

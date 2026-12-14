@@ -183,9 +183,7 @@ class LawWordsTableTest {
                 if (added.isNotEmpty())
                     lost += "${case.name} ${line.shape}: $added"
 
-                table.appendLine(
-                    "${case.name} | ${line.shape} | band ${line.band} | given ${line.given} | kept ${line.chosen} | reach before ${line.worst[line.given].text()} | after ${line.worst[line.chosen].text()} | product at kept ${"%.2f".format(Locale.ROOT, line.productSize)} of given | refused for the product ${line.refused} | limit copy lost ${added.ifEmpty { "nothing" }} | floorStopped ${line.floorStopped} | fixed ${line.fixed}"
-                )
+                table.appendLine("${case.name} | ${line.shape} | band ${line.band} | given ${line.given} | kept ${line.chosen} | reach before ${line.worst[line.given].text()} | after ${line.worst[line.chosen].text()} | product at kept ${"%.2f".format(Locale.ROOT, line.productSize)} of given | refused for the product ${line.refused} | limit copy lost ${added.ifEmpty { "nothing" }} | floorStopped ${line.floorStopped} | fixed ${line.fixed}")
             }
 
             val unchanged = planShapes.filterNot { shape -> fit.lines.any { it.shape == shape } }.joinToString { it.name }

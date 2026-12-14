@@ -61,9 +61,7 @@ class StandInFlagTest {
 
         // The routes the server has that make an asset from another: a duplicate, and an upload (same bytes), and a
         // generated picture whose reference is the stand-in.
-        val duplicate = studioJson.decodeFromString<Asset>(
-            client.post("/api/assets/${stand.id}/duplicate").bodyAsText()
-        )
+        val duplicate = studioJson.decodeFromString<Asset>(client.post("/api/assets/${stand.id}/duplicate").bodyAsText())
         val again = client.upload(app.assets.readOriginal(stand), "stand-in.png", uploadMeta(brandId = c.brandId))
         assertEquals(HttpStatusCode.Created, again.status, again.bodyAsText())
         val reuploaded = studioJson.decodeFromString<Asset>(again.bodyAsText())
@@ -81,9 +79,7 @@ class StandInFlagTest {
         val ordinary = studioJson.decodeFromString<Asset>(
             client.upload(pngBytes(48, 48, 0xAA5522), "plain.png", uploadMeta(brandId = c.brandId)).bodyAsText()
         )
-        val ordinaryCopy = studioJson.decodeFromString<Asset>(
-            client.post("/api/assets/${ordinary.id}/duplicate").bodyAsText()
-        )
+        val ordinaryCopy = studioJson.decodeFromString<Asset>(client.post("/api/assets/${ordinary.id}/duplicate").bodyAsText())
 
         for ((name, asset) in listOf("a duplicate" to duplicate, "the same bytes uploaded again" to reuploaded, "a picture generated from it" to generated)) {
             assertTrue(app.assets.get(asset.id)!!.provenance.placeholder, "$name is flagged")

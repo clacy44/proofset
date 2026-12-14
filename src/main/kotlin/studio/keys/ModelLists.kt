@@ -28,6 +28,7 @@ class ModelLists(
     private val lister: ModelLister,
     private val now: () -> Long = System::currentTimeMillis
 ) {
+
     private class Kept(
         val version: Int,
         val at: Long,

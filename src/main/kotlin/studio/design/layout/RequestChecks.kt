@@ -29,13 +29,9 @@ internal class RequestChecks(
             // The direction is kept in the job and in every layout made from it, and is sent to the provider: no key
             // goes into it. The rule is the gate's own (holdsKey), so a hyphenated phrase with no digit is a direction.
             when (directionFault(direction, secretSource.secretValues())) {
-                DirectionFault.TOO_LONG -> throw badRequest(
-                    "The \"direction\" must be at most $MAX_DIRECTION_LENGTH characters, but has ${direction.length}."
-                )
+                DirectionFault.TOO_LONG -> throw badRequest("The \"direction\" must be at most $MAX_DIRECTION_LENGTH characters, but has ${direction.length}.")
                 DirectionFault.NOT_ONE_LINE -> throw badRequest("The \"direction\" must be one line of plain text.")
-                DirectionFault.HOLDS_KEY -> throw badRequest(
-                    "The \"direction\" holds something that looks like a secret key."
-                )
+                DirectionFault.HOLDS_KEY -> throw badRequest("The \"direction\" holds something that looks like a secret key.")
                 null -> {}
             }
         }

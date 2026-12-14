@@ -325,9 +325,7 @@ class AssetRoutesTest {
         assertEquals(listOf("Cherry"), names("&campaignId=spring"))
         assertEquals(listOf("Apple", "Banana"), names("&q=FRUIT&sort=name"))
         assertEquals(emptyList(), names("&q=zzz"))
-        val first = studioJson.decodeFromString<AssetPage>(
-            client.getText("/api/assets?brandId=larkwell&sort=name&limit=2")
-        )
+        val first = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=larkwell&sort=name&limit=2"))
         assertEquals(listOf("Apple", "Banana"), first.items.map { it.name })
         val second = studioJson.decodeFromString<AssetPage>(
             client.getText("/api/assets?brandId=larkwell&sort=name&limit=2&cursor=${first.nextCursor}")
@@ -354,11 +352,7 @@ class AssetRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val generated = app.assets.all().first { it.productId == "maple-style-syrup" && it.kind == AssetKind.BACKGROUND }
-        app.assets.update(
-            generated.copy(
-                provenance = generated.provenance.copy(prompt = "a bottle of treacle syrup on a wooden table")
-            )
-        )
+        app.assets.update(generated.copy(provenance = generated.provenance.copy(prompt = "a bottle of treacle syrup on a wooden table")))
         val hits = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&q=TREACLE+syrup")).items
         assertEquals(listOf(generated.id), hits.map { it.id })
 
@@ -449,9 +443,7 @@ class AssetRoutesTest {
         assertError(client.delete("/api/assets/$logo"), HttpStatusCode.Conflict, "asset_in_use")
 
         val pack = app.campaigns.require("migasol-golden-mornings").media.getValue("hot-cake-mix")
-        val packDeps = studioJson.decodeFromString<List<Dependent>>(
-            client.getText("/api/assets/${pack.heroAssetId}/usage")
-        )
+        val packDeps = studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${pack.heroAssetId}/usage"))
         assertEquals(setOf("campaignHero", "campaignReference"), packDeps.map { it.type }.toSet())
 
         val loose = client.uploadOk(pngBytes(10, 10), "loose.png")
@@ -505,9 +497,7 @@ class AssetRoutesTest {
 
         // A reference photo of a product is its own role.
         val pack = app.campaigns.require("migasol-golden-mornings").media.getValue("hot-cake-mix")
-        val packRows = studioJson.decodeFromString<List<Dependent>>(
-            client.getText("/api/assets/${pack.referenceAssetId}/usage")
-        )
+        val packRows = studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${pack.referenceAssetId}/usage"))
         assertEquals(UsageRole.REFERENCE, packRows.first { it.type == "campaignReference" }.role)
 
         // A brand's logo says which brand, by name; its reference photos are role other.

@@ -142,9 +142,7 @@ internal fun logoProblems(
             val logoSize = layout.logo.size.name.lowercase()
             val lastColumn = region.x + region.w - 1
             val lastRow = region.y + region.h - 1
-            add(
-                "$where $what and logo: the logo reaches the last row of the area, so the words would have no room under it; the $corner logo at $logoSize size takes x ${region.x} to $lastColumn and y ${region.y} to $lastRow; move the area off those cells or down past them, or move the logo"
-            )
+            add("$where $what and logo: the logo reaches the last row of the area, so the words would have no room under it; the $corner logo at $logoSize size takes x ${region.x} to $lastColumn and y ${region.y} to $lastRow; move the area off those cells or down past them, or move the logo")
         }
     }
 }

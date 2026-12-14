@@ -106,7 +106,9 @@ suspend fun resolveHero(
     val supplied = suppliedNames
         .map { "${product.id}/$it" }
         .firstOrNull(assets::exists)
-    if (supplied != null) return Hero(decode(assets.read(supplied), supplied), HeroSource.SUPPLIED, key = supplied)
+
+    if (supplied != null)
+        return Hero(decode(assets.read(supplied), supplied), HeroSource.SUPPLIED, key = supplied)
 
     val photo = if (withReference) findReference(product, assets) else null
     val fromReference = photo != null
@@ -114,18 +116,20 @@ suspend fun resolveHero(
     val earlier = listOf("png", "jpg")
         .map { extension -> generatedKey(product, shape, prompt, reference, extension) }
         .firstOrNull(assets::exists)
-    if (earlier != null) {
+
+    if (earlier != null)
         return Hero(
             image = decode(assets.read(earlier), earlier),
             source = HeroSource.GENERATED_EARLIER,
             fromReference = fromReference,
             key = earlier
         )
-    }
 
     val bytes = generator.generate(prompt, shape, reference)
     val image = decode(bytes, "the image from generator ${generator.id}")
-    if (generator.isPlaceholder) return Hero(image, HeroSource.PLACEHOLDER)
+
+    if (generator.isPlaceholder)
+        return Hero(image, HeroSource.PLACEHOLDER)
 
     val extension = if (isPng(bytes)) "png" else "jpg"
     val key = generatedKey(product, shape, prompt, reference, extension)
@@ -150,7 +154,9 @@ private fun generatedKey(
 private fun inputHash(prompt: String, reference: ReferenceImage?): String {
     val digest = MessageDigest.getInstance("SHA-256")
     digest.update(prompt.toByteArray(Charsets.UTF_8))
-    if (reference != null) digest.update(reference.bytes)
+
+    if (reference != null)
+        digest.update(reference.bytes)
 
     return HexFormat
         .of()
@@ -162,6 +168,7 @@ private fun isPng(bytes: ByteArray) = bytes.take(pngSignature.size) == pngSignat
 
 private fun decode(bytes: ByteArray, origin: String): BufferedImage {
     val message = "$origin is not a readable image"
+
     val image = try {
         ImageIO.read(ByteArrayInputStream(bytes))
     } catch (e: IOException) {

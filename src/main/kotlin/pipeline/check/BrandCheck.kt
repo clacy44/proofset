@@ -105,6 +105,7 @@ private fun logoPresent(
 
     var total = 0L
     var pixels = 0
+
     for (y in 0 until expected.height) {
         val iy = y0 + y
 
@@ -161,6 +162,7 @@ private fun logoPatch(
     box: Box
 ): BufferedImage {
     val patch = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+
     if (ground != null) {
         for (y in 0 until height) {
             for (x in 0 until width) {
@@ -209,8 +211,7 @@ private fun brandColorUsed(image: BufferedImage, brand: BrandKit): CheckResult {
     val detail = if (used) {
         "the brand's accent color is used"
     } else {
-        "accent color covers ${percent.format(decimals = 2)} percent of the image " +
-            "(needs ${ACCENT_MIN_PERCENT.format(decimals = 2)})"
+        "accent color covers ${percent.format(decimals = 2)} percent of the image (needs ${ACCENT_MIN_PERCENT.format(decimals = 2)})"
     }
 
     return CheckResult(

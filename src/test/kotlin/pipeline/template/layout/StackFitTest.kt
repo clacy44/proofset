@@ -97,9 +97,7 @@ class StackFitTest {
     @Test
     fun `an optional item that cannot be set is dropped rather than failing the stack`() {
         val wide = FitItem("eyebrow", 0.0, 10.0, 20.0) { ItemFit.Misfit { MisfitDetail("too wide", 400.0, 300.0) } }
-        val result = fitted(
-            fitStack(300.0, 200.0, listOf(wide, item("headline", 20.0, 40.0)), listOf("eyebrow"), VAlign.TOP)
-        )
+        val result = fitted(fitStack(300.0, 200.0, listOf(wide, item("headline", 20.0, 40.0)), listOf("eyebrow"), VAlign.TOP))
         assertEquals(listOf("eyebrow"), result.dropped.map { it.slot })
         assertEquals(listOf("headline"), result.items.map { it.slot })
     }
@@ -184,9 +182,7 @@ class StackFitTest {
 
     @Test
     fun `an item with no squeeze floor is never squeezed`() {
-        val failed = assertIs<StackFit.Failed>(
-            fitStack(300.0, 20.0, listOf(item("headline", 30.0, 60.0)), emptyList(), VAlign.TOP)
-        )
+        val failed = assertIs<StackFit.Failed>(fitStack(300.0, 20.0, listOf(item("headline", 30.0, 60.0)), emptyList(), VAlign.TOP))
         assertEquals("headline", failed.slot)
     }
 
@@ -206,9 +202,7 @@ class StackFitTest {
     fun `an item that yields is kept when it costs the others a little`() {
         // Without it the headline is 100 px at full size; with the 4 + 4 px it is 90 px: a 10 percent cost, inside the
         // tolerance.
-        val result = fitted(
-            fitStack(300.0, 100.0, listOf(item("headline", 10.0, 100.0), legal(4.0)), listOf("legal"), VAlign.TOP)
-        )
+        val result = fitted(fitStack(300.0, 100.0, listOf(item("headline", 10.0, 100.0), legal(4.0)), listOf("legal"), VAlign.TOP))
         assertEquals(listOf("headline", "legal"), result.items.map { it.slot })
         assertEquals(90.0, result.items.first().size, 0.01)
         assertTrue(result.dropped.isEmpty())
@@ -217,9 +211,7 @@ class StackFitTest {
     @Test
     fun `an item that yields is left out for room when it would cost the others more than the tolerance`() {
         // With the 4 + 30 px the headline would be set at 65 px instead of 100: a 35 percent cost.
-        val result = fitted(
-            fitStack(300.0, 100.0, listOf(item("headline", 10.0, 100.0), legal(30.0)), listOf("legal"), VAlign.TOP)
-        )
+        val result = fitted(fitStack(300.0, 100.0, listOf(item("headline", 10.0, 100.0), legal(30.0)), listOf("legal"), VAlign.TOP))
         assertEquals(listOf("headline"), result.items.map { it.slot })
         assertEquals(100.0, result.items.single().size)
         assertEquals(listOf("legal"), result.dropped.map { it.slot })

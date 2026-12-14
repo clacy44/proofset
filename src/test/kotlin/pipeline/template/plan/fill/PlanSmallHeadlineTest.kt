@@ -232,9 +232,7 @@ class PlanSmallHeadlineTest {
                     )
                     repeat(3) {
                         val taken = logoRowsTaken(
-                            plan.copy(
-                                layouts = plan.layouts.with(shape, layout.copy(text = layout.text.copy(area = wide)))
-                            ),
+                            plan.copy(layouts = plan.layouts.with(shape, layout.copy(text = layout.text.copy(area = wide)))),
                             shape
                         )
                         val rows = maxOf(wide.h, reference.rows + taken).coerceAtMost(GRID)

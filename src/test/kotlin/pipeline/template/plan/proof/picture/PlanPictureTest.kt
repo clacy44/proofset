@@ -221,9 +221,7 @@ class PlanPictureTest {
             "It is a scene; the studio found no single product in it.",
             pictureFactSentence(measurePicture(read(SCENE_FILE)))
         )
-        val dark = pictureFactSentence(
-            PictureFacts(100, 100, PictureKind.PACK_SHOT, Frac(0.1, 0.2, 0.3, 0.4), Color(20, 20, 20))
-        )
+        val dark = pictureFactSentence(PictureFacts(100, 100, PictureKind.PACK_SHOT, Frac(0.1, 0.2, 0.3, 0.4), Color(20, 20, 20)))
         assertTrue("plain dark ground (#141414)" in dark, dark)
     }
 
@@ -453,9 +451,7 @@ class PlanPictureTest {
             Frac(402 / 1533.0, 308 / 1533.0, 729 / 1533.0, 1008 / 1533.0),
             null
         )
-        val range = assertNotNull(
-            windowGuide(product, AspectClass.SKYSCRAPER, builtInFormats() + customFormat(100, 600))
-        )
+        val range = assertNotNull(windowGuide(product, AspectClass.SKYSCRAPER, builtInFormats() + customFormat(100, 600)))
         assertEquals(3.34, range.start, 1e-9)
         assertEquals(4.50, range.endInclusive, 1e-9)
         assertTrue(3.0 !in range, "12 by 4 is outside: $range")
@@ -505,9 +501,7 @@ class PlanPictureTest {
 
     @Test
     fun `a window that leaves part of the product out of view is refused with the side, the share and what to change`() {
-        val wide = squareSentences(
-            squarePlan(picture = Picture(Area(6, 0, 6, 3), PictureMask.NONE, PictureFocus.CENTER, 100))
-        )
+        val wide = squareSentences(squarePlan(picture = Picture(Area(6, 0, 6, 3), PictureMask.NONE, PictureFocus.CENTER, 100)))
         val cut = wide.single { "is cut at" in it }
         assertTrue(cut.startsWith("square picture (Square social 1080x1080): the product is cut at the "), cut)
         assertTrue(cut.endsWith("% of its height is out of view); make the window taller"), cut)
@@ -576,9 +570,7 @@ class PlanPictureTest {
 
     @Test
     fun `a product drawn small is refused with the share it is drawn at and the share it needs`() {
-        val small = squareSentences(
-            squarePlan(picture = Picture(Area(8, 4, 3, 4), PictureMask.NONE, PictureFocus.CENTER, 100))
-        )
+        val small = squareSentences(squarePlan(picture = Picture(Area(8, 4, 3, 4), PictureMask.NONE, PictureFocus.CENTER, 100)))
         val sentence = small.single { "is drawn at" in it }
         assertTrue(sentence.startsWith("square picture (Square social 1080x1080): the product is drawn at "), sentence)
         assertTrue("% of the artboard; it needs at least 28%; make the window larger" in sentence, sentence)

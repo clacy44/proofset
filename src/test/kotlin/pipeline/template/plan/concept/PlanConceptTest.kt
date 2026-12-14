@@ -409,9 +409,7 @@ class PlanConceptTest {
     fun `a shape whose words sit on another color is named with the color it has and the color it must have`() {
         val plan = goodArch()
         val recolored = plan.copy(
-            layouts = plan.layouts.copy(
-                square = plan.layouts.square.copy(background = Role.PRIMARY, panels = emptyList(), picture = null)
-            )
+            layouts = plan.layouts.copy(square = plan.layouts.square.copy(background = Role.PRIMARY, panels = emptyList(), picture = null))
         )
         assertEquals(
             listOf("square text area: the words sit on primary; in this candidate they sit on surface"),

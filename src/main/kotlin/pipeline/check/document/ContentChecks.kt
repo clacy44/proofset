@@ -60,8 +60,7 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
                 CheckOutcome(
                     check = "required_content",
                     status = Status.BLOCKING,
-                    message = "The brief marks the legal line required and this creative does not show it: " +
-                        "show the hidden layer or add the line back.",
+                    message = "The brief marks the legal line required and this creative does not show it: show the hidden layer or add the line back.",
                     layerId = legalLayer?.id
                 )
             )
@@ -71,8 +70,7 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
         // missing_image.
         if (!hasPicture) {
             val emptyHero = input.document.layers.firstOrNull {
-                it is Layer.Image && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) &&
-                    it.asset.isBlank()
+                it is Layer.Image && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) && it.asset.isBlank()
             }
             add(
                 CheckOutcome(
@@ -110,8 +108,7 @@ internal fun missingGlyphs(input: CheckInput): List<CheckOutcome> = input.copyLa
     else CheckOutcome(
         check = "missing_glyphs",
         status = Status.BLOCKING,
-        message = "The font of ${label(layer)} cannot draw every character in it: " +
-            "choose a font that has them or change the text.",
+        message = "The font of ${label(layer)} cannot draw every character in it: choose a font that has them or change the text.",
         layerId = layer.id
     )
 }.orPass("missing_glyphs", "Every character can be drawn.")
@@ -121,8 +118,7 @@ internal fun fontFallback(input: CheckInput): List<CheckOutcome> = input.copyLay
     else CheckOutcome(
         check = "font_fallback",
         status = Status.WARNING,
-        message = "The font of ${label(layer)} is not installed, so Inter was used instead: " +
-            "choose one of the brand's fonts.",
+        message = "The font of ${label(layer)} is not installed, so Inter was used instead: choose one of the brand's fonts.",
         layerId = layer.id
     )
 }.orPass("font_fallback", "Every font was found.")
@@ -146,7 +142,9 @@ internal fun safeArea(input: CheckInput): List<CheckOutcome> {
         .filter { it is Layer.Text || it is Layer.Cta || it is Layer.Logo || it is Layer.Badge }
         .mapNotNull { layer ->
             val m = input.metrics(layer) ?: return@mapNotNull null
-            if (m.bounds.width <= 0.0 || m.bounds.height <= 0.0) return@mapNotNull null
+
+            if (m.bounds.width <= 0.0 || m.bounds.height <= 0.0)
+                return@mapNotNull null
 
             val t = turnedBounds(m.bounds, layer)
             fun leaves(limit: Box, by: Double) = t.x < limit.x - by || t.y < limit.y - by ||
@@ -168,8 +166,7 @@ internal fun safeArea(input: CheckInput): List<CheckOutcome> {
                 leaves(inset, EDGE_TOLERANCE_PX) -> CheckOutcome(
                     check = "safe_area",
                     status = Status.WARNING,
-                    message = "${label(layer)} is outside the safe area: move it inward, " +
-                        "or accept that a platform may cover it.",
+                    message = "${label(layer)} is outside the safe area: move it inward, or accept that a platform may cover it.",
                     layerId = layer.id
                 )
                 else -> null

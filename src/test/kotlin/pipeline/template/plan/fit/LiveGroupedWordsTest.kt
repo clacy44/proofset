@@ -102,9 +102,7 @@ class LiveGroupedWordsTest {
                     val left = { document: CreativeDocument -> document.origin?.dropped.orEmpty().map { it.slot }.toSet() }
                     val squeezed = { document: CreativeDocument -> document.origin?.squeezed.orEmpty().map { it.slot }.toSet() }
 
-                    System.err.println(
-                        "LIVE-GROUP $where: headline ${headline(stood.document)} -> ${headline(grouped.document)}; legal ${box(stood.document.slotted("legal"))} -> ${box(grouped.document.slotted("legal"))}; product ${box(stood.document.slotted("product"))} -> ${box(grouped.document.slotted("product"))}; left out ${left(stood.document)} -> ${left(grouped.document)}; squeezed ${squeezed(stood.document)} -> ${squeezed(grouped.document)}"
-                    )
+                    System.err.println("LIVE-GROUP $where: headline ${headline(stood.document)} -> ${headline(grouped.document)}; legal ${box(stood.document.slotted("legal"))} -> ${box(grouped.document.slotted("legal"))}; product ${box(stood.document.slotted("product"))} -> ${box(grouped.document.slotted("product"))}; left out ${left(stood.document)} -> ${left(grouped.document)}; squeezed ${squeezed(stood.document)} -> ${squeezed(grouped.document)}")
 
                     assertTrue((headline(grouped.document) ?: 0.0) >= (headline(stood.document) ?: 0.0) - 0.01, "$where: the headline is set smaller for grouping the words")
                     assertTrue(left(grouped.document).all { it in left(stood.document) }, "$where: a line is left out that the ungrouped build kept: ${left(grouped.document)} against ${left(stood.document)}")

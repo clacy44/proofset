@@ -92,9 +92,7 @@ class LiveStoriesTest {
             table.appendLine("   mends: ${fit.mends.filter { it.shape == null }.map { it.sentence }}")
             val (after, _) = measure(fitted, pictures, "$slug-after")
 
-            table.appendLine(
-                "${plan.name.padEnd(18)} before: platform=${"%.2f".format(before.platform)} headline=${"%.1f".format(before.headline)} run=${"%.3f".format(before.run)} foot=${before.atFoot} rows=${before.rows} | after: platform=${"%.2f".format(after.platform)} headline=${"%.1f".format(after.headline)} (x${"%.2f".format(if (before.headline > 0) after.headline / before.headline else 0.0)}) run=${"%.3f".format(after.run)} foot=${after.atFoot} rows=${after.rows} crop=${fitted.storyCrop}"
-            )
+            table.appendLine("${plan.name.padEnd(18)} before: platform=${"%.2f".format(before.platform)} headline=${"%.1f".format(before.headline)} run=${"%.3f".format(before.run)} foot=${before.atFoot} rows=${before.rows} | after: platform=${"%.2f".format(after.platform)} headline=${"%.1f".format(after.headline)} (x${"%.2f".format(if (before.headline > 0) after.headline / before.headline else 0.0)}) run=${"%.3f".format(after.run)} foot=${after.atFoot} rows=${after.rows} crop=${fitted.storyCrop}")
         }
 
         Files.createDirectories(out)

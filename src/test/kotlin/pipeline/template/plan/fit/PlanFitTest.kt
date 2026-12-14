@@ -230,9 +230,7 @@ class PlanFitTest {
     fun `a product on its own backdrop is fitted as a pack shot is, to the same pair, and the rules find nothing of the fitted square shape`() {
         val own = PictureFocus.CENTER to MIN_ZOOM
         val accepted = squareWith(Picture(plainWindow, PictureMask.NONE, own.first, own.second))
-        val product = listOf(
-            LabeledFacts("product 1", "hero/hot-cake-mix", photo.copy(kind = PictureKind.PRODUCT, ground = null))
-        )
+        val product = listOf(LabeledFacts("product 1", "hero/hot-cake-mix", photo.copy(kind = PictureKind.PRODUCT, ground = null)))
         val asPackShot = fit(accepted)
         val fitted = fit(accepted, product)
         assertEquals(asPackShot.shapes, fitted.shapes)
@@ -550,9 +548,7 @@ class PlanFitTest {
         val own = PictureFocus.BOTTOM to 130
         val plan = squareWith(Picture(plainWindow, PictureMask.NONE, own.first, own.second))
         val both = packShot + leftScene
-        val alone = pictureOf(
-            fit(squareWith(Picture(plainWindow, PictureMask.NONE, PictureFocus.CENTER, MIN_ZOOM)), packShot).accepted
-        )
+        val alone = pictureOf(fit(squareWith(Picture(plainWindow, PictureMask.NONE, PictureFocus.CENTER, MIN_ZOOM)), packShot).accepted)
         assertEquals(PictureFocus.BOTTOM to 130, alone.focus to alone.zoom)
         // The rules' own measures of the square shape (pictureProblems gives at most 8 sentences over the five shapes,
         // and the other four shapes of the example plan have their own).

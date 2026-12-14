@@ -220,9 +220,7 @@ class LogoFloorTest {
         val brand = galleryBrands.single { it.id == "strideon" }
         val format = defaultFormats.single { it.id == "mobile-banner" }
         val content = limitCopy(brand.content(brand.productIds.first(), "en"))
-        val built = assertIs<BuildResult.Built>(
-            buildDocument(builtInTemplate("diagonal")!!, format, content, brand.tokens, exampleFonts)
-        )
+        val built = assertIs<BuildResult.Built>(buildDocument(builtInTemplate("diagonal")!!, format, content, brand.tokens, exampleFonts))
         val logo = built.logo()
         val headline = built.text("headline")
         assertTrue(
@@ -244,9 +242,7 @@ class LogoFloorTest {
         val brand = galleryBrands.single { it.id == "happy-haystack" }
         val content = limitCopy(brand.content(brand.productIds.first(), "en"))
         val strip = defaultFormats.single { it.id == "mobile-banner" }
-        val built = assertIs<BuildResult.Built>(
-            buildDocument(builtInTemplate("diagonal")!!, strip, content, brand.tokens, exampleFonts)
-        )
+        val built = assertIs<BuildResult.Built>(buildDocument(builtInTemplate("diagonal")!!, strip, content, brand.tokens, exampleFonts))
         val headline = built.text("headline")
         assertTrue(
             headline.fontSize >= 8.0 && headline.fontSize < 10.0,

@@ -322,12 +322,7 @@ class KeyLeakTest {
         // The control: the message was kept, with the key in it removed and the links gone, and it is one line of at
         // most 300 characters.
         val kept = job.events("providerCall").single().data!!.str("schemaRefusal")
-        assertTrue(
-            kept.startsWith(
-                "The response schema was refused. Field 'layouts.square.panels' is rejected for key [key removed]: "
-            ),
-            kept
-        )
+        assertTrue(kept.startsWith("The response schema was refused. Field 'layouts.square.panels' is rejected for key [key removed]: "), kept)
         assertTrue("[link removed]" in kept, kept)
         assertTrue(kept.length <= 300 && kept.none { it.isISOControl() }, kept)
         assertLayoutJobClean(app, client.getText("/api/jobs/${job.id}"), job)
@@ -572,9 +567,7 @@ class KeyLeakTest {
 
         // An answer that repeats the key: the source plan was in the request, and nothing of the key reaches what is
         // kept.
-        val job = app.awaitJob(
-            client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"a calmer panel\"}")
-        )
+        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"a calmer panel\"}"))
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals("No layout passed the checks.", job.error)
         assertEquals(1, scripted.calls.get(), "an answer that repeats a key is not sent back in a repair")

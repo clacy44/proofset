@@ -94,9 +94,7 @@ class KeyChangeDuringJobTest {
         assertEquals(listOf(KEY_ONE), recorder.lookers, "nor a looker")
         assertEquals(listOf<String?>(KEY_ONE), recorder.generators)
         // "auto" would keep the design the first production made; "new" asks the model again.
-        val second = app.awaitJob(
-            client.startedProduction(GOLDEN, "{$DESIGN_FORMATS,\"provider\":\"gemini\",\"design\":\"new\"}")
-        )
+        val second = app.awaitJob(client.startedProduction(GOLDEN, "{$DESIGN_FORMATS,\"provider\":\"gemini\",\"design\":\"new\"}"))
         assertEquals(JobStatus.SUCCEEDED, second.status, second.error)
         assertEquals(listOf(KEY_ONE, KEY_TWO), recorder.writers)
         assertEquals(listOf(KEY_ONE, KEY_TWO), recorder.locators)

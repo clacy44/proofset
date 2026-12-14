@@ -178,9 +178,7 @@ class BriefTest {
             val campaign = validateBrief(example.copy(campaignId = name))
             assertEquals(1, campaign.size, campaign.toString())
             assertTrue("campaignId \"$name\" is a name Windows reserves for a device" in campaign.single(), campaign.single())
-            val product = validateBrief(
-                example.copy(products = listOf(example.products[0].copy(id = name), example.products[1]))
-            )
+            val product = validateBrief(example.copy(products = listOf(example.products[0].copy(id = name), example.products[1])))
             assertTrue(
                 product.single().startsWith("product id \"$name\" is a name Windows reserves"),
                 product.toString()

@@ -163,7 +163,9 @@ private fun endOfGroup(layers: List<Layer>, index: Int): Int {
     val group = layers[index].groupId ?: (layers[index] as? Layer.Group)?.id ?: return index
 
     var end = index
-    while (end + 1 < layers.size && layers[end + 1].groupId == group) end++
+
+    while (end + 1 < layers.size && layers[end + 1].groupId == group)
+        end++
 
     return end
 }
@@ -316,6 +318,7 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
                     layer is Layer.Shape -> contentOverrides
                     else -> contentOverrides + "visible"
                 }
+
                 currentBySlot[slot]?.let { carryOver(layer, it, only) } ?: layer
             }
         }
@@ -352,6 +355,7 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
     var anchor: String? = null
     layers.forEachIndexed { index, layer ->
         val slot = layer.slot
+
         when {
             slot != null -> standInAnchor(slot, slots)?.let { anchor = it }
             layer is Layer.Group -> if (layer.id in aloneGroups) {
@@ -435,7 +439,6 @@ private fun renameOwn(layers: List<Layer>, taken: Set<String>): List<Layer> {
 
         if (id == null && group == null)
             layer
-
         else withProperties(layer, *changes.toTypedArray())
     }
 }
@@ -450,6 +453,7 @@ private fun withoutBrokenGroups(layers: List<Layer>): List<Layer> {
         .map { it.id }
         .toSet()
     val out = mutableListOf<Layer>()
+
     for (layer in layers) {
         val id = layer.groupId
         val follows = out.lastOrNull()?.let { it.id == id || it.groupId == id } == true

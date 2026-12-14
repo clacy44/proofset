@@ -203,9 +203,7 @@ class PlanRulesTest {
             problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.SECONDARY), it.panels[1])) }
         )
         assertEquals(
-            textAndLegal(
-                "the background behind it is secondary, which has no text color; use primary, accent, surface or ink"
-            ),
+            textAndLegal("the background behind it is secondary, which has no text color; use primary, accent, surface or ink"),
             problems(AspectClass.SQUARE) { it.copy(background = Role.SECONDARY, panels = listOf(it.panels[1])) }
         )
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = PanelShape.ROUNDED), it.panels[1])) })

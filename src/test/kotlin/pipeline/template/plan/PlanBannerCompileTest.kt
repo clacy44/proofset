@@ -191,9 +191,7 @@ class PlanBannerCompileTest {
                 assertEquals(radius, cta.radius, "$buttonShape")
                 assertEquals(icon, cta.icon, "$buttonIcon")
                 assertEquals(before.copy(radius = radius, icon = icon), cta, "color and padding are the banner's own")
-                val onFamily = compiled(
-                    plan.copy(banners = PlanBanners(wide = BannerDevices(listOf(panel(PanelShape.RULE)))))
-                )
+                val onFamily = compiled(plan.copy(banners = PlanBanners(wide = BannerDevices(listOf(panel(PanelShape.RULE))))))
                 assertEquals(
                     before,
                     onFamily.layouts

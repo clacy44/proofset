@@ -186,9 +186,7 @@ suspend fun HttpClient.putJson(url: String, body: String): HttpResponse = put(ur
 /** A document with one image layer drawing [assetId], for the tests of what uses an asset. */
 fun documentReferencing(assetId: String): CreativeDocument = CreativeDocument(
     artboard = Artboard(1080, 1080, null, Insets(64.8, 64.8, 64.8, 64.8)),
-    layers = listOf(
-        Layer.Image(id = "hero", name = "Hero", x = 0.0, y = 0.0, width = 1080.0, height = 1080.0, asset = assetId)
-    )
+    layers = listOf(Layer.Image(id = "hero", name = "Hero", x = 0.0, y = 0.0, width = 1080.0, height = 1080.0, asset = assetId))
 )
 
 /** POST /api/assets as the browser sends it: the file part, then the "meta" field holding JSON text. */

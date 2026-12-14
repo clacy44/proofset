@@ -50,10 +50,7 @@ fun extensionOf(mediaType: String): String = if (mediaType == "image/png") "png"
 
 private fun unsupported(): ApiException = ApiException(HttpStatusCode.UnsupportedMediaType, "unsupported_media", "Only PNG and JPEG pictures can be uploaded. SVG, GIF, WebP and other files are not supported.")
 
-private val PNG_SIGNATURE = byteArrayOf(
-    0x89.toByte(), 0x50, 0x4E, 0x47,
-    0x0D, 0x0A, 0x1A, 0x0A
-)
+private val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
 
 private val JPEG_SIGNATURE = byteArrayOf(
     0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()

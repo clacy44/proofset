@@ -117,9 +117,7 @@ class LayoutDesignTest {
     }
 
     private fun answerFile(app: StudioApp, job: Job, attempt: Int): JsonObject =
-        studioJson.parseToJsonElement(
-            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-$attempt.json"))
-        ).jsonObject
+        studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-$attempt.json"))).jsonObject
 
     /** The names of the files the layouts folder holds besides answers. */
     private fun layoutFiles(app: StudioApp): List<String> = app.layouts.ids()
@@ -355,9 +353,7 @@ class LayoutDesignTest {
         )
 
         val sourceId = client.importLayout()
-        val revision = app.awaitJob(
-            client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\"}")
-        )
+        val revision = app.awaitJob(client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\"}"))
         assertEquals(JobStatus.SUCCEEDED, revision.status, revision.error)
         assertEquals(emptyList(), revision.events("candidateStarted"), "a revision starts no candidate with a concept")
 
@@ -1204,15 +1200,11 @@ class LayoutDesignTest {
         )
         assertEquals(
             "The \"fromLayoutId\" is not the id of a made layout.",
-            assertError(generate("{\"fromLayoutId\":\"../x\"}"), HttpStatusCode.BadRequest, "bad_request").str(
-                "message"
-            )
+            assertError(generate("{\"fromLayoutId\":\"../x\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
         )
         assertEquals(
             "There is no layout \"made-aaaaaaaa\".",
-            assertError(generate("{\"fromLayoutId\":\"made-aaaaaaaa\"}"), HttpStatusCode.NotFound, "not_found").str(
-                "message"
-            )
+            assertError(generate("{\"fromLayoutId\":\"made-aaaaaaaa\"}"), HttpStatusCode.NotFound, "not_found").str("message")
         )
         assertError(generate("{}", "no-such-campaign"), HttpStatusCode.NotFound, "not_found")
         assertError(generate("{\"unknown\":1}"), HttpStatusCode.BadRequest, "bad_request")
@@ -1486,9 +1478,7 @@ class LayoutDesignTest {
         val app = layoutApp(dir, scripted)
         application { studioModule(app) }
         val sourceId = client.importLayout()
-        val job = app.awaitJob(
-            client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"  a bigger headline  \"}")
-        )
+        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"  a bigger headline  \"}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(
             buildJsonObject { put("count", 1); put("direction", "a bigger headline"); put("fromLayoutId", sourceId) },
@@ -1532,9 +1522,7 @@ class LayoutDesignTest {
         application { studioModule(app) }
         val sourceId = client.importLayout()
         assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$sourceId/reject", "").status)
-        val job = app.awaitJob(
-            client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\",\"count\":2}")
-        )
+        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\",\"count\":2}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(2, job.request.getValue("count").jsonPrimitive.content.toInt())
         assertEquals(2, scripted.calls.get())
@@ -1766,9 +1754,7 @@ class LayoutDesignTest {
     private fun LayoutPlan.withSmallWords(): LayoutPlan = copy(
         layouts = layouts.copy(
             tall = layouts.tall.copy(text = layouts.tall.text.copy(area = layouts.tall.text.area.copy(w = 3))),
-            portrait = layouts.portrait.copy(
-                text = layouts.portrait.text.copy(area = layouts.portrait.text.area.copy(w = 3))
-            )
+            portrait = layouts.portrait.copy(text = layouts.portrait.text.copy(area = layouts.portrait.text.area.copy(w = 3)))
         )
     )
 

@@ -248,16 +248,12 @@ class BrandTest {
 
     @Test
     fun `a blank call to action or legal line is rejected, and a missing one is not`() {
-        val blank = goodBrand.copy(
-            adCopy = mapOf("en" to AdCopy("  ", "Larkwell is fictional."), "es-MX" to AdCopy(null, ""))
-        )
+        val blank = goodBrand.copy(adCopy = mapOf("en" to AdCopy("  ", "Larkwell is fictional."), "es-MX" to AdCopy(null, "")))
         assertEquals(
             listOf("adCopy[en].cta must not be blank", "adCopy[es-MX].legal must not be blank"),
             problemsOf(writeKit(blank))
         )
-        val partial = goodBrand.copy(
-            adCopy = mapOf("en" to AdCopy(cta = "Shop now"), "es-MX" to AdCopy(legal = "Ficticia."))
-        )
+        val partial = goodBrand.copy(adCopy = mapOf("en" to AdCopy(cta = "Shop now"), "es-MX" to AdCopy(legal = "Ficticia.")))
         assertEquals(partial.adCopy, loadBrandKit(writeKit(partial)).brand.adCopy)
     }
 

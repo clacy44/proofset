@@ -84,9 +84,7 @@ class RunHelpersTest {
             Layer.Shape(id = id, name = id, x = x, y = y, width = w, height = h, shape = ShapeKind.RECT, groupId = group)
         val group = Layer.Group(id = "g", name = "g", x = 0.0, y = 0.0, width = 1.0, height = 1.0)
         val empty = Layer.Group(id = "e", name = "e", x = 7.0, y = 8.0, width = 9.0, height = 10.0)
-        val doc = base.copy(
-            layers = listOf(group, box("a", 10.0, 20.0, 30.0, 40.0, "g"), box("b", -5.0, 100.0, 20.0, 20.0, "g"), empty)
-        )
+        val doc = base.copy(layers = listOf(group, box("a", 10.0, 20.0, 30.0, 40.0, "g"), box("b", -5.0, 100.0, 20.0, 20.0, "g"), empty))
         val fixed = normalize(doc, ctx).layers.filterIsInstance<Layer.Group>().associateBy { it.id }
         assertEquals(
             listOf(-5.0, 20.0, 45.0, 100.0),

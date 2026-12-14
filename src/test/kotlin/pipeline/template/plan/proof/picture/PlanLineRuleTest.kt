@@ -55,9 +55,7 @@ class PlanLineRuleTest {
     @Test
     fun `an outline drawn over the picture whose line crosses the product is refused by name, with the cells the product lies in`() {
         assertEquals(
-            listOf(
-                "square panel 1 (Square social 1080x1080): its line crosses the product, which lies in columns 7 to 10 and rows 3 to 10 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"
-            ),
+            listOf("square panel 1 (Square social 1080x1080): its line crosses the product, which lies in columns 7 to 10 and rows 3 to 10 (counted from 0); slide panel 1 along its edge or shrink it until it clears the product, or move the window; lay it behind the picture only when neither clears it"),
             squareLines(listOf(outline))
         )
     }

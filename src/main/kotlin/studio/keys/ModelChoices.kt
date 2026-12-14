@@ -91,7 +91,10 @@ suspend fun modelChoices(
 private suspend fun verdictOf(lists: ModelLists, key: ProviderKey, value: String, version: Int, refresh: Boolean): ListVerdict = try {
     val answer = withTimeoutOrNull(KEY_CHECK_TIMEOUT) { lists.listing(key, value, version, refresh) }
 
-    if (answer == null) timedOut(key) else judged(key, answer.listing.reply, answer.listing.models, answer.asked)
+    if (answer == null)
+        timedOut(key)
+    else
+        judged(key, answer.listing.reply, answer.listing.models, answer.asked)
 } catch (e: CancellationException) {
     throw e
 } catch (_: SocketTimeoutException) {

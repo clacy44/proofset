@@ -103,9 +103,7 @@ class UploadLimitTest {
                 val reader = socket.getInputStream().bufferedReader()
                 val status = reader.readLine() ?: ""
                 val headers = generateSequence { reader.readLine() }.takeWhile { it.isNotEmpty() }.toList()
-                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(
-                    ":"
-                )?.trim()?.toInt() ?: 0
+                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(":")?.trim()?.toInt() ?: 0
                 val body = CharArray(length).also { reader.read(it, 0, length) }
                 sender.join(60_000)
                 assertNull(failure, "the connection was dropped while the browser was still sending: $failure")
@@ -148,9 +146,7 @@ class UploadLimitTest {
                 val reader = socket.getInputStream().bufferedReader()
                 val status = reader.readLine() ?: ""
                 val headers = generateSequence { reader.readLine() }.takeWhile { it.isNotEmpty() }.toList()
-                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(
-                    ":"
-                )?.trim()?.toInt() ?: 0
+                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(":")?.trim()?.toInt() ?: 0
                 val body = CharArray(length).also { reader.read(it, 0, length) }
                 assertTrue(status.startsWith("HTTP/1.1 411"), status)
                 assertTrue("\"code\":\"length_required\"" in String(body), String(body).take(300))

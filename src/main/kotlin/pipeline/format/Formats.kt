@@ -69,6 +69,7 @@ fun loadCustomFormats(path: Path): List<Format> {
     val taken = builtInFormats().map { it.id }.toMutableSet()
     val problems = formats.flatMap { format ->
         val ownProblems = formatProblems(format)
+
         val notCustom = if (format.group != FormatGroup.CUSTOM) {
             "format \"${format.id}\" must be in group custom"
         } else {
@@ -108,6 +109,7 @@ fun selectFormats(flag: String?, brand: Brand, all: List<Format> = builtInFormat
     // Each problem is made with its field ("formats") and kind here, so the studio never has to read a sentence to say
     // what it is about.
     val problems = mutableListOf<InputProblem>()
+
     if ("all" in tokens) {
         val message = "all cannot be combined with other formats: use all alone, or list the formats you want"
         problems += InputProblem("formats", ProblemKind.INVALID, message)
@@ -118,6 +120,7 @@ fun selectFormats(flag: String?, brand: Brand, all: List<Format> = builtInFormat
         .filter { it.value != "all" }
         .mapNotNull { (index, token) ->
             val size = sizeTokenPattern.matchEntire(token)
+
             val found = when {
                 size != null -> {
                     val custom = customFormat(size.groupValues[1].toInt(), size.groupValues[2].toInt())

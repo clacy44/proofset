@@ -18,8 +18,7 @@ val documentJson = Json {
     ignoreUnknownKeys = false // a typo is an error, as for the brief
 }
 
-fun encodeDocument(document: CreativeDocument): String =
-    documentJson.encodeToString(CreativeDocument.serializer(), document)
+fun encodeDocument(document: CreativeDocument): String = documentJson.encodeToString(CreativeDocument.serializer(), document)
 
 /**
  * Decodes a document. A schema newer than this code is refused rather than half-read; a future incompatible schema adds

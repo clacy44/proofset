@@ -519,9 +519,7 @@ class DocumentRoutesTest {
         client.builtSquare()
         // A campaign message far too long for any column: the documents on disk stay, the rebuild says why it cannot.
         val campaign = app.campaigns.require(GOLDEN)
-        app.campaigns.write(
-            campaign.copy(brief = campaign.brief.copy(translations = mapOf("es-MX" to "Muy largo ".repeat(120))))
-        )
+        app.campaigns.write(campaign.copy(brief = campaign.brief.copy(translations = mapOf("es-MX" to "Muy largo ".repeat(120)))))
         val error = assertError(client.postJson("$SQUARE_ES_PATH/rebuild", ""), HttpStatusCode.UnprocessableEntity, "invalid")
         assertEquals("headline", error.getValue("details").jsonObject.getValue("failure").jsonObject.str("slot"))
         val outcome = client.build(GOLDEN, listOf(SQUARE_ES), "rebuild").bodyAsText().obj()
