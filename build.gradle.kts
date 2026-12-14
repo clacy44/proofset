@@ -15,7 +15,7 @@ repositories {
 val ktorVersion = "3.6.2"
 
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     // S3ObjectStore: the synchronous S3 client fits the blocking ObjectStore interface.
     implementation("software.amazon.awssdk:s3:2.59.16")
@@ -31,7 +31,7 @@ dependencies {
     implementation("io.ktor:ktor-server-status-pages:$ktorVersion")
     implementation("io.ktor:ktor-server-sse:$ktorVersion")
     // The one SLF4J binding. Ktor and the AWS SDK log through SLF4J; logback prints those lines for the studio.
-    implementation("ch.qos.logback:logback-classic:1.5.38")
+    implementation("ch.qos.logback:logback-classic:1.6.6")
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
