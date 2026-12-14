@@ -13,7 +13,7 @@ import { cx } from './cx'
 import { ListItem } from './GroupedList'
 import { Icon, type IconName } from './icons'
 import { MenuRow } from './MenuRow'
-import { arrangeItems, nextItem, placeMenu, typeaheadBuffer, typeaheadIndex } from './menuModel'
+import { arrangeItems, nextItem, placeMenu, refocusIndex, typeaheadBuffer, typeaheadIndex } from './menuModel'
 import './moremenu.css'
 
 export interface MenuItem {
@@ -105,9 +105,13 @@ export function MenuButton({
   const menu = useRef<HTMLDivElement>(null)
   const rows = useRef<(HTMLButtonElement | null)[]>([])
   const typed = useRef({ word: '', at: 0 })
+  /** The row that last had the focus, and the labels the menu showed when it did: where the focus goes if that row is taken away. */
+  const focused = useRef(-1)
+  const shown = useRef<string[]>([])
   /** Where the button was when the menu opened: a scroll that moves it leaves the menu behind, and closes it. */
   const anchored = useRef<{ top: number; left: number } | null>(null)
   const { all, rules } = arrangeItems(items)
+  const labels = all.map((i) => i.label)
   const choices = items.some((i) => i.checked !== undefined)
 
   const close = (refocus: boolean) => {
@@ -147,6 +151,18 @@ export function MenuButton({
     if (open) rows.current[open === 'last' ? all.length - 1 : 0]?.focus()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
+
+  // The focus stays in the menu when its items change: a row that had it and is taken away (the "Asking…" row of a list that
+  // arrives) hands it to the row with the same label, else the one at its place, so the keys keep working and Escape closes the menu.
+  useLayoutEffect(() => {
+    const was = shown.current
+    shown.current = labels
+    const el = menu.current
+    if (!open || !el || el.contains(document.activeElement)) return
+    const to = refocusIndex(was, focused.current, labels)
+    if (to !== undefined) rows.current[to]?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, JSON.stringify(labels)])
 
   // A press elsewhere, a resize, or a scroll that moves the button closes it: a menu that stays put while its button moves is lost.
   // A scroll that does not move the button leaves it open: the menu's own list moving to show an item (the browser does
@@ -253,6 +269,10 @@ export function MenuButton({
       popover="manual"
       data-align={place}
       onKeyDown={onMenuKey}
+      onFocus={(e) => {
+        const at = rows.current.findIndex((r) => r === (e.target as Node))
+        if (at >= 0) focused.current = at
+      }}
     >
       {all.map((item, i) => (
         <Fragment key={item.label}>

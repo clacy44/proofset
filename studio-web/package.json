@@ -16,6 +16,7 @@
     "format:check": "prettier --check .",
     "drive": "node dev/drive-all.mjs",
     "drive:found": "node dev/drive-found.mjs",
+    "drive:models": "node dev/drive-models.mjs",
     "drive:preview": "node dev/drive-preview.mjs",
     "drive:desktop": "node dev/drive-desktop.mjs"
   },

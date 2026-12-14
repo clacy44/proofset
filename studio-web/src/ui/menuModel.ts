@@ -43,6 +43,18 @@ export function nextItem(count: number, current: number, key: string): number | 
   }
 }
 
+/**
+ * The row that takes the focus when the items change under an open menu and the row that had it is gone: the row with the
+ * same label when there still is one, else the row at the old place, or the last row when the list is shorter now. A place
+ * that is not known (below 0) is taken as the first row. Undefined when no row is left.
+ */
+export function refocusIndex(before: readonly string[], focused: number, after: readonly string[]): number | undefined {
+  if (after.length === 0) return undefined
+  const label = before[focused]
+  const same = label === undefined ? -1 : after.indexOf(label)
+  return same >= 0 ? same : Math.min(Math.max(focused, 0), after.length - 1)
+}
+
 /** How long a pause ends a typed word. */
 export const TYPEAHEAD_MS = 700
 

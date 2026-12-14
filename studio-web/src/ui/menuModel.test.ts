@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { arrangeItems, nextItem, placeMenu, TYPEAHEAD_MS, typeaheadBuffer, typeaheadIndex } from './menuModel'
+import {
+  arrangeItems,
+  nextItem,
+  placeMenu,
+  refocusIndex,
+  TYPEAHEAD_MS,
+  typeaheadBuffer,
+  typeaheadIndex
+} from './menuModel'
 
 describe('arranging items', () => {
   it('puts destructive items last, whatever order they came in', () => {
@@ -118,6 +126,25 @@ describe('typing a word', () => {
     expect(typeaheadIndex(labels, 0, 'z')).toBeUndefined()
     expect(typeaheadIndex(labels, 0, '')).toBeUndefined()
     expect(typeaheadIndex([], 0, 'a')).toBeUndefined()
+  })
+})
+
+describe('where the focus goes when its row goes away', () => {
+  const asking = ['default', 'in-use', 'Asking Gemini for its models…']
+
+  it('a focused row that goes away hands the focus to the row now at its place, or to the last row', () => {
+    expect(refocusIndex(asking, 2, ['default', 'in-use', 'a', 'b'])).toBe(2)
+    expect(refocusIndex(asking, 2, ['default', 'a'])).toBe(1)
+    expect(refocusIndex(asking, 2, ['default'])).toBe(0)
+  })
+
+  it('follows the row with the same label to its new place', () => {
+    expect(refocusIndex(['a', 'b', 'c'], 1, ['x', 'y', 'b', 'c'])).toBe(2)
+  })
+
+  it('takes the first row when the place is not known, and none when no row is left', () => {
+    expect(refocusIndex(asking, -1, ['a', 'b'])).toBe(0)
+    expect(refocusIndex(asking, 2, [])).toBeUndefined()
   })
 })
 
