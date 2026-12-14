@@ -6,6 +6,7 @@ import io.github.clacy44.creative.pipeline.generate.gemini.geminiTranslator
 import io.github.clacy44.creative.pipeline.generate.openai.openAiDesignLooker
 import io.github.clacy44.creative.studio.keys.KeyFile
 import io.github.clacy44.creative.studio.keys.KeyStore
+import io.github.clacy44.creative.studio.keys.listProviderModels
 import io.github.clacy44.creative.studio.keys.probeProviderKey
 import io.github.clacy44.creative.studio.production.seedProduction
 import io.github.clacy44.creative.studio.workspace.S3_BUCKET_SETTING
@@ -23,7 +24,7 @@ import kotlinx.coroutines.runBlocking
  * workspace makes this throw [SeedException], and the caller words it for the person.
  */
 fun openStudio(config: StudioConfig, envFile: Path, localOnly: Boolean = false): StudioApp {
-    val keys = KeyStore(KeyFile(envFile), System.getenv(), ::probeProviderKey)
+    val keys = KeyStore(KeyFile(envFile), System.getenv(), ::probeProviderKey, ::listProviderModels)
     val app = StudioApp(
         config = config,
         settings = settingsFor(keys.start, localOnly),

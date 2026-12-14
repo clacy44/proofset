@@ -15,6 +15,7 @@ import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.design.layout.LayoutContexts
 import io.github.clacy44.creative.studio.design.layout.LayoutDesign
+import io.github.clacy44.creative.studio.design.layout.LookMode
 import io.github.clacy44.creative.studio.design.layout.MAX_LAYOUT_COUNT
 import io.github.clacy44.creative.studio.design.library.AdoptResult
 import io.github.clacy44.creative.studio.design.library.LayoutChoice
@@ -138,8 +139,9 @@ internal class DesignStage(
      * own job [jobContext] (for [DesignStep.Ask], after its pictures: [photographs] are the ones it generated or found,
      * by product id). [template] is the one the production was checked with: the campaign's own for
      * [DesignStep.Standard] and [DesignStep.Keep], the fallback's for the others. A standard campaign and a kept design
-     * emit nothing (a kept one adds its block to the result). [writer] is set for [DesignStep.Ask] only. A fallback
-     * never fails the job.
+     * emit nothing (a kept one adds its block to the result). [writer] is set for [DesignStep.Ask] only, and so are
+     * [photographs], [locator], [looker] and [lookMode] (what is done with a look: the production's, as it was accepted).
+     * A fallback never fails the job.
      */
     suspend fun runDesignStage(
         jobContext: JobContext,
@@ -149,7 +151,8 @@ internal class DesignStage(
         writer: LayoutWriter?,
         photographs: Map<String, String> = emptyMap(),
         locator: SubjectLocator? = null,
-        looker: DesignLooker? = null
+        looker: DesignLooker? = null,
+        lookMode: LookMode = LookMode.OFF
     ): DesignRun = when (step) {
         DesignStep.Standard -> DesignRun(campaign = campaign, template = template, design = null)
         DesignStep.Keep -> {
@@ -191,7 +194,8 @@ internal class DesignStage(
                     writer = checkNotNull(writer) { "a design is asked for with no writer" },
                     photographs = photographs,
                     locator = locator,
-                    looker = looker
+                    looker = looker,
+                    lookMode = lookMode
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -229,7 +233,8 @@ internal class DesignStage(
         writer: LayoutWriter,
         photographs: Map<String, String>,
         locator: SubjectLocator?,
-        looker: DesignLooker?
+        looker: DesignLooker?,
+        lookMode: LookMode
     ): DesignRun {
         val context = layoutContexts.layoutContext(campaign.id, photographs)
 
@@ -255,6 +260,7 @@ internal class DesignStage(
             writer = writer,
             locator = locator,
             looker = looker,
+            lookMode = lookMode,
             direction = step.direction,
             round = round,
             base = builtInTemplate(step.fallbackId)

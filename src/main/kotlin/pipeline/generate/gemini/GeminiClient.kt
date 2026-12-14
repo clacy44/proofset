@@ -10,6 +10,8 @@ import com.google.genai.types.HttpOptions
 import com.google.genai.types.HttpRetryOptions
 import com.google.genai.types.ListModelsConfig
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
+import io.github.clacy44.creative.pipeline.generate.ListedModel
+import io.github.clacy44.creative.pipeline.generate.MAX_LISTED_MODELS
 import io.github.clacy44.creative.pipeline.generate.ProviderFailure
 import io.github.clacy44.creative.pipeline.generate.REQUEST_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.ReplyCap
@@ -50,6 +52,9 @@ const val MAX_LAYOUT_REPLY_BYTES = 512 * 1024
 internal val DEFAULT_RETRY_WAIT = 2.seconds
 
 private const val SEND_TRIES = 3
+
+/** How many models the service is asked for in one page of its listing. */
+private const val MODEL_PAGE_SIZE = 100
 
 private val SERVER_ERRORS = (500..599).toList()
 
@@ -170,6 +175,21 @@ internal class GeminiClient(
     /** True when the first page of the model listing has a model; a failure is thrown as the SDK throws it. */
     suspend fun listsAModel(): Boolean =
         cancellableCall { sdk.models.list(ListModelsConfig.builder().pageSize(1).build()) }.page().isNotEmpty()
+
+    /**
+     * The models the service lists, at most [MAX_LISTED_MODELS], read a page of 100 at a time (the SDK asks for the next
+     * page as the list is read); a failure is thrown as the SDK throws it. A model with no name is left out.
+     */
+    suspend fun listedModels(): List<ListedModel> =
+        cancellableCall {
+            sdk.models.list(ListModelsConfig.builder().pageSize(MODEL_PAGE_SIZE).build())
+                .take(MAX_LISTED_MODELS)
+                .mapNotNull { model ->
+                    model.name().getOrNull()?.let {
+                        ListedModel(it.removePrefix("models/"), model.supportedActions().getOrNull(), model.thinking().getOrNull())
+                    }
+                }
+        }
 
     /**
      * Sends [request] once as a call of the SDK, which tries again on its own as [geminiClient] says. It is told not to

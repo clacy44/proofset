@@ -850,6 +850,8 @@ export type ApiErrorCode =
   | 'key_from_environment'
   | 'no_key'
   | 'key_unusable'
+  /** The model routes (studio/keys/routes/ModelRoutes.kt): see api/models.ts. */
+  | 'setting_from_environment'
   /** The delivery webhook's routes (studio/delivery/routes/DeliveryRoutes.kt): see api/delivery.ts. */
   | 'delivery_off'
   | 'nothing_to_deliver'
@@ -875,6 +877,8 @@ export interface InputProblem {
 /** Detail payloads the API names; any error may carry others. */
 export interface ApiErrorDetails {
   currentRevision?: number
+  /** 400 on a model setting's new value, and 409 setting_from_environment: the name of the setting the sentence is about. */
+  setting?: string
   /** 409 conflict of an import whose campaign id is taken: the id, the name of the campaign that holds it, and an id that is free. */
   existingId?: string
   existingName?: string
@@ -1051,6 +1055,8 @@ export interface ProviderInfo {
   model?: string
   /** On the entry of the provider that writes layouts only, and only when it is available: the model that would write layouts. Absent otherwise. */
   layoutModel?: string
+  /** The model this provider writes designs with when a request chooses it: present when its key can be sent and its model name can go into a request, whether or not it is the provider that writes layouts. */
+  designModel?: string
   /** True on the entry of the provider that writes layouts (the studio's setting LAYOUT_PROVIDER), whether or not it is available. A studio that does not say writes layouts with gemini. */
   writesLayouts?: boolean
   isPlaceholder: boolean

@@ -89,6 +89,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
   'key_from_environment',
   'no_key',
   'key_unusable',
+  'setting_from_environment',
   'delivery_off',
   'nothing_to_deliver',
   'delivered_already',

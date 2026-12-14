@@ -8,6 +8,8 @@ import com.openai.models.images.ImageGenerateParams
 import com.openai.models.responses.ResponseCreateParams
 import io.github.clacy44.creative.pipeline.generate.CONNECT_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
+import io.github.clacy44.creative.pipeline.generate.ListedModel
+import io.github.clacy44.creative.pipeline.generate.MAX_LISTED_MODELS
 import io.github.clacy44.creative.pipeline.generate.REQUEST_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.ReplyCap
 import io.github.clacy44.creative.pipeline.generate.cancellableCall
@@ -115,6 +117,18 @@ internal class OpenAiClient(
     /** True when the reply to the model listing has its list of models; a failure is thrown as the SDK throws it. */
     suspend fun listsModels(): Boolean = withTimeoutOrNull(timeout) { cancellableCall { sdk.models().list() } }
         ?.data()?.isPresent ?: throw SocketTimeoutException()
+
+    /**
+     * The models the service lists, at most [MAX_LISTED_MODELS], all within the client's time limit; a failure is thrown
+     * as the SDK throws it. The reply names each model's id and nothing of what it can do, so no model has actions or
+     * thinking.
+     */
+    suspend fun listedModels(): List<ListedModel> =
+        withTimeoutOrNull(timeout) {
+            cancellableCall {
+                sdk.models().list().autoPager().take(MAX_LISTED_MODELS).mapNotNull { it.id().getOrNull()?.let { name -> ListedModel(name) } }
+            }
+        } ?: throw SocketTimeoutException()
 
     /**
      * Sends [request] as every text caller does, within [timeout], and reads the reply. A failed call is an outcome, not

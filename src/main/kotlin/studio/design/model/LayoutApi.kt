@@ -195,7 +195,9 @@ data class ReusableLayoutPage(val items: List<ReusableLayoutView>)
  * POST /api/campaigns/{cid}/layouts/generate. A [count] that is not sent is 3, and 1 when [fromLayoutId] says which
  * layout to revise (the [direction] is then required and says what to change). The [style] (minimal, editorial,
  * geometric, organic, bold or photoLed) and the [density] (quiet, balanced or rich) are left out for any style and for
- * no band, and are never sent with a revision, which keeps the style of the design it changes.
+ * no band, and are never sent with a revision, which keeps the style of the design it changes. The [provider] is the one
+ * that writes this request's designs, gemini or openai; a request that names none is written by the provider that the
+ * setting LAYOUT_PROVIDER names.
  */
 @Serializable
 data class GenerateLayoutsRequest(

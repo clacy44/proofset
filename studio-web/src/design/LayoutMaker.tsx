@@ -8,6 +8,7 @@ import { errorText } from '../shared/errors'
 import { whenMissing } from '../shared/whenMissing'
 import { Button, ConfirmSheet, cx, InfoTip, Notice, useToast } from '../ui'
 import { useLoad } from '../shared/useLoad'
+import { designChoiceOf } from '../shared/pickerModel'
 import { findActiveJob, isFinishedStatus } from '../jobs/jobView'
 import {
   actionWords,
@@ -23,7 +24,6 @@ import {
   refusalOf,
   requestedOf,
   sourceWords,
-  writerLine,
   type CampaignSheet,
   type Outcome,
   type PreviewSubject,
@@ -32,6 +32,8 @@ import {
 } from './layoutModel'
 import { layoutProblem } from './layoutProblem'
 import { Run } from './MakerRun'
+import { WriterChoice } from './WriterChoice'
+import { useWriter } from './useMakerAvailability'
 import { DesignChoices } from './DesignChoices'
 import { choicesOf, useDesignChoices, useLayoutChoices } from './choicesModel'
 import { DirectionField } from './DirectionField'
@@ -352,6 +354,9 @@ export function LayoutMaker({
   const [choices, setChoices] = useDesignChoices(campaignId)
   const choicesTable = useLayoutChoices()
   const [revising, setRevising] = useState<Revision>()
+  const writers = useWriter()
+  /** The provider a person picked for the next request; it is not kept after the maker closes. */
+  const [picked, setPicked] = useState<string>()
   const [run, setRun] = useState<{ jobId: string; ended: boolean; requested: number }>()
   const [starting, setStarting] = useState(false)
   const [last, setLast] = useState<Last>()
@@ -371,6 +376,8 @@ export function LayoutMaker({
   /** A press is being handled: a second press of the same moment does nothing. */
   const working = useRef(false)
   const running = run !== undefined && !run.ended
+  /** The provider chosen for a request when both keys are set; undefined with one key, which leaves the request as it always was. */
+  const choice = canAsk ? designChoiceOf(writers.providers, picked) : undefined
   const follow = (job: { id: string; request: JsonObject }) => {
     setChoices(choicesOf(job.request))
     setKnown(false)
@@ -476,7 +483,7 @@ export function LayoutMaker({
     setSaid('')
     setAfter(undefined)
     try {
-      const out = await designLayouts(campaignId, generateBody(direction, source, choices))
+      const out = await designLayouts(campaignId, generateBody(direction, source, choices, choice?.id))
       if (origin) activity?.started(out.jobId, origin)
       setKnown(false)
       setRun({ jobId: out.jobId, ended: false, requested: countOf(source) })
@@ -731,7 +738,16 @@ export function LayoutMaker({
           >
             {actionWords(last, revising)}
           </Button>
-          <span className="lm-writer">{canAsk ? writerLine(provider ?? 'gemini', model) : reason}</span>
+          <WriterChoice
+            canAsk={canAsk}
+            reason={reason}
+            provider={provider}
+            model={model}
+            providers={writers.providers}
+            chosen={choice?.id}
+            onChoose={setPicked}
+            disabled={starting}
+          />
         </div>
       ) : null}
       {noticeFor(last)}
@@ -742,8 +758,8 @@ export function LayoutMaker({
           jobId={run.jobId}
           visible={open}
           requested={run.requested}
-          model={model}
-          provider={provider ?? 'gemini'}
+          model={choice ? choice.model : model}
+          provider={choice?.id ?? provider ?? 'gemini'}
           carded={carded}
           failedMessage={failedMessage}
           onSaved={onSaved}

@@ -659,6 +659,25 @@ describe('what one press asks for', () => {
     expect(generateBody('', revising)).toEqual({ count: 1, fromLayoutId: 'made-1', direction: '' })
   })
 
+  it('names the provider a person picked, for a new request and for a revision, and leaves it out otherwise', () => {
+    const revising = { layoutId: 'made-1', name: 'Harbor' }
+    expect(generateBody('', undefined, {}, 'openai')).toEqual({ count: 3, provider: 'openai' })
+    expect(generateBody('Big', undefined, { style: 'bold' }, 'gemini')).toEqual({
+      count: 3,
+      provider: 'gemini',
+      direction: 'Big',
+      style: 'bold'
+    })
+    expect(generateBody('Bigger', revising, {}, 'openai')).toEqual({
+      count: 1,
+      fromLayoutId: 'made-1',
+      direction: 'Bigger',
+      provider: 'openai'
+    })
+    expect(generateBody('', undefined, {}, undefined)).toEqual({ count: 3 })
+    expect(JSON.stringify(generateBody('Big'))).toBe('{"count":3,"direction":"Big"}')
+  })
+
   it('counts what a request asked for', () => {
     expect(countOf(undefined)).toBe(3)
     expect(countOf({ layoutId: 'made-1', name: 'Harbor' })).toBe(1)

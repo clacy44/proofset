@@ -35,6 +35,7 @@ import io.github.clacy44.creative.studio.design.DesignStage
 import io.github.clacy44.creative.studio.design.DesignStep
 import io.github.clacy44.creative.studio.design.DesignSteps
 import io.github.clacy44.creative.studio.design.designChoiceOf
+import io.github.clacy44.creative.studio.design.layout.LookMode
 import io.github.clacy44.creative.studio.design.library.LayoutChoice
 import io.github.clacy44.creative.studio.design.model.ProductionDesign
 import io.github.clacy44.creative.studio.design.picture.HeroSubjects
@@ -84,7 +85,12 @@ private class ProductionPlan(
      * is accepted so that the whole production uses the key it was accepted with; none unless the model designs.
      */
     val locator: SubjectLocator?,
-    val looker: DesignLooker?
+    val looker: DesignLooker?,
+    /**
+     * What is done with a look, read when the job is accepted like the looker, so that saving the setting later changes
+     * no job that is running.
+     */
+    val lookMode: LookMode
 )
 
 /**
@@ -180,8 +186,9 @@ class PipelineRunner internal constructor(
         }
 
         // Built here with the writer, not inside the running job: a key saved or removed while the job waits or runs
-        // reaches none of the four.
+        // reaches none of the four, and a look mode saved then changes neither the looker nor what is done with a look.
         val locator = if (step is DesignStep.Ask) providerService.subjectLocatorFor() else null
+        val lookMode = if (step is DesignStep.Ask) providerService.layoutLookMode() else LookMode.OFF
         val looker = if (step is DesignStep.Ask) providerService.designLookerFor() else null
         renderContexts.forBrand(campaign.brandId) // 404 or 422 now, not in the middle of the job
         val name = request.provider?.let { parseProvider(it) }
@@ -217,7 +224,8 @@ class PipelineRunner internal constructor(
             step = step,
             writer = writer,
             locator = locator,
-            looker = looker
+            looker = looker,
+            lookMode = lookMode
         )
     }
 
@@ -381,7 +389,8 @@ class PipelineRunner internal constructor(
                 writer = plan.writer,
                 photographs = photographs,
                 locator = plan.locator,
-                looker = plan.looker
+                looker = plan.looker,
+                lookMode = plan.lookMode
             )
         } finally {
             designRegistry.remove(campaign.id, jobContext.jobId)

@@ -4,6 +4,8 @@ import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_LAYOUT
 import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_LAYOUT_THINKING
 import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_THINKING_LEVELS
 import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_LAYOUT_MODEL
+import io.github.clacy44.creative.studio.api.badRequest
+import io.github.clacy44.creative.studio.keys.ProviderKey
 import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.providerKeyOf
 
@@ -46,6 +48,9 @@ fun layoutThinkingNote(setting: String = LAYOUT_THINKING_SETTING): String {
 
 /** What is wrong with the provider setting, in a sentence. */
 fun layoutProviderNote(): String = "The setting $LAYOUT_PROVIDER_SETTING must be gemini or openai."
+
+/** The provider a design request names, or 400 when it names one that cannot write designs. */
+fun designProviderOf(value: String): ProviderKey = providerKeyOf(value) ?: throw badRequest("The \"provider\" of a design must be gemini or openai.")
 
 /**
  * The provider as a person reads it, from the id a writer, a looker or a locator reports: "Gemini", "OpenAI"; an id the

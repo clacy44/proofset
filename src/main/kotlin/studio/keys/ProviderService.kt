@@ -59,42 +59,46 @@ class ProviderService(
 
     /**
      * The image providers: whether each is usable (its key is set; the key itself is never reported), its model, and
-     * what it can do.
+     * what it can do. A model name that holds a key, or a piece of one, is not reported (the picture model, the layout model
+     * and the design model alike): the list is sent as it is.
      */
     fun providers(): List<ProviderInfo> {
         val geminiKey = setting(GEMINI_KEY_SETTING)
         val openaiKey = setting(OPENAI_KEY_SETTING)
         val gemini = usableKey(geminiKey)
         val openai = usableKey(openaiKey)
+        val secrets = secretValues()
 
         return listOf(
             ProviderInfo(
                 id = "gemini",
                 available = gemini,
                 usesReference = true,
-                model = setting(GEMINI_IMAGE_MODEL_SETTING)?.takeIf { it.isNotBlank() } ?: DEFAULT_GEMINI_IMAGE_MODEL,
+                model = pictureModel(GEMINI_IMAGE_MODEL_SETTING, DEFAULT_GEMINI_IMAGE_MODEL, secrets),
                 isPlaceholder = false,
                 note = when {
                     gemini -> "Ready. Can build a picture around a product reference photo."
                     isSet(geminiKey) -> unusableNote(ProviderKey.GEMINI)
                     else -> notSetNote(ProviderKey.GEMINI)
                 },
-                layoutModel = layoutModelFor(ProviderKey.GEMINI, gemini),
-                writesLayouts = layoutProvider() == ProviderKey.GEMINI
+                layoutModel = layoutModelFor(ProviderKey.GEMINI, gemini)?.takeIf { isShown(it, secrets) },
+                writesLayouts = layoutProvider() == ProviderKey.GEMINI,
+                designModel = designModelFor(ProviderKey.GEMINI, gemini)?.takeIf { isShown(it, secrets) }
             ),
             ProviderInfo(
                 id = "openai",
                 available = openai,
                 usesReference = false,
-                model = setting(OPENAI_IMAGE_MODEL_SETTING)?.takeIf { it.isNotBlank() } ?: DEFAULT_OPENAI_IMAGE_MODEL,
+                model = pictureModel(OPENAI_IMAGE_MODEL_SETTING, DEFAULT_OPENAI_IMAGE_MODEL, secrets),
                 isPlaceholder = false,
                 note = when {
                     openai -> "Ready. Does not use a reference photo."
                     isSet(openaiKey) -> unusableNote(ProviderKey.OPENAI)
                     else -> notSetNote(ProviderKey.OPENAI)
                 },
-                layoutModel = layoutModelFor(ProviderKey.OPENAI, openai),
-                writesLayouts = layoutProvider() == ProviderKey.OPENAI
+                layoutModel = layoutModelFor(ProviderKey.OPENAI, openai)?.takeIf { isShown(it, secrets) },
+                writesLayouts = layoutProvider() == ProviderKey.OPENAI,
+                designModel = designModelFor(ProviderKey.OPENAI, openai)?.takeIf { isShown(it, secrets) }
             ),
             ProviderInfo(
                 id = "placeholder",
@@ -106,6 +110,13 @@ class ProviderService(
             )
         )
     }
+
+    /**
+     * The picture model the setting called [name] holds, or [default] when it holds none; null when what it holds is a key
+     * in [secrets], or a piece of one.
+     */
+    private fun pictureModel(name: String, default: String, secrets: Collection<String>): String? =
+        (setting(name)?.takeIf { it.isNotBlank() } ?: default).takeIf { isShown(it, secrets) }
 
     /**
      * The image generator for [name], built through the generator factory this service was given, which is the
@@ -138,14 +149,15 @@ class ProviderService(
     }
 
     /**
-     * The writer of layout plans, on the key of the provider that [layoutProvider] names and the model that GET
-     * /api/providers names. A key that is not set, or one that cannot be sent, or a model name that cannot go into a
-     * request, is a 409 provider_unavailable, worded as the providers' own note words it.
+     * The writer of layout plans, on the key of the provider that a request names ([chosen]) or, when it names none, the
+     * one that [layoutProvider] names, with that provider's model and thinking level. A key that is not set, or one that
+     * cannot be sent, or a model name that cannot go into a request, or a thinking word that is not a level, is a 409
+     * provider_unavailable, worded as the providers' own note words it.
      */
-    fun layoutWriterFor(): LayoutWriter {
-        val provider = layoutProvider() ?: throw conflict("provider_unavailable", layoutProviderNote())
-        val model = layoutModelId() ?: throw conflict("provider_unavailable", layoutUnavailableNote())
-        val thinking = layoutThinkingFor() ?: throw conflict("provider_unavailable", layoutThinkingNote(thinkingSettingOf(provider)))
+    fun layoutWriterFor(chosen: ProviderKey? = null): LayoutWriter {
+        val provider = chosen ?: layoutProvider() ?: throw conflict("provider_unavailable", layoutProviderNote())
+        val model = designModelOf(provider) ?: throw conflict("provider_unavailable", unavailableNoteOf(provider))
+        val thinking = layoutThinkingFor(provider) ?: throw conflict("provider_unavailable", layoutThinkingNote(thinkingSettingOf(provider)))
         val factory = if (provider == ProviderKey.OPENAI) openAiLayoutWriterFactory else layoutWriterFactory
 
         return factory(keyNow(provider), model, thinking)
@@ -154,17 +166,18 @@ class ProviderService(
     /**
      * The locator of a product in a photograph, on the Gemini key and the model of the layout writer: it exists only
      * where a layout writer of Gemini does, so a server that has OpenAI write layouts, one without a usable key, or one
-     * with a name for the model that cannot be sent, has none, and neither has a studio built with no factory. The key
-     * check it is given is the one a brief is held to ([holdsKey] with the configured keys). The designer asks for one
-     * when it makes layouts, and never for a standard design or a kept one.
+     * with a name for the model that cannot be sent, has none, and neither has a studio built with no factory. When a
+     * request names its provider ([chosen]) that provider takes the place of the one [layoutProvider] names, so a
+     * request that names OpenAI has none. The key check it is given is the one a brief is held to ([holdsKey] with the
+     * configured keys). The designer asks for one when it makes layouts, and never for a standard design or a kept one.
      */
-    fun subjectLocatorFor(): SubjectLocator? {
+    fun subjectLocatorFor(chosen: ProviderKey? = null): SubjectLocator? {
         val factory = subjectLocatorFactory ?: return null
 
-        if (layoutProvider() != ProviderKey.GEMINI)
+        if ((chosen ?: layoutProvider()) != ProviderKey.GEMINI)
             return null
 
-        val model = layoutModelId() ?: return null
+        val model = designModelOf(ProviderKey.GEMINI) ?: return null
 
         return factory(keyNow(ProviderKey.GEMINI), model) { holdsKey(it, secretValues()) }
     }
@@ -183,20 +196,21 @@ class ProviderService(
     }
 
     /**
-     * The looker at the finished pictures of a design, on the key and the model of the layout writer ([layoutModelId]),
-     * of the provider that [layoutProvider] names: it exists only where a layout writer does, so a server without a
-     * usable key, or a name for the model that cannot be sent, has none, and neither has a studio built with no factory
-     * for that provider, nor one whose setting [LAYOUT_LOOK_SETTING] says "off" (or a word that is not a mode). The
-     * designer asks for one when it makes layouts, and never for a standard design or a kept one.
+     * The looker at the finished pictures of a design, on the key and the model of the layout writer, of the provider that
+     * a request names ([chosen]) or, when it names none, the one that [layoutProvider] names: it exists only where a
+     * layout writer does, so a server without a usable key, or a name for the model that cannot be sent, has none, and
+     * neither has a studio built with no factory for that provider, nor one whose setting [LAYOUT_LOOK_SETTING] says
+     * "off" (or a word that is not a mode). The designer asks for one when it makes layouts, and never for a standard
+     * design or a kept one.
      */
-    fun designLookerFor(): DesignLooker? {
-        val provider = layoutProvider() ?: return null
+    fun designLookerFor(chosen: ProviderKey? = null): DesignLooker? {
+        val provider = chosen ?: layoutProvider() ?: return null
         val factory = (if (provider == ProviderKey.OPENAI) openAiDesignLookerFactory else designLookerFactory) ?: return null
 
         if (layoutLookMode() == LookMode.OFF)
             return null
 
-        val model = layoutModelId() ?: return null
+        val model = designModelOf(provider) ?: return null
 
         return factory(keyNow(provider), model)
     }
@@ -254,7 +268,18 @@ class ProviderService(
      * what [layoutModelId] reads): the model of [provider], when it is the one that writes layouts.
      */
     fun layoutModelFor(provider: ProviderKey, available: Boolean): String? =
-        configuredModel(provider).takeIf { available && layoutProvider() == provider && isModelId(it) }
+        designModelFor(provider, available).takeIf { layoutProvider() == provider }
+
+    /**
+     * The model that [provider] would write designs with if a request chose it, whether or not [layoutProvider] names it:
+     * its setting or its default, when it is [available] and the name can go into a request; null otherwise.
+     */
+    fun designModelFor(provider: ProviderKey, available: Boolean): String? =
+        configuredModel(provider).takeIf { available && isModelId(it) }
+
+    /** [designModelFor] with the availability of [provider] read from the provider list, as [layoutModelId] reads it. */
+    private fun designModelOf(provider: ProviderKey): String? =
+        designModelFor(provider, providers().first { it.id == provider.id }.available)
 
     /**
      * Why no layout can be made now, in a sentence: the setting of the provider when it is not a provider, the
@@ -263,11 +288,12 @@ class ProviderService(
     fun layoutUnavailableNote(): String = layoutProvider()?.let { unavailableNoteOf(it) } ?: layoutProviderNote()
 
     /**
-     * The thinking level that would be sent: the setting of the provider that writes layouts or the default; null when
-     * the setting is a word that is not a level (a level is written as it is listed).
+     * The thinking level that would be sent: the setting of the provider that writes layouts ([chosen] when a request
+     * names another) or the default; null when the setting is a word that is not a level (a level is written as it is
+     * listed).
      */
-    fun layoutThinkingFor(): String? {
-        val provider = layoutProvider() ?: return null
+    fun layoutThinkingFor(chosen: ProviderKey? = null): String? {
+        val provider = chosen ?: layoutProvider() ?: return null
         val level = setting(thinkingSettingOf(provider))?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_LAYOUT_THINKING
 
         return level.takeIf { it in LAYOUT_THINKING_LEVELS }
@@ -388,7 +414,8 @@ class ProviderService(
         return if (unsafe) KeyLock("settings_file_unsafe", SETTINGS_FILE_UNSAFE_SENTENCE) else null
     }
 
-    private fun configuredModel(provider: ProviderKey): String =
+    /** The model name the settings give [provider] for its designs, or the default when there is none; not checked. */
+    internal fun configuredModel(provider: ProviderKey): String =
         setting(modelSettingOf(provider))?.trim()?.takeIf { it.isNotEmpty() } ?: defaultModelOf(provider)
 }
 

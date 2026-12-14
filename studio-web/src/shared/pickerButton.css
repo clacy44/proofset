@@ -1,0 +1,20 @@
+/* The provider picker's button reads "Gemini · model" in full. In a narrow row the line wraps inside the button, and is never cut with an ellipsis. */
+.pp {
+  min-width: 0;
+  max-width: 100%;
+}
+.pp .mm-btn,
+.gp-rows .lrow-trail .pp .mm-btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--h-compact);
+  padding-block: 4px;
+  white-space: normal;
+  text-align: left;
+}
+.pp-line {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

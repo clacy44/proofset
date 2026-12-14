@@ -64,7 +64,6 @@ import io.github.clacy44.creative.studio.job.model.isActive
 import io.github.clacy44.creative.studio.job.store.JobStore
 import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.holdsKey
-import io.github.clacy44.creative.studio.keys.parseProvider
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import io.github.clacy44.creative.studio.serverLog
 import io.github.clacy44.creative.studio.studioJson
@@ -255,7 +254,8 @@ class LayoutDesign internal constructor(
 
     /**
      * Checks [request] and queues the job: 400 for a count, a direction, a style, a density or a provider that does not
-     * fit (and for a revision with a style or a density, a style and a density that cannot go together, and a revision
+     * fit (the provider of a request is the one that writes its designs, in place of the one that LAYOUT_PROVIDER names;
+     * and for a revision with a style or a density, a style and a density that cannot go together, and a revision
      * with no direction), 404 for a campaign or a layout to start from that does not exist (or is another
      * brand's), 422 for a layout to start from that cannot be read and for a brief that is not complete, 409
      * provider_unavailable without a key, 409 layout_limit when the most layouts are stored and none can be removed to
@@ -286,13 +286,8 @@ class LayoutDesign internal constructor(
         if (designSteps.briefHoldsKey(context, direction, round, count))
             throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
 
-        val provider = request.provider?.let { parseProvider(it) }
-        val writes = providerService.layoutProvider()
-
-        if (provider != null && writes != null && provider.flag != writes.id)
-            throw badRequest("Layouts are written by ${writes.id} here; \"${provider.flag}\" cannot write them. Set $LAYOUT_PROVIDER_SETTING to change the provider.")
-
-        val writer = providerService.layoutWriterFor()
+        val chosen = request.provider?.let(::designProviderOf)
+        val writer = providerService.layoutWriterFor(chosen)
         layoutLibrary.requireRoom()
 
         val plan = DesignPlan(
@@ -302,8 +297,8 @@ class LayoutDesign internal constructor(
             direction = direction,
             request = request,
             source = source,
-            locator = providerService.subjectLocatorFor(),
-            looker = providerService.designLookerFor(),
+            locator = providerService.subjectLocatorFor(chosen),
+            looker = providerService.designLookerFor(chosen),
             lookMode = providerService.layoutLookMode(),
             round = round,
             systems = systemSpecs(),
@@ -406,7 +401,7 @@ class LayoutDesign internal constructor(
      * job's, with the production's own [jobContext], so every event, answer file and provenance names the production's
      * job. Nothing is adopted here; the saved ones are returned for the stage to choose from. "ask" always finishes,
      * also when no candidate was made. The [writer], [locator] and [looker] are the ones the production built when it
-     * was accepted, so that one production uses one key.
+     * was accepted, so that one production uses one key, and [lookMode] is the one it was accepted with.
      */
     internal suspend fun askForProduction(
         jobContext: JobContext,
@@ -414,6 +409,7 @@ class LayoutDesign internal constructor(
         writer: LayoutWriter,
         locator: SubjectLocator?,
         looker: DesignLooker?,
+        lookMode: LookMode,
         direction: String?,
         round: Int,
         base: Template? = null
@@ -427,7 +423,7 @@ class LayoutDesign internal constructor(
             request = GenerateLayoutsRequest(MAX_LAYOUT_COUNT, direction),
             locator = locator,
             looker = looker,
-            lookMode = providerService.layoutLookMode(),
+            lookMode = lookMode,
             round = round,
             base = base,
             systems = systemSpecs(),
@@ -937,6 +933,7 @@ class LayoutDesign internal constructor(
             repair.looked(
                 jobContext = jobContext,
                 index = index,
+                writer = plan.writer.id,
                 outcome = LOOK_NOT_LOOKED,
                 reason = "error"
             )

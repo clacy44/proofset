@@ -159,7 +159,7 @@ class LayoutDesignOpenAiTest {
     }
 
     @Test
-    fun `a model and a level named in the OpenAI settings are the writer's, and the provider of a request must be the one that writes`() = testApplication {
+    fun `a model and a level named in the OpenAI settings are the writer's, and a request names its writer`() = testApplication {
         val app = app(
             "OPENAI_API_KEY" to FAKE_KEY,
             "LAYOUT_PROVIDER" to "openai",
@@ -167,15 +167,34 @@ class LayoutDesignOpenAiTest {
             "OPENAI_LAYOUT_THINKING" to "high"
         )
         application { studioModule(app) }
-        fun generate(body: String) = runBlocking { client.postJson("/api/campaigns/$GOLDEN/layouts/generate", body) }
         assertEquals(
-            "Layouts are written by openai here; \"gemini\" cannot write them. Set LAYOUT_PROVIDER to change the provider.",
-            assertError(generate("{\"provider\":\"gemini\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
+            "Not available: set GEMINI_API_KEY in the .env file and restart the studio.",
+            assertError(
+                client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"provider\":\"gemini\"}"),
+                HttpStatusCode.Conflict,
+                "provider_unavailable"
+            ).str("message")
         )
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1,\"provider\":\"openai\"}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals("gpt-6-luna", job.events("stageStarted").first().data!!.getValue("model").jsonPrimitive.content)
         assertEquals("high", bodies.first().getValue("reasoning").jsonObject.str("effort"))
+    }
+
+    @Test
+    fun `a request that names OpenAI is written by OpenAI when no setting names it and both keys are set`() = testApplication {
+        val app = app("GEMINI_API_KEY" to FAKE_KEY, "OPENAI_API_KEY" to FAKE_KEY, "OPENAI_LAYOUT_MODEL" to "gpt-6-luna")
+        application { studioModule(app) }
+
+        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1,\"provider\":\"openai\"}"))
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+
+        val started = job.events("stageStarted").first().data!!
+
+        assertEquals("openai", started.getValue("provider").jsonPrimitive.content)
+        assertEquals("gpt-6-luna", started.getValue("model").jsonPrimitive.content)
+        assertEquals("gpt-6-luna", bodies.first().str("model"), "the OpenAI server received the request")
     }
 
     @Test

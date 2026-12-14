@@ -115,18 +115,21 @@ export interface Revision {
 /**
  * What one press of the maker's button asks of the studio. A revision always carries its line, blank or not: when it is blank the
  * studio says so in its own words and nothing is made (no rule the studio owns is repeated here). A style and a density go only
- * when chosen, and never with a revision.
+ * when chosen, and never with a revision. The provider goes only when a person picked one for this request (both keys are set).
  */
 export function generateBody(
   direction: string,
   revising?: Revision,
-  choices: DesignChoices = {}
+  choices: DesignChoices = {},
+  provider?: string
 ): GenerateLayoutsRequest {
   const wish = direction.trim()
+  const writer = provider ? { provider } : {}
   // A revision keeps the style of the design it changes: the studio refuses either word with one.
-  if (revising) return { count: REVISION_COUNT, fromLayoutId: revising.layoutId, direction: wish }
+  if (revising) return { count: REVISION_COUNT, fromLayoutId: revising.layoutId, direction: wish, ...writer }
   return {
     count: LAYOUT_COUNT,
+    ...writer,
     ...(wish ? { direction: wish } : {}),
     ...(choices.style ? { style: choices.style } : {}),
     ...(choices.density ? { density: choices.density } : {})

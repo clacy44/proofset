@@ -8,6 +8,8 @@ import type { Asset, Job, JobEvent, ProviderInfo } from '../api/types'
 import { errorText } from '../shared/errors'
 import { Button, ConfirmSheet, cx, Disclosure, EmptyState, GroupedList, ListRow, MenuButton, Notice, SegmentedControl, Spinner, Stepper, TextArea, useKeepFocus, useToast } from '../ui'
 import { useKeysVersion } from '../shared/keysVersion'
+import { ProviderPicker } from '../shared/ProviderPicker'
+import { bothKeysSet, pictureOptions, PICKER_WORDS } from '../shared/pickerModel'
 import { useLoad } from '../shared/useLoad'
 import { AssetPicker } from '../assets/AssetPicker'
 import { AssetThumb } from '../assets/AssetThumb'
@@ -306,6 +308,15 @@ export function GeneratePanel(props: GeneratePanelProps) {
     <span className="gp-note" role="alert">
       {errorText(providers.error)}
     </span>
+  ) : provider && bothKeysSet(all) ? (
+    <ProviderPicker
+      purpose={PICKER_WORDS.picture}
+      options={pictureOptions(all)}
+      value={provider.id}
+      onChange={setProviderId}
+      disabled={running}
+      align="end"
+    />
   ) : provider ? (
     <MenuButton
       label={'Made with ' + providerName(provider)}

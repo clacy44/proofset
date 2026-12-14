@@ -148,7 +148,7 @@ private fun accepted(key: ProviderKey) =
  * True when the reply is the provider saying it does not accept the key: Gemini's 401 and 403 and its 400
  * INVALID_ARGUMENT (what it answers for a key that is not valid), OpenAI's 401.
  */
-private fun refuses(key: ProviderKey, reply: KeyReply): Boolean = when (key) {
+internal fun refuses(key: ProviderKey, reply: KeyReply): Boolean = when (key) {
     ProviderKey.GEMINI -> reply.status == 401 || reply.status == 403 || (reply.status == 400 && reply.codeWord == "INVALID_ARGUMENT")
     ProviderKey.OPENAI -> reply.status == 401
 }

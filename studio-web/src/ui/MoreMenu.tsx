@@ -12,6 +12,7 @@ import { buttonClass } from './Button'
 import { cx } from './cx'
 import { ListItem } from './GroupedList'
 import { Icon, type IconName } from './icons'
+import { MenuRow } from './MenuRow'
 import { arrangeItems, nextItem, placeMenu, typeaheadBuffer, typeaheadIndex } from './menuModel'
 import './moremenu.css'
 
@@ -34,6 +35,12 @@ export interface MenuItem {
   disabled?: boolean
   /** Why it cannot be used. */
   reason?: string
+  /** A second line under the label, for any item: quiet, in the mono face (a model's name). */
+  detail?: string
+  /** The label is set in the mono face: for an item whose words are a code or a model's name. */
+  mono?: boolean
+  /** One quiet word or phrase at the end of the row, for any item ("Default"). */
+  note?: string
 }
 
 /** The old name of MenuItem. */
@@ -56,6 +63,8 @@ export interface MenuButtonProps {
   /** Which edge of the button the menu lines up with. Default: the end for "more", the start for a button or a row. */
   align?: 'start' | 'end'
   className?: string
+  /** Called when the menu opens, by a press or by an arrow key: the moment to ask for items that are not known yet. */
+  onOpen?: () => void
 }
 
 export interface MoreMenuProps {
@@ -75,7 +84,8 @@ export const MoreMenu = (p: MoreMenuProps) => <MenuButton {...p} trigger="more" 
  * A button that opens a menu of actions, the one menu of the product. The trigger is three dots ("more"), a small
  * labeled button ("button") or a row of a GroupedList ("row"); the menu is the same for each. Arrow keys, Home, End and
  * typing a word move through it; Enter or Space chooses; Escape closes and the focus goes back to the button. The menu
- * opens in the top layer, so no row or panel round the button can clip it. Items with `checked` are a choice.
+ * opens in the top layer, so no row or panel round the button can clip it. Items with `checked` are a choice. The menu is
+ * placed again when the number of items changes while it is open, so a list that arrives late stays inside the window.
  */
 export function MenuButton({
   label,
@@ -85,7 +95,8 @@ export function MenuButton({
   items,
   disabled,
   align,
-  className
+  className,
+  onOpen
 }: MenuButtonProps) {
   const place = align ?? (trigger === 'more' ? 'end' : 'start')
   const [open, setOpen] = useState<'first' | 'last' | null>(null)
@@ -104,12 +115,18 @@ export function MenuButton({
     if (refocus) button.current?.focus()
   }
 
-  // Open in the top layer, put the menu where it belongs, and put the focus in it.
+  const show = (where: 'first' | 'last') => {
+    if (open === null) onOpen?.()
+    setOpen(where)
+  }
+
+  // Open in the top layer and put the menu where it belongs; again when the number of items changes while it is open.
   useLayoutEffect(() => {
     const el = menu.current
     const anchor = button.current
     if (!open || !el || !anchor) return
     if (typeof el.showPopover === 'function' && !el.matches(':popover-open')) el.showPopover()
+    el.style.maxHeight = ''
     const t = anchor.getBoundingClientRect()
     const m = el.getBoundingClientRect()
     const at = placeMenu(
@@ -122,8 +139,12 @@ export function MenuButton({
     el.style.top = at.top + 'px'
     el.style.maxHeight = at.maxHeight !== undefined ? at.maxHeight + 'px' : ''
     anchored.current = { top: t.top, left: t.left }
-    const first = open === 'last' ? all.length - 1 : 0
-    rows.current[first]?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, all.length])
+
+  // The focus goes to the first or last item only when the menu opens, not when its items change.
+  useLayoutEffect(() => {
+    if (open) rows.current[open === 'last' ? all.length - 1 : 0]?.focus()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -193,47 +214,17 @@ export function MenuButton({
     }
   }
 
-  const renderItem = (item: MenuItem, i: number) => {
-    const choice = item.checked !== undefined
-    return (
-      <button
-        ref={(el) => {
-          rows.current[i] = el
-        }}
-        type="button"
-        role={choice ? 'menuitemradio' : 'menuitem'}
-        aria-checked={choice ? item.checked : undefined}
-        tabIndex={-1}
-        className={cx(
-          'mm-item',
-          item.tone === 'danger' && 'mm-danger',
-          item.disabled && 'mm-off',
-          choice && item.checked && 'mm-on'
-        )}
-        aria-disabled={item.disabled || undefined}
-        aria-describedby={item.disabled && item.reason ? id + '-r' + i : undefined}
-        onClick={() => choose(item)}
-      >
-        {choice ? (
-          <span className="mm-icon mm-check" aria-hidden="true">
-            {item.checked ? <Icon name="check" size={18} strokeWidth={2.2} /> : null}
-          </span>
-        ) : item.icon ? (
-          <Icon name={item.icon} size={18} className="mm-icon" />
-        ) : choices ? (
-          <span className="mm-icon mm-check" aria-hidden="true" />
-        ) : null}
-        <span className="mm-text">
-          <span className="mm-label">{item.label}</span>
-          {item.disabled && item.reason ? (
-            <span className="mm-reason" id={id + '-r' + i}>
-              {item.reason}
-            </span>
-          ) : null}
-        </span>
-      </button>
-    )
-  }
+  const renderItem = (item: MenuItem, i: number) => (
+    <MenuRow
+      item={item}
+      inChoice={choices}
+      reasonId={id + '-r' + i}
+      rowRef={(el) => {
+        rows.current[i] = el
+      }}
+      onChoose={() => choose(item)}
+    />
+  )
 
   const aria = {
     ref: button,
@@ -243,11 +234,11 @@ export function MenuButton({
     'aria-expanded': open !== null,
     'aria-controls': open ? id : undefined,
     disabled,
-    onClick: () => (open ? close(false) : setOpen('first')),
+    onClick: () => (open ? close(false) : show('first')),
     onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
-        setOpen(e.key === 'ArrowUp' ? 'last' : 'first')
+        show(e.key === 'ArrowUp' ? 'last' : 'first')
       }
     }
   }

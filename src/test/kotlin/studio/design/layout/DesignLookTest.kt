@@ -8,10 +8,13 @@ import io.github.clacy44.creative.pipeline.generate.DesignLooker
 import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.HttpReply
+import io.github.clacy44.creative.pipeline.generate.LayoutWriter
 import io.github.clacy44.creative.pipeline.generate.LookResult
 import io.github.clacy44.creative.pipeline.generate.PromptPicture
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiDesignLooker
 import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
 import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_CALL_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_SYSTEM
 import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_THINKING
 import io.github.clacy44.creative.pipeline.generate.gemini.lookPrompt
@@ -54,6 +57,7 @@ import io.ktor.client.statement.bodyAsText
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -101,6 +105,22 @@ private const val OVER_PRODUCT_TALL = "Layout 1 was looked at in 3 sizes and the
 private const val CALM_ROUND = "src/main/resources/layouts/systems/calm-round.json"
 
 private const val KEPT_AS_PASSED = "so the layout stays as it passed the checks."
+
+/**
+ * A writer that is [inner] and runs [onModel] each time its model is read: the design stage reads it to announce itself,
+ * which is after the job was accepted and before the designer asks for anything.
+ */
+private class AnnouncingWriter(
+    private val inner: LayoutWriter,
+    private val onModel: () -> Unit
+) : LayoutWriter by inner {
+    override val model: String
+        get() {
+            onModel()
+
+            return inner.model
+        }
+}
 
 /**
  * A looker whose look fails with an ordinary exception, the way a defect in a provider's code would: no [LookResult],
@@ -395,6 +415,44 @@ class DesignLookTest {
 
         assertEquals(1, lookers.get(), "a kept design builds no looker")
         assertEquals(before, script.gemini.calls.get(), "a kept design sends no request")
+    }
+
+    @Test
+    fun `a production keeps the look mode it was accepted with when the setting is saved before its design stage starts`() = testApplication {
+        val script = LookScript()
+        val settings = ConcurrentHashMap(plainPath + mapOf("GEMINI_API_KEY" to FAKE_KEY, LAYOUT_LOOK_SETTING to "on"))
+        val announced = AtomicInteger()
+        val app = StudioApp(
+            StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, photographExamples),
+            settings,
+            designSystems = emptyList(),
+            generatorFactory = { _, _ -> PlaceholderImageGenerator() },
+            layoutWriterFactory = { _, model, thinking ->
+                val real = GeminiLayoutWriter(model, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking, client = FakeProvider.of { body -> script.gemini.send(body) }.textClient())
+
+                AnnouncingWriter(real) {
+                    announced.incrementAndGet()
+                    settings[LAYOUT_LOOK_SETTING] = "off"
+                }
+            },
+            designLookerFactory = { _, model ->
+                GeminiDesignLooker(model, timeout = LOOK_CALL_TIMEOUT, client = FakeProvider.of { body -> script.gemini.send(body) }.textClient())
+            }
+        )
+        app.layoutDesign.corrections = Corrections().withoutFill().withoutStances()
+        seedIfNeeded(app)
+        application { studioModule(app) }
+        app.asAi(GOLDEN)
+
+        val job = app.awaitJob(client.startedProduction(GOLDEN))
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertTrue(announced.get() > 0, "the setting was saved after the job was accepted")
+        assertEquals(LookMode.OFF, app.providerService.layoutLookMode())
+        val saved = job.events("layoutSaved")
+        assertTrue(saved.isNotEmpty(), job.events.map { it.type + ": " + it.message }.toString())
+        assertEquals(saved.size, script.lookCalls.get(), "each design was looked at, as the job was accepted with the look on")
+        assertEquals(saved.size, job.events("layoutLooked").size)
     }
 
     @Test

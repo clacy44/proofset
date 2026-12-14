@@ -6,6 +6,7 @@ import { useStorage } from '../shared/useStorage'
 import { Button, Notice, Spinner } from '../ui'
 import { DeliverySection } from './DeliverySection'
 import { KeySection } from './KeySection'
+import { ModelsSection } from './ModelsSection'
 import { SETTINGS_WORDS, storageWords, withView } from './settingsModel'
 import './settings.css'
 
@@ -69,6 +70,7 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
             </p>
           )}
         </section>
+        <ModelsSection signal={signal} />
         <DeliverySection signal={signal} />
         {storage ? (
           <section className="settings-part" aria-labelledby="settings-storage">

@@ -13,6 +13,7 @@ import io.github.clacy44.creative.studio.document.routes.documentRoutes
 import io.github.clacy44.creative.studio.export.routes.exportRoutes
 import io.github.clacy44.creative.studio.job.routes.jobRoutes
 import io.github.clacy44.creative.studio.keys.routes.keyRoutes
+import io.github.clacy44.creative.studio.keys.routes.modelRoutes
 import io.github.clacy44.creative.studio.picture.routes.generationRoutes
 import io.github.clacy44.creative.studio.picture.routes.pictureRoutes
 import io.github.clacy44.creative.studio.render.routes.previewRoutes
@@ -61,6 +62,7 @@ fun Route.installRoutes(app: StudioApp) {
         exportRoutes(app)
         storageRoutes(app)
         keyRoutes(app)
+        modelRoutes(app)
         deliveryRoutes(app)
 
         route("{...}") {

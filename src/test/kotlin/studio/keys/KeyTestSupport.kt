@@ -14,8 +14,10 @@ import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.pipeline.generate.LayoutNone
 import io.github.clacy44.creative.pipeline.generate.LayoutReply
 import io.github.clacy44.creative.pipeline.generate.LayoutWriter
+import io.github.clacy44.creative.pipeline.generate.ListedModel
 import io.github.clacy44.creative.pipeline.generate.LookClean
 import io.github.clacy44.creative.pipeline.generate.LookResult
+import io.github.clacy44.creative.pipeline.generate.ModelListing
 import io.github.clacy44.creative.pipeline.generate.PromptPicture
 import io.github.clacy44.creative.pipeline.generate.SubjectLocation
 import io.github.clacy44.creative.pipeline.generate.SubjectLocator
@@ -136,6 +138,12 @@ private class FakeTranslator(override val model: String) : Translator {
 /** The reply of a model listing that accepts the key. */
 fun listingFor(): KeyReply = KeyReply(200, listed = true)
 
+/** The made-up models a studio's default lister lists: both generate content; the first says it can think, the second says nothing of it. */
+val FAKE_MODELS = listOf(
+    ListedModel("model-test-b", listOf("generateContent"), thinking = true),
+    ListedModel("model-test-a", listOf("generateContent"))
+)
+
 /** What the real probe of [key] makes of [reply], told by a server of this machine. */
 fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatchers.IO) {
     // Its own scope, so that a test that runs on virtual time still waits for the server of this machine.
@@ -150,14 +158,17 @@ fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatch
 /**
  * A studio over a key store on its own settings file, whose provider factories never build a real client: each records
  * the key it was given in [recorder] and returns a fake. probe is the store's scripted check, and [probed] holds
- * every (provider, key) it was asked about. Nothing here reaches a provider.
+ * every (provider, key) it was asked about; [lister] is its scripted listing of models (a few made-up names by default,
+ * and none when null), and [KeyedStudio.listed] holds every (provider, key) it was asked to list. Nothing here reaches a
+ * provider.
  */
 class KeyedStudio(
     val app: StudioApp,
     val store: KeyStore,
     val settingsFile: Path,
     val recorder: KeyRecorder,
-    val probed: CopyOnWriteArrayList<Pair<ProviderKey, String>>
+    val probed: CopyOnWriteArrayList<Pair<ProviderKey, String>>,
+    val listed: CopyOnWriteArrayList<Pair<ProviderKey, String>> = CopyOnWriteArrayList()
 )
 
 /** [text] written as the settings file at [path] (its folder made), and [path]. */
@@ -185,13 +196,16 @@ fun keyedStudio(
     move: ((Path, Path) -> Unit)? = null,
     generator: (GeneratorName, String?) -> ImageGenerator = { name, _ -> FakeGenerator(id = name.flag) },
     writer: (key: String, model: String, thinking: String) -> LayoutWriter = { _, model, _ -> FakeWriter(model) },
-    webhookCall: WebhookCall = WebhookCall()
+    webhookCall: WebhookCall = WebhookCall(),
+    lister: ModelLister? = { _, _ -> ModelListing(listingFor(), FAKE_MODELS) }
 ): KeyedStudio {
     val recorder = KeyRecorder()
     val probed = CopyOnWriteArrayList<Pair<ProviderKey, String>>()
     val file = if (move == null) KeyFile(settingsFile) else KeyFile(settingsFile, move)
     val scripted: KeyProbe? = probe?.let { answer -> { key, value -> probed += key to value; answer(key, value) } }
-    val store = KeyStore(file, environment, scripted)
+    val listed = CopyOnWriteArrayList<Pair<ProviderKey, String>>()
+    val scriptedLister: ModelLister? = lister?.let { answer -> { key, value -> listed += key to value; answer(key, value) } }
+    val store = KeyStore(file, environment, scripted, scriptedLister)
     val config = StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examples)
     val generatorFactory: (GeneratorName?, Map<String, String>) -> ImageGenerator = { name, settings ->
         val chosen = name ?: GeneratorName.PLACEHOLDER
@@ -247,5 +261,5 @@ fun keyedStudio(
         )
     }
 
-    return KeyedStudio(app, store, settingsFile, recorder, probed)
+    return KeyedStudio(app, store, settingsFile, recorder, probed, listed)
 }

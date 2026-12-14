@@ -37,6 +37,7 @@ import {
   wasDismissed,
   type StepInfo
 } from '../ui'
+import { MenuRow } from './MenuRow'
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el)
 
@@ -412,5 +413,46 @@ describe('new controls and layout pieces', () => {
       )
     ).toBe(false)
     expect(wasDismissed(undefined, 'k')).toBe(false)
+  })
+})
+
+describe('a menu row', () => {
+  const row = (item: Parameters<typeof MenuRow>[0]['item'], inChoice = false) =>
+    html(<MenuRow item={item} inChoice={inChoice} reasonId="r0" rowRef={() => undefined} onChoose={() => undefined} />)
+
+  it('sets its label in the mono face and ends with its note, when it has them', () => {
+    const out = row({
+      label: 'gemini-4-hydrogen',
+      onSelect: () => undefined,
+      mono: true,
+      note: 'Default',
+      checked: true
+    })
+    expect(out).toContain('<span class="mm-label mm-mono">gemini-4-hydrogen</span>')
+    expect(out).toContain('<span class="mm-note">Default</span>')
+    expect(out).toContain('role="menuitemradio"')
+    expect(out).toContain('aria-checked="true"')
+    expect(out.indexOf('mm-note')).toBeGreaterThan(out.indexOf('mm-text'))
+  })
+
+  it('is what it was without them', () => {
+    const out = row({ label: 'Rename', onSelect: () => undefined })
+    expect(out).toContain('<span class="mm-label">Rename</span>')
+    expect(out).not.toContain('mm-mono')
+    expect(out).not.toContain('mm-note')
+    expect(out).toContain('role="menuitem"')
+  })
+
+  it('keeps the slot of the check empty for an item that is not chosen, so the labels line up', () => {
+    const out = row({ label: 'gemini-4-hydrogen-pro', onSelect: () => undefined, checked: false })
+    expect(out).toContain('<span class="mm-icon mm-check" aria-hidden="true"></span>')
+    expect(out).toContain('aria-checked="false"')
+  })
+
+  it('says why an item is off, and describes itself by that reason', () => {
+    const out = row({ label: 'Asking', onSelect: () => undefined, disabled: true, reason: 'Wait.' }, true)
+    expect(out).toContain('aria-disabled="true"')
+    expect(out).toContain('aria-describedby="r0"')
+    expect(out).toContain('<span class="mm-reason" id="r0">Wait.</span>')
   })
 })

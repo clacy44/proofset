@@ -227,4 +227,97 @@ class LayoutProviderChoiceTest {
         val translatorRefusal = refusal { app("OPENAI_API_KEY" to OPENAI_KEY, "LAYOUT_PROVIDER" to "openai").providerService.translatorFor() }
         assertEquals("Not available: set GEMINI_API_KEY in the .env file and restart the studio.", translatorRefusal.message)
     }
+
+    @Test
+    fun `a request that names Gemini while OpenAI writes gets Gemini's writer and looker on its key, model and level, and the default stays OpenAI's`() {
+        val service = app(
+            "GEMINI_API_KEY" to GEMINI_KEY,
+            "OPENAI_API_KEY" to OPENAI_KEY,
+            "LAYOUT_PROVIDER" to "openai",
+            "GEMINI_LAYOUT_MODEL" to "gemini-test-1",
+            "GEMINI_LAYOUT_THINKING" to "high"
+        ).providerService
+
+        assertEquals("gemini", service.layoutWriterFor(ProviderKey.GEMINI).id)
+        assertEquals(listOf(Built("gemini", GEMINI_KEY, "gemini-test-1", "high")), built)
+        built.clear()
+        assertEquals("gemini", assertNotNull(service.designLookerFor(ProviderKey.GEMINI)).id)
+        assertEquals(listOf(Built("gemini-looker", GEMINI_KEY, "gemini-test-1")), built)
+        built.clear()
+        assertEquals("openai", service.layoutWriterFor().id)
+        assertEquals(listOf(Built("openai", OPENAI_KEY, "gpt-6.2-sol", "medium")), built)
+        assertEquals("high", service.layoutThinkingFor(ProviderKey.GEMINI))
+        assertEquals("medium", service.layoutThinkingFor())
+    }
+
+    @Test
+    fun `a request that names OpenAI while Gemini writes gets OpenAI's writer and looker, and no locator is asked`() {
+        val service = app("GEMINI_API_KEY" to GEMINI_KEY, "OPENAI_API_KEY" to OPENAI_KEY, "OPENAI_LAYOUT_THINKING" to "low").providerService
+
+        assertEquals("openai", service.layoutWriterFor(ProviderKey.OPENAI).id)
+        assertEquals(listOf(Built("openai", OPENAI_KEY, "gpt-6.2-sol", "low")), built)
+        built.clear()
+        assertEquals("openai", assertNotNull(service.designLookerFor(ProviderKey.OPENAI)).id)
+        assertEquals(listOf(Built("openai-looker", OPENAI_KEY, "gpt-6.2-sol")), built)
+        built.clear()
+        assertNull(service.subjectLocatorFor(ProviderKey.OPENAI))
+        assertEquals(emptyList(), built)
+    }
+
+    @Test
+    fun `a request that names a provider that cannot write is refused with that provider's own sentence and nothing is built`() {
+        val noKey = app("GEMINI_API_KEY" to GEMINI_KEY).providerService
+        assertEquals("Not available: set OPENAI_API_KEY in the .env file and restart the studio.", refusal { noKey.layoutWriterFor(ProviderKey.OPENAI) }.message)
+        assertNull(noKey.designLookerFor(ProviderKey.OPENAI))
+        val model = app("GEMINI_API_KEY" to GEMINI_KEY, "OPENAI_API_KEY" to OPENAI_KEY, "OPENAI_LAYOUT_MODEL" to "Bad").providerService
+        assertEquals(
+            "The setting OPENAI_LAYOUT_MODEL is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most.",
+            refusal { model.layoutWriterFor(ProviderKey.OPENAI) }.message
+        )
+        val level = app("GEMINI_API_KEY" to GEMINI_KEY, "OPENAI_API_KEY" to OPENAI_KEY, "OPENAI_LAYOUT_THINKING" to "minimal").providerService
+        assertEquals("The setting OPENAI_LAYOUT_THINKING must be one of low, medium, high or xhigh.", refusal { level.layoutWriterFor(ProviderKey.OPENAI) }.message)
+        assertNull(level.layoutThinkingFor(ProviderKey.OPENAI))
+        assertEquals(emptyList(), built)
+    }
+
+    @Test
+    fun `the providers list names the model each provider would write designs with, whoever writes, and none for an entry that cannot`() {
+        for (writer in listOf(null, "openai")) {
+            val settings = listOfNotNull("GEMINI_API_KEY" to GEMINI_KEY, "OPENAI_API_KEY" to OPENAI_KEY, writer?.let { "LAYOUT_PROVIDER" to it })
+            val both = app(*settings.toTypedArray()).providerService.providers()
+            assertEquals(listOf("gemini-4-hydrogen", "gpt-6.2-sol", null), both.map { it.designModel }, "writer: $writer")
+        }
+
+        val oneKey = app("GEMINI_API_KEY" to GEMINI_KEY, "LAYOUT_PROVIDER" to "openai").providerService.providers()
+        assertEquals(listOf("gemini-4-hydrogen", null, null), oneKey.map { it.designModel })
+        val badName = app("GEMINI_API_KEY" to GEMINI_KEY, "OPENAI_API_KEY" to OPENAI_KEY, "GEMINI_LAYOUT_MODEL" to "Not A Model").providerService.providers()
+        assertEquals(listOf(null, "gpt-6.2-sol", null), badName.map { it.designModel })
+        assertNull(badName.first().layoutModel, "a name that cannot be sent is no layout model either")
+    }
+
+    @Test
+    fun `the providers list holds no piece of a held key, also in a model name that looks like a model`() {
+        val settings = arrayOf(
+            "GEMINI_API_KEY" to KEY_ONE,
+            "OPENAI_API_KEY" to OPENAI_KEY,
+            "OPENAI_LAYOUT_MODEL" to KEY_ONE,
+            "GEMINI_LAYOUT_MODEL" to KEY_ONE.substring(0, 12),
+            "OPENAI_IMAGE_MODEL" to KEY_ONE,
+            "GEMINI_IMAGE_MODEL" to KEY_ONE.substring(4, 16)
+        )
+
+        for (writer in listOf(null, "openai")) {
+            val chosen = listOfNotNull(*settings, writer?.let { "LAYOUT_PROVIDER" to it })
+            val listed = app(*chosen.toTypedArray()).providerService.providers()
+            val shown = listed.joinToString(" ") { "${it.model} ${it.designModel} ${it.layoutModel}" }
+
+            assertNoPiece(shown, "the providers list (writer: $writer)", KEY_ONE)
+            assertEquals(listOf(null, null, null), listed.map { it.designModel }, "writer: $writer")
+            assertEquals(listOf(null, null, null), listed.map { it.layoutModel }, "writer: $writer")
+            assertEquals(listOf(null, null, null), listed.map { it.model }, "the picture model, writer: $writer")
+        }
+
+        val ordinary = app("GEMINI_API_KEY" to KEY_ONE, "OPENAI_API_KEY" to OPENAI_KEY, "GEMINI_IMAGE_MODEL" to "gemini-pic-9")
+        assertEquals(listOf("gemini-pic-9", "gpt-image-2.5-sunburst", null), ordinary.providerService.providers().map { it.model })
+    }
 }

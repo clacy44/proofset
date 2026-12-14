@@ -204,6 +204,13 @@ describe('the dialog', () => {
     expect(out).toContain('Reading the settings')
     expect(out).toContain('>Close<')
   })
+
+  it('shows Provider keys, Models and Delivery webhook, in that order', () => {
+    const out = renderToStaticMarkup(<SettingsDialog open onClose={none} />)
+    const at = ['>Provider keys<', '>Models<', '>Delivery webhook<'].map((heading) => out.indexOf(heading))
+    expect(at.every((i) => i > 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
 })
 
 describe('where the typed key may go', () => {

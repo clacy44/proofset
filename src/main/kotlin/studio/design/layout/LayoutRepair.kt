@@ -179,6 +179,7 @@ internal class LayoutRepair(
             looked(
                 jobContext = jobContext,
                 index = index,
+                writer = plan.writer.id,
                 outcome = LOOK_NOT_LOOKED,
                 reason = reason,
                 sentence = sentence
@@ -245,7 +246,7 @@ internal class LayoutRepair(
             is LookUnusable -> return notLooked("unusable", result.sentence, model)
             is LookFailed -> return notLooked("failed", result.sentence, model)
             is LookClean -> {
-                looked(jobContext, index, LOOK_CLEAN)
+                looked(jobContext, index, plan.writer.id, LOOK_CLEAN)
 
                 return passed.withLook(LayoutLookRecord(LOOK_CLEAN, model = model))
             }
@@ -258,6 +259,7 @@ internal class LayoutRepair(
             looked(
                 jobContext = jobContext,
                 index = index,
+                writer = plan.writer.id,
                 outcome = LOOK_KEPT,
                 faults = found,
                 reason = why,
@@ -280,6 +282,7 @@ internal class LayoutRepair(
             looked(
                 jobContext = jobContext,
                 index = index,
+                writer = plan.writer.id,
                 outcome = LOOK_RECORDED,
                 faults = found
             )
@@ -406,6 +409,7 @@ internal class LayoutRepair(
         looked(
             jobContext = jobContext,
             index = index,
+            writer = plan.writer.id,
             outcome = LOOK_MENDED,
             faults = found
         )
@@ -426,11 +430,13 @@ internal class LayoutRepair(
 
     /**
      * The layoutLooked event of layout [index]: what the look came to, in a sentence and in fields (the faults with
-     * their shape and the id of the format they were seen in).
+     * their shape and the id of the format they were seen in). The sentence names the provider [writer] (the id of the
+     * job's own writer, which is not always the one the settings name now).
      */
     internal fun looked(
         jobContext: JobContext,
         index: Int,
+        writer: String,
         outcome: String,
         faults: List<LookSeen> = emptyList(),
         reason: String? = null,
@@ -444,7 +450,7 @@ internal class LayoutRepair(
             reason = reason,
             sentence = sentence,
             sizes = lookFormats().size,
-            provider = design.writerLabel(),
+            provider = providerLabelOf(writer),
             density = density
         )
 

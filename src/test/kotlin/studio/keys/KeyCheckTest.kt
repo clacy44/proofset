@@ -176,7 +176,7 @@ class KeyCheckTest {
     @Test
     fun `the answer names the version of the key that was asked about, and only the saved key is sent`() = runBlocking {
         val sent = mutableListOf<String>()
-        val store = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, value -> sent += value; KeyReply(200, listed = true) }
+        val store = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap(), { _, value -> sent += value; KeyReply(200, listed = true) })
         store.save(ProviderKey.GEMINI, KEY_ONE)
         assertEquals(1, checkKey(store, ProviderKey.GEMINI, store.held()).version)
         store.save(ProviderKey.GEMINI, KEY_TWO)
@@ -186,7 +186,7 @@ class KeyCheckTest {
 
     @Test
     fun `there is nothing to check without a key, without a usable key or without a probe`() = runBlocking {
-        val none = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, _ -> KeyReply(200, listed = true) }
+        val none = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap(), { _, _ -> KeyReply(200, listed = true) })
         assertEquals(
             "no_key",
             assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.code

@@ -1191,8 +1191,12 @@ class LayoutDesignTest {
         )
         assertEquals("The \"direction\" must be one line of plain text.", assertError(generate("{\"direction\":\"a\\nb\"}"), HttpStatusCode.BadRequest, "bad_request").str("message"))
         assertEquals(
-            "Layouts are written by gemini here; \"openai\" cannot write them. Set LAYOUT_PROVIDER to change the provider.",
-            assertError(generate("{\"provider\":\"openai\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
+            "The \"provider\" of a design must be gemini or openai.",
+            assertError(generate("{\"provider\":\"placeholder\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
+        )
+        assertEquals(
+            "Not available: set OPENAI_API_KEY in the .env file and restart the studio.",
+            assertError(generate("{\"provider\":\"openai\"}"), HttpStatusCode.Conflict, "provider_unavailable").str("message")
         )
         assertEquals(
             "The \"fromLayoutId\" is not the id of a made layout.",
@@ -1210,6 +1214,34 @@ class LayoutDesignTest {
         assertError(generate("{\"unknown\":1}"), HttpStatusCode.BadRequest, "bad_request")
         assertEquals(0, scripted.calls.get())
         assertTrue(app.jobRunner.active(GOLDEN).isEmpty())
+    }
+
+    @Test
+    fun `a request that names Gemini while OpenAI is the configured writer is written by Gemini, and the job and the file say so`() = testApplication {
+        val scripted = gemini("good-split-window")
+        val app = layoutApp(dir, scripted, extra = mapOf("OPENAI_API_KEY" to FAKE_KEY, "LAYOUT_PROVIDER" to "openai"))
+        application { studioModule(app) }
+
+        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1,\"provider\":\"gemini\"}"))
+
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(1, scripted.calls.get(), "the scripted Gemini writer was asked")
+        assertEquals(buildJsonObject { put("count", 1); put("provider", "gemini") }, job.request, "the job keeps the provider the request named")
+
+        val asked = job.events("stageStarted").first()
+
+        assertEquals("gemini", asked.data!!.getValue("provider").jsonPrimitive.content)
+        assertEquals(DEFAULT_GEMINI_LAYOUT_MODEL, asked.data.getValue("model").jsonPrimitive.content)
+
+        val made = job.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content
+        val provenance = studioJson
+            .parseToJsonElement(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("layouts/$made.json")) })
+            .jsonObject
+            .getValue("provenance")
+            .jsonObject
+
+        assertEquals("gemini", provenance.str("provider"))
+        assertEquals(DEFAULT_GEMINI_LAYOUT_MODEL, provenance.str("model"))
     }
 
     @Test

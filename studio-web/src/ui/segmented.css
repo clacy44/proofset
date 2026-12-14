@@ -20,6 +20,10 @@
   transform: translateX(calc(var(--seg-i, 0) * 100%));
   transition: transform var(--t) var(--ease-out);
 }
+/* No option is chosen: there is nothing for the thumb to stand under. */
+.seg[data-unset] .seg-thumb {
+  display: none;
+}
 .seg button {
   position: relative;
   z-index: 1;

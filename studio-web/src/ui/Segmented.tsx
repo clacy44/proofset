@@ -78,6 +78,7 @@ export function SegmentedControl<V extends string>({
       role="group"
       aria-label={label}
       onKeyDown={onKey}
+      data-unset={segmentIndex(options, value) < 0 ? '' : undefined}
       style={{ '--seg-n': options.length, '--seg-i': Math.max(0, segmentIndex(options, value)) } as CSSProperties}
     >
       <span className="seg-thumb" aria-hidden="true" />

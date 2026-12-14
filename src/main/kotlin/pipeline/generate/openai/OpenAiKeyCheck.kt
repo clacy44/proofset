@@ -7,6 +7,8 @@ import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.generate.KEY_CHECK_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.pipeline.generate.MAX_KEY_CHECK_REPLY_BYTES
+import io.github.clacy44.creative.pipeline.generate.MAX_LISTED_MODELS
+import io.github.clacy44.creative.pipeline.generate.ModelListing
 import io.github.clacy44.creative.pipeline.generate.causes
 import io.github.clacy44.creative.pipeline.generate.codeWordOf
 import io.github.clacy44.creative.pipeline.generate.replyTooLarge
@@ -25,29 +27,60 @@ import kotlinx.coroutines.ensureActive
  * status 0.
  */
 suspend fun probeOpenAiKey(apiKey: String, baseUrl: String = OPENAI_BASE): KeyReply {
-    val client = openAiClient(apiKey, baseUrl, 0, KEY_CHECK_TIMEOUT, MAX_KEY_CHECK_REPLY_BYTES)
+    val client = checkClient(apiKey, baseUrl)
 
     try {
         return KeyReply(200, listed = client.listsModels())
     } catch (e: CancellationException) {
         throw e
-    } catch (e: SocketTimeoutException) {
+    } catch (e: Exception) {
+        return replyOfFailure(e)
+    }
+}
+
+/**
+ * Asks OpenAI for its models with [apiKey], at most [MAX_LISTED_MODELS]. It is the call of [probeOpenAiKey] with the
+ * same client: one try, within [KEY_CHECK_TIMEOUT] in all, a reply of more than [MAX_KEY_CHECK_REPLY_BYTES] refused. A
+ * refusal is a listing with its status and no models, and a missing reply is status 0; a time-out and a reply that
+ * cannot be read are thrown as [probeOpenAiKey] throws them.
+ */
+suspend fun listOpenAiModels(apiKey: String, baseUrl: String = OPENAI_BASE): ModelListing {
+    val client = checkClient(apiKey, baseUrl)
+
+    try {
+        return ModelListing(KeyReply(200, listed = true), client.listedModels())
+    } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        currentCoroutineContext().ensureActive()
+        return ModelListing(replyOfFailure(e))
+    }
+}
 
-        if (e.tooLarge != null)
-            throw replyTooLarge(OPENAI, MAX_KEY_CHECK_REPLY_BYTES)
+/** The client of a check: it tries once, and a reply of more than [MAX_KEY_CHECK_REPLY_BYTES] is refused. */
+private fun checkClient(apiKey: String, baseUrl: String): OpenAiClient =
+    openAiClient(apiKey, baseUrl, 0, KEY_CHECK_TIMEOUT, MAX_KEY_CHECK_REPLY_BYTES)
 
-        if (e.causes.any { it is SocketTimeoutException })
-            throw SocketTimeoutException()
+/**
+ * What a failed request of a check came to: the reply of a refusal, or status 0 when there was none. A time-out and a
+ * reply that is too large or cannot be read are thrown.
+ */
+private suspend fun replyOfFailure(e: Exception): KeyReply {
+    if (e is SocketTimeoutException)
+        throw e
 
-        return when (e) {
-            is OpenAIServiceException -> KeyReply(e.statusCode(), codeWordOf(e.codeOrNull(), e.typeOrNull()))
-            is OpenAIIoException -> KeyReply(0)
-            is OpenAIInvalidDataException -> throw unreadableReply(OPENAI)
-            else -> throw e
-        }
+    currentCoroutineContext().ensureActive()
+
+    if (e.tooLarge != null)
+        throw replyTooLarge(OPENAI, MAX_KEY_CHECK_REPLY_BYTES)
+
+    if (e.causes.any { it is SocketTimeoutException })
+        throw SocketTimeoutException()
+
+    return when (e) {
+        is OpenAIServiceException -> KeyReply(e.statusCode(), codeWordOf(e.codeOrNull(), e.typeOrNull()))
+        is OpenAIIoException -> KeyReply(0)
+        is OpenAIInvalidDataException -> throw unreadableReply(OPENAI)
+        else -> throw e
     }
 }
 

@@ -132,6 +132,21 @@
 .mm-label {
   overflow-wrap: anywhere;
 }
+.mm-mono {
+  font-family: var(--f-mono);
+  font-weight: 400;
+}
+.mm-note {
+  flex: none;
+  margin-left: auto;
+  font: 400 var(--fs-caption) / 1.3 var(--f-ui);
+  color: var(--ink-3);
+}
+.mm-detail {
+  font: 400 var(--fs-caption) / 1.35 var(--f-mono);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
 .mm-reason {
   font: 400 var(--fs-small) / 1.35 var(--f-ui);
   color: var(--ink-3);
