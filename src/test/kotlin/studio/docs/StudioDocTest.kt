@@ -8,21 +8,36 @@ import kotlin.test.assertTrue
 
 /**
  * The documents name files and functions. This test fails when one of them does not exist, so the documents cannot
- * drift from the code. The documents are README.md and docs/ARCHITECTURE.md (which holds the trace map). Rules checked,
- * for each of them:
+ * drift from the code. The documents are README.md and the files under docs/ listed in [documents] (docs/ARCHITECTURE.md
+ * holds the trace map). Rules checked, for each of them:
  *  1. every repository path written in backticks (src/, studio-web/, docs/, examples/, .github/, build.gradle.kts or settings.gradle.kts) exists,
  *     and none still names the old pipeline/ or studio/ folders, which the paths could not be checked against;
  *  2. in "path : name, name" pairs, each name is DEFINED in that file, not merely written in it: a function, property, class, object, interface,
  *     type alias or enum entry (Kotlin), a function, constant, class, interface, type or enum (TypeScript); for Class.member both parts are;
  *  3. every relative link and picture of the document points at a file that exists.
- * And for the documents as a whole: README.md has its seven section titles in order, ARCHITECTURE.md answers the twelve
+ * And for the documents as a whole: README.md has its section titles in order, ARCHITECTURE.md answers the twelve
  * questions of the specification in its trace map, and every Mermaid diagram has balanced brackets and quotes (no
  * Mermaid parser runs here, so that is the check).
  */
 class StudioDocTest {
     private val root: Path = generateSequence(Path.of("").toAbsolutePath()) { it.parent }
         .first { Files.isRegularFile(it.resolve("settings.gradle.kts")) && Files.isDirectory(it.resolve("docs")) }
-    private val documents = listOf("README.md", "docs/ARCHITECTURE.md")
+    private val documents = listOf(
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/ASSIGNMENT.md",
+        "docs/BUILD-AND-RUN.md",
+        "docs/DECISIONS.md",
+        "docs/DELIVERY-WEBHOOK.md",
+        "docs/DESIGN-LAWS.md",
+        "docs/DESIGN-LOOP.md",
+        "docs/ENGINE.md",
+        "docs/LIMITATIONS.md",
+        "docs/PROVIDER-KEYS.md",
+        "docs/STORAGE.md",
+        "docs/TESTS.md",
+        "docs/WORKFLOW.md"
+    )
     private val architecture = "docs/ARCHITECTURE.md"
 
     private fun textOf(document: String): String = Files.readString(root.resolve(document))
@@ -125,17 +140,15 @@ class StudioDocTest {
     }
 
     @Test
-    fun `the README has its seven sections, in order`() {
+    fun `the README has its sections, in order`() {
         val titles = textOf("README.md").lines().filter { it.startsWith("## ") }.map { it.removePrefix("## ").trim() }
         assertEquals(
             listOf(
-                "What it is",
-                "Run it",
-                "A campaign from brief to export",
-                "How it works",
-                "Design decisions",
-                "Limitations",
-                "Tests"
+                "How to run it",
+                "Example input and output",
+                "Key design decisions",
+                "Assumptions and limitations",
+                "Reference"
             ),
             titles
         )
