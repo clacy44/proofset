@@ -173,4 +173,4 @@ All of them, each with its file: [LIMITATIONS.md](docs/LIMITATIONS.md).
 | What a design costs | 25.3 s of studio work for the live Strideon plan; a live job of three designs took 7 model calls and 68.4 to 106.4 s | [DESIGN-LOOP.md](docs/DESIGN-LOOP.md#what-a-design-costs) |
 | Delivery webhook | Off until set; posts approved creatives after an export; five rules, one place in the code each | [DELIVERY-WEBHOOK.md](docs/DELIVERY-WEBHOOK.md) |
 | Storage | `S3_BUCKET` named: S3 first, local copy second, stop if unusable; otherwise the `workspace` folder | [STORAGE.md](docs/STORAGE.md) |
-| Tests | `.\gradlew.bat test` (3,095 quick tests), `.\gradlew.bat slowTest` (1,435 tests in 195 classes), `npm test`, the replay | [TESTS.md](docs/TESTS.md) |
+| Tests | `.\gradlew.bat test` (3,203 quick tests), `.\gradlew.bat slowTest` (1,466 tests in 196 classes), `npm test`, the replay | [TESTS.md](docs/TESTS.md) |

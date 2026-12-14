@@ -15,8 +15,8 @@ npm test
 npm run build
 ```
 
-- `test`: quick tests (`kotlin("test")` in `build.gradle.kts`): 3,095 tests, about 7 minutes.
-- `slowTest`: classes tagged `@Tag("slow")` (whole campaigns, every design, size, language): 1,435 tests in 195 classes, 54 to 81 minutes, up to four JVMs. `check` runs both.
+- `test`: quick tests (`kotlin("test")` in `build.gradle.kts`): 3,203 tests, about 7 minutes.
+- `slowTest`: classes tagged `@Tag("slow")` (whole campaigns, every design, size, language): 1,466 tests in 196 classes, 54 to 81 minutes, up to four JVMs. `check` runs both.
 - One class: `.\gradlew.bat slowTest --tests "*PlanGuaranteeTest*"` or `.\gradlew.bat test --tests "*PipelineBoundaryTest*"`.
 - Slow tests pin exact layouts and digests; a change to the laws, fit or builder moves some on purpose.
 - CI (`.github/workflows/test.yml`): quick tests every push; slow ones nightly and on demand, in twelve parts, on Windows. Java 21 or newer.
