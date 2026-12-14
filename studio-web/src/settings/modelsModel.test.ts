@@ -472,3 +472,92 @@ describe('a name chosen and not saved yet, in the menu', () => {
     expect(rows(LIST_IDLE, { GEMINI_LAYOUT_MODEL: null })).toEqual([['gemini-4-hydrogen', true, 'Default']])
   })
 })
+
+describe('a long list, folded for the kind of the setting', () => {
+  const view = settingOf(BLANK_MODELS, 'OPENAI_IMAGE_MODEL')
+  const names = [
+    'chat-latest',
+    'gpt-4.1',
+    'gpt-4.1-2025-04-14',
+    'gpt-image-1',
+    'gpt-image-1-mini',
+    'tts-1',
+    'whisper-1'
+  ]
+  const answer: ModelListState = { kind: 'listed', models: names }
+  const labels = (drafts = {}, list: ModelListState = answer, expanded = false) =>
+    modelItems(view, drafts, list, 'OpenAI', () => undefined, expanded).map((i) => i.label)
+
+  it('shows the default, then the names that look right, then one last row that says how many there are', () => {
+    expect(labels()).toEqual(['gpt-image-2.5-sunburst', 'gpt-image-1', 'gpt-image-1-mini', 'All 7 models'])
+    const last = modelItems(view, {}, answer, 'OpenAI', () => undefined).at(-1)
+    expect(last).toMatchObject({ keepsOpen: true, separatorBefore: true })
+  })
+
+  it('runs the expand callback, and not the choice, when that row is chosen', () => {
+    const chosen: (string | null)[] = []
+    let expanded = 0
+    const row = modelItems(
+      view,
+      {},
+      answer,
+      'OpenAI',
+      (name) => chosen.push(name),
+      false,
+      () => (expanded += 1)
+    ).at(-1)
+    row?.onSelect()
+    expect([chosen, expanded]).toEqual([[], 1])
+  })
+
+  it('shows every name once expanded: the likely ones first, then the rest in the order listed, with no last row', () => {
+    expect(labels({}, answer, true)).toEqual([
+      'gpt-image-2.5-sunburst',
+      'gpt-image-1',
+      'gpt-image-1-mini',
+      'chat-latest',
+      'gpt-4.1',
+      'gpt-4.1-2025-04-14',
+      'tts-1',
+      'whisper-1'
+    ])
+  })
+
+  it('keeps the name in use and a name chosen on top, whatever they look like', () => {
+    const inUse = settingOf(savedIn(BLANK_MODELS, 'OPENAI_IMAGE_MODEL', 'whisper-1'), 'OPENAI_IMAGE_MODEL')
+    const first = (v: typeof view, drafts = {}) =>
+      modelItems(v, drafts, answer, 'OpenAI', () => undefined).map((i) => [i.label, i.checked])
+    expect(first(inUse).slice(0, 2)).toEqual([
+      ['gpt-image-2.5-sunburst', false],
+      ['whisper-1', true]
+    ])
+    expect(first(view, { OPENAI_IMAGE_MODEL: 'gpt-4.1' }).slice(0, 2)).toEqual([
+      ['gpt-image-2.5-sunburst', false],
+      ['gpt-4.1', true]
+    ])
+    expect(labels({ OPENAI_IMAGE_MODEL: 'gpt-4.1' }).filter((l) => l === 'gpt-4.1')).toHaveLength(1)
+  })
+
+  it('shows every name, with no last row, when none looks like the kind or all do', () => {
+    const none: ModelListState = { kind: 'listed', models: ['chat-latest', 'whisper-1'] }
+    expect(labels({}, none)).toEqual(['gpt-image-2.5-sunburst', 'chat-latest', 'whisper-1'])
+    const all: ModelListState = { kind: 'listed', models: ['gpt-image-1', 'gpt-image-1-mini'] }
+    expect(labels({}, all)).toEqual(['gpt-image-2.5-sunburst', 'gpt-image-1', 'gpt-image-1-mini'])
+  })
+
+  it('says both numbers in plain words, and keeps the usual sentence when every name looks right', () => {
+    const line = (list: ModelListState, v = view) => listLine({ ...v, listable: true }, list, 'OpenAI')?.text
+    expect(line(answer)).toBe('OpenAI lists 7 models. 2 look like picture models.')
+    expect(line({ kind: 'listed', models: ['gpt-image-1', 'chat-latest'] })).toBe(
+      'OpenAI lists 2 models. 1 looks like a picture model.'
+    )
+    expect(line({ kind: 'listed', models: ['chat-latest', 'whisper-1'] })).toBe(
+      'OpenAI lists 2 models. None look like picture models.'
+    )
+    expect(line({ kind: 'listed', models: ['gpt-image-1', 'gpt-image-1-mini'] })).toBe(
+      'OpenAI lists 2 models that fit here.'
+    )
+    const language = settingOf(BLANK_MODELS, 'OPENAI_LAYOUT_MODEL')
+    expect(line(answer, language)).toBe('OpenAI lists 7 models. 2 look like language models.')
+  })
+})

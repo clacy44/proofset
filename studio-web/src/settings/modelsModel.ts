@@ -8,6 +8,8 @@
 import type { ModelSettingView } from '../api/models'
 import type { MenuItem } from '../ui'
 import { SETTINGS_WORDS } from './settingsModel'
+import { foldModels } from './modelFold'
+import type { NameKind } from './looksLike'
 
 export const MODELS_WORDS = {
   heading: 'Models',
@@ -46,6 +48,14 @@ export const MODELS_WORDS = {
   notAsked: (provider: string) => `${provider}'s models are listed when you open this list.`,
   listed: (provider: string, count: number) =>
     count === 1 ? `${provider} lists 1 model that fits here.` : `${provider} lists ${count} models that fit here.`,
+  listedFolded: (provider: string, total: number, matched: number, kind: NameKind) => {
+    const noun = kind === 'picture' ? 'picture' : 'language'
+    const lists = provider + ' lists ' + (total === 1 ? '1 model.' : total + ' models.')
+    if (matched === 0)
+      return total === 1 ? `${lists} It does not look like a ${noun} model.` : `${lists} None look like ${noun} models.`
+    return matched === 1 ? `${lists} 1 looks like a ${noun} model.` : `${lists} ${matched} look like ${noun} models.`
+  },
+  allModels: (total: number) => `All ${total} models`,
   listedNone: (provider: string) => `${provider} lists no model that fits here.`,
   noKey: (provider: string) => `Save a ${provider} key in Provider keys to list ${provider}'s models.`,
   useDefault: 'Use default',
@@ -86,6 +96,12 @@ export function kindOf(view: Pick<ModelSettingView, 'setting'>): SettingKind | u
   if (name.endsWith('_LAYOUT_THINKING')) return 'thinking'
   if (name.endsWith('_IMAGE_MODEL')) return 'picture'
   return undefined
+}
+
+/** What kind of model a setting's name is chosen for; undefined for a setting that is not a model name. */
+export function nameKindOf(view: Pick<ModelSettingView, 'setting'>): NameKind | undefined {
+  const kind = kindOf(view)
+  return kind === 'picture' || kind === 'language' ? kind : undefined
 }
 
 /** True for a setting whose value is a model's name, chosen from the provider's list; the others are chosen among words. */
@@ -274,15 +290,23 @@ export const LIST_IDLE: ModelListState = { kind: 'idle' }
  * is neither (in every state of the list, so the checked row never goes missing), then, after one separator, the names the provider
  * lists (without those). While the list is being asked for, a last item says so. Once a list has been read, a name it does not hold
  * says so in its note. `choose` gets a name, or null for the default.
+ *
+ * The names the provider lists are folded to the ones that look like the setting's kind (looksLike.ts), and a last row, "All N models",
+ * shows every name when it is chosen: the likely names first, then the rest in the order listed. The default, the name in use and the
+ * name chosen are shown at the top whatever they look like. When no listed name looks like the kind, every name is shown.
  */
 export function modelItems(
   view: ModelSettingView,
   drafts: Drafts,
   list: ModelListState,
   provider: string,
-  choose: (name: string | null) => void
+  choose: (name: string | null) => void,
+  expanded = false,
+  expand: () => void = () => undefined
 ): MenuItem[] {
   const names = list.kind === 'listed' ? list.models : []
+  const fold = foldModels(names, nameKindOf(view))
+  const visible = expanded ? [...fold.shown, ...fold.rest] : fold.shown
   const inUse = view.effective !== undefined && view.effective !== view.default ? view.effective : undefined
   const chosen = view.setting in drafts ? (drafts[view.setting] ?? view.default) : view.effective
   const missing = (name: string) => list.kind === 'listed' && !names.includes(name)
@@ -298,11 +322,20 @@ export function modelItems(
   ]
   if (inUse) items.push(item(inUse, inUse, missing(inUse) ? MODELS_WORDS.notListed(provider) : undefined))
   const drafted =
-    chosen !== undefined && chosen !== view.default && chosen !== inUse && !names.includes(chosen) ? chosen : undefined
+    chosen !== undefined && chosen !== view.default && chosen !== inUse && !visible.includes(chosen)
+      ? chosen
+      : undefined
   if (drafted) items.push(item(drafted, drafted, missing(drafted) ? MODELS_WORDS.notListed(provider) : undefined))
-  names
+  visible
     .filter((name) => name !== view.default && name !== inUse)
     .forEach((name, i) => items.push({ ...item(name, name, undefined), ...(i === 0 ? { separatorBefore: true } : {}) }))
+  if (!expanded && fold.rest.length > 0)
+    items.push({
+      label: MODELS_WORDS.allModels(names.length),
+      keepsOpen: true,
+      separatorBefore: true,
+      onSelect: expand
+    })
   if (list.kind === 'asking')
     items.push({
       label: MODELS_WORDS.asking(provider),
@@ -330,6 +363,21 @@ export interface ListLine {
   refresh: boolean
 }
 
+/** The sentence about a read list: how many names there are, and how many of them look like the setting's kind when not all do. */
+function listedText(
+  view: ModelSettingView,
+  models: readonly string[],
+  sentence: string | undefined,
+  provider: string
+): string {
+  if (models.length === 0) return sentence ?? MODELS_WORDS.listedNone(provider)
+  const kind = nameKindOf(view)
+  const fold = foldModels(models, kind)
+  if (!kind || (fold.rest.length === 0 && fold.matched === models.length))
+    return MODELS_WORDS.listed(provider, models.length)
+  return MODELS_WORDS.listedFolded(provider, models.length, fold.matched, kind)
+}
+
 /** What the line under a model setting says about its list, by where the list is. Undefined for a setting that is locked or set by the environment. */
 export function listLine(view: ModelSettingView, list: ModelListState, provider: string): ListLine | undefined {
   if (!view.editable) return undefined
@@ -345,12 +393,7 @@ export function listLine(view: ModelSettingView, list: ModelListState, provider:
     case 'asking':
       return line(MODELS_WORDS.asking(provider), false, { asking: true })
     case 'listed':
-      return line(
-        list.models.length > 0
-          ? MODELS_WORDS.listed(provider, list.models.length)
-          : (list.sentence ?? MODELS_WORDS.listedNone(provider)),
-        true
-      )
+      return line(listedText(view, list.models, list.sentence, provider), true)
     case 'failed':
       return line(list.sentence, list.canRetry, { warn: true })
     default:

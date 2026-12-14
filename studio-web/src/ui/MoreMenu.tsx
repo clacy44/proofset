@@ -41,6 +41,8 @@ export interface MenuItem {
   mono?: boolean
   /** One quiet word or phrase at the end of the row, for any item ("Default"). */
   note?: string
+  /** Choosing the item runs it but leaves the menu open and the focus in it: for a row that shows more rows. */
+  keepsOpen?: boolean
 }
 
 /** The old name of MenuItem. */
@@ -192,6 +194,10 @@ export function MenuButton({
 
   const choose = (item: MenuItem) => {
     if (item.disabled) return
+    if (item.keepsOpen) {
+      item.onSelect()
+      return
+    }
     close(true) // the focus is back on the button before the action runs, so a sheet it opens gives it back here
     item.onSelect()
   }

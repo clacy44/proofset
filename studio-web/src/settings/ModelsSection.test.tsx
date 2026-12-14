@@ -336,7 +336,7 @@ describe('the list of a model setting', () => {
   })
 
   it('keeps the list of one setting apart from the other', () => {
-    const lists: ModelLists = { GEMINI_IMAGE_MODEL: { kind: 'listed', models: ['a'] } }
+    const lists: ModelLists = { GEMINI_IMAGE_MODEL: { kind: 'listed', models: ['gemini-flash-image'] } }
     const view = withSetting(listable('GEMINI_LAYOUT_MODEL'), 'GEMINI_IMAGE_MODEL', { listable: true })
     const gemini = language(view, lists)
     expect(gemini).toContain('Gemini lists 1 model that fits here.')

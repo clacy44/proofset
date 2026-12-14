@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ModelSettingView } from '../api/models'
 import { providerName } from '../pictures/generateModel'
 import { Button, cx, MenuButton, Spinner } from '../ui'
@@ -41,6 +42,8 @@ export function ModelPick({ view, drafts, list, phase, busy, onChoose, onAsk }: 
   const note = fieldNote(view)
   const failure = fieldFailure(phase, view.setting)
   const line = listLine(view, list, provider)
+  // Whether the menu shows every name the provider lists: chosen with "All N models", kept while the dialog is open.
+  const [all, setAll] = useState(false)
   return (
     <div className="model-row" data-setting={view.setting}>
       <span className="model-label">{label}</span>
@@ -50,7 +53,15 @@ export function ModelPick({ view, drafts, list, phase, busy, onChoose, onAsk }: 
         align="end"
         label={pickLabel(label, shown)}
         disabled={busy || !view.editable}
-        items={modelItems(view, drafts, list, provider, (name) => onChoose(view, name))}
+        items={modelItems(
+          view,
+          drafts,
+          list,
+          provider,
+          (name) => onChoose(view, name),
+          all,
+          () => setAll(true)
+        )}
         onOpen={() => onAsk(view, false)}
       >
         <span className="model-pick-name">{shown.name}</span>
