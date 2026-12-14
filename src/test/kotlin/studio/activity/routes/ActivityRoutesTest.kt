@@ -285,6 +285,8 @@ class ActivityRoutesTest {
         assertEquals((1..18).map { "job_" + it.toString().padStart(12, '0') }, ids.drop(2), "then the ended jobs, newest first")
         older.release()
         newer.release()
+        app.finished(older.id)
+        app.finished(newer.id)
     }
 
     @Test
@@ -306,6 +308,8 @@ class ActivityRoutesTest {
         assertEquals(listOf("Alpha Campaign", "Alpha Campaign"), items.map { it.campaignName })
         production.release()
         design.release()
+        app.finished(production.id)
+        app.finished(design.id)
     }
 
     @Test
@@ -329,6 +333,7 @@ class ActivityRoutesTest {
         assertNull(items.getValue(unknown.id).subject, "a product that is not in the brief has no name")
         assertNull(items.getValue(production.id).subject)
         production.release()
+        app.finished(production.id)
     }
 
     @Test
@@ -354,6 +359,7 @@ class ActivityRoutesTest {
         assertNull(items.single { it.job.id == orphan.id }.campaignName)
         assertEquals("Kept", items.single { it.job.id == "job_000000000001" }.campaignName)
         orphan.release()
+        app.finished(orphan.id)
     }
 }
 

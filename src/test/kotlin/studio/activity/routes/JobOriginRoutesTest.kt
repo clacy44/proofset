@@ -79,6 +79,7 @@ class JobOriginRoutesTest {
         assertEquals(HttpStatusCode.NoContent, client.putJson("/api/jobs/${job.id}/origin", body(sheet)).status)
         assertEquals(held, app.activityMarks.read(), "saying it again changes nothing")
         job.release()
+        app.finished(job.id)
     }
 
     @Test
@@ -111,6 +112,7 @@ class JobOriginRoutesTest {
         assertNull(client.activityPage().items.single().origin)
         assertEquals(emptyMap(), app.activityMarks.read().jobs)
         job.release()
+        app.finished(job.id)
     }
 
     @Test
