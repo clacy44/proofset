@@ -43,7 +43,10 @@ private fun imageResolutionOf(input: CheckInput, layer: Layer.Image): List<Check
     }
     val measured = "${enlargement.format(decimals = 2)}x"
 
+    // A picture of one flat color has no detail to lose, so enlarging it never makes it look soft. It is looked at only
+    // when it would be warned about, and only a picture that is enlarged is a small one.
     when {
+        enlargement > 1.0 && image.isOneColor() -> null
         enlargement > UPSCALE_WARNING -> CheckOutcome(
             check = "image_resolution",
             status = Status.WARNING,

@@ -21,6 +21,7 @@ import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.render.badgeLayer
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
 import io.github.clacy44.creative.pipeline.render.ctaLayer
+import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.doc
 import io.github.clacy44.creative.pipeline.render.imageLayer
 import io.github.clacy44.creative.pipeline.render.measureLayer
@@ -32,6 +33,7 @@ import io.github.clacy44.creative.pipeline.render.solid
 import io.github.clacy44.creative.pipeline.render.textLayer
 import io.github.clacy44.creative.pipeline.template.larkwell
 import java.awt.Color
+import java.awt.image.BufferedImage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -68,6 +70,20 @@ private fun backdrop(color: String, w: Double = 480.0, h: Double = 320.0) = shap
     h,
     fill = solid(color)
 )
+
+/** A 64 x 64 picture of one color, with its last pixel changed when [speck] is set. */
+private fun flatPicture(speck: Boolean): BufferedImage {
+    val image = BufferedImage(64, 64, BufferedImage.TYPE_INT_RGB)
+    val graphics = image.createGraphics()
+    graphics.color = Color(0x1E, 0x40, 0x7A)
+    graphics.fillRect(0, 0, 64, 64)
+    graphics.dispose()
+
+    if (speck)
+        image.setRGB(63, 63, 0xFFFFFF)
+
+    return image
+}
 
 private fun checks(d: CreativeDocument, facts: CreativeFacts = CreativeFacts()): List<CheckOutcome> =
     review(d, migasolContext(), migasolKit, facts)
@@ -415,6 +431,32 @@ class DocumentChecksTest {
         assertEquals(Status.WARNING, warn.status)
         assertEquals("hero", warn.layerId)
         assertNotNull(warn.measured)
+    }
+
+    @Test
+    fun `image_resolution passes a picture of one flat color however far it is enlarged, and still warns for a small photograph`() {
+        val flat = flatPicture(speck = false)
+        val speckled = flatPicture(speck = true)
+        val pictures = ImageSource { ref ->
+            when (ref) {
+                "plain" -> flat
+                "speckled" -> speckled
+                else -> seedImages.image(ref)
+            }
+        }
+        fun outcomesOf(asset: String, factor: Double): List<CheckOutcome> {
+            val pack = pictures.image(asset)!!
+            val picture = imageLayer("hero", asset, 0.0, 0.0, pack.width * factor, pack.height * factor)
+
+            return review(on("#000000", headline(), logo(), picture), migasolContext(pictures), migasolKit, CreativeFacts())
+        }
+
+        val plain = outcomesOf("plain", 17.7)
+        assertEquals(Status.PASS, plain.of("image_resolution").single().status, plain.of("image_resolution").toString())
+        // The one warning the creative had is gone, so nothing in its review is worse than a note and it counts as ready.
+        assertTrue(plain.none { it.check == "image_resolution" && it.status > Status.INFO }, plain.toString())
+        assertEquals(Status.WARNING, outcomesOf("speckled", 17.7).of("image_resolution").single().status)
+        assertEquals(Status.WARNING, outcomesOf("pack", 2.0).of("image_resolution").single().status)
     }
 
     @Test
