@@ -6,6 +6,6 @@
   "translations": { "es-MX": "Aquí empiezan las buenas mañanas" },
   "products": [
     { "id": "hot-cake-mix", "name": "Hot Cake Mix", "description": "A box of classic pancake mix" },
-    { "id": "maple-style-syrup", "name": "Maple Style Syrup", "description": "A glass bottle of amber maple-style syrup with a plain cream label and a brown cap, beside a small stack of pancakes" }
+    { "id": "maple-style-syrup", "name": "Maple Style Syrup", "description": "A glass bottle of amber maple-style syrup with its cream MigaSol label and a brown cap, beside a small stack of pancakes" }
   ]
 }

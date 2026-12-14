@@ -64,7 +64,7 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 private const val PACK_SHOT_FILE = "examples/migasol/assets/hot-cake-mix/reference.png"
-private const val SCENE_FILE = "examples/migasol/assets/maple-style-syrup/generated-1x1-850832e7.jpg"
+private const val SCENE_FILE = "examples/migasol/assets/maple-style-syrup/hero.jpg"
 private const val CITRUS_FILE = "examples/larkwell/assets/citrus-sparkling-water/hero.jpg"
 private const val CHOCOLATE_FILE = "examples/larkwell/assets/sea-salt-dark-chocolate/generated-1x1-14fb5dc6.jpg"
 

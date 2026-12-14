@@ -79,7 +79,7 @@ internal val migasol: ExampleBrand by lazy {
             ExampleProduct(
                 "maple-style-syrup",
                 "Maple Style Syrup",
-                "examples/migasol/assets/maple-style-syrup/generated-1x1-850832e7.jpg"
+                "examples/migasol/assets/maple-style-syrup/hero.jpg"
             )
         ),
         mapOf(

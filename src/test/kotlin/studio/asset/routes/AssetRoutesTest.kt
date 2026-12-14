@@ -353,7 +353,7 @@ class AssetRoutesTest {
     fun `search finds the prompt of a generated asset, and rejected assets are hidden unless asked for`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
-        val generated = app.assets.all().first { it.provenance.pipelineKey?.startsWith("maple") == true }
+        val generated = app.assets.all().first { it.productId == "maple-style-syrup" && it.kind == AssetKind.BACKGROUND }
         app.assets.update(
             generated.copy(
                 provenance = generated.provenance.copy(prompt = "a bottle of treacle syrup on a wooden table")
