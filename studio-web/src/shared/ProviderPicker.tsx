@@ -1,4 +1,6 @@
+import { Fragment } from 'react'
 import { writerLine } from '../design/layoutModel'
+import { providerName } from '../pictures/generateModel'
 import { MenuButton } from '../ui'
 import type { ProviderOption } from './pickerModel'
 import './pickerButton.css'
@@ -14,9 +16,20 @@ export interface ProviderPickerProps {
   align?: 'start' | 'end'
 }
 
+/** A model name with a chance to break after each dot, which a browser does not take on its own; it breaks at hyphens already. */
+const breakable = (model: string) =>
+  model.split(/(?<=\.)/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 ? <wbr /> : null}
+      {part}
+    </Fragment>
+  ))
+
 /**
  * The picker of a provider: a small button that reads "Gemini \u00b7 gemini-4-hydrogen" (the words a person already knows from the line
  * beside the action), over the product's one menu. Each item is a choice with the provider's name and, quietly under it, its model.
+ * When the two do not fit on one line, the provider stands on the first line and the whole model name on the second; a name longer than
+ * the button itself breaks only at a hyphen or a dot.
  */
 export function ProviderPicker({ purpose, options, value, onChange, disabled, align = 'start' }: ProviderPickerProps) {
   const current = options.find((o) => o.id === value)
@@ -37,7 +50,16 @@ export function ProviderPicker({ purpose, options, value, onChange, disabled, al
         onSelect: () => onChange(o.id)
       }))}
     >
-      <span className="pp-line">{line}</span>
+      <span className="pp-line">
+        {current?.model ? (
+          <>
+            <span className="pp-provider">{providerName(current.id) + ' \u00b7'}</span>
+            <span className="pp-model">{breakable(current.model)}</span>
+          </>
+        ) : (
+          line
+        )}
+      </span>
     </MenuButton>
   )
 }

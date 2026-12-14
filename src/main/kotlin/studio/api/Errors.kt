@@ -49,11 +49,14 @@ fun notFound(message: String) = ApiException(HttpStatusCode.NotFound, "not_found
  */
 fun cannotCutOut(sentence: String) = ApiException(HttpStatusCode.UnprocessableEntity, "cannot_cut_out", sentence)
 
+/** The code of [photoroomFailed]. */
+const val PHOTOROOM_FAILED_CODE = "photoroom_failed"
+
 /**
  * 502 photoroom_failed: Photoroom could not cut a picture out, or its answer could not be used; [sentence] says why and
  * whether an image of the account was used.
  */
-fun photoroomFailed(sentence: String) = ApiException(HttpStatusCode.BadGateway, "photoroom_failed", sentence)
+fun photoroomFailed(sentence: String) = ApiException(HttpStatusCode.BadGateway, PHOTOROOM_FAILED_CODE, sentence)
 
 /**
  * 409 with one of the codes: conflict, revision_conflict, asset_in_use, brand_in_use, blocking_issues,

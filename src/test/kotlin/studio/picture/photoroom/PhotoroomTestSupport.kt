@@ -14,6 +14,7 @@ import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.stubTokens
 import io.github.clacy44.creative.studio.testCatalog
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.awt.Color
 import java.awt.image.BufferedImage
@@ -37,18 +38,20 @@ const val ANSWER_COLOR = 0xFF00FF
  * A studio on a workspace seeded from the photographs of the examples, whose calls to Photoroom go to [stub] (a server of
  * this machine) and whose picture providers are [make] (the real ones are never built, so nothing can call out). The
  * settings are [settings]: the made-up Photoroom key by default, none when an empty map is given. [examples] is the folder
- * the first start seeds from.
+ * the first start seeds from, and [workspace] is where the studio keeps what it makes.
  */
 fun photoroomApp(
     dir: Path,
     stub: PhotoroomStub,
     settings: Map<String, String> = mapOf(PHOTOROOM_KEY_SETTING to PHOTOROOM_TEST_KEY),
     make: (GeneratorName) -> ImageGenerator = { FakeGenerator(id = it.flag) },
-    examples: Path = photographExamples
+    examples: Path = photographExamples,
+    workspace: Workspace = Workspace(dir.resolve("workspace"))
 ): StudioApp {
     val app = StudioApp(
         StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examples),
         settings,
+        workspace = workspace,
         catalog = testCatalog,
         tokensFor = ::stubTokens,
         generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER || name == null) PlaceholderImageGenerator() else make(name) },

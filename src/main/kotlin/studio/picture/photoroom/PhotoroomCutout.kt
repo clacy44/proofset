@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomAnswer
 import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomCall
 import io.github.clacy44.creative.pipeline.generate.photoroom.PhotoroomOutcome
 import io.github.clacy44.creative.studio.api.ApiException
+import io.github.clacy44.creative.studio.api.PHOTOROOM_FAILED_CODE
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.photoroomFailed
 import io.github.clacy44.creative.studio.asset.image.ImageGate
@@ -22,14 +23,17 @@ import io.github.clacy44.creative.studio.picture.cutout.MaskOutcome
 import io.github.clacy44.creative.studio.picture.cutout.cutOutWithMask
 import io.github.clacy44.creative.studio.picture.cutout.derivedProvenance
 import io.github.clacy44.creative.studio.picture.cutout.readPicture
+import io.github.clacy44.creative.studio.picture.cutout.requireCutOutKind
 import io.github.clacy44.creative.studio.picture.cutout.scaledBy
 import io.github.clacy44.creative.studio.render.encodePng
 import io.github.clacy44.creative.studio.serverLog
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import javax.imageio.ImageIO
 import kotlin.math.sqrt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -51,6 +55,25 @@ class PhotoroomCutout(
     private val call: PhotoroomCall
 ) {
 
+    /** The ids of the pictures that are being sent to Photoroom now. */
+    private val sending: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /**
+     * Runs [block], which sends [source] to Photoroom and saves what comes back, unless a send of the same picture is under way
+     * (from the route or from a separation job): then it is 409 already_cutting_out and nothing is sent. The picture is free again
+     * when [block] ends, however it ends.
+     */
+    suspend fun <T> sendingOnce(source: Asset, block: suspend () -> T): T {
+        if (!sending.add(source.id))
+            throw conflict("already_cutting_out", PHOTOROOM_ALREADY_CUTTING_SENTENCE)
+
+        try {
+            return block()
+        } finally {
+            sending.remove(source.id)
+        }
+    }
+
     /**
      * The usable Photoroom key, or 409 provider_unavailable in the providers' words. A key that is a legal header value
      * is all that gets this far, so the call never meets one it cannot send.
@@ -58,11 +81,13 @@ class PhotoroomCutout(
     fun requireKey(): String = providerService.keyNow(ProviderKey.PHOTOROOM)
 
     /**
-     * Sends [source] to Photoroom once and cuts it out by the answer: 409 provider_unavailable, stand_in or
-     * already_cut_out before anything is read or sent, 422 photoroom_limit when the picture is over what Photoroom takes,
-     * and 502 photoroom_failed when the call or its answer fails. Nothing is saved here.
+     * Sends [source] to Photoroom once and cuts it out by the answer: 422 cannot_cut_out for a kind of picture no cut-out is
+     * made from, 409 provider_unavailable, stand_in or already_cut_out before anything is read or sent, 422 photoroom_limit
+     * when the picture is over what Photoroom takes, and 502 photoroom_failed when the call or its answer fails (a sentence
+     * that says an image was used whenever one was). Nothing is saved here.
      */
     suspend fun cutOut(source: Asset): PhotoroomCut {
+        requireCutOutKind(source)
         val key = requireKey()
 
         if (source.provenance.placeholder)
@@ -81,7 +106,7 @@ class PhotoroomCutout(
             throw photoroomFailed(failureSentence(answer))
 
         // The answer is paid for: reading it, however long it waits for a permit, is not stopped by a cancel.
-        return withContext(NonCancellable) { usable(original, image, answer) }
+        return withContext(NonCancellable) { paidFor { usable(original, image, answer) } }
     }
 
     /** The cut-out of [original] by Photoroom's [image], made to fit the library; 502 photoroom_failed when it cannot be used. */
@@ -106,7 +131,8 @@ class PhotoroomCutout(
     /**
      * Saves [cut] from [source] as an active cut-out by [draft], made in job [jobId] when one made it. A cut-out of a
      * photograph says Photoroom made it; one of a generated picture keeps that picture's provenance, so that a review
-     * still sees what drew it, and its note says Photoroom removed the background. Blocking: call it on the IO dispatcher.
+     * still sees what drew it, and its note says Photoroom removed the background. A save that fails is 502 photoroom_failed
+     * with a sentence that says an image was used and the cut-out was not kept. Blocking: call it on the IO dispatcher.
      */
     fun save(source: Asset, cut: PhotoroomCut, draft: AssetDraft, jobId: String? = null): Asset {
         val given = derivedProvenance(source, "Background removed by Photoroom from \"${source.name}\".")
@@ -116,7 +142,29 @@ class PhotoroomCutout(
         else
             given
 
-        return assets.create(draft.copy(cutout = cut.made.facts), cut.picture, provenance)
+        return paidFor { assets.create(draft.copy(cutout = cut.made.facts), cut.picture, provenance) }
+    }
+
+    /**
+     * Runs [block], which holds what a paid answer is made into, and tells a failure that is not Photoroom's own as one that
+     * cost an image and kept nothing. A sentence of the studio is kept and has the fact added; for any other failure the log
+     * holds only the kind of exception, never its text.
+     */
+    private inline fun <T> paidFor(block: () -> T): T {
+        try {
+            return block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ApiException) {
+            if (e.code == PHOTOROOM_FAILED_CODE)
+                throw e
+
+            serverLog.info("Photoroom cut-out: {}.", "not kept")
+            throw photoroomFailed(e.message?.takeIf { it.isNotBlank() }?.let(::notKeptSentence) ?: PHOTOROOM_NOT_KEPT_SENTENCE)
+        } catch (e: Exception) {
+            serverLog.error("Photoroom cut-out: not kept ({}).", e.javaClass.simpleName)
+            throw photoroomFailed(PHOTOROOM_NOT_KEPT_SENTENCE)
+        }
     }
 
     /**

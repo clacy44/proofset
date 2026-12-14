@@ -125,6 +125,27 @@ class PictureRoutesTest {
     }
 
     @Test
+    fun `removing a background is refused for an exported creative with the sentence of the Photoroom route, and makes no asset`() = testApplication {
+        val app = seededApp(dir)
+        application { studioModule(app) }
+        val source = app.assets.require(app.campaigns.require(GOLDEN).media.getValue(packShot).referenceAssetId!!)
+        val exported = app.assets.create(
+            AssetDraft("An export", AssetKind.EXPORT, source.brandId, GOLDEN, packShot, fileName = "export.png"),
+            inspectImage(blockPicture()),
+            Provenance(origin = AssetOrigin.DERIVED, derivedFrom = listOf(source.id), createdAt = "2026-01-01T00:00:00Z")
+        )
+        val assetsBefore = app.assets.all().size
+
+        val error = assertError(client.post("/api/assets/${exported.id}/cutout"), HttpStatusCode.UnprocessableEntity, "cannot_cut_out")
+
+        assertEquals(
+            "An exported creative is a finished design, not a photograph, so no cut-out is made from it.",
+            error.getValue("message").jsonPrimitive.content
+        )
+        assertEquals(assetsBefore, app.assets.all().size, "a refused picture makes no asset")
+    }
+
+    @Test
     fun `separating a product makes its cut-out and its backdrop from the one photograph, sets both ids in one save and tells the hooks`() = testApplication {
         val app = seededApp(dir)
         app.unsplit()

@@ -20,6 +20,7 @@ import io.github.clacy44.creative.studio.picture.cutout.libraryCutoutDraft
 import io.github.clacy44.creative.studio.picture.cutout.plateDraft
 import io.github.clacy44.creative.studio.picture.cutout.platePicture
 import io.github.clacy44.creative.studio.picture.cutout.productCutoutDraft
+import io.github.clacy44.creative.studio.picture.cutout.requireCutOutKind
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respond
@@ -45,6 +46,7 @@ private class Separation(
 fun Route.pictureRoutes(app: StudioApp) {
     post("/assets/{assetId}/cutout") {
         val source = app.assets.require(call.assetId())
+        requireCutOutKind(source)
         val made = withContext(Dispatchers.IO) { keyed(app, source) }
         val draft = libraryCutoutDraft(source, made.facts)
         val asset = withContext(Dispatchers.IO) {

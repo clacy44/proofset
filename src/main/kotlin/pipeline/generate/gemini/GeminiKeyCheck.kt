@@ -39,9 +39,10 @@ suspend fun probeGeminiKey(apiKey: String, baseUrl: String = GEMINI_BASE): KeyRe
 
 /**
  * Asks Gemini for its models with [apiKey], at most [MAX_LISTED_MODELS], a page of 100 at a time. It is the call of
- * [probeGeminiKey] with the same client: one try, within [KEY_CHECK_TIMEOUT] in all, a reply of more than
- * [MAX_KEY_CHECK_REPLY_BYTES] refused. A refusal is a listing with its status and no models, and a missing reply is status
- * 0; a time-out and a reply that cannot be read are thrown as [probeGeminiKey] throws them.
+ * [probeGeminiKey] with the same client: one try, within [KEY_CHECK_TIMEOUT] in all (every page together, not each one),
+ * a reply of more than [MAX_KEY_CHECK_REPLY_BYTES] refused. A refusal is a listing with its status and no models, and a
+ * missing reply is status 0; a time-out and a reply that cannot be read, which includes a reply with no model in it, are
+ * thrown as [probeGeminiKey] throws them.
  */
 suspend fun listGeminiModels(apiKey: String, baseUrl: String = GEMINI_BASE): ModelListing {
     val client = checkClient(apiKey, baseUrl)

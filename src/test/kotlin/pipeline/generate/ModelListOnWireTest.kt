@@ -134,4 +134,23 @@ class ModelListOnWireTest {
         assertFalse(failure.message.orEmpty().contains("AIzaSy"), "the key is not in the message")
         assertFailsWith<ImageGenerationException> { runBlocking { listOpenAiModels("AIzaSy01234\n56789abc") } }
     }
+
+    @Test
+    fun `an OpenAI 200 with no list in it is not a listing, as the key check reads it, and a list that is there and empty is an empty list`() {
+        val noList = FakeProvider.replying(HttpReply(200, """{"object":"list"}""")).baseUrl + "/v1"
+
+        assertFailsWith<ImageGenerationException> { runBlocking { listOpenAiModels(TEST_KEY, noList) } }
+
+        val empty = runBlocking { listOpenAiModels(TEST_KEY, FakeProvider.replying(HttpReply(200, """{"object":"list","data":[]}""")).baseUrl + "/v1") }
+
+        assertEquals(200, empty.reply.status)
+        assertEquals(emptyList(), empty.models.map { it.name })
+    }
+
+    @Test
+    fun `a Gemini 200 with no model in it is not a listing, as the key check reads it`() {
+        val noList = FakeProvider.replying(HttpReply(200, "{}")).baseUrl
+
+        assertFailsWith<ImageGenerationException> { runBlocking { listGeminiModels(TEST_KEY, noList) } }
+    }
 }

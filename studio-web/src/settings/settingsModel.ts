@@ -132,6 +132,13 @@ const STOPS: Record<KeyProvider, string> = {
   photoroom: 'Cut-outs with Photoroom stop until a key is added again.'
 }
 
+/** What happens to work that has already begun: a Gemini or OpenAI job keeps the key it started with, a Photoroom photograph is sent with the key read at that moment. */
+const RUNNING: Record<KeyProvider, string> = {
+  gemini: 'Jobs that are running now finish with the key they started with.',
+  openai: 'Jobs that are running now finish with the key they started with.',
+  photoroom: 'A separation that has not sent its photograph yet stops, and nothing is sent.'
+}
+
 /** The confirmation before a key is removed. */
 export function removeSheet(view: Pick<ProviderKeyView, 'name' | 'provider'>): {
   title: string
@@ -141,7 +148,7 @@ export function removeSheet(view: Pick<ProviderKeyView, 'name' | 'provider'>): {
 } {
   return {
     title: 'Remove the ' + view.name + ' key?',
-    body: STOPS[view.provider] + ' Jobs that are running now finish with the key they started with.',
+    body: STOPS[view.provider] + ' ' + RUNNING[view.provider],
     confirm: 'Remove key',
     keep: 'Keep it'
   }

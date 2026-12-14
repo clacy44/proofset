@@ -20,6 +20,7 @@ import io.github.clacy44.creative.pipeline.generate.providerHttp
 import io.github.clacy44.creative.pipeline.generate.replyTooLarge
 import io.github.clacy44.creative.pipeline.generate.requireHeaderSafe
 import io.github.clacy44.creative.pipeline.generate.tooLarge
+import io.github.clacy44.creative.pipeline.generate.unreadableReply
 import java.net.SocketTimeoutException
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration
@@ -121,12 +122,18 @@ internal class OpenAiClient(
     /**
      * The models the service lists, at most [MAX_LISTED_MODELS], all within the client's time limit; a failure is thrown
      * as the SDK throws it. The reply names each model's id and nothing of what it can do, so no model has actions or
-     * thinking.
+     * thinking. A reply with no list in it is not a listing ([listsModels] reads it so too) and is thrown as an
+     * [ImageGenerationException]; a list that is there and empty is an empty list.
      */
     suspend fun listedModels(): List<ListedModel> =
         withTimeoutOrNull(timeout) {
             cancellableCall {
-                sdk.models().list().autoPager().take(MAX_LISTED_MODELS).mapNotNull { it.id().getOrNull()?.let { name -> ListedModel(name) } }
+                val page = sdk.models().list()
+
+                if (!page.data().isPresent)
+                    throw unreadableReply(OPENAI)
+
+                page.autoPager().take(MAX_LISTED_MODELS).mapNotNull { it.id().getOrNull()?.let { name -> ListedModel(name) } }
             }
         } ?: throw SocketTimeoutException()
 

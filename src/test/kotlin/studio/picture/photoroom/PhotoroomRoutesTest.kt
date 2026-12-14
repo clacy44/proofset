@@ -17,11 +17,16 @@ import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.nowIso
+import io.github.clacy44.creative.studio.workspace.replaceFile
 import io.ktor.client.request.post
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
+import java.io.IOException
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +35,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Tag
@@ -37,6 +49,9 @@ import org.junit.jupiter.api.io.TempDir
 
 /** The first bytes of every JPEG, as the characters of the same code in ISO 8859-1. */
 private const val JPEG_START = "\u00FF\u00D8\u00FF"
+
+/** How long the stub of a slow answer waits, so that a second request arrives while the first is still being answered. */
+private const val SLOW_ANSWER_MS = 700L
 
 @Tag("slow")
 class PhotoroomRoutesTest {
@@ -175,6 +190,122 @@ class PhotoroomRoutesTest {
         assertError(client.post("/api/assets/ast_aaaaaaaaaaaa/cutout/photoroom"), HttpStatusCode.NotFound, "not_found")
 
         assertEquals(0, stub.received.size)
+    }
+
+    @Test
+    fun `two requests together for one picture make one cut-out, and the second is a 409 with a sentence and sends nothing`() = testApplication {
+        val stub = stubOf { (w, h) -> PhotoroomReply(200, answerPng(w, h), delayMs = SLOW_ANSWER_MS) }
+        val app = photoroomApp(dir, stub)
+        val scene = app.photographOf()
+        photoSize = app.sizeOf(scene)
+        application { studioModule(app) }
+        val before = app.assets.all().size
+
+        val responses = coroutineScope {
+            List(2) { async { client.post("/api/assets/${scene.id}/cutout/photoroom") } }.awaitAll()
+        }
+
+        assertEquals(listOf(HttpStatusCode.Created, HttpStatusCode.Conflict), responses.map { it.status }.sortedBy { it.value })
+        val refused = assertError(responses.single { it.status == HttpStatusCode.Conflict }, HttpStatusCode.Conflict, "already_cutting_out")
+        assertEquals(
+            "A cut-out of this picture is already being made with Photoroom, so it is not sent a second time.",
+            refused.getValue("message").jsonPrimitive.content
+        )
+        assertEquals(1, stub.received.size)
+        assertEquals(before + 1, app.assets.all().size)
+    }
+
+    @Test
+    fun `a picture is free to be sent again once its cut-out is made, refused or failed`() = testApplication {
+        val calls = AtomicInteger()
+        val stub = stubOf { (w, h) ->
+            when (calls.getAndIncrement()) {
+                0 -> PhotoroomReply(402, "{}".toByteArray())
+                1 -> PhotoroomReply(200, "not a picture".toByteArray())
+                else -> PhotoroomReply(200, answerPng(w, h))
+            }
+        }
+        val app = photoroomApp(dir, stub)
+        val scene = app.photographOf()
+        photoSize = app.sizeOf(scene)
+        application { studioModule(app) }
+
+        assertError(client.post("/api/assets/${scene.id}/cutout/photoroom"), HttpStatusCode.BadGateway, "photoroom_failed")
+        assertError(client.post("/api/assets/${scene.id}/cutout/photoroom"), HttpStatusCode.BadGateway, "photoroom_failed")
+        val made = client.post("/api/assets/${scene.id}/cutout/photoroom")
+
+        assertEquals(HttpStatusCode.Created, made.status, made.bodyAsText())
+        assertEquals(3, stub.received.size)
+    }
+
+    @Test
+    fun `a picture is free to be sent again after a send that was cancelled, and after one that threw`() = testApplication {
+        val app = photoroomApp(dir, cutting())
+        val scene = app.photographOf()
+        val cutOuts = app.photoroomCutout
+        val holding = CompletableDeferred<Unit>()
+
+        coroutineScope {
+            val running = launch { cutOuts.sendingOnce(scene) { holding.complete(Unit); awaitCancellation() } }
+            holding.await()
+
+            assertEquals("already_cutting_out", assertFailsWith<ApiException> { cutOuts.sendingOnce(scene) { } }.code)
+
+            running.cancelAndJoin()
+        }
+
+        assertFailsWith<IllegalStateException> { cutOuts.sendingOnce(scene) { error("a send that threw") } }
+        assertEquals("free", cutOuts.sendingOnce(scene) { "free" })
+    }
+
+    @Test
+    fun `a picture that is not a photograph of a product is refused as the studio's own cut-out refuses it, and nothing is sent`() = testApplication {
+        val stub = cutting()
+        val app = photoroomApp(dir, stub)
+        val scene = app.photographOf()
+        val exported = app.assets.create(
+            AssetDraft("An export", AssetKind.EXPORT, scene.brandId, scene.campaignId, scene.productId, fileName = "export.png"),
+            inspectImage(pngBytes(64, 64)),
+            Provenance(origin = AssetOrigin.DERIVED, derivedFrom = listOf(scene.id), createdAt = nowIso())
+        )
+        application { studioModule(app) }
+
+        val error = assertError(client.post("/api/assets/${exported.id}/cutout/photoroom"), HttpStatusCode.UnprocessableEntity, "cannot_cut_out")
+
+        assertEquals(
+            "An exported creative is a finished design, not a photograph, so no cut-out is made from it.",
+            error.getValue("message").jsonPrimitive.content
+        )
+        assertEquals(0, stub.received.size)
+    }
+
+    @Test
+    fun `a cut-out that cannot be saved after Photoroom answered says that one image was used and that it was not kept`() = testApplication {
+        val refusing = AtomicBoolean()
+        val workspace = Workspace(dir.resolve("workspace")) { from, to ->
+            if (refusing.get() && to.fileName.toString() == "asset.json")
+                throw IOException("the disk said no")
+
+            replaceFile(from, to)
+        }
+        val stub = cutting()
+        val app = photoroomApp(dir, stub, workspace = workspace)
+        val scene = app.photographOf()
+        photoSize = app.sizeOf(scene)
+        application { studioModule(app) }
+        val before = app.assets.all().size
+        refusing.set(true)
+
+        val error = assertError(client.post("/api/assets/${scene.id}/cutout/photoroom"), HttpStatusCode.BadGateway, "photoroom_failed")
+
+        assertEquals(
+            "Photoroom cut the picture out, but the studio could not save the cut-out, so it was not kept. The request used one Photoroom image.",
+            error.getValue("message").jsonPrimitive.content
+        )
+        assertEquals(1, stub.received.size)
+        assertEquals(before, app.assets.all().size)
+        assertFalse(logs.text.contains("the disk said no"), "the text of the failure is not logged")
+        assertNoPiece(logs.text, "the log", PHOTOROOM_TEST_KEY)
     }
 
     /** The refusal the cut-out core makes of the answer that [reply] gives, after checking that it made no asset. */

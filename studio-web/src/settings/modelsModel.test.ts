@@ -430,3 +430,45 @@ describe('when the studio is asked for a list', () => {
     expect(shouldAsk(none, LIST_IDLE, true)).toBe(false)
   })
 })
+
+describe('a name chosen and not saved yet, in the menu', () => {
+  const view = settingOf(BLANK_MODELS, 'GEMINI_LAYOUT_MODEL')
+  const chosen = { GEMINI_LAYOUT_MODEL: 'gemini-draft' }
+  const rows = (list: ModelListState, drafts: Record<string, string | null> = chosen) =>
+    modelItems(view, drafts, list, 'Gemini', () => undefined).map((i) => [i.label, i.checked, i.note])
+  const checked = (list: ModelListState) =>
+    rows(list)
+      .filter(([, on]) => on)
+      .map(([name]) => name)
+
+  it('is an item, and the only one checked, before the provider was asked and while it is asked', () => {
+    expect(checked(LIST_IDLE)).toEqual(['gemini-draft'])
+    expect(checked({ kind: 'asking' })).toEqual(['gemini-draft'])
+    expect(rows(LIST_IDLE)).toEqual([
+      ['gemini-4-hydrogen', false, 'Default'],
+      ['gemini-draft', true, undefined]
+    ])
+  })
+
+  it('is an item after a list could not be read', () => {
+    expect(checked({ kind: 'failed', sentence: 'No answer.', canRetry: true })).toEqual(['gemini-draft'])
+  })
+
+  it('is an item, with the note that the list does not hold it, after an answer that no longer lists it', () => {
+    const answer: ModelListState = { kind: 'listed', models: ['gemini-zeta'] }
+    expect(checked(answer)).toEqual(['gemini-draft'])
+    expect(rows(answer)[1]).toEqual(['gemini-draft', true, "Not in Gemini's list"])
+  })
+
+  it('stands once, where the list holds it', () => {
+    const answer: ModelListState = { kind: 'listed', models: ['gemini-draft', 'gemini-zeta'] }
+    expect(rows(answer).filter(([name]) => name === 'gemini-draft')).toEqual([['gemini-draft', true, undefined]])
+  })
+
+  it('is not added twice when it is the default, or the name in use', () => {
+    expect(rows(LIST_IDLE, { GEMINI_LAYOUT_MODEL: 'gemini-4-hydrogen' })).toEqual([
+      ['gemini-4-hydrogen', true, 'Default']
+    ])
+    expect(rows(LIST_IDLE, { GEMINI_LAYOUT_MODEL: null })).toEqual([['gemini-4-hydrogen', true, 'Default']])
+  })
+})

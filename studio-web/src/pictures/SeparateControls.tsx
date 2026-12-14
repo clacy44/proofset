@@ -39,6 +39,7 @@ export function SeparateControls({ layer, lead }: { layer: ImageLayer; lead: Rea
           <div className="ed-btnrow">
             <PhotoroomSeparateButton
               state={photoroom.state}
+              read={photoroom.read}
               standIn={standIn}
               disabled={busy}
               onClick={separateWithPhotoroom}
@@ -57,8 +58,10 @@ export function SeparateControls({ layer, lead }: { layer: ImageLayer; lead: Rea
           </div>
           <PhotoroomSeparateLine
             state={photoroom.state}
+            read={photoroom.read}
             backdropBy={photoroom.backdropBy}
             standIn={standIn}
+            onRetry={photoroom.retry}
             className="ed-hint"
           />
           <ProductAloneSheet layer={layer} open={sheet} onClose={() => setSheet(false)} opener={alone.current} />

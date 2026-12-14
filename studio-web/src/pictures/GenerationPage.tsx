@@ -229,26 +229,16 @@ interface ProductBlockProps {
 
 /**
  * What a split that did not work says, under the flat picture: the studio's own sentence, and that nothing changed. When the studio refused to cut
- * the product out itself, the notice offers the way through Photoroom, with the line that says where the photograph would go.
+ * the product out itself, the notice offers the way through Photoroom; the line that says where the photograph would go stands once, under the
+ * row of buttons.
  */
-function SplitWhy({
-  split,
-  offer
-}: {
-  split: Exclude<SplitResult, { kind: 'done' }>
-  offer?: { button: ReactNode; line: ReactNode }
-}) {
+function SplitWhy({ split, offer }: { split: Exclude<SplitResult, { kind: 'done' }>; offer?: ReactNode }) {
   const refused = split.kind === 'refused'
   return (
     <>
-      <Notice
-        tone="hold"
-        title={refused ? CANNOT_SEPARATE : SPLIT_FAILED_TITLE}
-        action={refused ? offer?.button : undefined}
-      >
+      <Notice tone="hold" title={refused ? CANNOT_SEPARATE : SPLIT_FAILED_TITLE} action={refused ? offer : undefined}>
         {split.message}
       </Notice>
-      {refused ? offer?.line : null}
     </>
   )
 }
@@ -350,6 +340,7 @@ function ProductBlock({
               </Button>
               <PhotoroomSeparateButton
                 state={photoroom.state}
+                read={photoroom.read}
                 standIn={standIn}
                 busy={starting}
                 disabled={photoroomBusy}
@@ -374,7 +365,13 @@ function ProductBlock({
                 Make a backdrop
               </Button>
             </div>
-            <PhotoroomSeparateLine state={photoroom.state} backdropBy={photoroom.backdropBy} standIn={standIn} />
+            <PhotoroomSeparateLine
+              state={photoroom.state}
+              read={photoroom.read}
+              backdropBy={photoroom.backdropBy}
+              standIn={standIn}
+              onRetry={photoroom.retry}
+            />
             {card ? (
               <JobProgress
                 key={card.jobId}
@@ -396,26 +393,16 @@ function ProductBlock({
               <SplitWhy
                 split={mine}
                 offer={
-                  separateStartable(photoroom.state, standIn)
-                    ? {
-                        button: (
-                          <PhotoroomSeparateButton
-                            state={photoroom.state}
-                            standIn={standIn}
-                            busy={starting}
-                            disabled={photoroomBusy}
-                            onClick={() => separation.start(productId)}
-                          />
-                        ),
-                        line: (
-                          <PhotoroomSeparateLine
-                            state={photoroom.state}
-                            backdropBy={photoroom.backdropBy}
-                            standIn={standIn}
-                          />
-                        )
-                      }
-                    : undefined
+                  separateStartable(photoroom.state, standIn, photoroom.read) ? (
+                    <PhotoroomSeparateButton
+                      state={photoroom.state}
+                      read={photoroom.read}
+                      standIn={standIn}
+                      busy={starting}
+                      disabled={photoroomBusy}
+                      onClick={() => separation.start(productId)}
+                    />
+                  ) : undefined
                 }
               />
             ) : null}

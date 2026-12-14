@@ -270,9 +270,10 @@ export type ModelListState =
 export const LIST_IDLE: ModelListState = { kind: 'idle' }
 
 /**
- * The items of a model setting's menu: the default, the name in use when it is not the default, then, after one separator, the names
- * the provider lists (without those two). While the list is being asked for, a last item says so. Once a list has been read, a name it
- * does not hold says so in its note. `choose` gets a name, or null for the default.
+ * The items of a model setting's menu: the default, the name in use when it is not the default, the name chosen and not saved yet when it
+ * is neither (in every state of the list, so the checked row never goes missing), then, after one separator, the names the provider
+ * lists (without those). While the list is being asked for, a last item says so. Once a list has been read, a name it does not hold
+ * says so in its note. `choose` gets a name, or null for the default.
  */
 export function modelItems(
   view: ModelSettingView,
@@ -296,6 +297,9 @@ export function modelItems(
     item(view.default, null, missing(view.default) ? MODELS_WORDS.defaultNotListed(provider) : MODELS_WORDS.defaultMark)
   ]
   if (inUse) items.push(item(inUse, inUse, missing(inUse) ? MODELS_WORDS.notListed(provider) : undefined))
+  const drafted =
+    chosen !== undefined && chosen !== view.default && chosen !== inUse && !names.includes(chosen) ? chosen : undefined
+  if (drafted) items.push(item(drafted, drafted, missing(drafted) ? MODELS_WORDS.notListed(provider) : undefined))
   names
     .filter((name) => name !== view.default && name !== inUse)
     .forEach((name, i) => items.push({ ...item(name, name, undefined), ...(i === 0 ? { separatorBefore: true } : {}) }))

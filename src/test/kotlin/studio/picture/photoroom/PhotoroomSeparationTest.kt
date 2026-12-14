@@ -30,20 +30,27 @@ import io.github.clacy44.creative.studio.production.field
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.unsplit
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.nowIso
+import io.github.clacy44.creative.studio.workspace.replaceFile
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
+import java.io.IOException
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -89,9 +96,10 @@ class PhotoroomSeparationTest {
     private fun sceneAppOf(
         stub: PhotoroomStub,
         settings: Map<String, String> = photoroomOnly,
+        workspace: Workspace = Workspace(dir.resolve("workspace")),
         make: (GeneratorName) -> ImageGenerator = { FakeGenerator(id = it.flag) }
     ): StudioApp {
-        val app = photoroomApp(dir, stub, settings, make)
+        val app = photoroomApp(dir, stub, settings, make, workspace = workspace)
         photoSize = app.sizeOf(heroOf(app))
 
         return app
@@ -305,6 +313,82 @@ class PhotoroomSeparationTest {
 
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(1, stub.received.size)
+    }
+
+    @Test
+    fun `a picture that a job is sending cannot be sent from the route as well, and the job still ends`() = testApplication {
+        val stub = stubOf(delayMs = 700)
+        val app = sceneAppOf(stub)
+        application { studioModule(app) }
+        val hero = heroOf(app)
+
+        val jobId = client.startScene()
+
+        while (stub.received.isEmpty())
+            delay(10.milliseconds)
+
+        val refused = assertError(client.post("/api/assets/${hero.id}/cutout/photoroom"), HttpStatusCode.Conflict, "already_cutting_out")
+        val job = app.awaitJob(jobId)
+
+        assertEquals(
+            "A cut-out of this picture is already being made with Photoroom, so it is not sent a second time.",
+            refused.getValue("message").jsonPrimitive.content
+        )
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(1, stub.received.size)
+    }
+
+    @Test
+    fun `a job that finds the picture being sent from the route fails with the same sentence before anything is sent`() = testApplication {
+        val stub = stubOf(delayMs = 700)
+        val app = sceneAppOf(stub)
+        application { studioModule(app) }
+        val hero = heroOf(app)
+
+        val job = coroutineScope {
+            val route = async { client.post("/api/assets/${hero.id}/cutout/photoroom") }
+
+            while (stub.received.isEmpty())
+                delay(10.milliseconds)
+
+            val finished = app.awaitJob(client.startScene())
+
+            assertEquals(HttpStatusCode.Created, route.await().status)
+
+            finished
+        }
+
+        assertEquals(JobStatus.FAILED, job.status)
+        assertEquals("A cut-out of this picture is already being made with Photoroom, so it is not sent a second time.", job.error)
+        assertEquals(1, stub.received.size)
+        assertTrue(job.events.none { it.type == "stageStarted" && it.stage == "photoroom" }, "the job did not say it was sending")
+    }
+
+    @Test
+    fun `a cut-out that cannot be saved after Photoroom answered fails the job with a sentence that says an image was used`() = testApplication {
+        val refusing = AtomicBoolean()
+        val workspace = Workspace(dir.resolve("workspace")) { from, to ->
+            if (refusing.get() && to.fileName.toString() == "asset.json")
+                throw IOException("the disk said no")
+
+            replaceFile(from, to)
+        }
+        val stub = stubOf()
+        val app = sceneAppOf(stub, workspace = workspace)
+        application { studioModule(app) }
+        val before = app.assets.all().size
+        refusing.set(true)
+
+        val job = app.awaitJob(client.startScene())
+
+        assertEquals(JobStatus.FAILED, job.status)
+        assertEquals(
+            "Photoroom cut the picture out, but the studio could not save the cut-out, so it was not kept. The request used one Photoroom image.",
+            job.error
+        )
+        assertEquals(1, stub.received.size)
+        assertEquals(before, app.assets.all().size)
+        assertFalse(logs.text.contains("the disk said no"), "the text of the failure is not logged")
     }
 
     @Test

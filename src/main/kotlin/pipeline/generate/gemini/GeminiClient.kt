@@ -178,18 +178,40 @@ internal class GeminiClient(
 
     /**
      * The models the service lists, at most [MAX_LISTED_MODELS], read a page of 100 at a time (the SDK asks for the next
-     * page as the list is read); a failure is thrown as the SDK throws it. A model with no name is left out.
+     * page as the list is read), all within the client's time limit; a failure is thrown as the SDK throws it. A model
+     * with no name is left out. A first page with no model in it is not a listing ([listsAModel] reads it so too: the SDK
+     * does not tell a missing list from an empty one) and is thrown as an [ImageGenerationException].
      */
     suspend fun listedModels(): List<ListedModel> =
-        cancellableCall {
-            sdk.models.list(ListModelsConfig.builder().pageSize(MODEL_PAGE_SIZE).build())
-                .take(MAX_LISTED_MODELS)
-                .mapNotNull { model ->
-                    model.name().getOrNull()?.let {
-                        ListedModel(it.removePrefix("models/"), model.supportedActions().getOrNull(), model.thinking().getOrNull())
-                    }
+        withinLimit {
+            val models = sdk.models.list(ListModelsConfig.builder().pageSize(MODEL_PAGE_SIZE).build())
+
+            if (models.page().isEmpty())
+                throw unreadableReply(GEMINI)
+
+            models.take(MAX_LISTED_MODELS).mapNotNull { model ->
+                model.name().getOrNull()?.let {
+                    ListedModel(it.removePrefix("models/"), model.supportedActions().getOrNull(), model.thinking().getOrNull())
                 }
+            }
         }
+
+    /**
+     * Runs [call] within the client's time limit in all; a call that takes longer is a [SocketTimeoutException], though the
+     * call it stops fails as an I/O error of its own first.
+     */
+    private suspend fun <T> withinLimit(call: () -> T): T = withTimeoutOrNull(interactionLimit) {
+        try {
+            cancellableCall(call)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A call stopped by the limit fails as an I/O error of its own; the time-out of the call is thrown then.
+            currentCoroutineContext().ensureActive()
+
+            throw e
+        }
+    } ?: throw SocketTimeoutException()
 
     /**
      * Sends [request] once as a call of the SDK, which tries again on its own as [geminiClient] says. It is told not to

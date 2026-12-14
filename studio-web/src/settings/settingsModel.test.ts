@@ -138,8 +138,9 @@ describe('what the dialog says about a key', () => {
       'Pictures made with OpenAI stop until a key is added again. Jobs that are running now finish with the key they started with.'
     )
     expect(removeSheet(PHOTOROOM).body).toBe(
-      'Cut-outs with Photoroom stop until a key is added again. Jobs that are running now finish with the key they started with.'
+      'Cut-outs with Photoroom stop until a key is added again. A separation that has not sent its photograph yet stops, and nothing is sent.'
     )
+    expect(removeSheet(PHOTOROOM).body).not.toContain('finish with the key')
     expect(removeSheet(PHOTOROOM).title).toBe('Remove the Photoroom key?')
   })
 })

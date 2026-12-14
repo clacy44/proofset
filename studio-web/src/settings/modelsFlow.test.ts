@@ -18,6 +18,7 @@ function setup(over: Partial<ModelsApi> = {}) {
     get: async () => BLANK_MODELS,
     save: vi.fn(async () => savedIn(BLANK_MODELS, 'GEMINI_LAYOUT_MODEL', 'gemini-test-2')),
     choices: vi.fn(async () => LISTED),
+    keys: async () => ({ keys: [] }),
     ...over
   }
   const hooks = {

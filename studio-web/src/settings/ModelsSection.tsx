@@ -33,6 +33,7 @@ import {
 } from './modelsModel'
 import { askModelChoices, saveModels, studioModelsApi, type ModelsApi } from './modelsFlow'
 import { ModelPick } from './ModelPick'
+import { keysStateOf, listsNow, NO_LISTS, withAnswer, type AskedLists } from './askedLists'
 import { SETTINGS_WORDS } from './settingsModel'
 
 /** The handlers of the Models part, as the section gives them to its wells. */
@@ -230,11 +231,16 @@ export function ModelsSection({ signal, api = studioModelsApi }: ModelsSectionPr
   const models = useLoad((s) => api.get({ signal: s }), [keys])
   const [drafts, setDrafts] = useState<Drafts>({})
   const [phases, setPhases] = useState(IDLE_PHASES)
-  // What the provider listed belongs to the keys of the moment it was asked: after a key changes, no list is shown until it is asked for again.
-  const [asked, setAsked] = useState<{ keys: number; lists: ModelLists }>({ keys, lists: {} })
+  // What the provider listed belongs to the state of the provider keys it was asked under: after a key is saved, replaced or removed, no list
+  // is shown until it is asked for again. Saving the models or the webhook does not touch a key and keeps the lists.
+  const keySettings = useLoad((s) => api.keys({ signal: s }), [keys])
+  const keysState = keysStateOf(keySettings.data)
+  const keysNow = useRef(keysState)
+  keysNow.current = keysState
+  const [asked, setAsked] = useState<AskedLists>(NO_LISTS)
   const root = useRef<HTMLDivElement>(null)
   const list = models.data
-  const lists = asked.keys === keys ? asked.lists : {}
+  const lists: ModelLists = listsNow(asked, keysState)
   const phaseOf = (id: WellId, phase: ModelsPhase) => setPhases((all) => ({ ...all, [id]: phase }))
   const wellOf = (view: ModelSettingView): Well | undefined => WELLS.find((w) => w.settings.includes(view.setting))
   const focusIn = (id: WellId, selector: string) =>
@@ -263,10 +269,10 @@ export function ModelsSection({ signal, api = studioModelsApi }: ModelsSectionPr
   }
   const onAsk = (view: ModelSettingView, refresh: boolean) => {
     if (!shouldAsk(view, lists[view.setting] ?? LIST_IDLE, refresh)) return
+    const askedUnder = keysState
     void askModelChoices(api, view.setting, refresh, {
       ...(signal() ? { signal: signal() } : {}),
-      list: (state) =>
-        setAsked((all) => ({ keys, lists: { ...(all.keys === keys ? all.lists : {}), [view.setting]: state } })),
+      list: (state) => setAsked((all) => withAnswer(all, askedUnder, keysNow.current, view.setting, state)),
       refresh: models.reload
     })
   }

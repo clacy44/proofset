@@ -1,10 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { DestinationsRead } from './photoroomModel'
 import { PhotoroomSeparateButton, PhotoroomSeparateLine } from './PhotoroomSeparate'
 
 const none = () => undefined
 const button = (over: Partial<Parameters<typeof PhotoroomSeparateButton>[0]> = {}) =>
-  renderToStaticMarkup(<PhotoroomSeparateButton state="ready" onClick={none} {...over} />)
+  renderToStaticMarkup(<PhotoroomSeparateButton state="ready" read="known" onClick={none} {...over} />)
 const openTag = (html: string) => /<button[^>]*>/.exec(html)?.[0] ?? ''
 
 describe('the Separate with Photoroom button', () => {
@@ -12,13 +13,19 @@ describe('the Separate with Photoroom button', () => {
     const out = button()
     expect(out).toContain('Separate with Photoroom')
     expect(openTag(out)).not.toContain('disabled')
-    expect(openTag(button({ state: 'unknown' }))).not.toContain('disabled')
   })
 
   it('is disabled with no key, with a key that cannot be used, and for a stand-in', () => {
     expect(openTag(button({ state: 'notSetUp' }))).toContain('disabled')
     expect(openTag(button({ state: 'unusable' }))).toContain('disabled')
     expect(openTag(button({ standIn: true }))).toContain('disabled')
+  })
+
+  it('is disabled while the keys are not read yet and when they could not be read', () => {
+    expect(openTag(button({ state: 'unknown', read: 'reading' }))).toContain('disabled')
+    expect(openTag(button({ state: 'unknown', read: 'failed' }))).toContain('disabled')
+    expect(openTag(button({ read: 'reading' }))).toContain('disabled')
+    expect(openTag(button({ read: 'failed' }))).toContain('disabled')
   })
 
   it('shows its loading state while the job starts, and is off while something else of the card runs', () => {
@@ -32,8 +39,8 @@ describe('the Separate with Photoroom button', () => {
 })
 
 describe('the line under it', () => {
-  const line = (props: Parameters<typeof PhotoroomSeparateLine>[0]) =>
-    renderToStaticMarkup(<PhotoroomSeparateLine {...props} />)
+  const line = (props: Omit<Parameters<typeof PhotoroomSeparateLine>[0], 'read'> & { read?: DestinationsRead }) =>
+    renderToStaticMarkup(<PhotoroomSeparateLine {...props} read={props.read ?? 'known'} />)
 
   it('says where the photograph goes, with the provider that draws the backdrop', () => {
     expect(line({ state: 'ready', backdropBy: 'Gemini' })).toBe(
@@ -43,6 +50,23 @@ describe('the line under it', () => {
 
   it('says the backdrop is a plain color when no provider takes a photograph', () => {
     expect(line({ state: 'ready' })).toContain('the backdrop is then a plain color.')
+  })
+
+  it('says the keys are not read yet, with no way to try again while they are being read', () => {
+    const out = line({ state: 'unknown', read: 'reading', onRetry: none })
+    expect(out).toBe('<p>Proofset has not read your keys yet, so it cannot say where this photograph would go.</p>')
+  })
+
+  it('says the keys could not be read, with the way to try again', () => {
+    const out = line({ state: 'unknown', read: 'failed', onRetry: none })
+    expect(out).toContain('Proofset could not read your keys, so it cannot say where this photograph would go.')
+    expect(out).toContain('Try again')
+    expect(line({ state: 'unknown', read: 'failed' })).not.toContain('Try again')
+  })
+
+  it('offers no retry when another sentence stands in its place', () => {
+    expect(line({ state: 'notSetUp', read: 'failed', onRetry: none })).not.toContain('Try again')
+    expect(line({ state: 'ready', read: 'failed', standIn: true, onRetry: none })).not.toContain('Try again')
   })
 
   it('says Not set up with no key', () => {

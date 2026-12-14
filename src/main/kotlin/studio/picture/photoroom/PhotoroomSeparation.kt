@@ -148,11 +148,15 @@ class PhotoroomSeparation(
 
         requireUnchanged(campaigns.require(campaign.id), product, hero)
         jobContext.ensureActive()
-        jobContext.emit("stageStarted", SENDING_SENTENCE, PHOTOROOM_STAGE)
 
-        // From here on an image may be used, so the call, the reading of its answer and the save run to the end whatever
-        // a cancel says; the cancel takes effect when the stage is over.
-        val asset = withContext(NonCancellable) { sendAndSave(jobContext, campaign, product, hero) }
+        // A send of this photograph that is already under way fails the job here, before anything is said or sent. Once the
+        // send starts an image may be used, so the call, the reading of its answer and the save run to the end whatever a
+        // cancel says; the cancel takes effect when the stage is over.
+        val asset = photoroom.sendingOnce(hero) {
+            jobContext.emit("stageStarted", SENDING_SENTENCE, PHOTOROOM_STAGE)
+
+            withContext(NonCancellable) { sendAndSave(jobContext, campaign, product, hero) }
+        }
 
         return SeparatedCutout(asset, CUT_BY_PHOTOROOM, null)
     }

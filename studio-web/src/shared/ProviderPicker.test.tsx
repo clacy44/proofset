@@ -115,9 +115,15 @@ describe('the picker', () => {
     const model = 'gemini-4-hydrogen-pro-preview-0425-a-name-of-sixty-and-more-characters'
     expect(model.length).toBeGreaterThan(60)
     const out = html({ options: designOptions([{ ...GEMINI_ON, designModel: model }, OPENAI_ON]) })
-    expect(out).toContain('<span class="pp-line">Gemini \u00b7 ' + model + '</span>')
+    expect(out).toContain('<span class="pp-provider">Gemini \u00b7</span>')
+    expect(out).toContain('<span class="pp-model">' + model + '</span>')
     expect(out).toContain('aria-label="Gemini \u00b7 ' + model + ', writes these designs"')
     expect(out).not.toContain('\u2026')
+  })
+
+  it('lets a model name break after a dot, so that a name longer than the button breaks only at a hyphen or a dot', () => {
+    const out = html({ options: designOptions([{ ...GEMINI_ON, designModel: 'gemini-nano-banana-2.1' }, OPENAI_ON]) })
+    expect(out).toContain('<span class="pp-model">gemini-nano-banana-2.<wbr/>1</span>')
   })
 
   it('is disabled when asked', () => {

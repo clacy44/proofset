@@ -1,4 +1,4 @@
-/* The provider picker's button reads "Gemini · model" in full. In a narrow row the line wraps inside the button, and is never cut with an ellipsis. */
+/* The provider picker's button reads "Gemini · model" in full. In a narrow row the model name goes whole to a second line under the provider; only a name longer than the button breaks, at a hyphen or a dot, and nothing is cut with an ellipsis. */
 .pp {
   min-width: 0;
   max-width: 100%;
@@ -11,10 +11,21 @@
   height: auto;
   min-height: var(--h-compact);
   padding-block: 4px;
+  align-items: center;
   white-space: normal;
   text-align: left;
 }
 .pp-line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.pp-provider {
+  white-space: nowrap;
+}
+.pp-model {
+  min-width: 0;
+  max-width: 100%;
 }

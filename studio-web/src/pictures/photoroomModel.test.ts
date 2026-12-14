@@ -5,6 +5,7 @@ import { GEMINI, OPENAI, PHOTOROOM, saved } from '../settings/testing'
 import {
   backdropDrawer,
   cutOutLine,
+  destinationsRead,
   PHOTOROOM_WORDS,
   photoroomState,
   photoroomUsable,
@@ -46,11 +47,44 @@ describe('where the Photoroom key stands', () => {
   })
 
   it('lets a photograph be sent only with a key that can be used', () => {
-    expect(separateStartable('ready', false)).toBe(true)
-    expect(separateStartable('unknown', false)).toBe(true)
-    expect(separateStartable('ready', true)).toBe(false)
-    expect(separateStartable('notSetUp', false)).toBe(false)
-    expect(separateStartable('unusable', false)).toBe(false)
+    expect(separateStartable('ready', false, 'known')).toBe(true)
+    expect(separateStartable('ready', true, 'known')).toBe(false)
+    expect(separateStartable('notSetUp', false, 'known')).toBe(false)
+    expect(separateStartable('unusable', false, 'known')).toBe(false)
+  })
+
+  it('waits until the keys and the providers are read, and does not leave the studio to refuse', () => {
+    expect(separateStartable('ready', false, 'reading')).toBe(false)
+    expect(separateStartable('ready', false, 'failed')).toBe(false)
+    expect(separateStartable('unknown', false, 'reading')).toBe(false)
+    expect(separateStartable('unknown', false, 'failed')).toBe(false)
+  })
+})
+
+describe('whether the places a photograph goes are read', () => {
+  const answered = { data: [], error: undefined, loading: false }
+  const running = { data: undefined, error: undefined, loading: true }
+  const failed = { data: undefined, error: new Error('down'), loading: false }
+
+  it('is known only when both answers are in', () => {
+    expect(destinationsRead(answered, answered)).toBe('known')
+  })
+
+  it('is reading while either read runs, even when it holds an older answer', () => {
+    expect(destinationsRead(running, answered)).toBe('reading')
+    expect(destinationsRead(answered, running)).toBe('reading')
+    expect(destinationsRead({ ...answered, loading: true }, answered)).toBe('reading')
+    expect(destinationsRead({ ...failed, loading: true }, answered)).toBe('reading')
+  })
+
+  it('is failed when the last try of either read failed, also when an older answer is held', () => {
+    expect(destinationsRead(failed, answered)).toBe('failed')
+    expect(destinationsRead(answered, failed)).toBe('failed')
+    expect(destinationsRead({ ...failed, data: [] }, answered)).toBe('failed')
+  })
+
+  it('is reading when nothing runs and an answer is still missing', () => {
+    expect(destinationsRead({ data: undefined, error: undefined, loading: false }, answered)).toBe('reading')
   })
 })
 
@@ -73,27 +107,42 @@ describe('the line that says where the photograph goes', () => {
     'Proofset first tries to cut the product out itself. Only if it cannot is this photograph sent to Photoroom'
 
   it('says the studio goes first, then Photoroom, then the provider that draws the backdrop', () => {
-    expect(separateLine('ready', 'Gemini', false)).toBe(
+    expect(separateLine('ready', 'Gemini', false, 'known')).toBe(
       first + ', and then to Gemini to draw the backdrop without the product.'
     )
-    expect(separateLine('unknown', 'Gemini', false)).toBe(separateLine('ready', 'Gemini', false))
   })
 
   it('says the backdrop is a plain color when no provider takes a photograph', () => {
-    expect(separateLine('ready', undefined, false)).toBe(first + '; the backdrop is then a plain color.')
-    expect(separateLine('unknown', undefined, false)).toBe(first + '; the backdrop is then a plain color.')
+    expect(separateLine('ready', undefined, false, 'known')).toBe(first + '; the backdrop is then a plain color.')
+  })
+
+  it('says plainly that the keys are not read yet, or could not be read, instead of guessing the backdrop', () => {
+    expect(separateLine('unknown', undefined, false, 'reading')).toBe(
+      'Proofset has not read your keys yet, so it cannot say where this photograph would go.'
+    )
+    expect(separateLine('ready', undefined, false, 'reading')).toBe(PHOTOROOM_WORDS.keysNotRead)
+    expect(separateLine('unknown', undefined, false, 'failed')).toBe(
+      'Proofset could not read your keys, so it cannot say where this photograph would go.'
+    )
+    expect(separateLine('ready', 'Gemini', false, 'failed')).toBe(PHOTOROOM_WORDS.keysNotReadable)
+  })
+
+  it('keeps the sentences of a key that is not usable and of a stand-in ahead of the read', () => {
+    expect(separateLine('notSetUp', undefined, false, 'reading')).toBe(PHOTOROOM_WORDS.notSetUp)
+    expect(separateLine('unusable', undefined, false, 'failed')).toBe(PHOTOROOM_WORDS.unusable)
+    expect(separateLine('ready', undefined, true, 'reading')).toBe(PHOTOROOM_WORDS.standIn)
   })
 
   it('says why the button is off', () => {
-    expect(separateLine('notSetUp', 'Gemini', false)).toBe('Not set up: add a Photoroom key in Settings.')
-    expect(separateLine('unusable', 'Gemini', false)).toBe(
+    expect(separateLine('notSetUp', 'Gemini', false, 'known')).toBe('Not set up: add a Photoroom key in Settings.')
+    expect(separateLine('unusable', 'Gemini', false, 'known')).toBe(
       'Not available: the saved Photoroom key cannot be used. Replace it in Settings.'
     )
-    expect(separateLine('ready', 'Gemini', true)).toBe('A stand-in is not sent to Photoroom.')
+    expect(separateLine('ready', 'Gemini', true, 'known')).toBe('A stand-in is not sent to Photoroom.')
   })
 
   it('puts the key before the stand-in, as the studio does', () => {
-    expect(separateLine('notSetUp', undefined, true)).toBe(PHOTOROOM_WORDS.notSetUp)
+    expect(separateLine('notSetUp', undefined, true, 'known')).toBe(PHOTOROOM_WORDS.notSetUp)
   })
 
   it('says beside a refusal that only the click sends the photograph', () => {

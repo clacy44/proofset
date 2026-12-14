@@ -138,4 +138,33 @@ class ModelListTest {
         assertTrue(listing().asked)
         assertFalse(listing().asked)
     }
+
+    @Test
+    fun `a refusal of the key removes the list kept for it, so that no later request is answered from it`() {
+        for (status in listOf(401, 403)) {
+            clock = 0
+            answer = { ModelListing(KeyReply(200, listed = true), models) }
+
+            assertTrue(listing(version = status).asked)
+            assertFalse(listing(version = status).asked, "control: the list is kept")
+
+            answer = { ModelListing(KeyReply(status)) }
+
+            assertTrue(listing(version = status, refresh = true).asked)
+
+            answer = { ModelListing(KeyReply(200, listed = true), models) }
+
+            assertTrue(listing(version = status).asked, "the list kept before the refusal is gone, so $status is asked again")
+        }
+    }
+
+    @Test
+    fun `a failure that is no refusal of the key keeps the list asked for earlier`() {
+        assertTrue(listing().asked)
+
+        answer = { ModelListing(KeyReply(503)) }
+
+        assertTrue(listing(refresh = true).asked)
+        assertFalse(listing().asked, "an unwell provider does not take away a list that was read")
+    }
 }

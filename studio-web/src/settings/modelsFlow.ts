@@ -15,6 +15,7 @@ import {
   type ModelSettingsView
 } from '../api/models'
 import { isAbortError, isApiError } from '../api/http'
+import { getKeySettings, type KeySettingsView } from '../api/keys'
 import { errorText } from '../shared/errors'
 import { MODELS_WORDS, type ModelListState, type ModelsPhase } from './modelsModel'
 
@@ -22,13 +23,16 @@ export interface ModelsApi {
   get: (o?: { signal?: AbortSignal }) => Promise<ModelSettingsView>
   save: (changes: Record<string, string | null>, o?: { signal?: AbortSignal }) => Promise<ModelSettingsView>
   choices: (setting: string, refresh: boolean, o?: { signal?: AbortSignal }) => Promise<ModelChoicesView>
+  /** The state of the provider keys, which decides whether a list read earlier still stands. */
+  keys: (o?: { signal?: AbortSignal }) => Promise<KeySettingsView>
 }
 
 /** The studio's own routes. */
 export const studioModelsApi: ModelsApi = {
   get: getModelSettings,
   save: saveModelSettings,
-  choices: listModelChoices
+  choices: listModelChoices,
+  keys: getKeySettings
 }
 
 export interface ModelsHooks {

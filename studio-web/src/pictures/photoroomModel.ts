@@ -19,6 +19,9 @@ export const PHOTOROOM_WORDS = {
   separate: 'Separate with Photoroom',
   cutOut: 'Cut out with Photoroom',
   notSetUp: 'Not set up: add a Photoroom key in Settings.',
+  keysNotRead: 'Proofset has not read your keys yet, so it cannot say where this photograph would go.',
+  keysNotReadable: 'Proofset could not read your keys, so it cannot say where this photograph would go.',
+  tryAgain: 'Try again',
   unusable: 'Not available: the saved Photoroom key cannot be used. Replace it in Settings.',
   standIn: 'A stand-in is not sent to Photoroom.',
   cutOutLine:
@@ -31,6 +34,27 @@ export const PHOTOROOM_WORDS = {
 const STUDIO_FIRST =
   'Proofset first tries to cut the product out itself. Only if it cannot is this photograph sent to Photoroom'
 
+/**
+ * Whether everything that decides where a photograph goes is read: the state of the keys and the list of providers. While it is not,
+ * the page cannot name the provider that would draw the backdrop after Photoroom.
+ */
+export type DestinationsRead = 'reading' | 'failed' | 'known'
+
+/** What a read of the studio stands at: its answer if there is one, the error of the last try, and whether a try is running. */
+export interface ReadProgress {
+  data: unknown
+  error: Error | undefined
+  loading: boolean
+}
+
+/** Whether both reads are done: still reading while either runs or has no answer, failed when the last try of either failed. */
+export function destinationsRead(keys: ReadProgress, providers: ReadProgress): DestinationsRead {
+  const reads = [keys, providers]
+  if (reads.some((r) => r.loading)) return 'reading'
+  if (reads.some((r) => r.error)) return 'failed'
+  return reads.every((r) => r.data !== undefined) ? 'known' : 'reading'
+}
+
 /** The state of the Photoroom key from what the studio reports about its keys; unknown while they are not read. */
 export function photoroomState(view: KeySettingsView | undefined): PhotoroomState {
   if (!view) return 'unknown'
@@ -42,9 +66,12 @@ export function photoroomState(view: KeySettingsView | undefined): PhotoroomStat
 /** A photograph can be sent when the key is usable, or when the settings could not be read and the studio is left to refuse. */
 export const photoroomUsable = (state: PhotoroomState): boolean => state === 'ready' || state === 'unknown'
 
-/** "Separate with Photoroom" can be pressed: the key can be used and the picture is a photograph. */
-export const separateStartable = (state: PhotoroomState, standIn: boolean): boolean =>
-  photoroomUsable(state) && !standIn
+/**
+ * "Separate with Photoroom" can be pressed: the key can be used, the picture is a photograph, and the line beside the button can name
+ * every place the photograph may go.
+ */
+export const separateStartable = (state: PhotoroomState, standIn: boolean, read: DestinationsRead): boolean =>
+  state === 'ready' && read === 'known' && !standIn
 
 /**
  * The name of the provider that would draw the backdrop, when one would: the default picture provider of the studio, if it is a real one
@@ -56,10 +83,17 @@ export function backdropDrawer(list: readonly ProviderInfo[] | undefined): strin
 }
 
 /** The line under "Separate with Photoroom": where the photograph goes, or why the control cannot be used. */
-export function separateLine(state: PhotoroomState, backdropBy: string | undefined, standIn: boolean): string {
+export function separateLine(
+  state: PhotoroomState,
+  backdropBy: string | undefined,
+  standIn: boolean,
+  read: DestinationsRead
+): string {
   if (state === 'notSetUp') return PHOTOROOM_WORDS.notSetUp
   if (state === 'unusable') return PHOTOROOM_WORDS.unusable
   if (standIn) return PHOTOROOM_WORDS.standIn
+  if (read === 'failed') return PHOTOROOM_WORDS.keysNotReadable
+  if (read === 'reading') return PHOTOROOM_WORDS.keysNotRead
   if (backdropBy) return STUDIO_FIRST + ', and then to ' + backdropBy + ' to draw the backdrop without the product.'
   return STUDIO_FIRST + '; the backdrop is then a plain color.'
 }
