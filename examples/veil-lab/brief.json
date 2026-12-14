@@ -1,0 +1,13 @@
+{
+  "campaignId": "skin-simplified",
+  "market": { "region": "Spain", "locale": "es-ES" },
+  "audience": "Adults aged 25 to 50 with sensitive skin who want a short, honest routine",
+  "message": "Skin, simplified",
+  "translations": {
+    "es-ES": "La piel, simplificada"
+  },
+  "products": [
+    { "id": "hyaluronic-barrier-serum", "name": "Hyaluronic Barrier Serum", "description": "30 ml frosted glass dropper bottle with a white cap, holding a clear water-like serum" },
+    { "id": "vitamin-c-brightening-serum", "name": "Vitamin C Brightening Serum", "description": "30 ml amber-tinted glass dropper bottle with a white pipette, holding a pale yellow serum" }
+  ]
+}

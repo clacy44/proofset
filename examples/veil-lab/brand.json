@@ -1,0 +1,49 @@
+{
+  "name": "Veil Lab",
+  "logo": "logo.png",
+  "font": "../fonts/Inter-SemiBold.ttf",
+  "textColor": "#FFFFFF",
+  "accentColor": "#8CC6E0",
+  "imageStyle": "clinical white studio, soft diffused light, pale blue shadows, minimal, glass and water droplets",
+  "promptTemplate": "A product photograph of {product}: {description}. Style: {style}. For {audience} in {region}.",
+  "prohibitedWords": [
+    "cure",
+    "miracle",
+    "guaranteed"
+  ],
+  "prohibitedWordsByLocale": {
+    "es-ES": [
+      "cura",
+      "milagro",
+      "garantizado"
+    ]
+  },
+  "colors": {
+    "primary": "#2C4A5A",
+    "secondary": "#7FA3B5",
+    "surface": "#F5F8FA",
+    "ink": "#1D2B33",
+    "onAccent": "#0F2530"
+  },
+  "typography": {
+    "display": {
+      "family": "Inter",
+      "weight": 600
+    },
+    "text": {
+      "family": "Inter",
+      "weight": 400
+    }
+  },
+  "template": "diagonal",
+  "adCopy": {
+    "en": {
+      "cta": "Discover the serum",
+      "legal": "Veil Lab is a fictional brand. Results vary."
+    },
+    "es-ES": {
+      "cta": "Descubre el sérum",
+      "legal": "Veil Lab es una marca ficticia. Los resultados pueden variar."
+    }
+  }
+}

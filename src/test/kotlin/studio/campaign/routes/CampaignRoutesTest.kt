@@ -79,11 +79,11 @@ class CampaignRoutesTest {
     private fun view(text: String): CampaignView = studioJson.decodeFromString(text)
 
     @Test
-    fun `the seeded list has both demonstration campaigns with brand names, status and counts`() = testApplication {
+    fun `the seeded list has the four demonstration campaigns with brand names, status and counts`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
         val list = studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns"))
-        assertEquals(setOf("summer-refresh", "migasol-golden-mornings"), list.map { it.id }.toSet())
+        assertEquals(setOf("summer-refresh", "migasol-golden-mornings", "turn-it-up", "own-the-climb", "skin-simplified"), list.map { it.id }.toSet())
         val summer = list.first { it.id == "summer-refresh" }
         assertEquals("Summer Refresh", summer.name)
         assertEquals("Larkwell", summer.brandName)
@@ -308,13 +308,16 @@ class CampaignRoutesTest {
         assertEquals(CampaignStatus.ARCHIVED, archived.status)
         assertTrue(archived.campaign.archived)
         assertEquals(1L, archived.campaign.revision)
-        assertEquals(listOf("migasol-golden-mornings"), studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).map { it.id })
+        assertEquals(
+            setOf("migasol-golden-mornings", "turn-it-up", "own-the-climb", "skin-simplified"),
+            studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).map { it.id }.toSet()
+        )
         assertEquals(listOf("summer-refresh"), studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns?archived=true")).map { it.id })
         assertError(client.get("/api/campaigns?archived=maybe"), HttpStatusCode.BadRequest, "bad_request")
         val back = view(client.post("/api/campaigns/summer-refresh/unarchive").bodyAsText())
         assertEquals(CampaignStatus.READY, back.status)
         assertEquals(2L, back.campaign.revision)
-        assertEquals(2, studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).size)
+        assertEquals(5, studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).size)
         // archiving twice changes nothing
         client.post("/api/campaigns/summer-refresh/archive")
         assertEquals(3L, app.campaigns.require("summer-refresh").revision)
@@ -862,9 +865,7 @@ class CampaignRoutesTest {
         app.documents.write(
             c.id,
             keys[0],
-            documentReferencing("ast_k2m9q4x1c8p7").copy(
-                artboard = documentReferencing("x").artboard.copy(width = 1081)
-            )
+            documentReferencing("ast_k2m9q4x1c8p7").copy(artboard = documentReferencing("x").artboard.copy(width = 1081))
         )
         everywhere(1, "after an edit")
         // A kit change that moves the seal takes the rest; a meta-only one does not.
@@ -1010,7 +1011,7 @@ class CampaignRoutesTest {
         summaryAt(app)
 
         val list = studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns"))
-        assertEquals(listOf("summer-refresh", "migasol-golden-mornings"), list.map { it.id })
+        assertEquals(listOf("summer-refresh", "migasol-golden-mornings"), list.map { it.id }.filter { it in setOf("summer-refresh", "migasol-golden-mornings") })
     }
 
     @Test

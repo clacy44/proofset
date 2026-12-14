@@ -103,7 +103,7 @@ class BrandRoutesTest {
     fun `the seeded brands come back with their tokens, typefaces and kit data`() = testApplication {
         application { studioModule(seededApp(dir)) }
         val brands = studioJson.decodeFromString<List<BrandView>>(client.getText("/api/brands"))
-        assertEquals(listOf("larkwell", "migasol"), brands.map { it.id })
+        assertEquals(listOf("larkwell", "migasol", "scorchline", "strideon", "veil-lab"), brands.map { it.id })
         val larkwell = brands[0]
         assertEquals("Larkwell", larkwell.brand.name)
         assertEquals(setOf("primary", "secondary", "accent", "surface", "ink", "onPrimary", "onAccent"), larkwell.tokens.keys)
@@ -192,9 +192,7 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val logo = client.uploadLogo("newbrand")
         val sent = meta("other-id", logo.id).copy(revision = 9, createdAt = "1999-01-01T00:00:00Z", name = "")
-        val view = studioJson.decodeFromString<BrandView>(
-            client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText()
-        )
+        val view = studioJson.decodeFromString<BrandView>(client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText())
         assertEquals("newbrand", view.meta.id)
         assertEquals(0L, view.meta.revision)
         assertEquals("Newbrand", view.meta.name)
@@ -272,7 +270,7 @@ class BrandRoutesTest {
         )
         assertTrue(problems(blankStyle).any { it == "imageStyle must not be blank" }, problems(blankStyle).toString())
         assertFalse(Files.exists(app.brands.dir("newbrand")), "a rejected brand kit must leave no folder")
-        assertEquals(listOf("larkwell", "migasol"), app.brands.ids())
+        assertEquals(listOf("larkwell", "migasol", "scorchline", "strideon", "veil-lab"), app.brands.ids())
     }
 
     @Test
@@ -286,9 +284,7 @@ class BrandRoutesTest {
             imageStyle = "moody evening light",
             prohibitedWords = listOf("guaranteed", "miracle")
         )
-        val body = studioJson.encodeToString(
-            UpdateBrandRequest(0, newBrand, current.meta.copy(voice = "Plain and warm"))
-        )
+        val body = studioJson.encodeToString(UpdateBrandRequest(0, newBrand, current.meta.copy(voice = "Plain and warm")))
         val response = client.putJson("/api/brands/larkwell", body)
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         val view = studioJson.decodeFromString<BrandView>(response.bodyAsText())
@@ -312,9 +308,7 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val current = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
         val before = withContext(Dispatchers.IO) { Files.readString(app.brands.brandFile("larkwell")) }
-        val body = studioJson.encodeToString(
-            UpdateBrandRequest(0, current.brand.copy(accentColor = "orange"), current.meta)
-        )
+        val body = studioJson.encodeToString(UpdateBrandRequest(0, current.brand.copy(accentColor = "orange"), current.meta))
         assertError(client.putJson("/api/brands/larkwell", body), HttpStatusCode.UnprocessableEntity, "invalid")
         assertEquals(before, withContext(Dispatchers.IO) { Files.readString(app.brands.brandFile("larkwell")) })
         assertEquals(0L, app.brands.readMeta("larkwell")!!.revision)
@@ -365,9 +359,7 @@ class BrandRoutesTest {
             UpdateBrandRequest(
                 0,
                 current.brand,
-                current.meta.copy(
-                    logoAssets = mapOf(LogoVariant.PRIMARY to replacement.id, LogoVariant.DARK to replacement.id)
-                )
+                current.meta.copy(logoAssets = mapOf(LogoVariant.PRIMARY to replacement.id, LogoVariant.DARK to replacement.id))
             )
         )
         assertEquals(HttpStatusCode.OK, client.putJson("/api/brands/larkwell", body).status)
@@ -477,9 +469,7 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val logo = client.uploadLogo("newbrand")
         val sent = meta("newbrand", logo.id).copy(sealRevision = 41)
-        val view = studioJson.decodeFromString<BrandView>(
-            client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText()
-        )
+        val view = studioJson.decodeFromString<BrandView>(client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText())
         assertEquals(0L, view.meta.revision)
         assertEquals(0L, view.meta.sealRevision)
         val saved = studioJson.decodeFromString<BrandView>(
@@ -727,9 +717,7 @@ class BrandRoutesTest {
                 "/api/brands",
                 create(
                     "newbrand",
-                    input(textColor = "white").copy(
-                        colors = BrandColors("#112233", "red", "#FFFFFF", "#000000", "#FFFFFF")
-                    ),
+                    input(textColor = "white").copy(colors = BrandColors("#112233", "red", "#FFFFFF", "#000000", "#FFFFFF")),
                     meta("newbrand", logo.id)
                 )
             ),

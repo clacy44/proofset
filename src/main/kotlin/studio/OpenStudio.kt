@@ -12,6 +12,7 @@ import io.github.clacy44.creative.studio.production.seedProduction
 import io.github.clacy44.creative.studio.workspace.S3_BUCKET_SETTING
 import io.github.clacy44.creative.studio.workspace.S3_PREFIX_SETTING
 import io.github.clacy44.creative.studio.workspace.seed.SeedException
+import io.github.clacy44.creative.studio.workspace.seed.finishExamplesInBackground
 import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.nio.file.Path
 import kotlinx.coroutines.runBlocking
@@ -20,8 +21,9 @@ import kotlinx.coroutines.runBlocking
  * The studio's wiring for [config], ready to serve. Provider keys come from [envFile] and the environment; they stay
  * inside StudioApp, and a key saved or removed while the studio runs is written to [envFile] (the environment's own
  * keys are read-only). With [localOnly] the studio keeps its workspace in the plain folder even when the settings name a
- * bucket (see [settingsFor]). First start: seeds the workspace from the examples folder. A folder that is not a finished
- * workspace makes this throw [SeedException], and the caller words it for the person.
+ * bucket (see [settingsFor]). First start: seeds the workspace from the examples folder, and starts the step that finishes
+ * the example campaigns in the background. A folder that is not a finished workspace makes this throw [SeedException], and
+ * the caller words it for the person.
  */
 fun openStudio(config: StudioConfig, envFile: Path, localOnly: Boolean = false): StudioApp {
     val keys = KeyStore(KeyFile(envFile), System.getenv(), ::probeProviderKey, ::listProviderModels)
@@ -36,6 +38,7 @@ fun openStudio(config: StudioConfig, envFile: Path, localOnly: Boolean = false):
     )
 
     runBlocking { seedIfNeeded(app) { campaigns -> seedProduction(app, campaigns) } }
+    finishExamplesInBackground(app)
 
     return app
 }

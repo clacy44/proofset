@@ -1,0 +1,16 @@
+{
+  "cutout": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "The attached image is the brand's logo. Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions. Red Reaper Habanero. A 5 oz glass bottle with a bright red label and a flame graphic, filled with thick red habanero sauce. The brand's logo is printed at the top of the bottle's front label, above the flame graphic. Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, on a flat background of one pure color, blue (#0047BB), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. Use that color nowhere on the product. Add no other text, lettering or watermarks.",
+    "creativePrompt": "Red Reaper Habanero. A 5 oz glass bottle with a bright red label and a flame graphic, filled with thick red habanero sauce. The brand's logo is printed at the top of the bottle's front label, above the flame graphic.",
+    "shape": "9:16"
+  },
+  "backdrop": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "The attached photograph shows a product in its setting. Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and framing, with nothing standing where the product stood. Bold flat-lay, saturated red and yellow, dense pile of fresh chilies, hard flash light, comic energy. A backdrop for an advertisement of Red Reaper Habanero for Food lovers aged 22 to 45 who put hot sauce on everything and collect bottles. Composition: the framing of the attached photograph, with no product, no people and no new object. No text, lettering, logos or watermarks anywhere in the image.",
+    "creativePrompt": "Bold flat-lay, saturated red and yellow, dense pile of fresh chilies, hard flash light, comic energy. A backdrop for an advertisement of Red Reaper Habanero for Food lovers aged 22 to 45 who put hot sauce on everything and collect bottles.",
+    "shape": "1:1"
+  }
+}

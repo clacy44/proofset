@@ -2,7 +2,7 @@
 
 Each requirement of the assignment, with the screen and code that meet it.
 
-- **Brief with at least two products, a region, an audience, a message:** the **Creative brief** form or **Import a brief file** on Campaigns. Fewer than two products is refused: `src/main/kotlin/pipeline/model/Brief.kt` : `parseBrief`. Examples: `examples/larkwell/brief.json`, `examples/migasol/brief.json`.
+- **Brief with at least two products, a region, an audience, a message:** the **Creative brief** form or **Import a brief file** on Campaigns. Fewer than two products is refused: `src/main/kotlin/pipeline/model/Brief.kt` : `parseBrief`. Examples: `examples/larkwell/brief.json`, `examples/migasol/brief.json`, `examples/scorchline/brief.json`, `examples/strideon/brief.json`, `examples/veil-lab/brief.json`.
 - **Input assets, reused:** **Asset library**; **Product pictures** ("Upload", "Choose from library"). A supplied picture beats a generated one: `src/main/kotlin/pipeline/hero/HeroResolver.kt` : `resolveHero`.
 - **Missing assets from a GenAI image model:** **Product pictures**, "Generate", "Made with" Gemini or OpenAI: `src/main/kotlin/pipeline/generate/gemini/GeminiImageGenerator.kt`, `src/main/kotlin/pipeline/generate/openai/OpenAiImageGenerator.kt`. With no key a placeholder draws a stand-in: `src/main/kotlin/pipeline/generate/placeholder/PlaceholderImageGenerator.kt`.
 - **At least three aspect ratios:** "Sizes to make": 17 presets, 15 chosen by default (`src/main/resources/formats.json`). An export has three ratio folders, 1x1, 9x16, 16x9: `src/main/kotlin/studio/render/ImageEncoding.kt` : `ratioFolder`.

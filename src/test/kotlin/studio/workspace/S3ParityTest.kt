@@ -428,6 +428,6 @@ class S3ParityTest {
         assertNull(app.storageLocation)
         application { studioModule(app) }
         assertEquals("{\"mode\":\"local\",\"location\":null}", client.getText("/api/storage"))
-        assertEquals(setOf("workspace.json"), filesUnder(app.workspace.root).keys.filter { !it.contains('/') }.toSet())
+        assertEquals(setOf("seed-examples.json", "workspace.json"), filesUnder(app.workspace.root).keys.filter { !it.contains('/') }.toSet())
     }
 }

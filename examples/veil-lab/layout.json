@@ -1,0 +1,504 @@
+{
+  "id": "made-skinsimp",
+  "provider": "gemini",
+  "model": "gemini-4-hydrogen",
+  "promptVersion": 23,
+  "direction": "Pale, clinical and airy: tiny quiet headline, lots of white, thin lines, the bottle lit like a lab specimen.",
+  "style": "organic",
+  "density": "rich",
+  "path": "directed",
+  "cast": "model",
+  "castReason": "Organic insetRound on a light ground frames the serum bottle like a lab specimen while keeping white space.",
+  "plan": {
+    "name": "Specimen Arch",
+    "idea": "An outlined arch frames the bottle on pale ground with quiet editorial type and corner dots.",
+    "type": "diagonal",
+    "layouts": {
+      "skyscraper": {
+        "background": "surface",
+        "panels": [],
+        "picture": {
+          "area": {
+            "x": 0,
+            "y": 7,
+            "w": 12,
+            "h": 5
+          },
+          "mask": "archOutlined",
+          "focus": "bottom",
+          "zoom": 120
+        },
+        "text": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 12,
+            "h": 5
+          },
+          "align": "center",
+          "valign": "middle",
+          "size": "small",
+          "eyebrow": "upper"
+        },
+        "button": {
+          "area": null,
+          "color": "primary",
+          "shape": "pill",
+          "icon": "arrow"
+        },
+        "legal": {
+          "area": {
+            "x": 0,
+            "y": 5,
+            "w": 12,
+            "h": 1
+          }
+        },
+        "logo": {
+          "place": "bottomLeft",
+          "size": "small"
+        },
+        "badge": null,
+        "riders": [
+          {
+            "kind": "dots",
+            "side": "corner",
+            "color": "ink",
+            "at": 37,
+            "length": 25,
+            "opacity": 55
+          }
+        ]
+      },
+      "tall": {
+        "background": "surface",
+        "panels": [],
+        "picture": {
+          "area": {
+            "x": 0,
+            "y": 6,
+            "w": 12,
+            "h": 6
+          },
+          "mask": "archOutlined",
+          "focus": "center",
+          "zoom": 125
+        },
+        "text": {
+          "area": {
+            "x": 1,
+            "y": 0,
+            "w": 10,
+            "h": 4
+          },
+          "align": "center",
+          "valign": "middle",
+          "size": "small",
+          "eyebrow": "upper"
+        },
+        "button": {
+          "area": null,
+          "color": "primary",
+          "shape": "pill",
+          "icon": "arrow"
+        },
+        "legal": {
+          "area": {
+            "x": 1,
+            "y": 4,
+            "w": 10,
+            "h": 1
+          }
+        },
+        "logo": {
+          "place": "bottomLeft",
+          "size": "small"
+        },
+        "badge": {
+          "area": {
+            "x": 10,
+            "y": 10,
+            "w": 2,
+            "h": 2
+          },
+          "shape": "pill",
+          "color": "accent",
+          "tilt": 0
+        },
+        "riders": [
+          {
+            "kind": "dots",
+            "side": "corner",
+            "color": "ink",
+            "at": 0,
+            "length": 25,
+            "opacity": 55
+          },
+          {
+            "kind": "dots",
+            "side": "corner",
+            "color": "ink",
+            "at": 62,
+            "length": 25,
+            "opacity": 55
+          }
+        ]
+      },
+      "portrait": {
+        "background": "surface",
+        "panels": [],
+        "picture": {
+          "area": {
+            "x": 2,
+            "y": 7,
+            "w": 8,
+            "h": 5
+          },
+          "mask": "archOutlined",
+          "focus": "center",
+          "zoom": 110
+        },
+        "text": {
+          "area": {
+            "x": 1,
+            "y": 0,
+            "w": 10,
+            "h": 5
+          },
+          "align": "center",
+          "valign": "middle",
+          "size": "small",
+          "eyebrow": "upper"
+        },
+        "button": {
+          "area": null,
+          "color": "primary",
+          "shape": "pill",
+          "icon": "arrow"
+        },
+        "legal": {
+          "area": {
+            "x": 1,
+            "y": 5,
+            "w": 10,
+            "h": 1
+          }
+        },
+        "logo": {
+          "place": "topLeft",
+          "size": "small"
+        },
+        "badge": {
+          "area": {
+            "x": 9,
+            "y": 11,
+            "w": 3,
+            "h": 1
+          },
+          "shape": "pill",
+          "color": "accent",
+          "tilt": 0
+        },
+        "riders": [
+          {
+            "kind": "dots",
+            "side": "corner",
+            "color": "ink",
+            "at": 0,
+            "length": 25,
+            "opacity": 55
+          },
+          {
+            "kind": "dots",
+            "side": "corner",
+            "color": "ink",
+            "at": 62,
+            "length": 25,
+            "opacity": 55
+          }
+        ]
+      },
+      "square": {
+        "background": "surface",
+        "panels": [],
+        "picture": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 12
+          },
+          "mask": "archOutlined",
+          "focus": "center",
+          "zoom": 125
+        },
+        "text": {
+          "area": {
+            "x": 4,
+            "y": 1,
+            "w": 8,
+            "h": 9
+          },
+          "align": "left",
+          "valign": "middle",
+          "size": "small",
+          "eyebrow": "upper"
+        },
+        "button": {
+          "area": null,
+          "color": "primary",
+          "shape": "pill",
+          "icon": "arrow"
+        },
+        "legal": {
+          "area": {
+            "x": 4,
+            "y": 11,
+            "w": 8,
+            "h": 1
+          }
+        },
+        "logo": {
+          "place": "topRight",
+          "size": "small"
+        },
+        "badge": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          "shape": "pill",
+          "color": "accent",
+          "tilt": 0
+        }
+      },
+      "landscape": {
+        "background": "surface",
+        "panels": [],
+        "picture": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 5,
+            "h": 12
+          },
+          "mask": "archOutlined",
+          "focus": "center",
+          "zoom": 145
+        },
+        "text": {
+          "area": {
+            "x": 6,
+            "y": 1,
+            "w": 6,
+            "h": 9
+          },
+          "align": "left",
+          "valign": "middle",
+          "size": "small",
+          "eyebrow": "upper"
+        },
+        "button": {
+          "area": null,
+          "color": "primary",
+          "shape": "pill",
+          "icon": "arrow"
+        },
+        "legal": {
+          "area": {
+            "x": 6,
+            "y": 11,
+            "w": 6,
+            "h": 1
+          }
+        },
+        "logo": {
+          "place": "topRight",
+          "size": "small"
+        },
+        "badge": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          "shape": "pill",
+          "color": "accent",
+          "tilt": 0
+        },
+        "riders": [
+          {
+            "kind": "dots",
+            "side": "corner",
+            "color": "ink",
+            "at": 87,
+            "length": 25,
+            "opacity": 55
+          }
+        ]
+      },
+      "wide": {
+        "background": "surface",
+        "panels": [],
+        "picture": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 12
+          },
+          "mask": "archOutlined",
+          "focus": "center",
+          "zoom": 145
+        },
+        "text": {
+          "area": {
+            "x": 4,
+            "y": 0,
+            "w": 5,
+            "h": 10
+          },
+          "align": "left",
+          "valign": "middle",
+          "size": "small",
+          "eyebrow": "upper"
+        },
+        "button": {
+          "area": null,
+          "color": "primary",
+          "shape": "pill",
+          "icon": "arrow"
+        },
+        "legal": {
+          "area": {
+            "x": 4,
+            "y": 10,
+            "w": 5,
+            "h": 2
+          }
+        },
+        "logo": {
+          "place": "topRight",
+          "size": "small"
+        },
+        "badge": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 2,
+            "h": 2
+          },
+          "shape": "pill",
+          "color": "accent",
+          "tilt": 0
+        }
+      },
+      "strip": {
+        "background": "surface",
+        "panels": [],
+        "picture": {
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "mask": "archOutlined",
+          "focus": "center",
+          "zoom": 160
+        },
+        "text": {
+          "area": {
+            "x": 1,
+            "y": 0,
+            "w": 5,
+            "h": 11
+          },
+          "align": "left",
+          "valign": "middle",
+          "size": "small",
+          "eyebrow": "upper"
+        },
+        "button": {
+          "area": {
+            "x": 6,
+            "y": 1,
+            "w": 4,
+            "h": 10
+          },
+          "color": "primary",
+          "shape": "pill",
+          "icon": "arrow"
+        },
+        "legal": {
+          "area": {
+            "x": 1,
+            "y": 11,
+            "w": 5,
+            "h": 1
+          }
+        },
+        "logo": {
+          "place": "topRight",
+          "size": "small"
+        },
+        "badge": null
+      }
+    },
+    "headlineAccent": "lastLine",
+    "typeSet": "editorial",
+    "direction": {
+      "arrangement": "inset",
+      "photo": {
+        "end": "start",
+        "square": "top",
+        "upright": "bottom",
+        "mask": "archOutlined"
+      },
+      "riders": [
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "ink",
+          "at": 0,
+          "length": 25,
+          "opacity": 55
+        },
+        {
+          "kind": "dots",
+          "side": "corner",
+          "color": "ink",
+          "at": 100,
+          "length": 25,
+          "opacity": 55
+        }
+      ],
+      "type": {
+        "set": "editorial",
+        "align": "center",
+        "accent": "lastLine",
+        "size": "small"
+      },
+      "button": {
+        "color": "primary"
+      },
+      "logo": {
+        "size": "small"
+      },
+      "badge": {
+        "shape": "pill",
+        "color": "accent"
+      },
+      "style": "organic",
+      "density": "rich"
+    },
+    "storyRows": 6,
+    "storyCrop": {
+      "focus": "bottom",
+      "zoom": 110
+    }
+  }
+}

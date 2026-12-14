@@ -1,0 +1,16 @@
+{
+  "cutout": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "The attached image is the brand's logo. Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions. Ridgeline Trail Shoe. A lightweight trail running shoe in neon lime and black with an aggressive lugged rubber sole. One single shoe, shown in side profile from its outer side, with the toe pointing right. The brand's logo is printed on the outer side panel of the shoe. Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, on a flat background of one pure color, magenta (#E6007E), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. Use that color nowhere on the product. Add no other text, lettering or watermarks.",
+    "creativePrompt": "Ridgeline Trail Shoe. A lightweight trail running shoe in neon lime and black with an aggressive lugged rubber sole. One single shoe, shown in side profile from its outer side, with the toe pointing right. The brand's logo is printed on the outer side panel of the shoe.",
+    "shape": "16:9"
+  },
+  "backdrop": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "The attached photograph shows a product in its setting. Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and framing, with nothing standing where the product stood. Dynamic low-angle shot on a mountain trail, high contrast, motion blur in the background, saturated color. A backdrop for an advertisement of Ridgeline Trail Shoe for Trail runners aged 20 to 40 who train on mountain paths before work. Composition: the framing of the attached photograph, with no product, no people and no new object. No text, lettering, logos or watermarks anywhere in the image.",
+    "creativePrompt": "Dynamic low-angle shot on a mountain trail, high contrast, motion blur in the background, saturated color. A backdrop for an advertisement of Ridgeline Trail Shoe for Trail runners aged 20 to 40 who train on mountain paths before work.",
+    "shape": "1:1"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "campaignId": "turn-it-up",
+  "market": { "region": "Brazil", "locale": "pt-BR" },
+  "audience": "Food lovers aged 22 to 45 who put hot sauce on everything and collect bottles",
+  "message": "Turn it up",
+  "translations": {
+    "pt-BR": "Aumente o fogo"
+  },
+  "products": [
+    { "id": "red-reaper-habanero", "name": "Red Reaper Habanero", "description": "5 oz glass bottle with a bright red label and a flame graphic, filled with thick red habanero sauce" },
+    { "id": "smoky-chipotle-gold", "name": "Smoky Chipotle Gold", "description": "5 oz glass bottle with a yellow label and a black stripe, filled with smoky amber chipotle sauce" }
+  ]
+}

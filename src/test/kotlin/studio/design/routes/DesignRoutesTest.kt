@@ -173,7 +173,7 @@ class DesignRoutesTest {
             "bad_request"
         )
         assertEquals("The design direction holds something that looks like a secret key.", configured.str("message"))
-        assertEquals(setOf("summer-refresh", GOLDEN), app.campaigns.ids().toSet(), "no campaign was stored")
+        assertEquals(setOf("summer-refresh", GOLDEN, "turn-it-up", "own-the-climb", "skin-simplified"), app.campaigns.ids().toSet(), "no campaign was stored")
         assertFalse(
             app.workspace.root.toFile().walkTopDown().any { it.isFile && it.readText().contains(FAKE_KEY) },
             "the key is in no file"

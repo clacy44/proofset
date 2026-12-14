@@ -40,7 +40,7 @@ private class Desktop(
         val workspaceWillSeed = willSeed(Workspace(home.workspace))
 
         val message = if (workspaceWillSeed)
-            "Preparing the two example campaigns. This happens on the first start only."
+            "Preparing the example campaigns. This happens on the first start only."
         else
             "Starting Proofset\u2026"
 

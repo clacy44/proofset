@@ -41,7 +41,10 @@ cd ..
 
 ## First start
 
-- Makes two example campaigns from `examples/`, Summer Refresh (brand kit Larkwell) and Golden Mornings (brand kit MigaSol), with creatives built from the example photographs. No picture is generated, no model called (`src/main/kotlin/studio/production/SeedProduction.kt` : `seedProduction`).
-- The start window says "Preparing the two example campaigns. This happens on the first start only."
+- Makes five example campaigns from `examples/`: Summer Refresh (Larkwell), Golden Mornings (MigaSol), Turn It Up (Scorchline), Own the Climb (Strideon), Skin Simplified (Veil Lab). No picture is generated, no model called.
+- The first two have creatives built from the example photographs before the window opens (`src/main/kotlin/studio/production/SeedProduction.kt` : `seedProduction`).
+- The other three start on their brand's standard design with no creatives. Once the studio serves, one background step per workspace gives each the design a model made for it (proved again on this machine) and starts the same job as "Create creatives" (`src/main/kotlin/studio/workspace/seed/SeedFinish.kt` : `finishExamples`). A design that fails its checks leaves the standard design; the creatives are made all the same.
+- A workspace first made by an earlier version has nothing to finish.
+- The start window says "Preparing the example campaigns. This happens on the first start only."
 - Campaign cards are marked "Demo content".
 - Closing the window with unsaved changes or a running job asks first.

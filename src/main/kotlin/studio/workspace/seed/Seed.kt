@@ -63,10 +63,12 @@ fun willSeed(workspace: Workspace): Boolean = !Files.isRegularFile(workspace.wor
 
 /**
  * First start: when workspace.json does not exist, seeds the workspace from the examples folder and writes it
- * last. [production] is step 5, run after steps 1 to 4 with the seeded campaigns (the production code supplies it); step 6
- * follows. Returns true when it seeded, false when the workspace was already seeded. A folder that has files but no
- * workspace.json is never repaired or overwritten: the exception names it. A bucket that refuses a write during the
- * seed stops it with a [StorageStartException] that names the location and says why.
+ * last. [production] is step 5, run after steps 1 to 4 with the seeded campaigns that are not finished later (the
+ * production code supplies it); step 6 follows. A campaign that is finished later (the design a model made for it and
+ * its creatives, by [finishExamples] after the studio is up) is listed in seed-examples.json before the marker. Returns
+ * true when it seeded, false when the workspace was already seeded. A folder that has files but no workspace.json is
+ * never repaired or overwritten: the exception names it. A bucket that refuses a write during the seed stops it with a
+ * [StorageStartException] that names the location and says why.
  */
 suspend fun seedIfNeeded(app: StudioApp, production: suspend (List<Campaign>) -> Unit = {}): Boolean =
     app.workspace.duringStart { seedWorkspace(app, production) }
@@ -78,11 +80,14 @@ private suspend fun seedWorkspace(app: StudioApp, production: suspend (List<Camp
     val ws = app.workspace
 
     // Everything but the production step is blocking file and bucket work, so each stretch of it runs on the IO pool.
-    val campaigns = withContext(Dispatchers.IO) { seedFolders(app) } ?: return false
+    val seeded = withContext(Dispatchers.IO) { seedFolders(app) } ?: return false
 
-    // 5. Production (the production code), then 6. the marker that says the seed is finished.
-    production(withContext(Dispatchers.IO) { campaigns.map { app.campaigns.require(it.id) } })
+    // 5. Production (the production code) for the campaigns that are not finished later, then 6. the marker that says the
+    // seed is finished, after the list of the campaigns that are (SeedFinish.kt).
+    val now = seeded.campaigns.filter { it.id !in seeded.finishedLater }
+    production(withContext(Dispatchers.IO) { now.map { app.campaigns.require(it.id) } })
     withContext(Dispatchers.IO) {
+        writeExampleProgress(ws, seeded.finishedLater)
         ws.writeJsonAtomic(ws.workspaceFile, WorkspaceInfo(WORKSPACE_SCHEMA, nowIso(), SEED_VERSION))
     }
 
@@ -93,7 +98,7 @@ private suspend fun seedWorkspace(app: StudioApp, production: suspend (List<Camp
  * Steps 1 to 4 of the first start: the brands, their assets and the demonstration campaigns. Returns the campaigns it
  * wrote, or null when the workspace was already seeded.
  */
-private fun seedFolders(app: StudioApp): List<Campaign>? {
+private fun seedFolders(app: StudioApp): SeededExamples? {
     val ws = app.workspace
     val root = ws.root
 
@@ -131,10 +136,17 @@ private fun seedFolders(app: StudioApp): List<Campaign>? {
 
     Files.createDirectories(root)
 
-    val seeds = listOf(larkwellSeed(examples), goldenMorningsSeed(examples))
+    val seeds = listOf(
+        larkwellSeed(examples),
+        goldenMorningsSeed(examples),
+        turnItUpSeed(examples),
+        ownTheClimbSeed(examples),
+        skinSimplifiedSeed(examples)
+    )
     val now = nowIso()
     val formatIds = app.formats.presets().filter { it.inDefaultSet }.map { it.id }
     val campaigns = seeds.map { it.campaign(now, formatIds) }
+    val finishedLater = seeds.zip(campaigns).filter { it.first.finishedLater }.map { it.second.id }
     val campaignOfProduct = campaigns
         .flatMap { campaign -> campaign.brief.products.map { it.id to campaign.id } }
         .toMap()
@@ -275,7 +287,7 @@ private fun seedFolders(app: StudioApp): List<Campaign>? {
         writeBriefFile(seeded, ws)
     }
 
-    return campaigns
+    return SeededExamples(campaigns, finishedLater.toSet())
 }
 
 /**

@@ -24,7 +24,7 @@ class SeedProductionTest {
     lateinit var dir: Path
 
     @Test
-    fun `a first start leaves both seeded campaigns with creatives and review results, and calls no provider`() {
+    fun `a first start leaves the two campaigns it produces with creatives and review results, calls no provider, and leaves the two it finishes later without`() {
         val app = StudioApp(
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), emptyMap(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("no provider may be built during the seed") }
@@ -35,9 +35,15 @@ class SeedProductionTest {
         println("SEED production and review of both campaigns: $seconds s")
         assertTrue(Files.isRegularFile(app.workspace.workspaceFile))
 
-        assertEquals(listOf("migasol-golden-mornings", "summer-refresh"), app.campaigns.ids())
+        assertEquals(
+            listOf("migasol-golden-mornings", "own-the-climb", "skin-simplified", "summer-refresh", "turn-it-up"),
+            app.campaigns.ids()
+        )
 
-        for (c in app.campaigns.all()) {
+        for (later in listOf("own-the-climb", "skin-simplified", "turn-it-up"))
+            assertTrue(app.documents.keys(later).isEmpty() && app.jobs.forCampaign(later).isEmpty(), "$later has no creatives and no job until the step after the first start")
+
+        for (c in app.campaigns.all().filter { it.id in listOf("migasol-golden-mornings", "summer-refresh") }) {
             val expected = app.campaignViews.expectedKeys(c)
             assertEquals(
                 expected.map { it.toString() }.sorted(),

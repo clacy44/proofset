@@ -1,0 +1,16 @@
+{
+  "cutout": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "The attached image is the brand's logo. Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions. Hyaluronic Barrier Serum. A 30 ml frosted glass dropper bottle with a white cap, holding a clear water-like serum. The brand's logo is printed on the front of the bottle. Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, on a flat background of one pure color, magenta (#E6007E), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. Use that color nowhere on the product. Add no other text, lettering or watermarks.",
+    "creativePrompt": "Hyaluronic Barrier Serum. A 30 ml frosted glass dropper bottle with a white cap, holding a clear water-like serum. The brand's logo is printed on the front of the bottle.",
+    "shape": "9:16"
+  },
+  "backdrop": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-3",
+    "prompt": "Clinical white studio, soft diffused light, pale blue shadows, minimal: a clean, softly lit white surface meeting a pale blue-white wall, with a few fine water droplets on the surface. A calm, empty stage for skincare advertisements for adults with sensitive skin. Composition: an empty backdrop with no product, no people and no single focal object; even detail so words can sit on any part of it. No text, lettering, logos or watermarks anywhere in the image.",
+    "creativePrompt": "Clinical white studio, soft diffused light, pale blue shadows, minimal: a clean, softly lit white surface meeting a pale blue-white wall, with a few fine water droplets on the surface. A calm, empty stage for skincare advertisements for adults with sensitive skin.",
+    "shape": "1:1"
+  }
+}

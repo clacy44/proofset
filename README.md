@@ -49,7 +49,7 @@ cd ..
 
 A creative that uses a stand-in picture is marked "To fix" and cannot be approved. Details: [PROVIDER-KEYS.md](docs/PROVIDER-KEYS.md), [STORAGE.md](docs/STORAGE.md), [BUILD-AND-RUN.md](docs/BUILD-AND-RUN.md).
 
-**First start.** The first start makes two example campaigns, Summer Refresh (brand kit Larkwell) and Golden Mornings (brand kit MigaSol), and builds their creatives from the example photographs with no model call and no picture generated. The cards are marked "Demo content".
+**First start.** The first start makes five example campaigns: Summer Refresh (Larkwell), Golden Mornings (MigaSol), Turn It Up (Scorchline), Own the Climb (Strideon) and Skin Simplified (Veil Lab). The first two have their creatives when the window opens; the other three get the design a model made for them and their creatives in the background, about a minute later. No model is called and no picture is generated. The cards are marked "Demo content".
 
 Everything the app writes is in `%LOCALAPPDATA%\Proofset`, or the folder named by `Proofset.exe --data <folder>`.
 

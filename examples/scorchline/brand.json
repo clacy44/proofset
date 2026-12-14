@@ -1,0 +1,47 @@
+{
+  "name": "Scorchline",
+  "logo": "logo.png",
+  "font": "../fonts/Inter-SemiBold.ttf",
+  "textColor": "#FFFFFF",
+  "accentColor": "#FFC400",
+  "imageStyle": "bold flat-lay, saturated red and yellow, dense pile of fresh chilies, hard flash light, comic energy",
+  "promptTemplate": "A product photograph of {product}: {description}. Style: {style}. For {audience} in {region}.",
+  "prohibitedWords": [
+    "safe",
+    "harmless"
+  ],
+  "prohibitedWordsByLocale": {
+    "pt-BR": [
+      "seguro",
+      "inofensivo"
+    ]
+  },
+  "colors": {
+    "primary": "#B3001B",
+    "secondary": "#FFC400",
+    "surface": "#FFF1C9",
+    "ink": "#1A0A0A",
+    "onAccent": "#1A0A0A"
+  },
+  "typography": {
+    "display": {
+      "family": "Oswald",
+      "weight": 700
+    },
+    "text": {
+      "family": "Inter",
+      "weight": 800
+    }
+  },
+  "template": "diagonal",
+  "adCopy": {
+    "en": {
+      "cta": "Grab a bottle",
+      "legal": "Scorchline is a fictional brand. Handle with respect."
+    },
+    "pt-BR": {
+      "cta": "Pegue sua garrafa",
+      "legal": "A Scorchline é uma marca fictícia. Use com moderação."
+    }
+  }
+}

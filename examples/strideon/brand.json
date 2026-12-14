@@ -1,0 +1,47 @@
+{
+  "name": "Strideon",
+  "logo": "logo.png",
+  "font": "../fonts/Inter-SemiBold.ttf",
+  "textColor": "#FFFFFF",
+  "accentColor": "#D7FF1F",
+  "imageStyle": "dynamic low-angle shot on a mountain trail, high contrast, motion blur in the background, saturated color",
+  "promptTemplate": "A product photograph of {product}: {description}. Style: {style}. For {audience} in {region}.",
+  "prohibitedWords": [
+    "guaranteed",
+    "injury-proof"
+  ],
+  "prohibitedWordsByLocale": {
+    "de-DE": [
+      "garantiert",
+      "verletzungsfrei"
+    ]
+  },
+  "colors": {
+    "primary": "#0B0B0F",
+    "secondary": "#3A3F4A",
+    "surface": "#F4F4F0",
+    "ink": "#0B0B0F",
+    "onAccent": "#0B0B0F"
+  },
+  "typography": {
+    "display": {
+      "family": "Oswald",
+      "weight": 700
+    },
+    "text": {
+      "family": "Inter",
+      "weight": 600
+    }
+  },
+  "template": "diagonal",
+  "adCopy": {
+    "en": {
+      "cta": "Find your pair",
+      "legal": "Strideon is a fictional brand."
+    },
+    "de-DE": {
+      "cta": "Dein Paar finden",
+      "legal": "Strideon ist eine fiktive Marke."
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "campaignId": "own-the-climb",
+  "market": { "region": "Germany", "locale": "de-DE" },
+  "audience": "Trail runners aged 20 to 40 who train on mountain paths before work",
+  "message": "Own the climb",
+  "translations": {
+    "de-DE": "Erobere den Anstieg"
+  },
+  "products": [
+    { "id": "ridgeline-trail-shoe", "name": "Ridgeline Trail Shoe", "description": "Lightweight trail running shoe in neon lime and black with an aggressive lugged rubber sole" },
+    { "id": "summit-pro-high-trail-shoe", "name": "Summit Pro High Trail Shoe", "description": "Waterproof high-cut trail shoe in burnt orange and charcoal with a visible carbon plate in the midsole" }
+  ]
+}
